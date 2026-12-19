@@ -1,0 +1,100 @@
+汴水听澜
+试玩版创作与素材说明
+
+风物
+
+河上行船、街市和百业的构思取意于传为张择端所绘的《清明上河图》。
+故宫博物院藏品介绍
+https://www.dpm.org.cn/collection/paint/228226.html
+
+虹桥底下漕船收帆一场，参考了故宫博物院关于桥下船只的讨论。
+船上的号子、升降装置、燕子帆、灯光、分镜与配乐均为本作创作。
+https://www.dpm.org.cn/forum_detail/99722.html
+
+勾栏、走索和鳌山灯市取意于孟元老《东京梦华录》卷二、卷五和卷六。
+游廊、绞车、灯龙吐水改编自卷六对节庆搭设的记述。
+铜盆上两尾纸鲤的呼应、表演、街道与蹴鞠场的布置是游历中的虚构。
+鳌山的绸色、走马灯影、机关和鼓乐亦由本作设计。时令和地点有所改写。
+
+双翠翻波借了《东京梦华录》卷七金明池水秋千、鼓笛之意。
+两位水上艺人的呼应、彩鸟、起落、水花、运镜、鼓笛与呼声为本作编排。
+https://zh.wikisource.org/zh-hans/東京夢華錄_(四庫全書本)/卷07
+
+四盏灯后的鹤群构图取意于辽宁省博物馆藏、传为赵佶所绘的《瑞鹤图》。
+纸鹤、放灯与配乐，以及渡口的鲤鱼跳龙门皮影戏均为本作创作。
+货郎和小儿的呼应参考故宫博物院藏李嵩《货郎图》。
+https://www.dpm.org.cn/collection/paint/228205.html
+纸狮的造型、双人步法、引珠与街头合鼓为本作演绎。
+https://www.gdwsw.gov.cn/wsgdxxyt/content/post_27113.html
+
+绢市的木鹤衔珠、提线机关与三只珠巢由本作设计。
+阿春纸铺的木擦和印案取意于雕版刷印。三遍着墨的玩法及笺画题材均为本作编排。
+《虹桥行舟》《绢市醒狮》《荷塘双翠》三幅印笺图案由 OpenAI 图像生成工具为本作生成。
+《纸风车》《第八条船》《夹在书里》《绦结狮儿》四幅灯笺画也由 OpenAI 图像生成工具为本作生成。
+四家街坊、灯上的寄语和卷中轶事均属虚构。
+掌上风车、帆船、翻草书与绦结狮儿均由本作设计。书中“春”字以笔画造型逐一搭成。
+四件玩具与吹气声取自本地合成的风声、拍击和铃响，每一组各有四种变化。
+
+人物与声音
+
+原始角色基型由 Tripo 生成，角色间共用部分骨架、衣着与体型。
+幼童以既有基型重塑。模型加工、舞台布置和动画在 Blender 与 Unreal Engine 中完成。
+普通话台词和部分音效由 ElevenLabs 合成。童声以成年音色为底，再调整音高和声音质感。
+白发侠客与金线鹭纹由 OpenAI 图像工具辅助设计。侠客基型、骨架由 Tripo 生成。
+护额、系带、绣片、膝护、剑架和分片外袍经过另行加工。门卫以门吏基型重新披甲。
+守卫的喝止与街坊的惊呼由 ElevenLabs 合成。两岸泥路的落脚声混合生成录音与程序合成的细节。
+生成内容受对应服务与账户条款约束。此试玩版不单独授予相关素材的使用权。
+
+动作与材质
+
+Quaternius 制作的 Universal Animation Library Standard 一、二集采用 CC0 1.0。
+侠客的三式剑招改编自第二集 Sword_Regular_Combo，另加低位扫击与收式。
+本作选取动作重新定向与编排。动作捕捉来源及原文署名详见文末。
+https://quaternius.com/packs/universalanimationlibrary.html
+https://quaternius.com/packs/universalanimationlibrary2.html
+Poly Haven 提供部分实物扫描表面材质，采用 CC0 1.0。
+https://polyhaven.com/license
+
+字与画
+
+中文正文用霞鹜文楷。题签用马善政楷书，地名用志莽行书。
+LXGW WenKai Medium, Copyright 2021–2026 LXGW
+https://github.com/lxgw/LxgwWenKai
+Ma Shan Zheng, Copyright 2018 The Ma Shan Zheng Project Authors
+https://github.com/googlefonts/mashanzheng
+Zhi Mang Xing, Copyright 2018 The Zhi Mang Xing Project Authors
+https://github.com/googlefonts/zhimangxing
+以上原字库未修改，遵循 SIL Open Font License 1.1。
+早期采用的 Marcellus 字体由 Astigmatic 的 Brian J. Bonislawsky 设计，同遵循上述许可。
+字体及动作许可见同目录附文。
+《上河图记》为本作原创示意画卷。底图由 OpenAI 图像工具生成。
+题字、图印和引路笔迹在游戏运行时合成。
+
+引擎及动作资料原文署名
+
+Unreal Engine is a trademark or registered trademark of Epic Games, Inc.
+in the United States of America and elsewhere.
+Unreal Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
+
+动作捕捉
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+CMU Graphics Lab, Carnegie Mellon University
+https://mocap.cs.cmu.edu/
+
+The 100STYLE Dataset - Ian Mason
+https://www.ianxmason.com/100style/
+BVH retarget by Daniel Holden
+https://github.com/orangeduck/100style-retarget
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+侠客行走、小跑、疾奔分别取材于 35_01、35_18 和 127_08。
+急停回身取材于 78_31。弯行时的侧倾幅度参考 16_17、16_19、16_51、16_53、127_15 和 127_16。
+起跳与落地借用 127 组的跳跃，石阶起落取自 114_09，檐下悬移和跨过低沿参考 01_12。
+水面蛙泳、贴船短划参考 125_04，自由泳取材于 125_06。动作在陆地采集，水线、收腿和避船按汴河水道重做。
+攀墙取材于 14_34。汴河蹬岸一式以 125_04 引入，衔接 14_34 和 01_12，另编蹬壁、翻掌和撑岸。
+童子白打参考 10、11 组的足球动作，结合场地尺寸和来球方位重排。
+街坊步态另选取 100STYLE 中的长者、常步及重身步态。
+本版使用的动作资料经骨架重定向、节选混合、逐人调速、姿态校正及接触约束。
+资料提供方与表演者不代表对本作的认可或推荐。

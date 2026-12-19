@@ -1,0 +1,42 @@
+# Only the standalone Bianjing project, tools and runtime content belong here.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Bianjing.uproject
+!/Config/
+!/Content/
+!/Design/
+!/Docs/
+!/Source/
+!/Tools/
+
+# Never stage local services, generated access records or build caches.
+**/.env*
+**/*_credentials*
+**/*.task.json
+**/*.request.json
+**/*.result.json
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.py[cod]
+**/__pycache__/
+**/.pytest_cache/
+**/.idea/
+**/.vs/
+**/.vscode/
+**/node_modules/
+*.blend[0-9]
+*.part
+*.log
+*.tmp
+*.bak
+*.suo
+*.user
+*.sln
+*.vcxproj*
+
+# Local editor experiments and personal collections.
+/Content/Developers/
+/Content/Collections/

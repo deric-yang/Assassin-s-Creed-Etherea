@@ -1,0 +1,35 @@
+* text=auto
+*.uasset binary
+*.umap binary
+*.ubulk binary
+*.uexp binary
+*.png binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.bin binary
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.py text eol=lf
+*.cs text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+*.ini text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.tsv text eol=lf
+
+*.tga binary
+*.jpg binary
+*.bricks binary
+*.pb binary
+*.ush text eol=lf
+*.inl text eol=lf
+*.uproject text eol=lf
+
+# Preserve the upstream license bytes, including their original line endings.
+Content/River/Type/OFL*.txt -text
+Docs/Licenses/*.txt -text
+.gitattributes text eol=lf
+.gitignore text eol=lf
