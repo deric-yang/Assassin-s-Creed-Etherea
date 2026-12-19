@@ -152,6 +152,18 @@ struct FExchange
                 }
             }
         }
+        // During a hard pivot one support may be off axis for a few
+        // milliseconds. Do not stamp the other foot down from full swing
+        // if it would need to descend faster than the incoming step.
+        if(Gap && Contact!=INDEX_NONE && FeetAt[Contact].Above>1.65+Dt*325.)
+        {
+            const int32 Supporting=1-Contact;
+            const auto& Last=FeetAt[Supporting];
+            if(Last.Above<1.56 && Risk[Supporting]<55. &&
+                FVector::Dist2D(Last.Station,Feet[Supporting].Leg.Start.GetLocation())<39. &&
+                FMath::Abs(Last.Station.Y-Feet[Contact].Want.Y)>16.)
+                Contact=Supporting;
+        }
         const int32 Keeper=Contact==INDEX_NONE?First:Contact;
         LoadedTime=Contact==Old?LoadedTime+Dt:Dt;
         for(int32 I=0;I<2;++I)

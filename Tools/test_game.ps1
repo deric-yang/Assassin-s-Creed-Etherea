@@ -19,7 +19,12 @@ if($NoGraphics){$params+='-nullrhi'}
 if($NoAudio){$params+='-nosound'}
 if($NoHUD){$params+='-RiverHide'}
 if($Quiet){$params+='-RiverQuiet'}
-if($Hz -gt 0){$params+=@('-benchmark','-UseFixedTimeStep',"-fps=$Hz")}
+if($Hz -gt 0){
+    # UE suppresses the audio device in benchmark mode. Keep the same
+    # seed and time step for checks which need sound components.
+    $params+=@('-UseFixedTimeStep',"-fps=$Hz")
+    if($NoAudio){$params+='-benchmark'}else{$params+='-FixedSeed'}
+}
 if($Options){$params+=($Options.Trim() -split '\s+')}
 # During a local review, keep the offscreen test driver away from a
 # second simultaneous renderer. A stale marker cannot hold it indefinitely.
@@ -200,6 +205,20 @@ if($ExpectedCast -ge 137 -and ($Options -notmatch '-RiverTrial')){
         $check.work_B127 -ge 10 -and $check.work_B128 -ge 10 -and $check.work_B129 -ge 10 -and $check.work_B133 -ge 10
     $shopActive=$check.workers_gripping -eq 4 -and $check.mill_staff -eq 4 -and ($check.mill_cycles -ge 1 -or $reactivated)
     $culledShop=($distantWall -or $remoteStall) -and $check.mill_rigs -eq 4 -and $check.mill_staff -eq 0 -and $check.mill_cycles -eq 0
+    # Heron camera paths may see only the edge of the shop's streaming
+    # radius. All four rigs must still load. Check actual poses against
+    # an independent in-range count for each worker, including re-entry.
+    if($Probe -match '^heron' -and $null -ne $check.mill_in_range){
+        $count=0
+        foreach($id in 127,128,129,133){
+            $eligible=[int]$check."eligible_B$id"
+            if($eligible -gt 4){$count++}
+            if($eligible -ne [int]$check."work_B$id"){throw "Dyer $id missed visible tool poses. See $file"}
+        }
+        $shopActive=$check.mill_rigs -eq 4 -and $count -eq $check.mill_in_range -and
+            $check.mill_staff -eq $count -and $check.workers_gripping -eq $count -and
+            ($check.mill_longest_sec -lt 6 -or $check.mill_cycles -gt 0)
+    }
     if((!$shopActive -and !$culledShop) -or $check.sounds -lt 32 -or $check.responses -lt 24 -or $check.exchanges -lt 14){
         throw "The dye shop or conversations are incomplete. See $file"
     }

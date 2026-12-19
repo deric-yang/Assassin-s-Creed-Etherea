@@ -12,7 +12,11 @@ if ($NoHUD){ $arglist+='-RiverHide' }
 if ($Offscreen){ $arglist+='-RenderOffscreen' }
 if ($NoAudio){ $arglist+='-nosound' }
 if ($NoGraphics){ $arglist+='-nullrhi' }
-if ($Hz -gt 0){ $arglist+=@('-benchmark','-UseFixedTimeStep',"-fps=$Hz") }
+if ($Hz -gt 0){
+    # Benchmark mode suppresses the audio device even without -nosound.
+    $arglist+=@('-UseFixedTimeStep',"-fps=$Hz")
+    if($NoAudio){$arglist+='-benchmark'}else{$arglist+='-FixedSeed'}
+}
 if ($Options){ $arglist+=($Options.Trim() -split '\s+') }
 if ($Wait -or $Probe){
     $began=Get-Date

@@ -161,9 +161,12 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
     {
         if(!Name.Contains(TEXT("Run")))P->StrideOff();
         if(Name.Contains(TEXT("Slow")))P->StrollOn();
+        // Follow the dyer's side of the street, clear of the coach turning lane.
+        Add(-32.65,3.9);
+        Add(-35.4,4.65);
         if(Name.Contains(TEXT("High")))
         {
-            Add(-54.204,-1.48,0,TEXT("Turn"));
+            Add(-54.204,4.65,0,TEXT("Turn"));
             Add(-54.204,5.53,0,TEXT("Willow"));
             Add(-54.204,15.43,4.152,TEXT("Wind"));
             Add(-51.26,15.43,4.152,TEXT("Pot"));
@@ -176,12 +179,14 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
             Add(-43.68,25.838,.432,TEXT("Spindle"));
             Add(-47.5,25.835,.432,TEXT("Inner"));
             Add(-47.5,8.16,.432,TEXT("Shade"));
-            Add(-47.5,-1.50,0,TEXT("West"));
+            Add(-47.5,4.65,0,TEXT("West"));
+            Add(-35.4,4.65);
+            Add(-32.65,3.9);
             Add(-31,-1.50,0,TEXT("Home"));
             return;
         }
-        Add(-47.50,-1.5,0,TEXT("Face"));
-        Add(-47.50,3.95,0,TEXT("Flag"));
+        Add(-44.40,4.65,0,TEXT("Face"));
+        Add(-47.50,4.65,0,TEXT("Flag"));
         Add(-47.50,7.348,.432,TEXT("Vats"));
         Add(-47.50,10.669,.432,TEXT("Eye"));
         Add(-47.50,14.575,.432,TEXT("Drip"));
@@ -198,7 +203,9 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
             Add(-43.68,15.535,4.152,TEXT("Rail"));
             Add(-54.204,15.535,4.152,TEXT("Canopy"));
             Add(-54.204,5.139,0,TEXT("Eaves"));
-            Add(-54.204,-1.52);
+            Add(-54.204,4.65);
+            Add(-35.4,4.65);
+            Add(-32.65,3.9);
             Add(-31,-1.5,0,TEXT("End"));
             return;
         }
@@ -903,14 +910,23 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
         J->SetNumberField(TEXT("head_sockets"),Sockets);
         // Off-camera work is culled by Place(). Independently account for
         // the tool rigs even on short routes outside the active neighbourhood.
-        int32 Loadees=0;
+        int32 Loadees=0,InRange=0;
+        float MaxWorkTime=0.f;
         for(const auto& Worker:C->Locals)
         {
+            if(Worker.WorkInRange>4)
+            {
+                ++InRange;
+                J->SetNumberField(TEXT("eligible_")+Worker.Key,Worker.WorkInRange);
+                MaxWorkTime=FMath::Max(MaxWorkTime,Worker.WorkRangeSeconds);
+            }
             if(Worker.Serial<193 && !Worker.WorkClip.IsNone() && Worker.Accessory && Worker.Motion &&
                Worker.Motion->Ready(Worker.WorkClip) && Worker.Body && Worker.Body->GetSkeletalMeshAsset() &&
                Worker.Body->GetSkeletalMeshAsset()->GetName().EndsWith(TEXT("ToolGrip")))++Loadees;
         }
         J->SetNumberField(TEXT("mill_rigs"),Loadees);
+        J->SetNumberField(TEXT("mill_in_range"),InRange);
+        J->SetNumberField(TEXT("mill_longest_sec"),MaxWorkTime);
         int32 Stations=0,Cycles=0,Closed=0;
         int32 QuayStaff=0,QuayGrips=0;
         for(const auto& Worker:C->Locals)if(Worker.WorkTicks>4)

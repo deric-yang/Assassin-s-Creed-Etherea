@@ -81,6 +81,8 @@ struct FResident
     float WorkSpan=0;
     int32 WorkCycles=0;
     int32 WorkTicks=0;
+    int32 WorkInRange=0;
+    float WorkRangeSeconds=0.f;
     USoundBase* Voice=nullptr;
     int32 Calls=0,StateChanges=0;
     float Travel=0;

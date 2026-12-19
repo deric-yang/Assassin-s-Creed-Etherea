@@ -656,6 +656,12 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
         if(!bVisible)for(auto* Piece:N.Liquid)Piece->SetVisibility(false);
     }
     if(!bVisible)return;
+    // Count eligible poses independently of the equipment/clip load path.
+    if((N.Serial>=127 && N.Serial<=129) || N.Serial==133)
+    {
+        ++N.WorkInRange;
+        N.WorkRangeSeconds+=Dt;
+    }
     const bool KeyPlayer=N.Serial>=231 || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15;
     // A newly visible walker must already have supports in world space.
     // Otherwise a turn of the camera can expose the last stance they had
