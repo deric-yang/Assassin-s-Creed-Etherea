@@ -13,6 +13,9 @@ void ARiverProbe::BladeShow(float Dt)
         Finish(false,TEXT("Missing blade"));return;
     }
     const float T=Seconds;
+#if WITH_EDITOR
+    if(Frame==1 && Name.Contains(TEXT("Court")))Stand({-3711.,-10062.,.05},90.f);
+#endif
     auto Once=[&](float A){return T>=A && T-Dt<A;};
     if(Once(.87f) || Once(1.25f) || Once(1.82f))P->PointAt();
     if(Once(4.59f))P->ReturnBlade();
@@ -34,9 +37,17 @@ void ARiverProbe::BladeShow(float Dt)
         const bool Inspect=Name.Contains(TEXT("Inspect"));
         auto Ease=[&](double A,double B){return FMath::SmoothStep(A,B,double(T));};
         const auto Here=P->GetActorLocation();
-        const double Spin=Inspect?-38.:-168.+84.*Ease(.46,1.38)+127.*Ease(1.58,3.29)+39.*Ease(3.71,5.4)-94.*Ease(5.57,6.94)-79.*Ease(7.4,9.4);
+        double Spin=Inspect?-38.:-168.+84.*Ease(.46,1.38)+127.*Ease(1.58,3.29)+39.*Ease(3.71,5.4)-94.*Ease(5.57,6.94)-79.*Ease(7.4,9.4);
         const double Close=Ease(8.01,9.1)-Ease(10.43,11.21);
-        const FVector Aim=Here+FVector(12.-18.*Close,19.*Close,2.+4.*Close);
+        FVector Aim=Here+FVector(12.-18.*Close,19.*Close,2.+4.*Close);
+#if WITH_EDITOR
+        // Use the open foreground of the pagoda court for blade inspection.
+        if(Name.Contains(TEXT("Court")))
+        {
+            Spin=7.+59.*Ease(.51,2.51)+39.*Ease(2.51,4.39);
+            Aim=Here+FVector(-4.,19.,.8);
+        }
+#endif
         const FVector Eye=Aim+FRotator(0.,Spin,0).Vector()*(407.-206.*Close-68.*(1.-Ease(.61,1.10)))+FVector(0.,0.,29.+41.*Close);
         Scope(Eye,Aim,58.f);
     }

@@ -55,7 +55,24 @@ void ARiverProbe::HeronShow(float Dt)
     const double Up=55.*Close+28.*Detail+1.;
     const auto Focus=Here+FVector(0.,0.,Up);
     const auto Eye=Focus+FRotator(0,Spin,0).Vector()*Range+FVector(0.,0.,7.+11.*Close+42.*Detail);
-    Scope(Eye,Focus,64.f-3.f*Close);
+#if WITH_EDITOR
+    if(Court && Name.Contains(TEXT("Thread")))
+    {
+        // A continuous pass from the torn shoulder to the repaired hem,
+        // then follow the first step without moving the simulation clock.
+        const double Fall=Ease(2.13,4.96);
+        const double Pull=Ease(5.63,8.27);
+        const double Sweep=-138.+51.*Ease(.82,4.18)+62.*Ease(4.33,8.43);
+        const FVector Target=Here+FVector(-16.*(1.-Ease(1.46,3.08)), -9.-5.*Fall, 47.-100.*Fall+51.*Pull);
+        const FVector Camera=Target+FRotator(0,Sweep,0).Vector()*(81.+17.*Fall+283.*Pull)+
+            FVector(0.,0.,9.+4.*Fall-15.*Pull);
+        Scope(Camera,Target,51.f+5.f*Pull);
+    }
+    else
+#endif
+    {
+        Scope(Eye,Focus,64.f-3.f*Close);
+    }
     if(T>5.77 && T<9.82)
     {
         if(T<6.71)P->StrollOn();

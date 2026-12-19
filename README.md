@@ -33,6 +33,8 @@
 
 衣摆和碎袖分成八片布，随脚步、急停、阵风与入水而改变。左肩和袍脚保留手补的针脚。下图依次是平常、跑过泥岸和游回岸边的袍脚，取自引擎渲染画面。
 
+[看一段约八秒的行装近景](Docs/Views/Weathered.mp4)　镜头从肩甲下的碎布移到袍脚，随后跟上侠客的脚步。
+
 ![入水前后与袍脚泥痕](Docs/Views/Hem.jpg)
 
 ### 从源码运行
@@ -54,6 +56,15 @@ $env:BIAN_UE_ROOT = 'D:/UE_5.8'
 ./Tools/test_game.ps1 -Name NightHeron -Probe heronWornCourtLocal -Quiet -Hz 60 -Options '-CoreLimit=6 -RiverSeams'
 & './Distribution/NightHeron/Windows/Bianjing.exe'
 ```
+
+如需复核一整组互动，可以在打包后运行下列脚本。默认会用单独的测试目录。第一条复核动作、沾泥与冲洗、剑招和破碎、卫兵、舆图和滑索。第二条会在后台渲染院中近景、河岸和舆图，便于查看画面。去掉 `-Quick` 或 `-Include` 可检查全部路线，详见 [试玩复核](Docs/Verification.md)。
+
+```powershell
+./Tools/heron_routes.ps1 -Name NightHeron -Quick
+./Tools/heron_routes.ps1 -Name NightHeron -Render -Include heronWornCourt,heronBankRinse,brushAtlas
+```
+
+如需分发到另一台 Windows 电脑，用 Python 3.9 或更高版本执行 `python Tools/portable.py NightHeron`。脚本按打包清单生成 `Distribution/NightHeron/Bianjing-Win64.zip` 和相应的 SHA-256 校验文件，排除存档与日志。
 
 - 入口地图为 `/Game/River/Maps/L_Bian`，原型地图可用 `./Tools/play.ps1 -Trial`。
 - 运行和打包可直接使用 `Content` 内的资源，无须注册模型或音频服务。部分离线制作脚本另需美术源文件、Blender 和 Python 环境。生成服务回执、个人参考材料、缓存和编译产物未纳入仓库。

@@ -1,0 +1,64 @@
+"""Archive a staged Win64 Bianjing build without settings, saves or logs."""
+import argparse
+import hashlib
+from pathlib import Path, PurePosixPath
+import re
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = 'Manifest_NonUFSFiles_Win64.txt'
+CREDITS = ('Sources', 'Marcellus', '100STYLE-CC-BY-4', 'OFL-LXGWWenKai-Medium',
+           'OFL-MaShanZheng-Regular', 'OFL-ZhiMangXing-Regular', 'Quaternius1', 'Quaternius2')
+COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.utoc',
+          'global.ucas', 'global.utoc')
+
+
+def staged(folder):
+    # Use UAT's list, never a recursive glob over a played build.
+    runtime = (folder / RUNTIME).read_text(encoding='utf-8-sig').splitlines()
+    names = {line.split('\t')[0].replace('\\', '/') for line in runtime if line}
+    if not {'Bianjing.exe', 'Bianjing/Binaries/Win64/Bianjing.exe'} <= names:
+        raise ValueError('Missing Win64 launchers')
+    names.update([RUNTIME, 'Manifest_UFSFiles_Win64.txt', 'Walk.txt'])
+    names.update('Credits/' + item + '.txt' for item in CREDITS)
+    names.update('Bianjing/Content/Paks/' + item for item in COOKED)
+    if len(names) != len({item.casefold() for item in names}):
+        raise ValueError('Case collision in stage')
+    for name in sorted(names):
+        p = PurePosixPath(name)
+        if ':' in name or p.is_absolute() or p.as_posix() != name or any(
+                part.casefold() in {'..', '.', 'saved', 'intermediate', 'logs'}
+                for part in p.parts):
+            raise ValueError('Unsafe staged path ' + name)
+        src = folder / p
+        if not src.resolve().is_relative_to(folder) or not src.is_file() or not src.stat().st_size:
+            raise FileNotFoundError(name)
+        yield src, 'Windows/' + name
+
+
+def archive(name):
+    if not re.fullmatch('[A-Za-z0-9_-]+', name):
+        raise ValueError(name)
+    folder = (ROOT / 'Distribution' / name / 'Windows').resolve()
+    files = list(staged(folder))
+    target = folder.parent / 'Bianjing-Win64.zip'
+    temp = target.with_suffix('.zip.partial')
+    with zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED, compresslevel=4) as z:
+        for src, path in files:
+            z.write(src, path)
+    with zipfile.ZipFile(temp) as z:
+        if z.namelist() != [key for _, key in files] or z.testzip() is not None:
+            raise ValueError('Archive failed CRC verification')
+    sha = hashlib.sha256()
+    with temp.open('rb') as f:
+        for block in iter(lambda: f.read(2**20), b''):
+            sha.update(block)
+    temp.replace(target)
+    target.with_suffix('.zip.sha256').write_text(sha.hexdigest() + '  ' + target.name + '\n', encoding='ascii')
+    print(target, len(files), 'files', target.stat().st_size, 'bytes', sha.hexdigest())
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('name', help='Same name as package.ps1 -Name')
+    archive(parser.parse_args().name)
