@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Category": "Samples",
+  "Description": "Content-only preview of original river art. No gameplay module.",
+  "Plugins": [
+    { "Name":"PythonScriptPlugin","Enabled":true },
+    { "Name":"EditorScriptingUtilities","Enabled":true },
+    { "Name":"IKRig","Enabled":true },
+    { "Name":"AndroidFileServer","Enabled":false }
+  ]
+}

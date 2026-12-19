@@ -1,0 +1,48 @@
+// s runs from the nose to the peduncle, h from belly to dorsal crest.
+// S is a packed UV. Integer intervals separate the fish within one draw.
+float id=floor(S.x*.5);
+float2 q=S-float2(2.*id,0.);
+float s=q.x;
+float h=q.y;
+float3 coat=Tint.rgb;
+float3 ochre=float3(.91,.173,.029);
+float3 cloud=float3(.954,.833,.63);
+float3 soot=float3(.058,.039,.026);
+float3 saffron=float3(1.,.489,.073);
+float depth=max(0.,-185.-Site.z);
+float ripple=sin(dot(Site.xy,float2(.241,.317))-Phase*2.35)*.33+cos(dot(Site.xy,float2(.559,-.151))+.4+Phase*1.76)*.34;
+float3 silk=lerp(ochre,saffron,.22+.17*ripple);
+if(s<=1.002)
+{
+    float2 dye=float2(s*4.71+id*3.213,h*.56+.032*id);
+    float w=.344*sin(dye.x*2.63-dye.y*3.2)+.526*cos(dye.x*3.03+dye.y*2.87)
+            +.255*sin(3.2+dye.x*5.689+sin(dye.y*3.21))+.11*sin(dye.x*17.+dye.y*14.);
+    float ink=smoothstep(.387,.461,w-.262*sin(dye.y*2.61+dye.x));
+    float red=smoothstep(-.21,-.107,w+.223*cos(7.*dye.x+dye.y));
+    float3 d=lerp(cloud,silk,red);
+    if(id==0.)d=lerp(cloud*.879,ochre,smoothstep(-.19,-.086,w+.573*(1.-s)));
+    if(id==1.)d=lerp(saffron*.819,float3(1.,.72,.194),.5+.5*h);
+    if(id==2.)d=lerp(lerp(soot,float3(.161,.195,.224),.38+.37*h),cloud*.55,ink);
+    if(id==3.)d=lerp(silk*.79,soot,ink*.89);
+    if(id==4.)d=lerp(d,soot,.93*smoothstep(.177,.26,-w+.371*ink));
+    if(id==5.)d=lerp(cloud*.846,soot*.91,red*.846);
+    if(id==6.)d=lerp(silk*.815,cloud*.89,ink);
+    d=lerp(cloud*.762,d,smoothstep(-1.,-.68,h));
+    float2 sc=float2(25.*s,6.936*asin(clamp(h,-.97,.97)));
+    sc.y*=.926-.302*s;
+    float2 lens=float2(frac(sc.x+floor(sc.y)*.5),frac(sc.y))-.5;
+    float outline=.51-.417*lens.y*lens.y*3.;
+    float wear=1.-smoothstep(.0,.116,abs(lens.x-outline+.129));
+    float cap=smoothstep(.074,.319,.66*length(fwidth(sc)));
+    float show=(1.-cap)*smoothstep(.192,.254,s)*(1.-smoothstep(.879,1.,s));
+    coat*=d*lerp(1.,.947-.28*wear+.121*cos((lens.x-lens.y)*4.),show);
+    coat+=lerp(float3(.194,.104,.05),cloud,.873*red)*show*smoothstep(.32,.49,lens.y)*.111;
+    float vein=abs(h+.063-.085*sin(s*5.));
+    coat*=.907+.093*smoothstep(.015,.08,vein);
+}
+else if(s>1.34)
+{
+    float ray=saturate(.55+.45*sin(s*261.-h*.97));
+    coat*=.847+.153*ray;
+    if(id==2. || id==5.)coat=lerp(coat,soot,.347);
+}

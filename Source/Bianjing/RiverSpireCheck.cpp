@@ -1,0 +1,213 @@
+#include "RiverProbe.h"
+#include "RiverMode.h"
+#include "RiverVotive.h"
+#include "RiverSpire.h"
+#include "RiverAtlas.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/CameraComponent.h"
+
+// Start in the lane. There is no relocation between the foot of the steps,
+// the gallery circuit, and the return to the lane. This exercises the same
+// capsule, camera and ground motion as the player on every landing.
+void ARiverProbe::SpireShow(float Dt)
+{
+    using namespace River;
+    if(Name.Contains(TEXT("Silk")))
+    {
+        auto* Ties=P->Votive.Get();
+        if(!Ties){Finish(false,TEXT("Missing wind bells"));return;}
+        const auto& C=Courts[TestCount];
+        const int N=TestCount;
+        const float Time=MarkSeconds+=Dt;
+        auto Once=[&](float T){return Time>=T && Time-Dt<T;};
+        if(Time<=Dt)
+        {
+            Stand(C.World(502.,54.,GalleryZ),C.Yaw-28.);
+            if(!GUsingNullRHI)UE_LOG(LogTemp,Display,TEXT("BIAN entering terrace %d"),N);
+        }
+        const bool Escape=N==0;
+        if(Escape && (Once(.46f) || Once(2.56f)))P->Use();
+        if(Once(Escape?3.47f:.65f))
+        {
+            if(P->Mode!=ERunnerMove::Free || Ties->Has(N) || Ties->Prompt().IsEmpty())
+            {Finish(false,TEXT("Ribbon interruption not cleared"));return;}
+            P->Use();
+        }
+        const double T=Time-(Escape?3.47:.65);
+        constexpr double Frames[]={-.02,.54,1.59,1.91,2.16,2.44,2.71,2.94,3.16,3.38,3.82,4.22,4.56,5.21,5.72,6.21,6.86,7.32,8.,8.71,9.95,11.17,13.2,15.6};
+        for(int L=0;L<UE_ARRAY_COUNT(Frames);L++)
+            if(T>=Frames[L] && !GUsingNullRHI)Plate(0,FString::Printf(TEXT("Silk%d%02d"),N,L));
+        if(Once(Escape?13.71:10.89))
+        {
+            if(!Ties->Has(N) || Ties->Prompt().IsEmpty() || P->Mode!=ERunnerMove::Free ||
+                Ties->Tied!=N+1 || Ties->Seen!=N*2+1)
+            {Finish(false,TEXT("Tie or prompt missing"));return;}
+            P->Use();
+        }
+        if(T>=16.75)
+        {
+            if(P->Mode!=ERunnerMove::Free || !Ties->Has(N) || Ties->Seen!=N*2+2 || Ties->Grip!=0.f)
+            {Finish(false,TEXT("Bell revisit failed"));return;}
+            if(!N)Trait(TEXT("interruptions"));
+            ++TestCount;MarkSeconds=0;
+            if(TestCount>=3)
+            {
+                Peak(TEXT("finger_error_cm"),Ties->MaxGap);
+                Peak(TEXT("pinches"),Ties->GripSamples);
+                Peak(TEXT("bell_clips"),Ties->Voices);
+                Peak(TEXT("tail"),Ties->MotionSpan);
+                Peak(TEXT("extension"),Ties->Extension);
+                Finish(Ties->GripSamples>100 && Ties->Tied==3 && Ties->MotionSpan>3. &&
+                    Ties->MaxGap<1.2 && Ties->Extension<1.06 && Ties->Voices==6 && P->Blocked==0,
+                    TEXT("Tie three streamers, revisit three balconies, leave once mid-knot"));
+            }
+        }
+        return;
+    }
+    const int32 Only=Name.Contains(TEXT("Moon"))?0:(Name.Contains(TEXT("Reed"))?1:
+        (Name.Contains(TEXT("Cloud"))?2:INDEX_NONE));
+    if(Frame==1)TestCount=FMath::Max(0,Only);
+    const auto& Court=Courts[TestCount];
+    TArray<FVector,TInlineAllocator<88>> Points;
+    auto Add=[&](double X,double Y,double Z=0.){Points.Emplace(X,Y,Z);};
+    const double Offset=Court.Offset;
+    // a second fixture starts on Tea Road and follows the very same
+    // polyline as the atlas. No teleport is allowed along the way.
+    const bool bJourney=Name.Contains(TEXT("Journey"));
+    if(bJourney)
+    {
+        const auto Entry=FAtlasEntry::Find(*P,SutraPage+TestCount);
+        if(Entry.Trail.Num()<4 || !Entry.Trail[0].Equals({-31.,-1.5},.001))
+        {Finish(false,TEXT("Missing route from home"));return;}
+        for(int I=0;I<Entry.Trail.Num()-2;I++)
+            Points.Add(Court.Local(FVector(Entry.Trail[I]*100.,0.)));
+    }
+    else
+    {
+        Add(Court.Length+1510.,Offset);
+        Add(Court.Length,Offset);
+    }
+    const int32 Gate=Points.Num()-1;
+    Add(1695.,0.);
+    Add(845.,0.,268.);
+    Add(495.,0.,268.);
+    Add(353.,-257.,268.);
+    const int32 Start=Points.Num();
+    for(int I=0;I<=24;++I)
+        Points.Add(FRotator(0,-90.*I,0).RotateVector(FVector(-268.,-268.,268.+I*130.)));
+    const int32 Crown=Points.Num()-1;
+    Add(-422.,-257.,GalleryZ);
+    Add(-485.,-120.,GalleryZ);
+    Add(-485.,145.,GalleryZ);
+    Add(-171.,468.,GalleryZ);
+    Add(164.,468.,GalleryZ);
+    Add(479.,158.,GalleryZ);
+    Add(502.,0.,GalleryZ);
+    const int32 View=Points.Num()-1;
+    for(int I=View-1;I>=0;--I)Points.Add(Points[I]+FVector::ZeroVector);
+    auto World=[&](FVector A){return Court.World(A.X,A.Y,A.Z);};
+    if(!VistaFrame)
+    {
+        Stand(World(Points[0]),(World(Points[1])-World(Points[0])).Rotation().Yaw);
+        ++VistaFrame;
+        MarkSeconds=0;
+        P->StrideOff();
+        P->StrollOff();
+        UE_LOG(LogTemp,Display,TEXT("BIAN court %d starting from ward street"),TestCount);
+    }
+    MarkSeconds+=Dt;
+    const int32 K=VistaFrame;
+    const bool Up=K<=View;
+    const int32 Phase=Up?K:2*View-K;
+    const FVector At=P->GetActorLocation()-FVector(0,0,92.15);
+    const FVector Here=Court.Local(At);
+    const FVector Aim=World(Points[K])-At;
+    const double Rem=Aim.Size2D();
+    auto* C=P->GetCharacterMovement();
+    const bool Land=C->IsMovingOnGround();
+    const bool Climbing=Phase>=Start && Phase<=Crown;
+    const bool InTower=Here.Size2D()<700. && Here.Z>224.;
+    const FVector Dir=Aim.GetSafeNormal2D();
+    const double Lens=FVector::Distance(P->Lens->GetComponentLocation(),At+FVector(0.,0.,145.));
+    if(InTower)
+    {
+        if(!Land)Trait(TEXT("air"),Dt);
+        if(Lens<82.)Trait(TEXT("close"),Dt);
+        if(Lens<48.)Trait(TEXT("tight"),Dt);
+        Trait(TEXT("indoors"),Dt);
+    }
+    Peak(TEXT("gallery_height_cm"),Here.Z);
+    auto Picture=[&](int I)
+    {
+        if(GUsingNullRHI)return;
+        Plate(0,FString::Printf(TEXT("Tower%d%02d"),TestCount,I));
+    };
+    if(MarkSeconds>.46 && MarkSeconds<.55 && K==1)Picture(0);
+    if(Up && Phase==Gate+1 && Rem<498.)Picture(1);
+    if(Up && Phase==Gate+2 && Rem<373.)Picture(2);
+    if(Up && Phase==Gate+3 && Rem<101.)Picture(3);
+    if(Climbing && Rem<306. && Rem>220.)
+    {
+        if(Up && Phase-Start<6)Picture(4+Phase-Start);
+        if(Up && Phase==Crown-4)Picture(10);
+        if(Up && Phase==Crown)Picture(11);
+        if(!Up && Phase==Crown-1)Picture(15);
+        if(!Up && Phase==Start+4)Picture(16);
+    }
+    if(Up && Phase==Crown+3 && Rem<166.)Picture(12);
+    if(Up && Phase==View-1 && Rem<166.)Picture(13);
+    if(!Up && Phase==Gate+2 && Rem<100.)Picture(17);
+    if(MarkSeconds>FMath::Max(5.,(Points[K]-Points[K-1]).Size2D()/205.+2.5) || Here.Z<-68.)
+    {
+        Picture(99);
+        UE_LOG(LogTemp,Error,TEXT("BIAN court %d blocked on %d/%d at %s toward %s"),TestCount,K,
+               Points.Num(),*Here.ToString(),*Points[K].ToString());
+        Finish(false,TEXT("Court or winding stair obstructed"));return;
+    }
+    if(K==1 && MarkSeconds<.611)return;
+    auto* PC=P->GetController();
+    const bool Pause=K==View && Rem<45.;
+    const float Pitch=Pause?-16.f:(Climbing?(Up?-9.f:-23.f):-13.f);
+    const double Yaw=Pause?Court.Yaw:Dir.Rotation().Yaw;
+    const auto Want=FRotator(Pitch,Yaw,0.);
+    PC->SetControlRotation(FMath::RInterpTo(PC->GetControlRotation(),Want,Dt,9.5f));
+    if(Pause)
+    {
+        HaltTime+=Dt;
+        if(HaltTime>1.21)Picture(14);
+        if(HaltTime<1.51)return;
+    }
+    const bool Sprint=Phase<=Gate+1 && Rem>198.;
+    if(Sprint)P->StrideOn();else P->StrideOff();
+    const double Tolerance=Pause?45.:(Climbing?34.:49.);
+    if(Rem<Tolerance && FMath::Abs(Aim.Z)<21. && Land)
+    {
+        if(Climbing)
+        {
+            Trait(Up?TEXT("up"):TEXT("down"));
+            Peak(TEXT("error"),FMath::Abs(Aim.Z));
+        }
+        if(K==Crown || K==View || K==Points.Num()-1)
+            UE_LOG(LogTemp,Display,TEXT("BIAN court %d waypoint %d at %s t=%.2f"),TestCount,K,*Here.ToString(),Seconds);
+        if(K==View)Trait(TEXT("viewpoints"));
+        if(bJourney && Phase<=Gate)Trait(TEXT("street_visits"));
+        MarkSeconds=0;
+        ++VistaFrame;
+        if(VistaFrame==Points.Num())
+        {
+            Trait(TEXT("roundtrips"));
+            HaltTime=0;
+            VistaFrame=0;
+            if(++TestCount==UE_ARRAY_COUNT(Courts) || Only!=INDEX_NONE)
+            {
+                const int N=Only==INDEX_NONE?UE_ARRAY_COUNT(Courts):1;
+                Finish(Traits.FindRef(TEXT("up"))==N*25. && Traits.FindRef(TEXT("down"))==N*25. &&
+                    Traits.FindRef(TEXT("viewpoints"))==N && Traits.FindRef(TEXT("roundtrips"))==N &&
+                    Traits.FindRef(TEXT("gallery_height_cm"))>=GalleryZ-3.,TEXT("From ward to seventh storey and back on foot"));
+            }
+        }
+        return;
+    }
+    if(Rem>6.)P->AddMovementInput(Dir,1.f,true);
+}

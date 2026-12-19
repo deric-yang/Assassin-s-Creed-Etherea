@@ -1,0 +1,30 @@
+param([string]$Probe='', [switch]$NoHUD, [switch]$NoAudio, [int]$Width=1600, [int]$Height=900, [switch]$Offscreen, [string]$Options='', [switch]$Wait,[switch]$Trial,[switch]$NoGraphics,[int]$Hz=0)
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot -Parent
+$ueRoot = & (Join-Path $PSScriptRoot 'engine_path.ps1')
+New-Item -ItemType Directory -Path (Join-Path $root 'QA') -Force | Out-Null
+$engine="$ueRoot/Binaries/Win64/UnrealEditor.exe"
+$level=if($Trial){'/Game/Blockout/L_Trial'}else{'/Game/River/Maps/L_Bian'}
+$arglist=@(('"{0}\Bianjing.uproject"' -f $root),$level,'-game','-windowed',"-ResX=$Width","-ResY=$Height",'-ForceRes','-NoSplash','-NoP4','-NoScreenMessages','-Unattended','-NoVSync','-NoLoadingScreen')
+if ($Probe -and $Probe -notmatch '^[A-Za-z0-9_-]+$') { throw "Invalid test name" }
+if ($Probe){ $arglist+="-RiverProbe=$Probe" }
+if ($NoHUD){ $arglist+='-RiverHide' }
+if ($Offscreen){ $arglist+='-RenderOffscreen' }
+if ($NoAudio){ $arglist+='-nosound' }
+if ($NoGraphics){ $arglist+='-nullrhi' }
+if ($Hz -gt 0){ $arglist+=@('-benchmark','-UseFixedTimeStep',"-fps=$Hz") }
+if ($Options){ $arglist+=($Options.Trim() -split '\s+') }
+if ($Wait -or $Probe){
+    $began=Get-Date
+    $log=Join-Path $root "QA/play_$Probe.log"
+    & "$ueRoot/Binaries/Win64/UnrealEditor-Cmd.exe" @arglist -stdout *> $log
+    if ($LASTEXITCODE -ne 0){ throw "Game process failed $LASTEXITCODE" }
+    if(Select-String -Path $log -Pattern 'Failed to compile Material|Default Material will be used|LogMaterial: Error:' -Quiet){throw "Renderer used a fallback. See $log"}
+    if ($Probe){
+        $report=Join-Path $root "Saved/Checks/$Probe/report.json"
+        if (!(Test-Path $report) -or (Get-Item $report).LastWriteTime -lt $began){throw "Missing fresh result $report"}
+        if (!(Get-Content $report -Raw|ConvertFrom-Json).pass){throw "Failed probe $report"}
+    }
+} else {
+    & $engine @arglist
+}

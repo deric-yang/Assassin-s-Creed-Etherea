@@ -1,0 +1,1317 @@
+#include "RiverMode.h"
+#include "RiverVotive.h"
+#include "RiverSpire.h"
+#include "RiverSteel.h"
+#include "RiverGarden.h"
+#include "RiverLoam.h"
+#include "RiverWard.h"
+#include "RiverLights.h"
+#include "RiverPassage.h"
+#include "RiverTraffic.h"
+#include "RiverTraverse.h"
+#include "RiverTrain.h"
+#include "RiverRobe.h"
+#include "RiverProbe.h"
+#include "RiverSound.h"
+#include "RiverSeason.h"
+#include "RiverMill.h"
+#include "RiverWatch.h"
+#include "RiverLaneShow.h"
+#include "RiverPool.h"
+#include "RiverPress.h"
+#include "RiverStrings.h"
+#include "RiverMountain.h"
+#include "RiverAssets.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/PointLightComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "RiverMotion.h"
+#include "Engine/SkeletalMesh.h"
+#include "RiverCrowd.h"
+#include "RiverCourt.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Engine/World.h"
+#include "Engine/StaticMesh.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Engine/Texture2D.h"
+#include "ShaderPipelineCache.h"
+#if WITH_EDITOR
+#include "AssetCompilingManager.h"
+#endif
+
+ARiverMode::ARiverMode()
+{
+    PlayerControllerClass=ARiverController::StaticClass();
+    DefaultPawnClass=ARiverRunner::StaticClass();
+    HUDClass=ARiverHUD::StaticClass();
+}
+
+void ARiverMode::StartPlay()
+{
+    Super::StartPlay();
+    UWorld* World=GetWorld();
+    ARiverRunner* P=Cast<ARiverRunner>(UGameplayStatics::GetPlayerPawn(World,0));
+    if (!P) return;
+    if(P->bHeron && !FParse::Param(FCommandLine::Get(),TEXT("NoJian")))
+    {
+        P->Steel=World->SpawnActor<ARiverSteel>();
+        if(P->Steel.IsValid())P->Steel->Equip(P);
+        P->Garden=World->SpawnActor<ARiverGarden>();
+        if(P->Garden.IsValid())P->Garden->SetOut(*P);
+    }
+    P->Crowd=World->SpawnActor<ARiverCrowd>();
+    if(P->Steel.IsValid())
+    {
+        P->Ward=World->SpawnActor<ARiverWard>();
+        if(P->Ward.IsValid())P->Ward->Muster(*P);
+    }
+    // The punt reads this frame's shipping positions. It already orders the lane
+    // before the passenger, and the crowd is scheduled after both actors.
+    P->HangKite();
+    P->Weather=World->SpawnActor<ARiverSeason>();
+    P->Votive=World->SpawnActor<ARiverVotive>();
+    if(P->Votive)P->Votive->Prepare(P);
+    P->Lookout=World->SpawnActor<ARiverWatch>();
+    if(P->Lookout)P->Lookout->AddTickPrerequisiteActor(P);
+    P->Fair=World->SpawnActor<ARiverFair>();
+    if(P->Fair)P->Fair->Open(*P);
+    P->Mountain=World->SpawnActor<ARiverMountain>();
+    if(P->Mountain)
+    {
+        P->Mountain->AddTickPrerequisiteActor(P);
+        if(P->Crowd)P->Crowd->AddTickPrerequisiteActor(P->Mountain);
+    }
+    P->Mill=World->SpawnActor<ARiverMill>();
+    if(P->Mill)P->Mill->AddTickPrerequisiteActor(P);
+    P->RiverLights=World->SpawnActor<ARiverLights>();
+    if(P->RiverLights)
+    {
+        P->RiverLights->Shadows.Customer=P;
+        P->RiverLights->AddTickPrerequisiteActor(P);
+    }
+    P->Passage=World->SpawnActor<ARiverPassage>();
+    if(P->Passage && P->Crowd)
+    {
+        P->Passage->Open(P->Crowd->Traffic,*P);
+        P->Crowd->AddTickPrerequisiteActor(P);
+    }
+    // Standalone editor launches can start before the skinned cloth and Nanite
+    // surfaces are compiled. Cooked games never compile these editor assets.
+    if (!GUsingNullRHI && !FParse::Param(FCommandLine::Get(),TEXT("RiverColdStart")))
+    {
+        const double Began=FPlatformTime::Seconds();
+        int32 Pending=0;
+#if WITH_EDITOR
+        if(IsRunningGame())
+        {
+            Pending=FAssetCompilingManager::Get().GetNumRemainingAssets();
+            if (Pending)FAssetCompilingManager::Get().FinishAllCompilation();
+        }
+#endif
+        static const TCHAR* Charts[]={TEXT("T_HeronNormal"),TEXT("T_HeronColour"),TEXT("T_HeronORM"),TEXT("T_Brocade"),TEXT("T_Selvedge"),TEXT("T_Scour")};
+        for (int32 i=0;i<(P->bHeron?6:3);++i)
+        {
+            UTexture2D* Texture=River::Asset<UTexture2D>(P->bHeron?FString(TEXT("People/NightHeron/"))+Charts[i]:
+                FString::Printf(TEXT("People/FerryRunner/FerryRunnerSurface%d"),i));
+            if(!Texture)continue;
+            // Keep the three hero textures at hand during the first walk into the market.
+            Texture->SetForceMipLevelsToBeResident(19.f);
+            Texture->StreamIn(Texture->GetNumMips(),true);
+            Texture->WaitForStreaming();
+        }
+        UE_LOG(LogTemp,Display,TEXT("BIAN ready prepared=%d seconds=%.3f"),Pending,FPlatformTime::Seconds()-Began);
+    }
+    FString Test;
+    P->bTitle=!GUsingNullRHI && !P->bClear && !FParse::Param(FCommandLine::Get(),TEXT("NoRiverTitle")) &&
+        (!FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Test) || FParse::Param(FCommandLine::Get(),TEXT("RiverTitles")));
+    if (FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Test) && !Test.IsEmpty() && Test.Len()<64 &&
+        !Test.Contains(TEXT(".")) && FPaths::MakeValidFileName(Test)==Test && FPaths::GetCleanFilename(Test)==Test)
+    {
+        ARiverProbe* Probe=World->SpawnActor<ARiverProbe>();
+        Probe->Init(P,Test);
+    }
+}
+
+ARiverRunner::ARiverRunner()
+{
+    PrimaryActorTick.bCanEverTick=true;
+    GetCapsuleComponent()->InitCapsuleSize(33,90);
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera,ECR_Ignore);
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-90),FRotator(0,-90,0));
+    bUseControllerRotationYaw=false;
+    UCharacterMovementComponent* C=GetCharacterMovement();
+    C->bOrientRotationToMovement=true;
+    C->RotationRate=FRotator(0,635,0);
+    C->MaxWalkSpeed=333;
+    C->MaxAcceleration=2300;
+    C->BrakingDecelerationWalking=1900;
+    C->GroundFriction=7.0;
+    C->AirControl=.51f;
+    C->GravityScale=1.55f;
+    C->JumpZVelocity=541;
+    C->MaxStepHeight=39;
+    C->SetWalkableFloorAngle(48);
+    Boom=CreateDefaultSubobject<USpringArmComponent>(TEXT("Chase"));
+    Boom->SetupAttachment(GetRootComponent());
+    Boom->TargetArmLength=359;
+    Boom->TargetOffset=FVector(0,0,36);
+    Boom->SocketOffset=FVector(0,42,0);
+    Boom->bUsePawnControlRotation=true;
+    Boom->ProbeSize=12;
+    Boom->bEnableCameraLag=true;
+    Boom->CameraLagSpeed=16;
+    Boom->CameraLagMaxDistance=33;
+    Lens=CreateDefaultSubobject<UCameraComponent>(TEXT("Lens"));
+    Lens->SetupAttachment(Boom,USpringArmComponent::SocketName);
+    Lens->bUsePawnControlRotation=false;
+    Lens->FieldOfView=72;
+    // A broad patch of reflected sky reveals navy wool without lighting nearby walls.
+    auto* Rim=CreateDefaultSubobject<UPointLightComponent>(TEXT("ReflectedSky"));
+    Rim->SetupAttachment(GetRootComponent());
+    Rim->SetRelativeLocation(FVector(-96,69,134));
+    Rim->SetCastShadows(false);
+    Rim->SetLightingChannels(false,true,false);
+    Rim->SetIntensityUnits(ELightUnits::Candelas);
+    Rim->SetIntensity(15.37f);
+    Rim->SetLightColor(FLinearColor(.671f,.862f,.987f));
+    Rim->SetAttenuationRadius(317);
+    Rim->SetSourceRadius(43);
+    Rim->SetVolumetricScatteringIntensity(0.f);
+    Rim->SetIndirectLightingIntensity(0.f);
+    UPointLightComponent* Bounce=CreateDefaultSubobject<UPointLightComponent>(TEXT("SilkBounce"));
+    Bounce->SetupAttachment(GetRootComponent());
+    Bounce->SetRelativeLocation(FVector(96,-61,91));
+    Bounce->SetLightingChannels(false,true,false);
+    Bounce->SetIntensityUnits(ELightUnits::Candelas);
+    Bounce->SetIntensity(9.71f);
+    Bounce->SetLightColor(FLinearColor(.986f,.889f,.798f));
+    Bounce->SetAttenuationRadius(282.f);
+    Bounce->SetSourceRadius(48.f);
+    Bounce->SetCastShadows(false);
+    Bounce->SetVolumetricScatteringIntensity(0.f);
+    Bounce->SetIndirectLightingIntensity(0.f);
+    GetMesh()->SetLightingChannels(true,true,false);
+    StandIn=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ScaleStudy"));
+    StandIn->SetupAttachment(GetRootComponent());
+    StandIn->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    StandIn->SetRelativeScale3D(FVector(.49,.55,1.76));
+}
+void ARiverRunner::BeginPlay()
+{
+    Super::BeginPlay();
+    if (Controller) Controller->SetControlRotation(FRotator(-10,2,0));
+    if(auto* PC=Cast<APlayerController>(Controller))
+    {
+        PC->SetInputMode(FInputModeGameOnly());
+        PC->SetShowMouseCursor(false);
+        if(PC->PlayerCameraManager)
+        {
+            PC->PlayerCameraManager->ViewPitchMin=-67.f;
+            PC->PlayerCameraManager->ViewPitchMax=51.f;
+        }
+    }
+    Sound=NewObject<URiverSound>(this);
+    Sound->Open(this);
+    Traverse=NewObject<URiverTraverse>(this);
+    Traverse->Open(this);
+    bClear=FParse::Param(FCommandLine::Get(),TEXT("RiverHide"));
+    USkeletalMesh* Body=nullptr;
+    const bool bMien=!FParse::Param(FCommandLine::Get(),TEXT("MuteMien"));
+    if(!FParse::Param(FCommandLine::Get(),TEXT("LegacyGait")))
+    {
+        if(!FParse::Param(FCommandLine::Get(),TEXT("OldCourier")))
+            Body=River::Asset<USkeletalMesh>(TEXT("People/NightHeron/SK_Heron"));
+        bHeron=Body!=nullptr;
+        if(!Body)Body=River::Asset<USkeletalMesh>(TEXT("People/FerryRunner/Flow/SK_Wanderer"));
+        bWanderer=Body!=nullptr;
+        if(Body && bMien)Expression.Fit(Body,241);
+    }
+    if(!Body && bMien)
+    {
+        auto* Face=River::Asset<USkeletalMesh>(TEXT("People/FerryRunner/Mien/SK_FerryRunnerMien"));
+        if(Expression.Fit(Face,241))Body=Face;
+    }
+    if(!Body)Body=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/River/People/FerryRunner/SK_FerryRunner.SK_FerryRunner"));
+    if(Body)
+    {
+        // The movement component already precedes both the character and its
+        // mesh. Also order pose extraction after the authored playhead update.
+        GetMesh()->AddTickPrerequisiteActor(this);
+        GetMesh()->SetSkeletalMeshAsset(Body);
+        GetMesh()->SetAnimInstanceClass(URiverMotion::StaticClass());
+        GetMesh()->SetRelativeLocation(FVector(0,0,-92.2));
+        GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        if(auto* M=Cast<URiverMotion>(GetMesh()->GetAnimInstance()))
+        {
+            M->LoadLibrary(TEXT("FerryRunner"),{"Rest","Walk","Jog","Run","Land","Float","Climb","Tuck","Gaze","Dive","Sail","Kneel","Seat","Sit","Stand","Lower","Offer","Reverence","Taste","Gather","Pass","DrawCord","Lift","Drive","Guard","Release","Roller"});
+            if(bWanderer)M->LoadLibrary(TEXT("FerryRunner"),{"Soar","Bound","Swim","Tread","Ascend","Traverse","Crown","Vault","Wade","Crawl","Oarside","Springboard","Underbeam","StepAbove","StepBelow","RushAbove","RushBelow"});
+            if(bHeron)M->LoadLibrary(TEXT("FerryRunner"),{"CutA","CutB","CutC","LowA","LowB","LowC","Watch","Draw"});
+            M->Pose("Rest",0);
+        }
+        PostLivery();
+    }
+    else
+        StandIn->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
+}
+void ARiverRunner::SetupPlayerInputComponent(UInputComponent* I)
+{
+    Super::SetupPlayerInputComponent(I);
+    I->BindAxis("Forward",this,&ARiverRunner::MoveFront);
+    I->BindAxis("Side",this,&ARiverRunner::MoveSide);
+    I->BindAxis("Look",this,&ARiverRunner::LookRight);
+    I->BindAxis("PadX",this,&ARiverRunner::PadX);
+    I->BindAxis("PadY",this,&ARiverRunner::PadY);
+    I->BindAxis("Tilt",this,&ARiverRunner::LookUp);
+    I->BindAction("Stride",IE_Pressed,this,&ARiverRunner::StrideOn);
+    I->BindAction("Stride",IE_Released,this,&ARiverRunner::StrideOff);
+    I->BindAction("Linger",IE_Pressed,this,&ARiverRunner::StrollOn);
+    I->BindAction("Linger",IE_Released,this,&ARiverRunner::StrollOff);
+    I->BindAction("Spring",IE_Pressed,this,&ARiverRunner::Spring);
+    I->BindAction("Spring",IE_Released,this,&ARiverRunner::Unpress);
+    I->BindAction("Use",IE_Pressed,this,&ARiverRunner::Use);
+    I->BindAction("Restart",IE_Pressed,this,&ARiverRunner::Recenter);
+    I->BindKey(EKeys::LeftMouseButton,IE_Pressed,this,&ARiverRunner::PointAt);
+    I->BindKey(EKeys::J,IE_Pressed,this,&ARiverRunner::PointAt);
+    I->BindKey(EKeys::Q,IE_Pressed,this,&ARiverRunner::ReturnBlade);
+    I->BindKey(EKeys::Gamepad_RightTrigger,IE_Pressed,this,&ARiverRunner::PadSword);
+    I->BindKey(EKeys::LeftMouseButton,IE_Released,this,&ARiverRunner::PickUp);
+    I->BindAction("Guide",IE_Pressed,this,&ARiverRunner::ShowHelp);
+    I->BindAction("Survey",IE_Pressed,this,&ARiverRunner::ShowMap);
+    I->BindAction("PreviousPlace",IE_Pressed,this,&ARiverRunner::PreviousPlace);
+    I->BindAction("NextPlace",IE_Pressed,this,&ARiverRunner::NextPlace);
+    I->BindAction("Clear",IE_Pressed,this,&ARiverRunner::ClearUI);
+    I->BindAction("Hour",IE_Pressed,this,&ARiverRunner::ChangeHour);
+    I->BindAction("Quit",IE_Pressed,this,&ARiverRunner::Leave);
+    I->BindAction("Frame",IE_Pressed,this,&ARiverRunner::FrameView);
+    I->BindAction("Shutter",IE_Pressed,this,&ARiverRunner::SaveView);
+    I->BindAction("ChangeCoat",IE_Pressed,this,&ARiverRunner::ChangeCoat);
+    I->BindAction("KeepSubject",IE_Pressed,this,&ARiverRunner::Subject);
+    I->BindAction("Thirds",IE_Pressed,this,&ARiverRunner::Thirds);
+    I->BindAction("FocalIn",IE_Pressed,this,&ARiverRunner::ZoomIn);
+    I->BindAction("FocalOut",IE_Pressed,this,&ARiverRunner::ZoomOut);
+    I->BindAction("LookCloser",IE_Pressed,this,&ARiverRunner::LeanIn);
+    I->BindAction("LookCloser",IE_Released,this,&ARiverRunner::LeanBack);
+    I->BindAxis("Crane",this,&ARiverRunner::Crane);
+    I->BindAxis("Exposure",this,&ARiverRunner::Exposure);
+}
+void ARiverRunner::ChangeHour()
+{
+    if (!Weather || bHelp || bMap || (Mode!=ERunnerMove::Free && Mode!=ERunnerMove::Passage)) return;
+    Weather->ChangeHour();
+    SetNote(Weather->bEvening?TEXT("汴河灯初上"):TEXT("春晓"),2.45f);
+}
+void ARiverRunner::PadSword()
+{
+    auto* PC=Cast<APlayerController>(Controller);
+    if(!Steel.IsValid() || bFraming || bMap || (PC && PC->IsInputKeyDown(EKeys::Gamepad_LeftTrigger)))
+        ChangeCoat();
+    else if(PC && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder))ReturnBlade();
+    else PointAt();
+}
+void ARiverRunner::PointAt()
+{
+    if(bMap){Scroll.Touch(*this,true);return;}
+    if(Steel.IsValid())Steel->Attack();
+}
+void ARiverRunner::ReturnBlade()
+{
+    if(Steel.IsValid())Steel->Toggle();
+}
+void ARiverRunner::MoveFront(float V)
+{
+    if(Traverse)Traverse->Stick.X=V;
+    if(bFraming){FrameDrive.X=V;return;}
+    if(Steel.IsValid() && !Steel->CanMove())return;
+    if (Controller && !bTitle && !bHelp && !bMap && Mode==ERunnerMove::Free && V!=0)
+        AddMovementInput(FRotator(0,Controller->GetControlRotation().Yaw,0).Vector(),V);
+}
+void ARiverRunner::MoveSide(float V)
+{
+    if(Traverse)Traverse->Stick.Y=V;
+    if(bFraming){FrameDrive.Y=V;return;}
+    if(Steel.IsValid() && !Steel->CanMove())return;
+    if (Controller && !bTitle && !bHelp && !bMap && Mode==ERunnerMove::Free && V!=0)
+        AddMovementInput(FRotator(0,Controller->GetControlRotation().Yaw+90,0).Vector(),V);
+}
+void ARiverRunner::LookRight(float V)
+{
+    if(bFraming){FrameAngle.Yaw=FRotator::NormalizeAxis(FrameAngle.Yaw+V*.67f*FrameFOV/65.f);return;}
+    if(Mode==ERunnerMove::Passage && Passage){Passage->Look(V*.82f,0);return;}
+    if(!bHelp && !bMap && CanLook()) AddControllerYawInput(V*.82f);
+}
+void ARiverRunner::LookUp(float V)
+{
+    if(bFraming){FrameAngle.Pitch=FMath::Clamp(FrameAngle.Pitch+V*.64f*FrameFOV/65.f,-88.,88.);return;}
+    if(Mode==ERunnerMove::Passage && Passage){Passage->Look(0,V*.78f);return;}
+    if(!bHelp && !bMap && CanLook()) AddControllerPitchInput(V*.78f);
+}
+void ARiverRunner::PadX(float V){ LookRight(V*172.f*GetWorld()->GetDeltaSeconds()); }
+void ARiverRunner::PadY(float V){ LookUp(V*115.f*GetWorld()->GetDeltaSeconds()); }
+void ARiverRunner::Leave()
+{
+    if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
+    if(Mode==ERunnerMove::Market && Fair){Fair->Leave(*this);return;}
+    if(Mode==ERunnerMove::Watchtower || Mode==ERunnerMove::Lantern || Mode==ERunnerMove::Grain || Mode==ERunnerMove::Halcyon || Mode==ERunnerMove::Votive){EndMove();return;}
+    if(Mode==ERunnerMove::Watch || (Mode==ERunnerMove::Offer && RiverLights && RiverLights->Watching())){EndMove();return;}
+    if(bFraming){FrameView();return;}
+    if(bTitle){ bTitle=false; return; }
+    if(bMap){if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this);else Scroll.Close(*this);return;}
+    if(bHelp){bHelp=false;return;}
+    if(Crowd && Crowd->Breeze.Active()){Crowd->Breeze.Exit(*Crowd);return;}
+    if(Traverse && Traverse->Wish.LetPass(false))return;
+    if(bQuitConfirm){ UKismetSystemLibrary::QuitGame(this,Cast<APlayerController>(Controller),EQuitPreference::Quit,false); return; }
+    bQuitConfirm=true;
+    ConfirmTime=3;
+    SetNote(TEXT("再按一次 Esc，辞别汴京。"),3);
+}
+void ARiverRunner::SetNote(const FString& Line,float Duration){Note=Line;NoteTime=Duration;}
+void ARiverRunner::ResetToQuay()
+{
+    if(Steel.IsValid())Steel->Cancel();
+    if(bMap)Scroll.Close(*this);
+    if(bFraming)FrameView();
+    if(Mountain)Mountain->Reset();
+    if(Mode==ERunnerMove::Market && Fair)Fair->Close(*this,true);
+    if(Mode==ERunnerMove::Votive && Votive)Votive->Release();
+    if(Traverse)Traverse->Reset();
+    if(Mode==ERunnerMove::Halcyon)if(auto* H=FRiverHalcyon::Find(*this))H->Release(*this);
+    if(Mode==ERunnerMove::Grain)if(auto* G=FRiverGrain::Find(*this))G->Release(*this);
+    if(Mode==ERunnerMove::Watch)StandUp(false);
+    if(Lookout && Lookout->InUse(*this))Lookout->Release(*this,true);
+    if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Release(*this,true);
+    bLeaning=false;
+    if(Crowd)Crowd->ClearHearing();
+    if(Mode==ERunnerMove::Tea)LeaveTable();
+    if(Mode==ERunnerMove::Sluice && Mill)Mill->Release();
+    if(RiverLights)RiverLights->Stop(*this);
+    if(Mode==ERunnerMove::Passage && Passage)Passage->DetachRider();
+    Mode=ERunnerMove::Free;bHelp=bMap=false;
+    SettleKite();
+    GetCharacterMovement()->StopMovementImmediately();
+    GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+    // A deliberate return cuts between streets. Restore the supported
+    // stance and the hat here, rather than playing a short fall and the
+    // entire sling arc after the cut at the quay.
+    SetActorLocationAndRotation(FVector(-3100,-150,92.2),FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+    GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    ShoulderTime=AirTime=0.f;
+    bGroundSample=false;
+    if(bWanderer && !RainGear.IsEmpty() && (bSling || BrimShift<1.f))
+    {
+        bSling=false;
+        BrimShift=1.f;
+        auto* Hat=RainGear[0].Get();
+        Hat->AttachToComponent(GetMesh(),FAttachmentTransformRules::SnapToTargetNotIncludingScale,TEXT("Head"));
+        Hat->SetRelativeTransform(bNightPost?NightBrim:ReedBrim);
+    }
+    if(Controller) Controller->SetControlRotation(FRotator(-10,2,0));
+    if(auto* PC=Cast<APlayerController>(Controller);PC && PC->PlayerCameraManager)
+        PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+    ++Resets;
+    SetNote(TEXT("已回到渡头。"));
+}
+bool ARiverRunner::AtOutlook() const
+{
+    FVector Q=GetActorLocation();
+    return Q.X<5160 && Q.X>4770 && FMath::Abs(Q.Y)<139 && Q.Z>1120 && Q.Z<1220;
+}
+void ARiverRunner::Use()
+{
+    if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
+    if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
+    if(Mode==ERunnerMove::Market && Fair){Fair->Leave(*this);return;}
+    if(Mode==ERunnerMove::Watchtower || Mode==ERunnerMove::Lantern || Mode==ERunnerMove::Grain || Mode==ERunnerMove::Halcyon || Mode==ERunnerMove::Votive){EndMove();return;}
+    if(Mode==ERunnerMove::Watch || (Mode==ERunnerMove::Offer && RiverLights && RiverLights->Watching())){EndMove();return;}
+    if(bFraming)return;
+    if(bMap)
+    {
+        const int32 Leaf=Scroll.Leaf-FRiverWish::FirstLeaf;
+        if(Traverse && Traverse->Wish.HasRead(Leaf) && Crowd && Crowd->Breeze.Toys[Leaf].bReady)
+        {
+            Traverse->Wish.Follow=Leaf;
+            ChartPage=Bookmark=FRiverWish::Chart;
+            Scroll.Close(*this);
+            SetNote(FString::Printf(TEXT("循路引，去找%s。"),FRiverWish::Author(Leaf)),1.666f);
+            return;
+        }
+        if(Scroll.Leaf!=INDEX_NONE){Scroll.Prints(*this);return;}
+        const bool Return=Traverse && ChartPage==FRiverWish::Chart && Traverse->Wish.Follow!=INDEX_NONE;
+        if(Traverse)Traverse->Wish.Follow=INDEX_NONE;
+        Bookmark=(!Return && Bookmark==ChartPage?0:ChartPage);
+        return;
+    }
+    if(Crowd && (Crowd->Breeze.Press() || Crowd->Breeze.Begin(*Crowd,*this)))return;
+    if(!bHelp && !bTitle && Traverse && Traverse->Use())return;
+    if(Mode==ERunnerMove::Passage && Passage){Passage->Use(*this);return;}
+    if(Mode==ERunnerMove::Tea){if(MoveTime<4.96f)bStandEarly=true;return;}
+    if (bTitle || bHelp || bMap || Mode!=ERunnerMove::Free || !GetCharacterMovement()->IsMovingOnGround()) return;
+    if(Votive && Votive->Tie())return;
+    if(auto* H=FRiverHalcyon::Find(*this);H && H->Use(*this))return;
+    if(auto* G=FRiverGrain::Find(*this);G && G->Use(*this))return;
+    if(Mountain && Mountain->Use(*this))return;
+    if(Lookout && Lookout->Survey(*this))return;
+    if(AtOutlook())
+    {
+        SetActorRotation(FRotator(0,180,0));
+        BeginMove(ERunnerMove::Vista,6.8f,GetActorLocation());
+        NoteTime=0; bHelp=bMap=false;
+        return;
+    }
+    if(Passage && Passage->Use(*this))return;
+    if(Mill && Mill->Use(*this))return;
+    if(Fair && Fair->Enter(*this))return;
+    if(AtTable()){TakeTea();return;}
+    if(RiverLights && RiverLights->TryLaunch(*this))return;
+    if(TakeKite())return;
+    if(Watch())return;
+    if(Crowd && Crowd->Court && Crowd->Court->Enter(*this))return;
+    if(Crowd && Crowd->Talk(this))return;
+    SetNote(TEXT("沿东水门旁的石阶登城。"),3);
+}
+FString ARiverRunner::Hint() const
+{
+    if(Crowd)
+    {
+        if(Crowd->Breeze.Active())return FString();
+        const FString Line=Crowd->Breeze.Prompt(*Crowd,*this);
+        if(!Line.IsEmpty())return Line;
+    }
+    if(Traverse && UsingHands())return Traverse->Hint();
+    if(Mode==ERunnerMove::Tea && !bStandEarly && MoveTime>1.8f && MoveTime<4.96f)return TEXT("E　起身");
+    if(Passage)
+    {
+        const FString Line=Passage->Prompt(*this);
+        if(!Line.IsEmpty())return Line;
+    }
+    if(Fair && Mode==ERunnerMove::Market)return Fair->Hint(*this);
+    if(Mode!=ERunnerMove::Free)return FString();
+    if(Votive)
+    {
+        const auto Caption=Votive->Prompt();
+        if(!Caption.IsEmpty())return Caption;
+    }
+    if(const auto* H=FRiverHalcyon::Find(*this);H && H->Place(*this))return TEXT("E　观水上百戏");
+    if(const auto* G=FRiverGrain::Find(*this);G && G->Place(*this))return TEXT("E　候漕船过桥");
+    if(Mountain && Mountain->Place(*this))return Mountain->Prompt();
+    if(Lookout && Lookout->AtRail(*this))return Lookout->Prompt();
+    if(Mill)
+    {
+        const FString Prompt=Mill->Hint(*this);
+        if(!Prompt.IsEmpty())return Prompt;
+    }
+    if(Fair)
+    {
+        const auto HintLine=Fair->Hint(*this);
+        if(!HintLine.IsEmpty())return HintLine;
+    }
+    if(AtTable())return TEXT("E　荷池边吃茶");
+    if(AtOutlook())return bSurveyed?TEXT("空格　跃向草车　　 E　再看一回"):TEXT("E　登高望汴");
+    if(RiverLights)
+    {
+        FString Offer=RiverLights->Hint(*this);
+        if(!Offer.IsEmpty())return Offer;
+    }
+    if(NearKite())return TEXT("E　收起屋脊上的纸燕");
+    if(Crowd && Crowd->Court && Crowd->Court->Offer(*this))return TEXT("E　下场蹴鞠　　三脚为一局");
+    if(int32 Spot=BoxSide())return Spot==3?TEXT("E　看影戏"):Spot==2?TEXT("E　楼上看戏"):TEXT("E　看牡丹棚百戏");
+    if(Crowd && !Crowd->Prompt.IsEmpty())
+    {
+        if(Swallow==ESwallow::Carried && Crowd->Locals.IsValidIndex(Crowd->Nearby) &&
+           Crowd->Locals[Crowd->Nearby].Key==TEXT("B120"))return TEXT("E　将纸燕交还安宁");
+        return Crowd->Prompt;
+    }
+    return FString();
+}
+void ARiverRunner::BeginMove(ERunnerMove Next,float Time,FVector End)
+{
+    if(Sound)
+    {
+        if(Next==ERunnerMove::Vista)Sound->Cue("Survey");
+        if(Next==ERunnerMove::Dive)Sound->Cue("Plunge");
+        if(Next==ERunnerMove::Recover)Sound->Cue("Straw");
+    }
+    Mode=Next;
+    MoveTime=0;
+    Origin=GetActorLocation();
+    Destination=End;
+    MoveDuration=Time;
+    InitialAim=Controller?Controller->GetControlRotation():GetActorRotation();
+    GetCharacterMovement()->StopMovementImmediately();
+    GetCharacterMovement()->SetMovementMode(MOVE_None);
+}
+void ARiverRunner::EndMove(bool bFailed)
+{
+    if(Mode==ERunnerMove::Votive && Votive)Votive->Release();
+    if(Mode==ERunnerMove::Market && Fair)Fair->Close(*this,bFailed);
+    if(Mode==ERunnerMove::Halcyon)if(auto* H=FRiverHalcyon::Find(*this))H->Release(*this);
+    if(Mode==ERunnerMove::Grain)if(auto* G=FRiverGrain::Find(*this))G->Release(*this);
+    if(Mode==ERunnerMove::Lantern && Mountain)Mountain->Release(*this,bFailed);
+    if(Mode==ERunnerMove::Watch)StandUp(!bFailed && MoveTime>=MoveDuration);
+    if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Release(*this,false);
+    if(Mode==ERunnerMove::Offer && RiverLights)RiverLights->Stop(*this);
+    if(Mode==ERunnerMove::Tea)LeaveTable();
+    if(Mode==ERunnerMove::Sluice && Mill)Mill->Release();
+    if(Lookout && Lookout->InUse(*this))Lookout->Release(*this,bFailed);
+    if(bFailed) ++Blocked;
+    else
+    {
+        if(Mode==ERunnerMove::Climb)++Climbs;
+        if(Mode==ERunnerMove::Vault)++Vaults;
+        if(Mode==ERunnerMove::Vista)
+        {
+            bSurveyed=true;
+            if(Controller) Controller->SetControlRotation(FRotator(-16,180,0));
+            SetNote(TEXT("城下尽收眼底，按空格跃入草车。"),4);
+        }
+        if(Mode==ERunnerMove::Dive)
+        {
+            bDove=true;
+            BeginMove(ERunnerMove::Recover,.62f,GetActorLocation());
+            return;
+        }
+    }
+    Mode=ERunnerMove::Free;
+    auto* Move=GetCharacterMovement();
+    // A grounded action ends on its own standing mark. Passing through
+    // fall mode first would sink both feet and engage the knee solver
+    // abruptly on the next tick. Keep a real drop if there is no floor.
+    FFindFloorResult Floor;
+    Move->FindFloor(GetActorLocation(),Floor,false);
+    const bool Standing=Floor.IsWalkableFloor() && Floor.GetDistanceToFloor()<=3.51f;
+    Move->SetMovementMode(Standing?MOVE_Walking:MOVE_Falling);
+}
+bool ARiverRunner::SeekLedge()
+{
+    const FVector P=GetActorLocation(),Up=FVector::UpVector;
+    FVector Fwd=GetLastMovementInputVector().GetSafeNormal2D();
+    if(Fwd.IsNearlyZero()) Fwd=GetActorForwardVector().GetSafeNormal2D();
+    FHitResult Front,Top,Beyond;
+    FCollisionQueryParams Filter(SCENE_QUERY_STAT(Ledge),false,this);
+    auto Trace=[&](FHitResult& R,FVector A,FVector B)
+    {
+        return GetWorld()->LineTraceSingleByChannel(R,A,B,ECC_Visibility,Filter);
+    };
+    bool bFound=false;
+    for(float Z : {-33.f,0.f,23.f,45.f,65.f,84.f})
+    {
+        if(Trace(Front,P+Z*Up,P+Z*Up+Fwd*124) && FMath::Abs(Front.ImpactNormal.Z)<=.28){bFound=true;break;}
+    }
+    if(!bFound) { UE_LOG(LogTemp,Verbose,TEXT("No ledge ahead"));return false; }
+    // Follow the wall normal on a shallow diagonal. Otherwise a trace that
+    // clips one corner of a deep platform can mistake it for a narrow rail.
+    const FVector Approach=-Front.ImpactNormal.GetSafeNormal2D();
+    if(FVector::DotProduct(Fwd,Approach)>.775)
+    {
+        const FVector A(P.X,P.Y,Front.ImpactPoint.Z);
+        FHitResult Straight;
+        if(Trace(Straight,A,A+Approach*127) && Straight.GetComponent()==Front.GetComponent())
+        {
+            Fwd=Approach;
+            Front=Straight;
+        }
+    }
+    const FVector Crest=Front.ImpactPoint+Fwd*45;
+    if(!Trace(Top,Crest+Up*168,Crest-Up*26) || Top.ImpactNormal.Z<.75) return false;
+    const float Height=Top.ImpactPoint.Z-P.Z+90;
+    if(Height<50 || Height>187) return false;
+    bool bCross=false;
+    FVector End=Top.ImpactPoint+Up*94;
+    FVector B=Front.ImpactPoint+Fwd*177;
+    FHitResult BackEdge;
+    const FVector LastHandhold=Front.ImpactPoint+Fwd*147;
+    const bool bDeep=Trace(BackEdge,LastHandhold+Up*162,LastHandhold-Up*84)
+        && BackEdge.ImpactPoint.Z>P.Z-63;
+    if(Height<120 && !bDeep && Trace(Beyond,B+Up*96,B-Up*108) && Beyond.ImpactNormal.Z>.8 &&
+       FMath::Abs(Beyond.ImpactPoint.Z-(P.Z-90))<28 && !Trace(Beyond,P+Up*(Height+7),B+Up*(Height+40)))
+    {
+        FHitResult Landing;
+        if(Trace(Landing,B+Up*96,B-Up*108))
+        {
+            End=Landing.ImpactPoint+94*Up;
+            bCross=true;
+        }
+    }
+    auto ClearAt=[&](const FVector& Point)
+    {
+        return !GetWorld()->OverlapBlockingTestByChannel(Point,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(32,89),Filter);
+    };
+    // The landing ray can fall into a slit between crates that the capsule cannot enter.
+    if(bCross && !ClearAt(End)){bCross=false; End=Top.ImpactPoint+Up*94;}
+    if(!ClearAt(End)) return false;
+    SetActorRotation(Fwd.Rotation());
+    MoveLift=Height+12;
+    BeginMove(bCross?ERunnerMove::Vault:ERunnerMove::Climb,bCross?.76f:.58f+Height*.001f,End);
+    return true;
+}
+void ARiverRunner::Unpress()
+{
+    StopJumping();
+    if(Traverse)Traverse->LetGo();
+}
+void ARiverRunner::Spring()
+{
+    if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
+    if(Mode==ERunnerMove::Halcyon)
+    {
+        if(auto* H=FRiverHalcyon::Find(*this))H->Release(*this,true);
+        EndMove();return;
+    }
+    if(Mode==ERunnerMove::Market && Fair){Fair->Press(*this);return;}
+    if(Mode==ERunnerMove::Lantern && Mountain){Mountain->Walk(*this);return;}
+    if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Strike(*this);return;}
+    if(Mode==ERunnerMove::Watchtower || Mode==ERunnerMove::Lantern || Mode==ERunnerMove::Grain || Mode==ERunnerMove::Halcyon || Mode==ERunnerMove::Votive){EndMove();return;}
+    if(Mode==ERunnerMove::Watch || (Mode==ERunnerMove::Offer && RiverLights && RiverLights->Watching())){EndMove();return;}
+    if(bFraming)return;
+    if(bTitle){bEnterEarly=true;return;}
+    if(bHelp || bMap)return;
+    if(Crowd && Crowd->Breeze.Press())return;
+    if(Traverse && Traverse->Spring())return;
+    if(Mode!=ERunnerMove::Free || !GetCharacterMovement()->IsMovingOnGround())return;
+    if(Lookout && Lookout->Ride(*this))return;
+    if(AtOutlook() && bSurveyed)
+    {
+        SetActorRotation(FRotator(0,180,0));
+        if(Controller)Controller->SetControlRotation(FRotator(-16,180,0));
+        BeginMove(ERunnerMove::Dive,1.67f,FVector(3900,0,229));
+        NoteTime=0;
+    }
+    else if(!SeekLedge() && !(Traverse && Traverse->Grab()))
+    {
+        ++Springs;Jump();
+        if(Traverse)Traverse->bPress=true;
+    }
+    UE_LOG(LogTemp,Display,TEXT("BIAN spring mode=%d at=%s fwd=%s input=%s"),int32(Mode),*GetActorLocation().ToCompactString(),*GetActorForwardVector().ToCompactString(),*GetLastMovementInputVector().ToCompactString());
+}
+void ARiverRunner::Landed(const FHitResult& Hit)
+{
+    Super::Landed(Hit);
+    ++Landings;
+    LandingTime=(AirTime>.18f || GetVelocity().Z< -169.f)?.22f:0.f;
+    AirTime=0.f;
+    StopJumping();
+}
+void ARiverRunner::Tick(float Dt)
+{
+    Super::Tick(Dt);
+    if(bMap)Scroll.Pan(*this,Dt);
+    if (bTitle)AdvanceTitle(Dt);
+    if(!bTitle) Clock+=Dt;
+    if(Expression.bFace && !bTitle)
+    {
+        const bool Listen=Crowd && Crowd->SpeechTime>0 && Crowd->Locals.IsValidIndex(Crowd->Current);
+        FVector Goal=FVector::ZeroVector;
+        if(Listen)
+        {
+            const auto& N=Crowd->Locals[Crowd->Current];
+            Goal=N.EyesWorld();
+        }
+        Expression.Courier(GetMesh(),Clock,Goal,Listen && FVector::DistSquared(Goal,GetActorLocation())<FMath::Square(450.));
+    }
+    if(Passage)Passage->Step(*this,Dt);
+    const FVector Here=GetActorLocation();
+    if(!bCrossedGallery && Here.Z>786 && Here.Z<831 && FMath::Abs(Here.X+4011)<126 && FMath::Abs(Here.Y+3325)<108)
+        bCrossedGallery=true;
+    NoteTime-=Dt; LandingTime-=Dt; ConfirmTime-=Dt;
+    if(ConfirmTime<=0)bQuitConfirm=false;
+    if(Traverse)Traverse->Advance(Dt);
+    if(Steel.IsValid())Steel->Advance(Dt);
+    if(GetActorLocation().Z<-650 && !UsingHands()){ResetToQuay();return;}
+    UCharacterMovementComponent* C=GetCharacterMovement();
+    C->MaxWalkSpeed=bSlow?153:(bStride?626:327);
+    const bool OnStreet=Mode==ERunnerMove::Free && C->IsMovingOnGround() && FMath::Abs(Here.Z-92.15)<5.2;
+    const float Clay=OnStreet?River::Soil(Here):0.f;
+    const float Sink=Clay*(.78f+.22f*River::Saturation(Here));
+    // Resistance grows towards the wet verge. Gait phase follows travelled
+    // distance, so the slowed runner still plants the boot at contact.
+    C->MaxWalkSpeed*=1.f-(bSlow?.066f:(bStride?.142f:.103f))*Sink;
+    C->MaxAcceleration=2300.f-638.f*Sink;
+    C->BrakingDecelerationWalking=1900.f+257.f*Sink;
+    C->GroundFriction=7.f-1.02f*Sink;
+    if(bWanderer)
+        if(auto* Stride=Cast<URiverMotion>(GetMesh()->GetAnimInstance()))
+            C->MaxWalkSpeed=Stride->StairPace(Dt,C->MaxWalkSpeed);
+    PrintCheck(Dt);
+    FramingStep(Dt);
+    LeanWeight=FMath::FInterpTo(LeanWeight,bLeaning && !bFraming && !bTitle && !bHelp && !bMap && Mode==ERunnerMove::Free?1.f:0.f,Dt,10.f);
+    float Arm=bStride && GetVelocity().Size2D()>345?376:(bSlow?246:303);
+    float Field=bStride && GetVelocity().Size2D()>400?79:(bSlow?66:72);
+    const bool bGroundView=bWanderer && Mode==ERunnerMove::Free;
+    if(bGroundView)
+    {
+        const float Fast=FMath::SmoothStep(335.f,563.f,float(GetVelocity().Size2D()));
+        Arm=FMath::Lerp(bSlow?348.f:359.f,392.f,Fast);
+        Field=FMath::Lerp(bSlow?69.f:72.f,78.f,Fast);
+    }
+    if(bGroundView)
+    {
+        const int32 Tower=River::CourtAt(GetActorLocation());
+        if(Tower!=INDEX_NONE)
+        {
+            const FVector Inside=River::Courts[Tower].Local(GetActorLocation());
+            const double Room=(1.-FMath::SmoothStep(528.,804.,Inside.Size2D()))*
+                (1.-FMath::SmoothStep(River::GalleryZ+3.,River::GalleryZ+91.,Inside.Z));
+            Arm=FMath::Lerp(Arm,239.f,float(Room));
+            Field=FMath::Lerp(Field,78.f,float(Room));
+        }
+    }
+    if(Mode==ERunnerMove::Swim){Arm=267;Field=bStride?76:69;}
+    if(Mode==ERunnerMove::Wall){Arm=334;Field=74;}
+    if(Steel.IsValid()){Arm+=13.f*Steel->Lens-8.f*Steel->Kick;Field+=1.85f*Steel->Lens-1.2f*Steel->Kick;}
+    Boom->TargetArmLength=FMath::FInterpTo(Boom->TargetArmLength,FMath::Lerp(Arm,172.f,LeanWeight),Dt,7);
+    Boom->TargetOffset.Z=FMath::FInterpTo(float(Boom->TargetOffset.Z),Mode==ERunnerMove::Swim?46.f:(Mode==ERunnerMove::Wall || Mode==ERunnerMove::Crest)?13.f:FMath::Lerp(bGroundView?36.f:65.f,63.f,LeanWeight),Dt,8.5f);
+    Boom->SocketOffset.Y=42.+5.7*LeanWeight;
+    Lens->FieldOfView=FMath::FInterpTo(Lens->FieldOfView,FMath::Lerp(Field,58.f,LeanWeight),Dt,6);
+    if(Mode!=ERunnerMove::Free && !UsingHands())
+    {
+        MoveTime+=Dt;
+        const float T=FMath::Clamp(MoveTime/MoveDuration,0.f,1.f);
+        if(Mode==ERunnerMove::Votive && Votive)Votive->Play(Dt);
+        if(Mode==ERunnerMove::Offer && RiverLights)RiverLights->Animate(*this);
+        if(Mode==ERunnerMove::Market && Fair)Fair->Advance(*this,Dt);
+        if(Mode==ERunnerMove::Tea)TeaTick();
+        if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Travel(*this,Dt);
+        if(Mode==ERunnerMove::Sluice && Mill)Mill->Pull(*this);
+        if(Lookout && Lookout->InUse(*this))Lookout->Step(*this);
+        if(Mode==ERunnerMove::Vista && T>.35f && Controller)
+            Controller->SetControlRotation(FRotator(-16,180,0));
+        if(Mode==ERunnerMove::Climb || Mode==ERunnerMove::Vault || Mode==ERunnerMove::Dive)
+        {
+            FVector Next=FMath::Lerp(Origin,Destination,T);
+            if(Mode==ERunnerMove::Dive)
+            {
+                Next.Z=Origin.Z+(Destination.Z-Origin.Z)*T*T+4*135*T*(1-T);
+            }
+            else
+            {
+                const float Horiz=FMath::SmoothStep(.31f,.94f,T);
+                Next=FMath::Lerp(Origin,Destination,Horiz);
+                const float Peak=Origin.Z+MoveLift;
+                Next.Z=FMath::Lerp(Origin.Z,Peak,FMath::SmoothStep(.0f,.34f,T))
+                       +(Destination.Z-Peak)*FMath::SmoothStep(.91f,1.f,T);
+            }
+            FHitResult Hit;
+            SetActorLocation(Next,true,&Hit);
+            if(Hit.bBlockingHit && (GetActorLocation()-Next).Size()>3){EndMove(true);}
+        }
+        if(T>=1 && Mode!=ERunnerMove::Free) EndMove();
+    }
+    // Resolve all ball contacts before sampling the courier's leg tracks.
+    if(Crowd && Crowd->Court)
+    {
+        const auto* PC=Cast<APlayerController>(Controller);
+        const FVector Eye=PC && PC->PlayerCameraManager?PC->PlayerCameraManager->GetCameraLocation():Here;
+        Crowd->Court->Step(*this,Eye,Dt);
+    }
+    UpdatePose(Dt);
+    MoveTies(Dt);
+    KiteMotion(Dt);
+    if(Sound)Sound->Mix(Dt);
+}
+void ARiverRunner::ClearRail(float Dt,FMinimalViewInfo& Out)
+{
+    if(!Boom || bFraming || (Mode!=ERunnerMove::Climb && Mode!=ERunnerMove::Vault && Mode!=ERunnerMove::Free))
+    {
+        RailYaw=0.f;
+        return;
+    }
+    const bool bRising=Mode!=ERunnerMove::Free;
+    if(!bRising && FMath::Abs(RailYaw)<.07f){RailYaw=0.f;return;}
+    const FVector Pivot=GetActorLocation()+Boom->TargetOffset;
+    const FVector Wanted=Boom->GetUnfixedCameraPosition()-Pivot;
+    if(Wanted.Size2D()<130. || Wanted.SizeSquared()>FMath::Square(510.))return;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(RiverRail),false,this);
+    const FCollisionShape Shape=FCollisionShape::MakeSphere(Boom->ProbeSize);
+    auto Clear=[&](const FVector& Point,float Yaw,double Distance)
+    {
+        const FVector Ray=Wanted.RotateAngleAxis(Yaw,FVector::UpVector).GetClampedToMaxSize(Distance);
+        return !GetWorld()->SweepTestByChannel(Point,Point+Ray,FQuat::Identity,ECC_Camera,Shape,Query);
+    };
+    // Use the mantle endpoint before the camera strikes a rail. Probe only
+    // towards the direction of the step. Never feed this back to player input.
+    const FVector Forward=Destination-Origin;
+    const float Course=FRotator::NormalizeAxis(Forward.Rotation().Yaw-Out.Rotation.Yaw);
+    const float Side=Course<0.f?-1.f:1.f;
+    float Turn=0;
+    if(bRising && FMath::Abs(Course)>16.f)
+    {
+        const FVector Next=FMath::Lerp(Pivot,Destination+Boom->TargetOffset,.949);
+        if(!Clear(Next,0,184.) || !Clear(Pivot,0,146.))
+        {
+            for(int i=1;i<=9;++i)
+            {
+                const float Deg=Side*i*7.f;
+                if(FMath::Abs(Deg)>FMath::Abs(Course)+6.f)break;
+                if(Clear(Next,Deg,260.) && Clear(Pivot,Deg,211.))
+                {
+                    // Leave a further shoulder's width for narrow cloth and posts.
+                    const float Margin=Side*FMath::Min(18.f,FMath::Max(0.f,FMath::Abs(Course)-FMath::Abs(Deg)));
+                    Turn=Clear(Next,Deg+Margin,270.) && Clear(Pivot,Deg+Margin,239.)?Deg+Margin:Deg;
+                    break;
+                }
+            }
+        }
+    }
+    // Blend the orbit back into a manual pan, subtracting the part of
+    // the pan already made by assistance. Avoid looking past the next ledge.
+    const float Delta=FRotator::NormalizeAxis(Out.Rotation.Yaw-PrevRailAim);
+    PrevRailAim=Out.Rotation.Yaw;
+    const float Manual=(RailYaw*Delta>0.f && !bRising)?FMath::Abs(Delta)*.614f:0.f;
+    const float Step=Turn==0.f?Dt*91.f+Manual:Dt*166.f;
+    const float NextYaw=RailYaw+FMath::Clamp(Turn-RailYaw,-Step,Step);
+    // Do not release on the landing frame while the control axis still
+    // points across the rail. The unassisted shoulder can take over once clear.
+    if(Turn!=0.f || (Clear(Pivot,NextYaw,222.) && Clear(Pivot,0,185.)) || !Clear(Pivot,RailYaw,189.))RailYaw=NextYaw;
+    if(FMath::Abs(RailYaw)<.07f)return;
+    FVector Ray=Wanted.RotateAngleAxis(RailYaw,FVector::UpVector);
+    FHitResult Hit;
+    if(GetWorld()->SweepSingleByChannel(Hit,Pivot,Pivot+Ray,FQuat::Identity,ECC_Camera,Shape,Query))
+    {
+        if(Hit.bStartPenetrating || Hit.Distance<118.)return;
+        Ray=Hit.Location-Pivot;
+    }
+    Out.Location=Pivot+Ray;
+    Out.Rotation.Yaw+=RailYaw;
+}
+
+void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
+{
+    Super::CalcCamera(Dt,Out);
+    ClearRail(Dt,Out);
+    if(FParse::Param(FCommandLine::Get(),TEXT("ShoulderTrace")) && Boom && !bFraming &&
+       (Mode==ERunnerMove::Free || Mode==ERunnerMove::Climb || Mode==ERunnerMove::Vault))
+    {
+        const FVector Target=GetActorLocation()+Boom->TargetOffset;
+        const FVector Attempt=Boom->GetUnfixedCameraPosition();
+        const double Dist=FVector::Distance(Out.Location,Target);
+        if(Dist<196.)
+        {
+            FHitResult Hit;
+            FCollisionQueryParams Query(SCENE_QUERY_STAT(ShoulderTrace),false,this);
+            GetWorld()->SweepSingleByChannel(Hit,Target,Attempt,FQuat::Identity,ECC_Camera,FCollisionShape::MakeSphere(Boom->ProbeSize),Query);
+            UE_LOG(LogTemp,Display,TEXT("BIAN arm %d %d %.1f From=%s Pivot=%s Wanted=%s Normal=%s Actor=%s"),
+                int32(GFrameCounter),int32(Mode),Dist,*Out.Location.ToCompactString(),*Target.ToCompactString(),*Attempt.ToCompactString(),
+                *Hit.Normal.ToCompactString(),*GetNameSafe(Hit.GetActor()));
+        }
+    }
+    if(bFraming)
+    {
+        Out.Location=FramePoint;
+        Out.Rotation=FrameAngle;
+        Out.FOV=FrameFOV;
+        if(!FMath::IsNearlyZero(FrameBias))
+        {
+            Out.PostProcessBlendWeight=1.f;
+            Out.PostProcessSettings.bOverride_AutoExposureBias=true;
+            Out.PostProcessSettings.AutoExposureBias=BaseExposure+FrameBias;
+        }
+        return;
+    }
+    if(Traverse && UsingHands())Traverse->View(Out,Dt);
+    else if(Mode==ERunnerMove::Retrieve || Mode==ERunnerMove::ReturnKite)KiteView(Out);
+    else if(Mode==ERunnerMove::Votive && Votive)Votive->Lens(Out);
+    else if(Mode==ERunnerMove::Watch)ShowView(Out);
+    else if(Mode==ERunnerMove::Halcyon){if(auto* H=FRiverHalcyon::Find(*this))H->View(*this,Out);}
+    else if(Mode==ERunnerMove::Grain){if(auto* G=FRiverGrain::Find(*this))G->View(*this,Out);}
+    else if(Mode==ERunnerMove::Lantern && Mountain)Mountain->Camera(*this,Out);
+    else if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Camera(*this,Out);
+    else if(Mode==ERunnerMove::Free && Crowd)
+    {
+        Crowd->ListenFrame(*this,Out);
+        if(Traverse && GetCharacterMovement()->IsFalling() && GetVelocity().Z<=0. &&
+           GetActorLocation().Z<URiverTraverse::Surface+352. && URiverTraverse::InWater(GetActorLocation()))
+            Traverse->View(Out,Dt);
+    }
+    else if(Mode==ERunnerMove::Offer && RiverLights)RiverLights->Frame(*this,Out);
+    else if(Mode==ERunnerMove::Market && Fair)Fair->Frame(*this,Out);
+    else if(Mode==ERunnerMove::Tea)TeaFrame(Out);
+    else if(Mode==ERunnerMove::Sluice && Mill)Mill->Camera(*this,Out);
+    else if(Lookout && Lookout->InUse(*this))Lookout->Camera(*this,Out);
+    else if(Mode==ERunnerMove::Passage && Passage)Passage->Frame(*this,Out);
+    else if(Mode==ERunnerMove::Vista)
+    {
+        const double T=FMath::Clamp(double(MoveTime/MoveDuration),0.,1.);
+        const double U=FMath::SmoothStep(0.,1.,T);
+        const float Weight=FMath::SmoothStep(0.,.17,T)*(1-FMath::SmoothStep(.83,1.,T));
+        const double A=FMath::DegreesToRadians(111.+138.*U);
+        const FVector Center=GetActorLocation();
+        // Open the horizon as we crest the gate. Leave the river at the foot of
+        // frame, with room above the western hall for the second ridge.
+        const double Crest=FMath::Sin(T*PI);
+        const FVector Shot=Center+FVector(935*FMath::Cos(A),2990*FMath::Sin(A),845+308*Crest);
+        const FVector Focus=FVector(-1550-1380*U,1040*FMath::Sin((.5-U)*PI),934+272*Crest);
+        Out.Location=FMath::Lerp(Out.Location,Shot,Weight);
+        Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(Focus-Shot).Rotation().Quaternion(),Weight).Rotator();
+        Out.FOV=FMath::Lerp(Out.FOV,static_cast<float>(71.+7.8*Crest),Weight);
+    }
+    else if(Mode==ERunnerMove::Dive)
+    {
+        const float T=FMath::Clamp(MoveTime/MoveDuration,0.f,1.f);
+        const float W=FMath::Sin(PI*T);
+        const FVector P=GetActorLocation();
+        Out.Location=FMath::Lerp(Out.Location,P+FVector(350,270,490),W);
+        Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(P-Out.Location).Rotation().Quaternion(),W).Rotator();
+        Out.FOV+=8*W;
+    }
+}
+void ARiverRunner::UpdatePose(float Dt)
+{
+    URiverMotion* M=Cast<URiverMotion>(GetMesh()->GetAnimInstance());
+    if(!M)return;
+    AirTime=Mode==ERunnerMove::Free && GetCharacterMovement()->IsFalling()?AirTime+Dt:0.f;
+    const float Speed=GetVelocity().Size2D();
+    const float T=MoveTime/FMath::Max(.01f,MoveDuration);
+    const FVector Current=GetActorLocation();
+    const float Displacement=FVector::Dist2D(Current,LastGroundSample);
+    const float Distance=bGroundSample && Displacement<=Dt*900.f+4.f?Displacement:Speed*Dt;
+    bGroundSample=(Mode==ERunnerMove::Free && GetCharacterMovement()->IsMovingOnGround());
+    LastGroundSample=Current;
+    M->Hands[0].Weight=M->Hands[1].Weight=0.f;
+    if(Mode!=ERunnerMove::Market)M->Look(Current,0.f,Dt);
+    const bool Armed=Steel.IsValid() && Steel->Pose(*M,Dt);
+    if(!Armed)switch(Mode)
+    {
+        case ERunnerMove::Swim:
+        case ERunnerMove::Wall:
+        case ERunnerMove::Crest:
+            if(Traverse)Traverse->Pose(*M,Dt);
+            break;
+        case ERunnerMove::Climb:
+        case ERunnerMove::Vault: M->Pose("Climb",Dt,1,.11f,T);break;
+        case ERunnerMove::Passage:
+            if(Passage)
+            {
+                Passage->Pose(M,Dt);
+                if(Sound && M->bStrideContact)Sound->Footfall(Current,153.f,false);
+            }
+            break;
+        case ERunnerMove::Cuju:
+            if(Crowd && Crowd->Court)Crowd->Court->Player(*this,M,Dt);
+            break;
+        case ERunnerMove::Market:
+            if(Fair)Fair->Pose(*this,*M,Dt);
+            break;
+        case ERunnerMove::Tea: TeaPose(M,Dt);break;
+        case ERunnerMove::Sluice:
+            if(Mill)Mill->Pose(*this,M,Dt);
+            break;
+        case ERunnerMove::Retrieve:
+        case ERunnerMove::ReturnKite:
+            KitePose(M,Dt);
+            break;
+        case ERunnerMove::Offer:
+            if(MoveTime<.47f) M->Pose("Walk",Dt,.63f,.16f);
+            else if(MoveTime>=5.97f || (RiverLights && RiverLights->bRepeat)) M->Pose("Rest",Dt,1,.24f);
+            else M->Pose("Release",Dt,1,.161f,FMath::Clamp((MoveTime-.47f)/5.5f,0.f,.999f));
+            break;
+        case ERunnerMove::Votive:
+            if(Votive)Votive->Hands(*M,Dt);
+            break;
+        case ERunnerMove::Roller:
+        {
+            M->Pose("Roller",Dt,1,.12f,T);
+            if(Lookout)
+            {
+                const float Contact=FMath::Min((MoveTime-.621f)/.192f,(5.432f-MoveTime)/.237f);
+                const auto& World=GetMesh()->GetComponentTransform();
+                for(int i=0;i<2;++i)
+                {
+                    const FVector Pad=i?FVector(-9.8,-1.2,.9):FVector(9.8,-1.2,.5);
+                    M->Hands[i].Grip(World.InverseTransformPosition(Lookout->Handle(i)),Pad,FMath::Clamp(Contact,0.f,1.f));
+                }
+            }
+            break;
+        }
+        case ERunnerMove::Halcyon:
+        case ERunnerMove::Grain:
+        case ERunnerMove::Lantern:
+        case ERunnerMove::Watchtower:
+        case ERunnerMove::Vista: M->Pose("Gaze",Dt,.8f,.36f);break;
+        case ERunnerMove::Dive: M->Pose("Dive",Dt,1,.13f,T);break;
+        case ERunnerMove::Recover: M->Pose("Land",Dt,1,.09f,T);break;
+        default:
+            if(M->bTraveller && (AirTime>.081f || (AirTime>0 && FMath::Abs(GetVelocity().Z)>125)))
+            {
+                const float Vz=GetVelocity().Z;
+                const float Takeoff=FMath::Max(40.f,GetCharacterMovement()->JumpZVelocity);
+                const bool bHeld=M->State=="Sail" || M->State=="Soar" || M->State=="Bound" || M->State=="Float";
+                // Select the trailing foot once on takeoff. Passing the apex or
+                // steering in air must not swap which knee leads.
+                FName Next=M->State;
+                if(!bHeld)
+                {
+                    const bool bLiftLeft=M->NormalizedStep>.249f && M->NormalizedStep<.742f;
+                    Next=Vz<0?FName("Float"):Speed<139?FName("Bound"):bLiftLeft?FName("Soar"):FName("Sail");
+                }
+                const bool bDropped=Next=="Float";
+                float Phase=FMath::Clamp(bDropped?AirTime/.521f:.5f*(1.f-Vz/Takeoff),0.f,.999f);
+                if(Vz<0)
+                {
+                    // Downward travel can be much longer than a symmetric
+                    // jump. Hold the airborne shape until a real landing.
+                    FHitResult Floor;
+                    const FVector Feet=Current-FVector(0,0,90.);
+                    FCollisionQueryParams Trace(SCENE_QUERY_STAT(RiverLand),false,this);
+                    const bool bFound=GetWorld()->LineTraceSingleByChannel(Floor,Feet+FVector(0,0,12.),Feet-FVector(0,0,315.),ECC_Pawn,Trace);
+                    const float Gap=bFound?FMath::Max(0.f,float(Feet.Z-Floor.ImpactPoint.Z)):320.f;
+                    const float Lower=1.f-FMath::SmoothStep(.01f,.228f,Gap/FMath::Max(-Vz,255.f));
+                    const float Hold=bDropped?.451f:.736f;
+                    Phase=FMath::Lerp(FMath::Min(Phase,Hold),.999f,Lower*FMath::SmoothStep(.015f,.132f,AirTime));
+                }
+                M->Pose(Next,Dt,0,.174f,Phase);
+            }
+            else if(AirTime>.109f || (AirTime>0 && FMath::Abs(GetVelocity().Z)>133)) M->Pose("Sail",Dt,.88f,.14f);
+            else if(LandingTime>0 && Speed<190) M->Pose("Land",Dt,1,.106f,.70f*(1-LandingTime/.22f));
+            else if(M->bFlow && Speed>13.f) M->Travel(Dt,Distance,Speed);
+            else if(Speed>440) M->Pose("Run",Dt,FMath::Clamp(Speed/525.f,.86f,1.29f));
+            else if(Speed>216) M->Pose("Jog",Dt,FMath::Clamp(Speed/304.f,.82f,1.28f));
+            else if(Speed>15) M->Pose("Walk",Dt,FMath::Clamp(Speed/138.f,.56f,1.40f));
+            else M->Pose("Rest",Dt,1,.24f);
+            break;
+    }
+    if(bWanderer)
+    {
+        const float Sprint=M->bTravelling?FMath::SmoothStep(144.f,534.f,Speed):0.f;
+        const bool bHold=Mode==ERunnerMove::Sluice || Mode==ERunnerMove::ReturnKite || Mode==ERunnerMove::Tea;
+        const bool Thread=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::String && Fair->Strings;
+        const bool Baton=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Dance;
+        const bool Pour=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Bait && Fair->Pool;
+        const float Pinch=Pour?Fair->Pool->Curl:0.f;
+        const float Leaf=Pour?float(Fair->Pool->Fold):0.f;
+        const float Clutch=Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):0.f;
+        const auto* Printer=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Print ? Fair->Prints.Get() : nullptr;
+        const float Work=Printer?FMath::SmoothStep(.0f,.48f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):.0f;
+        const float Corner=Printer?Work*Printer->Pinch:Mode==ERunnerMove::Votive && Votive?Votive->Grip:0.f;
+        const float Block=Printer?Work*Printer->Grip:0.f;
+        const float Tension=Baton || Pour || Printer?0.f:bHold?.445f:M->State=="Underbeam"?.313f:(.665f*Sprint);
+        const float Relax=Pour || Baton || M->State=="TurnVane"?0.f:Mode==ERunnerMove::Free?.537f-.413f*Sprint:.184f;
+        M->HandTension=FMath::FInterpTo(M->HandTension,Tension,Dt,9.2f);
+        M->HandRest=FMath::FInterpTo(M->HandRest,Relax,Dt,10.6f);
+        GetMesh()->SetMorphTarget("RelaxL",Printer?FMath::Lerp(M->HandRest,.237f,Work)*(1.f-Corner):Pour?.56f*Leaf:M->HandRest*(1.f-Clutch)*(1.f-Corner));
+        const float Loose=Printer?.216f*(1.f-FMath::SmoothStep(1.f,34.f,float(Printer->Play))):0.f;
+        const float Clasp=Traverse?FMath::Max(Clutch,Traverse->Wish.Fingers()):Clutch;
+        const float OpenPalm=Traverse?1.f-Traverse->Wish.Reach():1.f;
+        const float Hold=Steel.IsValid()?Steel->Clasp():0.f;
+        if(bHeron)GetMesh()->SetMorphTarget("JianR",Hold);
+        GetMesh()->SetMorphTarget("RelaxR",Printer?FMath::Lerp(M->HandRest,Loose,Work):Pour?.38f*(1.f-Pinch)*Leaf:M->HandRest*.975f*(1.f-Clasp)*OpenPalm*(1.f-Hold)*(1.f-Corner));
+        GetMesh()->SetMorphTarget("BlockR",Block);
+        GetMesh()->SetMorphTarget("CornerR",Corner);
+        GetMesh()->SetMorphTarget("CornerL",Corner);
+        GetMesh()->SetMorphTarget("CloseL",Pour?0.f:M->HandTension*(1.f-Clutch));
+        GetMesh()->SetMorphTarget("CloseR",Pour?0.f:M->HandTension*1.04f*(1.f-Clasp)*OpenPalm*(1.f-Hold));
+        GetMesh()->SetMorphTarget("MalletL",Clutch);
+        GetMesh()->SetMorphTarget("MalletR",Clasp);
+        GetMesh()->SetMorphTarget("PinchR",Pinch);
+    }
+}
+
+void ARiverRunner::PostLivery()
+{
+    if(bHeron)
+    {
+        bRegisterShown=false;
+        if(!FParse::Param(FCommandLine::Get(),TEXT("NoTrain")))
+        {
+            Robe=River::Movable<URiverRobe>(this,GetMesh());
+            Robe->Fit();
+            WearPost(!FParse::Param(FCommandLine::Get(),TEXT("ReedCoat")));
+        }
+        UE_LOG(LogTemp,Display,TEXT("BIAN Night Heron coat %d"),!!Robe);
+        return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("BareHead")))return;
+    auto* Body=GetMesh();
+    auto* Skin=Body->GetSkeletalMeshAsset();
+    const FReferenceSkeleton& Rig=Skin->GetRefSkeleton();
+    if(auto* M=River::Asset<UMaterialInterface>(TEXT("People/FerryRunner/M_PostCoat")))Body->SetMaterial(0,M);
+    auto Dress=[&](const TCHAR* Name,FName Joint,const FVector& Origin,FRotator Turn=FRotator::ZeroRotator)
+    {
+        int32 I=Rig.FindBoneIndex(Joint);
+        if(I==INDEX_NONE)return static_cast<UStaticMeshComponent*>(nullptr);
+        auto* Mesh=River::Item(this,Body,Name,Joint);
+        if(!Mesh)return Mesh;
+        // Blender pieces face forward. Map to the imported mesh's reference pose first.
+        // This retains both the joint's rest rotation and any scale on the root.
+        FTransform Rest=FTransform::Identity;
+        while(I!=INDEX_NONE)
+        {
+            Rest=Rest*Rig.GetRefBonePose()[I];
+            I=Rig.GetParentIndex(I);
+        }
+        const FTransform Desired=FTransform(Turn,Origin)*FTransform(FRotator(0.,90.,0.));
+        Mesh->SetRelativeTransform(Desired.GetRelativeTransform(Rest));
+        if(Joint==TEXT("Head"))
+        {
+            ReedBrim=Mesh->GetRelativeTransform();
+            const FTransform SmallHat(FRotator(bWanderer?2.6:4.2,0.,.76),FVector(-2.9,0.,bWanderer?171.2:167.8),FVector(.678,.678,.938));
+            NightBrim=(SmallHat*FTransform(FRotator(0.,90.,0.))).GetRelativeTransform(Rest);
+        }
+        Mesh->SetLightingChannels(true,true,false);
+        Mesh->SetBoundsScale(1.161f);
+        RainGear.Add(Mesh);
+        return Mesh;
+    };
+    Dress(TEXT("RainHat"),TEXT("Head"),FVector(-5.16,0,bWanderer?170.74:167.34),FRotator(6.67,0,.76));
+    if(bWanderer)
+    {
+        int32 Mid=Rig.FindBoneIndex(TEXT("spine_03"));
+        FTransform Spine=FTransform::Identity;
+        while(Mid!=INDEX_NONE)
+        {
+            Spine=Spine*Rig.GetRefBonePose()[Mid];
+            Mid=Rig.GetParentIndex(Mid);
+        }
+        const FTransform Sling(FRotator(84,2,8),FVector(-13.1,1.8,126.5),FVector(.623,.623,.718));
+        TravelBrim=(Sling*FTransform(FRotator(0.,90.,0.))).GetRelativeTransform(Spine);
+    }
+    else
+    {
+        Dress(TEXT("ReedCape"),TEXT("spine_03"),FVector(-1.713,-.216,128.39));
+        if(auto* Tie=Dress(TEXT("PostRibbon"),TEXT("spine_03"),FVector(-28.53,1.35,140.37)))
+        {
+            Tie->SetBoundsScale(2.5f);
+            RibbonScale=Tie->GetRelativeScale3D();
+            PostTie=Tie->CreateDynamicMaterialInstance(0);
+        }
+    }
+    const TCHAR* Kit=bWanderer?TEXT("People/FerryRunner/Post/SK_Windward"):TEXT("People/FerryRunner/Post/SK_NightPost");
+    if(auto* Outfit=River::Asset<USkeletalMesh>(Kit))
+    {
+        const int32 Index=Outfit->GetMaterials().IndexOfByPredicate([](const auto& Slot)
+        {
+            return Slot.MaterialSlotName==TEXT("Mat_Register");
+        });
+        if(Outfit->GetSkeleton()==Skin->GetSkeleton() && Index!=INDEX_NONE && RainGear.Num()==(bWanderer?1:3))
+        {
+            RegisterSlot=Index;
+            Mantle=River::Movable<USkeletalMeshComponent>(this,Body);
+            Mantle->SetSkeletalMeshAsset(Outfit);
+            Mantle->SetLeaderPoseComponent(Body);
+            Mantle->SetLightingChannels(true,true,false);
+            Mantle->SetBoundsScale(1.27f);
+            Mantle->SetCastShadow(true);
+            if(bWanderer && !FParse::Param(FCommandLine::Get(),TEXT("NoTrain")))
+            {
+                Train=River::Movable<URiverTrain>(this,Body);
+                Train->BeginSeams();
+            }
+            WearPost(!FParse::Param(FCommandLine::Get(),TEXT("ReedCoat")));
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("BIAN post coat pieces=%d ties=%d travelling=%d register=%d"),RainGear.Num(),!!PostTie,!!Mantle,RegisterSlot);
+}
+void ARiverRunner::WearPost(bool bWear)
+{
+    if(bHeron)
+    {
+        bNightPost=bWear && !!Robe;
+        if(Robe)Robe->SetVisibility(bNightPost);
+        return;
+    }
+    if(RainGear.IsEmpty() || (!Mantle && !bWanderer))return;
+    bNightPost=bWear;
+    if(Mantle)Mantle->SetVisibility(bWear);
+    if(!bSling)RainGear[0]->SetRelativeTransform(bWear?NightBrim:ReedBrim);
+    for(int32 J=1;J<RainGear.Num();++J)RainGear[J]->SetVisibility(!bWear);
+}
+void ARiverRunner::ChangeCoat()
+{
+    if(bMap){Scroll.Prints(*this);return;}
+    if(bTitle || bHelp || bMap || bQuitConfirm || bWaitingForPrint || Mode!=ERunnerMove::Free)return;
+    WearPost(!bNightPost);
+}
+
+void ARiverRunner::MoveTies(float Dt)
+{
+    const bool bTied=Swallow==ESwallow::Carried && (Mode!=ERunnerMove::ReturnKite || ExchangeTime()<.7f);
+    const bool Print=Mode==ERunnerMove::Market && Fair && (Fair->Game==ELaneGame::Print || Fair->Game==ELaneGame::String);
+    if(bWanderer && !RainGear.IsEmpty())
+    {
+        auto* Hat=RainGear[0].Get();
+        // A parapet is only one step wide. Keep the hat on its sling
+        // through chained pulls, vaults and drops until the player has
+        // actually found footing again.
+        if(UsingHands() && !bTied)ShoulderTime=.372f;
+        else if(Mode!=ERunnerMove::Free || bTied)ShoulderTime=0.f;
+        else if(GetCharacterMovement()->IsMovingOnGround())ShoulderTime=FMath::Max(0.f,ShoulderTime-Dt);
+        const bool Back=Print || ShoulderTime>0.f;
+        if(Back!=bSling)
+        {
+            bSling=Back;BrimShift=0;
+            Hat->AttachToComponent(GetMesh(),FAttachmentTransformRules::KeepWorldTransform,Back?TEXT("spine_03"):TEXT("Head"));
+            BrimPrior=Hat->GetRelativeTransform();
+        }
+        if(BrimShift<1.f)
+        {
+            BrimShift=FMath::Min(1.f,BrimShift+Dt*3.278f);
+            const float E=FMath::SmoothStep(0.f,1.f,BrimShift);
+            const FTransform Goal=Back?TravelBrim:(bNightPost?NightBrim:ReedBrim);
+            FTransform Played;
+            Played.Blend(BrimPrior,Goal,E);
+            const FVector SwingOffset=GetMesh()->GetSocketTransform(Hat->GetAttachSocketName()).InverseTransformVector(
+                GetActorForwardVector()*(-27.*FMath::Sin(PI*E))+FVector::UpVector*(10.8*FMath::Sin(PI*E)));
+            Played.AddToTranslation(SwingOffset);
+            Hat->SetRelativeTransform(Played);
+        }
+    }
+    // The swallow has its own back socket. Stow the register for that trip.
+    const bool bStow=bTied || (bWanderer && (Print || UsingHands() || bSling || BrimShift<1.f || Mode==ERunnerMove::Tea || Mode==ERunnerMove::Passage));
+    if(Mantle && bRegisterShown==bStow)
+    {
+        bRegisterShown=!bStow;
+        Mantle->ShowMaterialSection(RegisterSlot,RegisterSlot,bRegisterShown,0);
+    }
+    if(!PostTie || bNightPost)return;
+    const float NextPin=FMath::FInterpConstantTo(PinWeight,bTied?1.f:0.f,Dt,2.5f);
+    if(NextPin!=PinWeight)
+    {
+        PinWeight=NextPin;
+        RainGear.Last()->SetRelativeScale3D(RibbonScale*FVector(1.-.62*PinWeight,1.,1.));
+        PostTie->SetScalarParameterValue(TEXT("Pinned"),PinWeight);
+    }
+    FVector V=GetVelocity();
+    if(Mode==ERunnerMove::Climb || Mode==ERunnerMove::Vault || Mode==ERunnerMove::Dive)
+        V=(Destination-Origin)/FMath::Max(MoveDuration,.11f);
+    const float Wind=FMath::Min(V.Size2D()/565.,1.);
+    const FVector Flow=-V.GetSafeNormal2D()*(Wind*36.)+FVector(1.47,-1.39,Wind*17.);
+    TieVelocity=FMath::VInterpTo(TieVelocity,Flow,Dt,4.74f);
+    PostTie->SetVectorParameterValue(TEXT("Trail"),FLinearColor(TieVelocity.X,TieVelocity.Y,TieVelocity.Z,1.f));
+}
+
+void ARiverRunner::AdvanceTitle(float Dt)
+{
+    // Fade only after a short stable window. The guard bounds the delay if
+    // unrelated assets in an editor session continue to stream or compile.
+    if (bClear || bMap || bHelp || bQuitConfirm) { bTitle=false;return; }
+    ++TitleFrames;
+    TitleTime+=FMath::Min(.1f,Dt);
+    if(TitleFade==0)
+    {
+        PendingPipelines=FShaderPipelineCache::NumPrecompilesRemaining();
+        RequiredPipelines=FMath::Max(RequiredPipelines,PendingPipelines);
+        bool bReady=PendingPipelines==0;
+#if WITH_EDITOR
+        bReady=bReady && FAssetCompilingManager::Get().GetNumRemainingAssets()==0;
+#endif
+        Settled=bReady ? Settled+FMath::Min(Dt,.1f) : 0.f;
+        const float RealProgress=1.f-float(PendingPipelines)/float(FMath::Max(RequiredPipelines,1));
+        if (RequiredPipelines>0 && TitleFrames>3)
+            WarmProgress=FMath::Max(WarmProgress,bReady?1.f:FMath::Min(.987f,RealProgress));
+        // On a cold D3D driver cache, allow compilation to finish on the animated title.
+        // The player may enter early once the first scene has settled in memory.
+        const float ExitAt=bEnterEarly?1.4f:20.f;
+        if((TitleTime<1.88f || TitleFrames<32 || Settled<.29f) && TitleTime<ExitAt) return;
+        UE_LOG(LogTemp,Display,TEXT("BIAN title unlock t=%.2f frame=%d stable=%d"),TitleTime,TitleFrames,bReady);
+    }
+    TitleFade=FMath::Min(1.f,TitleFade+FMath::Min(Dt,.069f)/.824f);
+    if(TitleFade>=1.f)bTitle=false;
+}

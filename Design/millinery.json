@@ -1,0 +1,1842 @@
+[
+ {
+  "id": "B01",
+  "skin": "RiverElder",
+  "trade": "\u5531\u7bd9\u4eba",
+  "family": "Sedge",
+  "order": 0,
+  "mesh": "SedgeB01",
+  "dye": "Sedge",
+  "thread": "Ochre"
+ },
+ {
+  "id": "B02",
+  "skin": "ReedGirl",
+  "trade": "\u59dc\u6c64\u644a\u4e3b",
+  "family": "Goldpin",
+  "order": 0,
+  "mesh": "GoldpinB02",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B03",
+  "skin": "Hauler",
+  "trade": "\u63a5\u7f06\u5320",
+  "family": "Kerchief",
+  "order": 0,
+  "mesh": "KerchiefB03",
+  "dye": "Ochre",
+  "thread": "Cream"
+ },
+ {
+  "id": "B04",
+  "skin": "Embroiderer",
+  "trade": "\u5356\u7ee2\u5e26\u7684",
+  "family": "Blossom",
+  "order": 0,
+  "mesh": "BlossomB04",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B05",
+  "skin": "Woodworker",
+  "trade": "\u4fee\u6865\u5320",
+  "family": "Kerchief",
+  "order": 1,
+  "mesh": "KerchiefB05",
+  "dye": "DyedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B06",
+  "skin": "Hostess",
+  "trade": "\u7cd5\u70b9\u5e08\u5085",
+  "family": "Kerchief",
+  "order": 2,
+  "mesh": "KerchiefB06",
+  "dye": "Russet",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B07",
+  "skin": "Fisher",
+  "trade": "\u8239\u4f19",
+  "family": "Sedge",
+  "order": 1,
+  "mesh": "SedgeB07",
+  "dye": "Bamboo",
+  "thread": "Ink"
+ },
+ {
+  "id": "B09",
+  "skin": "Baker",
+  "trade": "\u5356\u68a8\u4eba",
+  "family": "Kerchief",
+  "order": 3,
+  "mesh": "KerchiefB09",
+  "dye": "DyedHide",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B10",
+  "skin": "SilkDyer",
+  "trade": "\u706f\u5f69\u5320",
+  "family": "Rind",
+  "order": 0,
+  "mesh": "RindB10",
+  "dye": "Indigo",
+  "thread": "Cream"
+ },
+ {
+  "id": "B11",
+  "skin": "Traveller",
+  "trade": "\u8d70\u8857\u5356\u9488",
+  "family": "Goldpin",
+  "order": 1,
+  "mesh": "GoldpinB11",
+  "dye": "Lotus",
+  "thread": "Brass"
+ },
+ {
+  "id": "B12",
+  "skin": "Matron",
+  "trade": "\u8239\u884c\u7259\u4eba",
+  "family": "Goldpin",
+  "order": 2,
+  "mesh": "GoldpinB12",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B13",
+  "skin": "InkMaster",
+  "trade": "\u6446\u6e21\u4eba",
+  "family": "Blossom",
+  "order": 1,
+  "mesh": "BlossomB13",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B14",
+  "skin": "Musician",
+  "trade": "\u91c7\u8336\u4eba",
+  "family": "Goldpin",
+  "order": 3,
+  "mesh": "GoldpinB14",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B15",
+  "skin": "GateClerk",
+  "trade": "\u6311\u70ad\u4eba",
+  "family": "Twinwing",
+  "order": 0,
+  "mesh": "TwinwingB15",
+  "dye": "Cinnabar",
+  "thread": "Cream"
+ },
+ {
+  "id": "B16",
+  "skin": "Potter",
+  "trade": "\u8c46\u8150\u644a\u4e3b",
+  "family": "Kerchief",
+  "order": 4,
+  "mesh": "KerchiefB16",
+  "dye": "DyedHide",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B17",
+  "skin": "Merchant",
+  "trade": "\u8d76\u9aa1\u4eba",
+  "family": "Blossom",
+  "order": 2,
+  "mesh": "BlossomB17",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B18",
+  "skin": "Herbalist",
+  "trade": "\u91c7\u836f\u4eba",
+  "family": "Rind",
+  "order": 1,
+  "mesh": "RindB18",
+  "dye": "Jade",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B20",
+  "skin": "RiverElder",
+  "trade": "\u7b8d\u6876\u5320",
+  "family": "Kerchief",
+  "order": 5,
+  "mesh": "KerchiefB20",
+  "dye": "Cinnabar",
+  "thread": "Cream"
+ },
+ {
+  "id": "B21",
+  "skin": "Hauler",
+  "trade": "\u5272\u82c7\u4eba",
+  "family": "Sedge",
+  "order": 2,
+  "mesh": "SedgeB21",
+  "dye": "Straw",
+  "thread": "Cinnabar"
+ },
+ {
+  "id": "B22",
+  "skin": "Woodworker",
+  "trade": "\u6311\u6c34\u4eba",
+  "family": "Sedge",
+  "order": 3,
+  "mesh": "SedgeB22",
+  "dye": "Sedge",
+  "thread": "Cream"
+ },
+ {
+  "id": "B23",
+  "skin": "Herbalist",
+  "trade": "\u7a33\u5a46",
+  "family": "Rind",
+  "order": 2,
+  "mesh": "RindB23",
+  "dye": "RedHide",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B24",
+  "skin": "Potter",
+  "trade": "\u7f16\u67f3\u7b50\u7684",
+  "family": "Kerchief",
+  "order": 6,
+  "mesh": "KerchiefB24",
+  "dye": "Russet",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B25",
+  "skin": "InkMaster",
+  "trade": "\u9a8c\u7cae\u5b98",
+  "family": "Blossom",
+  "order": 3,
+  "mesh": "BlossomB25",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B26",
+  "skin": "ReedGirl",
+  "trade": "\u7f2b\u4e1d\u5de5",
+  "family": "Rind",
+  "order": 3,
+  "mesh": "RindB26",
+  "dye": "Cinnabar",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B27",
+  "skin": "GateClerk",
+  "trade": "\u770b\u67d3\u7f38\u7684",
+  "family": "Blossom",
+  "order": 4,
+  "mesh": "BlossomB27",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B28",
+  "skin": "Musician",
+  "trade": "\u975b\u9752\u884c\u5546",
+  "family": "Goldpin",
+  "order": 4,
+  "mesh": "GoldpinB28",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B29",
+  "skin": "Baker",
+  "trade": "\u6311\u592b",
+  "family": "Kerchief",
+  "order": 7,
+  "mesh": "KerchiefB29",
+  "dye": "Indigo",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B30",
+  "skin": "Musician",
+  "trade": "\u7b1b\u5e08",
+  "family": "Goldpin",
+  "order": 5,
+  "mesh": "GoldpinB30",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B31",
+  "skin": "Fisher",
+  "trade": "\u8865\u7f51\u4eba",
+  "family": "Sedge",
+  "order": 4,
+  "mesh": "SedgeB31",
+  "dye": "Bamboo",
+  "thread": "Verdure"
+ },
+ {
+  "id": "B33",
+  "skin": "Embroiderer",
+  "trade": "\u5356\u7682\u835a\u7684",
+  "family": "Rind",
+  "order": 4,
+  "mesh": "RindB33",
+  "dye": "Cinnabar",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B34",
+  "skin": "Merchant",
+  "trade": "\u7ea4\u592b\u5934\u9886",
+  "family": "Blossom",
+  "order": 5,
+  "mesh": "BlossomB34",
+  "dye": "Loquat",
+  "thread": "Brass"
+ },
+ {
+  "id": "B35",
+  "skin": "Runner",
+  "trade": "\u5236\u6868\u5320",
+  "family": "Sedge",
+  "order": 5,
+  "mesh": "SedgeB35",
+  "dye": "Straw",
+  "thread": "DyedHide"
+ },
+ {
+  "id": "B36",
+  "skin": "Matron",
+  "trade": "\u5b88\u7960\u4eba",
+  "family": "Blossom",
+  "order": 6,
+  "mesh": "BlossomB36",
+  "dye": "Lotus",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B37",
+  "skin": "Hostess",
+  "trade": "\u523b\u4e66\u5320",
+  "family": "Blossom",
+  "order": 7,
+  "mesh": "BlossomB37",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B38",
+  "skin": "InkMaster",
+  "trade": "\u88c5\u4e66\u5320",
+  "family": "Blossom",
+  "order": 8,
+  "mesh": "BlossomB38",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B39",
+  "skin": "Matron",
+  "trade": "\u6d17\u781a\u4eba",
+  "family": "Kerchief",
+  "order": 8,
+  "mesh": "KerchiefB39",
+  "dye": "Ochre",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B40",
+  "skin": "Fisher",
+  "trade": "\u4ee3\u4e66\u5148\u751f",
+  "family": "Twinwing",
+  "order": 1,
+  "mesh": "TwinwingB40",
+  "dye": "Ochre",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B41",
+  "skin": "Hauler",
+  "trade": "\u7c73\u884c\u638c\u67dc",
+  "family": "Kerchief",
+  "order": 9,
+  "mesh": "KerchiefB41",
+  "dye": "DyedHide",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B42",
+  "skin": "Embroiderer",
+  "trade": "\u7ccd\u7c91\u644a\u4e3b",
+  "family": "Goldpin",
+  "order": 6,
+  "mesh": "GoldpinB42",
+  "dye": "Lotus",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B43",
+  "skin": "ReedGirl",
+  "trade": "\u8638\u70db\u4eba",
+  "family": "Rind",
+  "order": 5,
+  "mesh": "RindB43",
+  "dye": "DyedHide",
+  "thread": "Cream"
+ },
+ {
+  "id": "B44",
+  "skin": "Runner",
+  "trade": "\u6e21\u53e3\u8d26\u623f",
+  "family": "Twinwing",
+  "order": 2,
+  "mesh": "TwinwingB44",
+  "dye": "Indigo",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B45",
+  "skin": "Potter",
+  "trade": "\u5356\u96e8\u5e3d\u7684",
+  "family": "Blossom",
+  "order": 9,
+  "mesh": "BlossomB45",
+  "dye": "Lotus",
+  "thread": "Brass"
+ },
+ {
+  "id": "B47",
+  "skin": "Baker",
+  "trade": "\u9676\u5320",
+  "family": "Kerchief",
+  "order": 10,
+  "mesh": "KerchiefB47",
+  "dye": "Verdure",
+  "thread": "Cream"
+ },
+ {
+  "id": "B48",
+  "skin": "Hostess",
+  "trade": "\u753b\u822b\u4e3b\u4eba",
+  "family": "Blossom",
+  "order": 10,
+  "mesh": "BlossomB48",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B49",
+  "skin": "GateClerk",
+  "trade": "\u9152\u697c\u7ba1\u4e8b",
+  "family": "Rind",
+  "order": 6,
+  "mesh": "RindB49",
+  "dye": "Verdure",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B52",
+  "skin": "SilkDyer",
+  "trade": "\u9762\u644a\u53a8\u5a18",
+  "family": "Kerchief",
+  "order": 11,
+  "mesh": "KerchiefB52",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B53",
+  "skin": "Herbalist",
+  "trade": "\u917f\u918b\u4eba",
+  "family": "Rind",
+  "order": 7,
+  "mesh": "RindB53",
+  "dye": "Ink",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B54",
+  "skin": "Merchant",
+  "trade": "\u917f\u9152\u5e08",
+  "family": "Blossom",
+  "order": 11,
+  "mesh": "BlossomB54",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B55",
+  "skin": "Runner",
+  "trade": "\u9c7c\u8d29",
+  "family": "Sedge",
+  "order": 6,
+  "mesh": "SedgeB55",
+  "dye": "Sedge",
+  "thread": "RedHide"
+ },
+ {
+  "id": "B56",
+  "skin": "InkMaster",
+  "trade": "\u76d0\u5546",
+  "family": "Blossom",
+  "order": 12,
+  "mesh": "BlossomB56",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B57",
+  "skin": "Traveller",
+  "trade": "\u5356\u67ff\u4eba",
+  "family": "Blossom",
+  "order": 13,
+  "mesh": "BlossomB57",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B58",
+  "skin": "Potter",
+  "trade": "\u5356\u871c\u4eba",
+  "family": "Blossom",
+  "order": 14,
+  "mesh": "BlossomB58",
+  "dye": "Lotus",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B59",
+  "skin": "Merchant",
+  "trade": "\u5e2e\u53a8",
+  "family": "Kerchief",
+  "order": 12,
+  "mesh": "KerchiefB59",
+  "dye": "Cinnabar",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B60",
+  "skin": "Embroiderer",
+  "trade": "\u90b8\u5e97\u638c\u67dc",
+  "family": "Goldpin",
+  "order": 7,
+  "mesh": "GoldpinB60",
+  "dye": "Cinnabar",
+  "thread": "Brass"
+ },
+ {
+  "id": "B61",
+  "skin": "GateClerk",
+  "trade": "\u5b88\u95e8\u519b\u58eb",
+  "family": "Twinwing",
+  "order": 3,
+  "mesh": "TwinwingB61",
+  "dye": "Indigo",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B62",
+  "skin": "Traveller",
+  "trade": "\u4f20\u4fe1\u4eba",
+  "family": "Rind",
+  "order": 8,
+  "mesh": "RindB62",
+  "dye": "Cream",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B63",
+  "skin": "Baker",
+  "trade": "\u7cae\u4ed3\u4e66\u540f",
+  "family": "Kerchief",
+  "order": 13,
+  "mesh": "KerchiefB63",
+  "dye": "Russet",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B64",
+  "skin": "Woodworker",
+  "trade": "\u9a6c\u500c",
+  "family": "Kerchief",
+  "order": 14,
+  "mesh": "KerchiefB64",
+  "dye": "Cream",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B65",
+  "skin": "Musician",
+  "trade": "\u8349\u6599\u7259\u4eba",
+  "family": "Blossom",
+  "order": 15,
+  "mesh": "BlossomB65",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B66",
+  "skin": "SilkDyer",
+  "trade": "\u638c\u706f\u4eba",
+  "family": "Rind",
+  "order": 9,
+  "mesh": "RindB66",
+  "dye": "Ochre",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B67",
+  "skin": "GateClerk",
+  "trade": "\u62a5\u66f4\u4eba",
+  "family": "Blossom",
+  "order": 16,
+  "mesh": "BlossomB67",
+  "dye": "RedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B69",
+  "skin": "Woodworker",
+  "trade": "\u8865\u978b\u5320",
+  "family": "Rind",
+  "order": 10,
+  "mesh": "RindB69",
+  "dye": "RedHide",
+  "thread": "Cream"
+ },
+ {
+  "id": "B70",
+  "skin": "Hostess",
+  "trade": "\u4e73\u6bcd",
+  "family": "Kerchief",
+  "order": 15,
+  "mesh": "KerchiefB70",
+  "dye": "Cinnabar",
+  "thread": "Cream"
+ },
+ {
+  "id": "B71",
+  "skin": "Matron",
+  "trade": "\u9a8c\u5e03\u4eba",
+  "family": "Blossom",
+  "order": 17,
+  "mesh": "BlossomB71",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B72",
+  "skin": "ReedGirl",
+  "trade": "\u7ed8\u9e22\u4eba",
+  "family": "Goldpin",
+  "order": 8,
+  "mesh": "GoldpinB72",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B73",
+  "skin": "Fisher",
+  "trade": "\u9020\u79e4\u5320",
+  "family": "Kerchief",
+  "order": 16,
+  "mesh": "KerchiefB73",
+  "dye": "Jade",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B74",
+  "skin": "RiverElder",
+  "trade": "\u91d1\u5320",
+  "family": "Rind",
+  "order": 11,
+  "mesh": "RindB74",
+  "dye": "Verdure",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B75",
+  "skin": "Herbalist",
+  "trade": "\u77f3\u8272\u94fa\u4e3b",
+  "family": "Blossom",
+  "order": 18,
+  "mesh": "BlossomB75",
+  "dye": "Loquat",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B77",
+  "skin": "Herbalist",
+  "trade": "\u68b3\u5934\u5a18\u5b50",
+  "family": "Goldpin",
+  "order": 9,
+  "mesh": "GoldpinB77",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B78",
+  "skin": "Potter",
+  "trade": "\u523b\u68b3\u5320",
+  "family": "Rind",
+  "order": 12,
+  "mesh": "RindB78",
+  "dye": "Ink",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B79",
+  "skin": "Runner",
+  "trade": "\u4e66\u94fa\u4f19\u8ba1",
+  "family": "Blossom",
+  "order": 19,
+  "mesh": "BlossomB79",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B80",
+  "skin": "Merchant",
+  "trade": "\u8bf4\u4e66\u4eba",
+  "family": "Blossom",
+  "order": 20,
+  "mesh": "BlossomB80",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B81",
+  "skin": "SilkDyer",
+  "trade": "\u5080\u5121\u620f\u4f36",
+  "family": "Goldpin",
+  "order": 10,
+  "mesh": "GoldpinB81",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B82",
+  "skin": "Matron",
+  "trade": "\u6d74\u5802\u638c\u67dc",
+  "family": "Rind",
+  "order": 13,
+  "mesh": "RindB82",
+  "dye": "Jade",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B83",
+  "skin": "Embroiderer",
+  "trade": "\u5408\u9999\u5e08",
+  "family": "Goldpin",
+  "order": 11,
+  "mesh": "GoldpinB83",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B84",
+  "skin": "Fisher",
+  "trade": "\u74e6\u5320",
+  "family": "Sedge",
+  "order": 7,
+  "mesh": "SedgeB84",
+  "dye": "Bamboo",
+  "thread": "Indigo"
+ },
+ {
+  "id": "B85",
+  "skin": "Hauler",
+  "trade": "\u69a8\u6cb9\u5320",
+  "family": "Kerchief",
+  "order": 17,
+  "mesh": "KerchiefB85",
+  "dye": "Cream",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B86",
+  "skin": "Hostess",
+  "trade": "\u526a\u706f\u82af\u7684",
+  "family": "Kerchief",
+  "order": 18,
+  "mesh": "KerchiefB86",
+  "dye": "Indigo",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B87",
+  "skin": "InkMaster",
+  "trade": "\u78e8\u574a\u4f19\u8ba1",
+  "family": "Kerchief",
+  "order": 19,
+  "mesh": "KerchiefB87",
+  "dye": "Ink",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B88",
+  "skin": "Musician",
+  "trade": "\u6d17\u6cb9\u7f50\u7684",
+  "family": "Rind",
+  "order": 14,
+  "mesh": "RindB88",
+  "dye": "Indigo",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B89",
+  "skin": "Baker",
+  "trade": "\u8001\u8239\u592b",
+  "family": "Sedge",
+  "order": 8,
+  "mesh": "SedgeB89",
+  "dye": "Straw",
+  "thread": "Jade"
+ },
+ {
+  "id": "B90",
+  "skin": "ReedGirl",
+  "trade": "\u9171\u83dc\u644a\u4e3b",
+  "family": "Kerchief",
+  "order": 20,
+  "mesh": "KerchiefB90",
+  "dye": "Indigo",
+  "thread": "Cream"
+ },
+ {
+  "id": "B91",
+  "skin": "Musician",
+  "trade": "\u517b\u8695\u4eba",
+  "family": "Goldpin",
+  "order": 12,
+  "mesh": "GoldpinB91",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B92",
+  "skin": "RiverElder",
+  "trade": "\u9020\u8f66\u5320",
+  "family": "Kerchief",
+  "order": 21,
+  "mesh": "KerchiefB92",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B93",
+  "skin": "Merchant",
+  "trade": "\u70e7\u7816\u5320",
+  "family": "Kerchief",
+  "order": 22,
+  "mesh": "KerchiefB93",
+  "dye": "RedHide",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B95",
+  "skin": "Traveller",
+  "trade": "\u8865\u4f1e\u5320",
+  "family": "Rind",
+  "order": 15,
+  "mesh": "RindB95",
+  "dye": "Indigo",
+  "thread": "Cream"
+ },
+ {
+  "id": "B96",
+  "skin": "Potter",
+  "trade": "\u5236\u9171\u4eba",
+  "family": "Kerchief",
+  "order": 23,
+  "mesh": "KerchiefB96",
+  "dye": "Cinnabar",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B97",
+  "skin": "InkMaster",
+  "trade": "\u533b\u9986\u5b66\u5f92",
+  "family": "Blossom",
+  "order": 21,
+  "mesh": "BlossomB97",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B98",
+  "skin": "InkMaster",
+  "trade": "\u836f\u94fa\u638c\u67dc",
+  "family": "Blossom",
+  "order": 22,
+  "mesh": "BlossomB98",
+  "dye": "Lotus",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B99",
+  "skin": "Matron",
+  "trade": "\u871c\u996f\u94fa\u4e3b",
+  "family": "Kerchief",
+  "order": 24,
+  "mesh": "KerchiefB99",
+  "dye": "Jade",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B100",
+  "skin": "Hostess",
+  "trade": "\u9274\u7ee2\u4eba",
+  "family": "Goldpin",
+  "order": 13,
+  "mesh": "GoldpinB100",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B101",
+  "skin": "Herbalist",
+  "trade": "\u5305\u9984\u9968\u7684",
+  "family": "Kerchief",
+  "order": 25,
+  "mesh": "KerchiefB101",
+  "dye": "Cream",
+  "thread": "Cream"
+ },
+ {
+  "id": "B102",
+  "skin": "Baker",
+  "trade": "\u94f8\u949f\u5320",
+  "family": "Kerchief",
+  "order": 26,
+  "mesh": "KerchiefB102",
+  "dye": "Indigo",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B104",
+  "skin": "Woodworker",
+  "trade": "\u8d28\u5e93\u638c\u67dc",
+  "family": "Blossom",
+  "order": 23,
+  "mesh": "BlossomB104",
+  "dye": "Cinnabar",
+  "thread": "Brass"
+ },
+ {
+  "id": "B105",
+  "skin": "SilkDyer",
+  "trade": "\u7ee3\u5e08",
+  "family": "Goldpin",
+  "order": 14,
+  "mesh": "GoldpinB105",
+  "dye": "RedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B106",
+  "skin": "ReedGirl",
+  "trade": "\u5ba2\u820d\u53a8\u5a18",
+  "family": "Kerchief",
+  "order": 27,
+  "mesh": "KerchiefB106",
+  "dye": "Verdure",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B107",
+  "skin": "Embroiderer",
+  "trade": "\u6b4c\u5e08",
+  "family": "Goldpin",
+  "order": 15,
+  "mesh": "GoldpinB107",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B108",
+  "skin": "Runner",
+  "trade": "\u6c34\u8f6e\u6728\u5320",
+  "family": "Rind",
+  "order": 16,
+  "mesh": "RindB108",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B110",
+  "skin": "Hostess",
+  "trade": "\u6e21\u8239\u638c\u8235",
+  "family": "Sedge",
+  "order": 9,
+  "mesh": "SedgeB110",
+  "dye": "Sedge",
+  "thread": "Russet"
+ },
+ {
+  "id": "B111",
+  "skin": "Hauler",
+  "trade": "\u76d0\u8239\u8239\u4e3b",
+  "family": "Sedge",
+  "order": 10,
+  "mesh": "SedgeB111",
+  "dye": "Bamboo",
+  "thread": "Ochre"
+ },
+ {
+  "id": "B113",
+  "skin": "ReedGirl",
+  "trade": "\u884c\u5546\u8239\u4e3b",
+  "family": "Kerchief",
+  "order": 28,
+  "mesh": "KerchiefB113",
+  "dye": "Verdure",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B114",
+  "skin": "Woodworker",
+  "trade": "\u638c\u8235\u4eba",
+  "family": "Sedge",
+  "order": 11,
+  "mesh": "SedgeB114",
+  "dye": "Straw",
+  "thread": "Ink"
+ },
+ {
+  "id": "B116",
+  "skin": "Fisher",
+  "trade": "\u6e21\u8239\u8244\u516c",
+  "family": "Sedge",
+  "order": 12,
+  "mesh": "SedgeB116",
+  "dye": "Sedge",
+  "thread": "Cinnabar"
+ },
+ {
+  "id": "B117",
+  "skin": "Woodworker",
+  "trade": "\u7eb8\u9a6c\u5320",
+  "family": "Kerchief",
+  "order": 29,
+  "mesh": "KerchiefB117",
+  "dye": "Ink",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B118",
+  "skin": "Matron",
+  "trade": "\u7ce8\u7cca\u94fa\u4e3b",
+  "family": "Rind",
+  "order": 17,
+  "mesh": "RindB118",
+  "dye": "RedHide",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B119",
+  "skin": "Merchant",
+  "trade": "\u88c1\u91d1\u7b94\u7684",
+  "family": "Blossom",
+  "order": 24,
+  "mesh": "BlossomB119",
+  "dye": "RedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B120",
+  "skin": "ReedGirl",
+  "trade": "\u7ed5\u7ebf\u4eba",
+  "family": "Rind",
+  "order": 18,
+  "mesh": "RindB120",
+  "dye": "Ink",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B121",
+  "skin": "Hauler",
+  "trade": "\u6311\u5e03\u4eba",
+  "family": "Kerchief",
+  "order": 30,
+  "mesh": "KerchiefB121",
+  "dye": "Jade",
+  "thread": "Cream"
+ },
+ {
+  "id": "B122",
+  "skin": "SilkDyer",
+  "trade": "\u6d17\u975b\u4eba",
+  "family": "Kerchief",
+  "order": 31,
+  "mesh": "KerchiefB122",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B124",
+  "skin": "Embroiderer",
+  "trade": "\u5de1\u6cb3\u4e66\u624b",
+  "family": "Goldpin",
+  "order": 16,
+  "mesh": "GoldpinB124",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B126",
+  "skin": "Hostess",
+  "trade": "\u4e1d\u884c\u7259\u4eba",
+  "family": "Goldpin",
+  "order": 17,
+  "mesh": "GoldpinB126",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B127",
+  "skin": "Matron",
+  "trade": "\u6253\u5305\u4eba",
+  "family": "Rind",
+  "order": 19,
+  "mesh": "RindB127",
+  "dye": "Ink",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B129",
+  "skin": "Woodworker",
+  "trade": "\u6f02\u6d17\u5de5",
+  "family": "Sedge",
+  "order": 13,
+  "mesh": "SedgeB129",
+  "dye": "Bamboo",
+  "thread": "Cream"
+ },
+ {
+  "id": "B130",
+  "skin": "Hauler",
+  "trade": "\u67d3\u574a\u8f66\u592b",
+  "family": "Kerchief",
+  "order": 32,
+  "mesh": "KerchiefB130",
+  "dye": "Cream",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B131",
+  "skin": "RiverElder",
+  "trade": "\u5b88\u95f8\u4eba",
+  "family": "Sedge",
+  "order": 14,
+  "mesh": "SedgeB131",
+  "dye": "Straw",
+  "thread": "Verdure"
+ },
+ {
+  "id": "B132",
+  "skin": "ReedGirl",
+  "trade": "\u6652\u5e03\u4eba",
+  "family": "Rind",
+  "order": 20,
+  "mesh": "RindB132",
+  "dye": "Russet",
+  "thread": "Cream"
+ },
+ {
+  "id": "B133",
+  "skin": "Embroiderer",
+  "trade": "\u6574\u7ee2\u4eba",
+  "family": "Goldpin",
+  "order": 18,
+  "mesh": "GoldpinB133",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B134",
+  "skin": "InkMaster",
+  "trade": "\u88c1\u82b1\u6837\u7684",
+  "family": "Blossom",
+  "order": 25,
+  "mesh": "BlossomB134",
+  "dye": "Loquat",
+  "thread": "Brass"
+ },
+ {
+  "id": "B135",
+  "skin": "Fisher",
+  "trade": "\u6cb3\u57e0\u811a\u592b",
+  "family": "Sedge",
+  "order": 15,
+  "mesh": "SedgeB135",
+  "dye": "Sedge",
+  "thread": "DyedHide"
+ },
+ {
+  "id": "B136",
+  "skin": "Musician",
+  "trade": "\u6e21\u53e3\u8bb0\u8d26",
+  "family": "Goldpin",
+  "order": 19,
+  "mesh": "GoldpinB136",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B137",
+  "skin": "Runner",
+  "trade": "\u4fee\u6876\u5320",
+  "family": "Twinwing",
+  "order": 4,
+  "mesh": "TwinwingB137",
+  "dye": "RedHide",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B142",
+  "skin": "Embroiderer",
+  "trade": "\u74e6\u820d\u73ed\u4e3b",
+  "family": "Goldpin",
+  "order": 20,
+  "mesh": "GoldpinB142",
+  "dye": "Lotus",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B144",
+  "skin": "Potter",
+  "trade": "\u5356\u68b3\u5b50\u7684",
+  "family": "Blossom",
+  "order": 26,
+  "mesh": "BlossomB144",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B145",
+  "skin": "Merchant",
+  "trade": "\u64c0\u6be1\u5320",
+  "family": "Blossom",
+  "order": 27,
+  "mesh": "BlossomB145",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B146",
+  "skin": "InkMaster",
+  "trade": "\u523b\u5370\u4eba",
+  "family": "Goldpin",
+  "order": 21,
+  "mesh": "GoldpinB146",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B147",
+  "skin": "ReedGirl",
+  "trade": "\u82b1\u519c",
+  "family": "Rind",
+  "order": 21,
+  "mesh": "RindB147",
+  "dye": "Indigo",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B148",
+  "skin": "Matron",
+  "trade": "\u5236\u5e3d\u4eba",
+  "family": "Blossom",
+  "order": 28,
+  "mesh": "BlossomB148",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B149",
+  "skin": "Woodworker",
+  "trade": "\u78e8\u94dc\u5320",
+  "family": "Twinwing",
+  "order": 5,
+  "mesh": "TwinwingB149",
+  "dye": "Ink",
+  "thread": "Cream"
+ },
+ {
+  "id": "B150",
+  "skin": "Embroiderer",
+  "trade": "\u5356\u6885\u5e72\u7684",
+  "family": "Goldpin",
+  "order": 22,
+  "mesh": "GoldpinB150",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B151",
+  "skin": "Hauler",
+  "trade": "\u6311\u7164\u4eba",
+  "family": "Kerchief",
+  "order": 33,
+  "mesh": "KerchiefB151",
+  "dye": "Indigo",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B152",
+  "skin": "GateClerk",
+  "trade": "\u7c73\u884c\u7259\u4eba",
+  "family": "Blossom",
+  "order": 29,
+  "mesh": "BlossomB152",
+  "dye": "Cinnabar",
+  "thread": "Brass"
+ },
+ {
+  "id": "B153",
+  "skin": "Herbalist",
+  "trade": "\u9488\u7ebf\u94fa\u4e3b",
+  "family": "Blossom",
+  "order": 30,
+  "mesh": "BlossomB153",
+  "dye": "Loquat",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B154",
+  "skin": "Musician",
+  "trade": "\u91c7\u66f2\u4eba",
+  "family": "Blossom",
+  "order": 31,
+  "mesh": "BlossomB154",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B155",
+  "skin": "Fisher",
+  "trade": "\u6311\u836f\u4eba",
+  "family": "Sedge",
+  "order": 16,
+  "mesh": "SedgeB155",
+  "dye": "Bamboo",
+  "thread": "RedHide"
+ },
+ {
+  "id": "B156",
+  "skin": "Hostess",
+  "trade": "\u918b\u884c\u638c\u67dc",
+  "family": "Blossom",
+  "order": 32,
+  "mesh": "BlossomB156",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B157",
+  "skin": "RiverElder",
+  "trade": "\u5f69\u724c\u753b\u5e08",
+  "family": "Blossom",
+  "order": 33,
+  "mesh": "BlossomB157",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B158",
+  "skin": "Traveller",
+  "trade": "\u7f16\u82b1\u8fb9\u7684",
+  "family": "Goldpin",
+  "order": 23,
+  "mesh": "GoldpinB158",
+  "dye": "Cinnabar",
+  "thread": "Brass"
+ },
+ {
+  "id": "B159",
+  "skin": "Baker",
+  "trade": "\u6247\u9aa8\u5320",
+  "family": "Kerchief",
+  "order": 34,
+  "mesh": "KerchiefB159",
+  "dye": "Jade",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B160",
+  "skin": "SilkDyer",
+  "trade": "\u4e32\u73e0\u4eba",
+  "family": "Rind",
+  "order": 22,
+  "mesh": "RindB160",
+  "dye": "Cream",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B161",
+  "skin": "Runner",
+  "trade": "\u5080\u5121\u753b\u5e08",
+  "family": "Blossom",
+  "order": 34,
+  "mesh": "BlossomB161",
+  "dye": "Loquat",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B162",
+  "skin": "GateClerk",
+  "trade": "\u697c\u4e0a\u5f15\u5ea7",
+  "family": "Rind",
+  "order": 23,
+  "mesh": "RindB162",
+  "dye": "Jade",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B163",
+  "skin": "Embroiderer",
+  "trade": "\u7ec7\u5e18\u4eba",
+  "family": "Blossom",
+  "order": 35,
+  "mesh": "BlossomB163",
+  "dye": "Lotus",
+  "thread": "Brass"
+ },
+ {
+  "id": "B164",
+  "skin": "Hostess",
+  "trade": "\u9999\u7c89\u94fa\u4e3b",
+  "family": "Kerchief",
+  "order": 35,
+  "mesh": "KerchiefB164",
+  "dye": "RedHide",
+  "thread": "Cream"
+ },
+ {
+  "id": "B165",
+  "skin": "InkMaster",
+  "trade": "\u7eb8\u9762\u5177\u5320",
+  "family": "Goldpin",
+  "order": 24,
+  "mesh": "GoldpinB165",
+  "dye": "Loquat",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B166",
+  "skin": "Musician",
+  "trade": "\u884c\u5934\u7ba1\u4e8b",
+  "family": "Blossom",
+  "order": 36,
+  "mesh": "BlossomB166",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B167",
+  "skin": "Merchant",
+  "trade": "\u5236\u5f26\u5320",
+  "family": "Blossom",
+  "order": 37,
+  "mesh": "BlossomB167",
+  "dye": "Lotus",
+  "thread": "Brass"
+ },
+ {
+  "id": "B168",
+  "skin": "Matron",
+  "trade": "\u620f\u5ba2",
+  "family": "Goldpin",
+  "order": 25,
+  "mesh": "GoldpinB168",
+  "dye": "Cinnabar",
+  "thread": "Brass"
+ },
+ {
+  "id": "B169",
+  "skin": "Baker",
+  "trade": "\u8721\u70db\u884c\u5546",
+  "family": "Blossom",
+  "order": 38,
+  "mesh": "BlossomB169",
+  "dye": "Loquat",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B170",
+  "skin": "ReedGirl",
+  "trade": "\u5370\u620f\u5355\u7684",
+  "family": "Goldpin",
+  "order": 26,
+  "mesh": "GoldpinB170",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B171",
+  "skin": "Hauler",
+  "trade": "\u7092\u6817\u4eba",
+  "family": "Kerchief",
+  "order": 36,
+  "mesh": "KerchiefB171",
+  "dye": "RedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B179",
+  "skin": "Potter",
+  "trade": "\u8bb0\u7b79\u4eba",
+  "family": "Twinwing",
+  "order": 6,
+  "mesh": "TwinwingB179",
+  "dye": "Verdure",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B180",
+  "skin": "Woodworker",
+  "trade": "\u7f1d\u76ae\u5320",
+  "family": "Rind",
+  "order": 24,
+  "mesh": "RindB180",
+  "dye": "Russet",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B181",
+  "skin": "Baker",
+  "trade": "\u7403\u573a\u88c1\u5224",
+  "family": "Blossom",
+  "order": 39,
+  "mesh": "BlossomB181",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B182",
+  "skin": "Musician",
+  "trade": "\u5356\u6d41\u82cf\u7684",
+  "family": "Goldpin",
+  "order": 27,
+  "mesh": "GoldpinB182",
+  "dye": "RedHide",
+  "thread": "Brass"
+ },
+ {
+  "id": "B183",
+  "skin": "Traveller",
+  "trade": "\u7ed3\u5f69\u4eba",
+  "family": "Goldpin",
+  "order": 28,
+  "mesh": "GoldpinB183",
+  "dye": "Cinnabar",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B184",
+  "skin": "GateClerk",
+  "trade": "\u5236\u97a0\u5320",
+  "family": "Blossom",
+  "order": 40,
+  "mesh": "BlossomB184",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B185",
+  "skin": "InkMaster",
+  "trade": "\u8865\u9774\u4eba",
+  "family": "Blossom",
+  "order": 41,
+  "mesh": "BlossomB185",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B186",
+  "skin": "Hostess",
+  "trade": "\u8349\u978b\u644a\u4e3b",
+  "family": "Kerchief",
+  "order": 37,
+  "mesh": "KerchiefB186",
+  "dye": "Verdure",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B187",
+  "skin": "Herbalist",
+  "trade": "\u9ea6\u8336\u644a\u4e3b",
+  "family": "Goldpin",
+  "order": 29,
+  "mesh": "GoldpinB187",
+  "dye": "Lotus",
+  "thread": "Brass"
+ },
+ {
+  "id": "B188",
+  "skin": "Woodworker",
+  "trade": "\u642c\u620f\u7bb1\u7684",
+  "family": "Rind",
+  "order": 25,
+  "mesh": "RindB188",
+  "dye": "Ochre",
+  "thread": "Cream"
+ },
+ {
+  "id": "B189",
+  "skin": "Hostess",
+  "trade": "\u7119\u8336\u4eba",
+  "family": "Kerchief",
+  "order": 38,
+  "mesh": "KerchiefB189",
+  "dye": "Ochre",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B190",
+  "skin": "Fisher",
+  "trade": "\u88c1\u76ae\u5320",
+  "family": "Sedge",
+  "order": 17,
+  "mesh": "SedgeB190",
+  "dye": "Straw",
+  "thread": "Indigo"
+ },
+ {
+  "id": "B191",
+  "skin": "Merchant",
+  "trade": "\u8bf4\u5f71\u4eba",
+  "family": "Blossom",
+  "order": 42,
+  "mesh": "BlossomB191",
+  "dye": "RedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B192",
+  "skin": "ReedGirl",
+  "trade": "\u9523\u5e08",
+  "family": "Rind",
+  "order": 26,
+  "mesh": "RindB192",
+  "dye": "Indigo",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B193",
+  "skin": "Hauler",
+  "trade": "\u8fd0\u7cae\u4eba",
+  "family": "Kerchief",
+  "order": 39,
+  "mesh": "KerchiefB193",
+  "dye": "Indigo",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B194",
+  "skin": "InkMaster",
+  "trade": "\u638c\u7b79\u4eba",
+  "family": "Blossom",
+  "order": 43,
+  "mesh": "BlossomB194",
+  "dye": "Loquat",
+  "thread": "Brass"
+ },
+ {
+  "id": "B195",
+  "skin": "Embroiderer",
+  "trade": "\u7ed5\u4e1d\u4eba",
+  "family": "Goldpin",
+  "order": 30,
+  "mesh": "GoldpinB195",
+  "dye": "Loquat",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B196",
+  "skin": "Fisher",
+  "trade": "\u6536\u8327\u4eba",
+  "family": "Blossom",
+  "order": 44,
+  "mesh": "BlossomB196",
+  "dye": "Lotus",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B197",
+  "skin": "Matron",
+  "trade": "\u706f\u6cb9\u94fa\u4e3b",
+  "family": "Blossom",
+  "order": 45,
+  "mesh": "BlossomB197",
+  "dye": "Cream",
+  "thread": "Brass"
+ },
+ {
+  "id": "B198",
+  "skin": "Woodworker",
+  "trade": "\u6311\u7f38\u4eba",
+  "family": "Kerchief",
+  "order": 40,
+  "mesh": "KerchiefB198",
+  "dye": "DyedHide",
+  "thread": "Cream"
+ },
+ {
+  "id": "B199",
+  "skin": "SilkDyer",
+  "trade": "\u62e7\u5e03\u4eba",
+  "family": "Kerchief",
+  "order": 41,
+  "mesh": "KerchiefB199",
+  "dye": "Russet",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B200",
+  "skin": "Runner",
+  "trade": "\u9a8c\u7ee2\u4eba",
+  "family": "Kerchief",
+  "order": 42,
+  "mesh": "KerchiefB200",
+  "dye": "Cream",
+  "thread": "Cloud"
+ },
+ {
+  "id": "B203",
+  "skin": "Baker",
+  "trade": "\u624e\u706f\u67b6\u7684",
+  "family": "Kerchief",
+  "order": 43,
+  "mesh": "KerchiefB203",
+  "dye": "Russet",
+  "thread": "DeepCeladon"
+ },
+ {
+  "id": "B204",
+  "skin": "Embroiderer",
+  "trade": "\u7cca\u7eb1\u5c4f\u7684",
+  "family": "Goldpin",
+  "order": 31,
+  "mesh": "GoldpinB204",
+  "dye": "Cinnabar",
+  "thread": "Brass"
+ },
+ {
+  "id": "B205",
+  "skin": "InkMaster",
+  "trade": "\u523b\u5f71\u9a6c\u7684",
+  "family": "Blossom",
+  "order": 46,
+  "mesh": "BlossomB205",
+  "dye": "RedHide",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B206",
+  "skin": "Hostess",
+  "trade": "\u5356\u7cd6\u6885\u7684",
+  "family": "Goldpin",
+  "order": 32,
+  "mesh": "GoldpinB206",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B207",
+  "skin": "Musician",
+  "trade": "\u8c1c\u9762\u5148\u751f",
+  "family": "Goldpin",
+  "order": 33,
+  "mesh": "GoldpinB207",
+  "dye": "Lotus",
+  "thread": "Brass"
+ },
+ {
+  "id": "B208",
+  "skin": "Hauler",
+  "trade": "\u4fee\u98ce\u7bb1\u7684",
+  "family": "Sedge",
+  "order": 18,
+  "mesh": "SedgeB208",
+  "dye": "Sedge",
+  "thread": "Jade"
+ },
+ {
+  "id": "B209",
+  "skin": "Potter",
+  "trade": "\u5356\u8377\u82b1\u7684",
+  "family": "Blossom",
+  "order": 47,
+  "mesh": "BlossomB209",
+  "dye": "Peach",
+  "thread": "Brass"
+ },
+ {
+  "id": "B210",
+  "skin": "Traveller",
+  "trade": "\u5f69\u7ed8\u7b14\u67b6",
+  "family": "Goldpin",
+  "order": 34,
+  "mesh": "GoldpinB210",
+  "dye": "Peach",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B211",
+  "skin": "GateClerk",
+  "trade": "\u5b88\u697c\u4eba",
+  "family": "Kerchief",
+  "order": 44,
+  "mesh": "KerchiefB211",
+  "dye": "Ochre",
+  "thread": "Loquat"
+ },
+ {
+  "id": "B212",
+  "skin": "Merchant",
+  "trade": "\u94dc\u7c2a\u5320",
+  "family": "Blossom",
+  "order": 48,
+  "mesh": "BlossomB212",
+  "dye": "Cream",
+  "thread": "Burnished"
+ },
+ {
+  "id": "B215",
+  "skin": "ReedGirl",
+  "trade": "\u4f20\u7b79\u4eba",
+  "family": "Kerchief",
+  "order": 45,
+  "mesh": "KerchiefB215",
+  "dye": "Indigo",
+  "thread": "Cream"
+ },
+ {
+  "id": "B216",
+  "skin": "Matron",
+  "trade": "\u91cf\u7c73\u4eba",
+  "family": "Goldpin",
+  "order": 35,
+  "mesh": "GoldpinB216",
+  "dye": "RedHide",
+  "thread": "Brass"
+ }
+]

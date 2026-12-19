@@ -1,0 +1,102 @@
+{
+  "RiverElder": {
+    "height": 165,
+    "body": "M",
+    "description": "elderly male river pilot, weathered narrow wrinkled face, short white beard, grey topknot bound in a little grey cloth, thin build, faded dark grey cotton crossed collar tunic, jute rope belt, patched hems, straw sandals"
+  },
+  "ReedGirl": {
+    "height": 161,
+    "body": "F",
+    "description": "young adult woman tea gatherer, oval face and narrow chin, smooth black hair pinned in a neat low bun, curved brows, small yellow hair ribbon, light celadon cross collar jacket with cream trim, muted moss overskirt above knees, ankle wraps"
+  },
+  "Hauler": {
+    "height": 177,
+    "body": "M",
+    "description": "broad shouldered muscular male porter, large nose, stubbled jaw, deeply tanned, shaved temples and hair tied under a narrow head wrap, sleeveless ochre rough hemp waistcoat over charcoal undershirt, forearm cloth wraps, rope belt, heavy shoes"
+  },
+  "Hostess": {
+    "height": 160,
+    "body": "F",
+    "description": "stout middle aged woman innkeeper, cheerful strong cheekbones, wide round face, black hair in two tight coils secured with a red cord, russet narrow sleeved cross collar jacket, blue grey short linen apron, dark shoes"
+  },
+  "InkMaster": {
+    "height": 177,
+    "body": "M",
+    "description": "slender mature Chinese scholar, trimmed thin moustache and goatee, high cheekbones, small black folded cloth cap, muted cool grey round collar short robe with ivory embroidered border, neat brown fabric sash, fine black cloth boots"
+  },
+  "SilkDyer": {
+    "height": 166,
+    "body": "F",
+    "description": "young adult woman indigo dyer, lively freckled cheeks, braided hair in a coil under a blue and white narrow kerchief, dark blue linen coat with rolled sleeves, faded pale blue apron at waist, indigo stains at cuffs, grey slippers"
+  },
+  "Fisher": {
+    "height": 170,
+    "body": "M",
+    "description": "middle aged male fisherman, stocky build, sun darkened face, short full black beard and thick brow, short topknot, unbleached hemp wrap jacket with cuffs, coarse brown sash tucked into a knot, grey leggings, straw sandals"
+  },
+  "Matron": {
+    "height": 157,
+    "body": "F",
+    "description": "elderly woman vendor, thin oval kindly face, wrinkled cheeks, silver hair in a small high bun, old patched muted plum short silk jacket with moss green trim, layered short wraparound apron, grey shoes"
+  },
+  "Baker": {
+    "height": 168,
+    "body": "M",
+    "description": "chubby smiling young adult male baker, full round cheeks, clean shaven, white linen head wrap, flour dusted beige cross collar shirt with a tobacco brown cropped waist apron, blue cloth shoes"
+  },
+  "Traveller": {
+    "height": 168,
+    "body": "F",
+    "description": "tall adult female traveller, defined dark eyebrows, aquiline nose, high black hair bun with a short copper pin, dark jade short belted tunic with tawny neck and sleeve border, narrow belt with a small soft travel pouch, dark wrapped boots"
+  },
+  "GateClerk": {
+    "height": 179,
+    "body": "M",
+    "description": "middle aged male city clerk, squared jaw and subtle moustache, short black futou cloth cap, russet round neck belted official tunic short hem, stitched black trim, flat brass buckle on leather belt, tidy boots"
+  },
+  "Embroiderer": {
+    "height": 163,
+    "body": "F",
+    "description": "adult woman silk merchant, broad forehead, high round hair knot with gold filigree comb, muted vermilion fitted short jacket with small embroidered white plum blossoms and ivory trim, pale short knee length pleated overskirt, patterned slippers"
+  },
+  "Runner": {
+    "height": 172,
+    "body": "M",
+    "description": "young adult male market runner, lean and wiry, clean shaven angular face, dark hair tied up with a small green cord, short soft green robe, tan waistband, dark calf wraps and lightweight black shoes"
+  },
+  "Potter": {
+    "height": 158,
+    "body": "F",
+    "description": "middle aged woman potter, sturdy and warm, weathered cheeks, swept hair wrapped in an undyed cream scarf, cinnamon brown loose linen pullover with cuffs rolled, wet clay stains on a short grey apron, sturdy shoes"
+  },
+  "Merchant": {
+    "height": 174,
+    "body": "M",
+    "description": "prosperous older male spice dealer, well fed, dark grey moustache and rounded jaw, plain dark cap, expensive navy silk short damask robe embroidered with delicate repeating geometric patterns, dark red belt with a small jade clasp, clean boots"
+  },
+  "Musician": {
+    "height": 164,
+    "body": "F",
+    "description": "woman in her twenties, musician with calm expression and high cheekbones, dark hair in two tight braided buns with a small white blossom, pale rose and cream silk jacket with jade embroidered binding, muted lilac short layered hem, dark soft shoes"
+  },
+  "Woodworker": {
+    "height": 181,
+    "body": "M",
+    "description": "tall lanky middle aged male carpenter, large ears, wispy short black moustache, square cotton headcloth protecting a topknot, sand coloured knee length short riding jacket split at the hips, dark waist wrap and belt, pale stockings over trousers, brown cloth boots"
+  },
+  "Herbalist": {
+    "height": 167,
+    "body": "F",
+    "description": "middle aged woman apothecary, square face, firm eyes, black hair streaked with silver coiled at the back with a pale wood comb, layered pale sage green and white jacket with crossed neck, small tied pouch and olive waistband, ankle wraps"
+  },
+  "Chestnut": {
+    "height": 176,
+    "body": "Q",
+    "description": "A single realistic small adult chestnut Chinese pack horse, bay brown hair, black mane and dark tail, short sturdy legs, white star on forehead, simple weathered dark padded pack saddle and faint woven saddle blanket, no reins, standing in neutral rigging pose on all four legs, hooves clearly separated, side facing, realistic anatomy."
+  },
+  "Miller": {
+    "height": 132,
+    "body": "Q",
+    "description": "Single realistic adult grey Chinese donkey with long upright ears, gentle dark eyes and pale muzzle, black dorsal stripe, short upright mane, cropped tail hanging behind, dark hooves clearly separated. Small faded blue woven pack blanket strapped close to back. Neutral quadruped rigging pose standing on all four legs, realistic anatomy."
+  }
+}

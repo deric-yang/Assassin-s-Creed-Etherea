@@ -1,0 +1,109 @@
+"""Install the Heron's mesh, facial layer, hand shapes and original Tripo maps."""
+from pathlib import Path
+import sys,json,hashlib
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from surface_lib import Graph,T,E,u,ROOT
+import flow_import as flow
+from mien_eye import focus,ARCH
+
+DIR='/Game/River/People/NightHeron'
+SOURCE=ROOT/'SourceAssets/Characters/NightHeron/Prepared/Flow'
+OUT=ROOT/'QA/NightHeron'
+OUT.mkdir(exist_ok=True,parents=True)
+
+def chart(rec):
+    path=DIR+'/'+rec['name']
+    src=SOURCE/rec['path']
+    assert hashlib.sha256(src.read_bytes()).hexdigest()==rec['sha256']
+    if not E.does_asset_exist(path) or '-HeronMaps' in flow.ARGS:
+        t=u.AssetImportTask()
+        t.filename=str(src);t.destination_path=DIR;t.destination_name=rec['name']
+        t.automated=True;t.save=True;t.replace_existing=True
+        T.import_asset_tasks([t])
+    img=flow.load(path)
+    norm=path.endswith('Normal')
+    color=path.endswith('Colour')
+    aggregate=u.TextureCompressionSettings
+    img.set_editor_property('compression_settings',aggregate.TC_NORMALMAP if norm else aggregate.TC_DEFAULT if color else aggregate.TC_MASKS)
+    img.set_editor_property('srgb',color)
+    img.set_editor_property('max_texture_size',4096 if color else 2048)
+    img.set_editor_property('flip_green_channel',norm)
+    img.set_editor_property('lod_group',u.TextureGroup.TEXTUREGROUP_CHARACTER_NORMAL_MAP if norm else u.TextureGroup.TEXTUREGROUP_CHARACTER)
+    E.save_loaded_asset(img,False)
+    return path
+
+def doublet(d):
+    normal,colour,orm=[chart(info) for info in d['textures']]
+    g=Graph('NightHeron',folder=DIR,skinned=True)
+    g.m.set_editor_property('used_with_morph_targets',True)
+    relief=g.tex(normal,'NORMAL',False)
+    source=g.tex(colour,'COLOR',False)
+    spec=g.tex(orm,'MASKS',False)
+    zone=g.make('TextureCoordinate',coordinate_index=1)
+    eye=focus(g,d['landmarks'],zone,source)
+    bind=g.make('VertexInterpolator')
+    g.link(g.make('PreSkinnedPosition'),bind)
+    from heron_age import travel,repairs,kicked_clay
+    darn=repairs(g,bind)
+    wear=travel(g,bind,zone,relief,spec)
+    earth=kicked_clay(g,bind)
+    # A narrow cool bias in the low-saturation silk. Keep the gilded cranes,
+    # silver hair and sash in the colours of the painted chart.
+    g.result('BASE_COLOR',3,ARCH.replace('modulus','fmod')+"""
+float3 C=Eye.rgb;
+float l=dot(C,float3(.24,.65,.11));
+float dyed=(1.-smoothstep(.112,.237,l))*(1.-smoothstep(.015,.056,C.r-C.b))*saturate(1.+Zone.x);
+float3 indigo=C*float3(.677,.948,1.23)+float3(.0009,.0022,.0037);
+float3 albedo=lerp(C,indigo,dyed*(1.-.66*Metal.b));
+float3 sun=dot(albedo,float3(.27,.61,.12))*float3(1.08,1.02,.91);
+float3 faded=lerp(albedo,sun,.43)+float3(.021,.018,.012)*(.24+dyed);
+albedo=lerp(albedo,faded,Wear.x*.91);
+float3 scratches=lerp(float3(.088,.075,.061),float3(.254,.218,.161),saturate(.42+Metal.b*.69));
+albedo=lerp(albedo,max(albedo,scratches),saturate(Wear.y*.66));
+albedo=lerp(albedo,float3(.071,.042,.024),saturate(Wear.z*1.24));
+albedo=lerp(albedo,float3(.139,.096,.069),Mend.a*.66);
+float3 gusset=float3(.043,.025,.024)*(.72+.46*Wear.x)+.29*albedo;
+albedo=lerp(albedo,gusset,Mend.r*.887);
+albedo*=1.-.74*Mend.g;
+albedo=lerp(albedo,float3(.278,.165,.09),Mend.b);
+float3 loess=lerp(float3(.081,.043,.020),float3(.231,.153,.086),Earth.y);
+return max(.00005,lerp(albedo*(1.-.18*Wear.x),loess,Earth.x*.92));
+""",'Thread and raven silk',Eye=eye,Zone=zone,Metal=spec,Wear=wear,Mend=darn,Earth=earth)
+    g.result('NORMAL',3,"""float damp=Zone.x>1.5?1.:saturate(-Zone.x*.79+Eye.w*.22);
+return normalize(lerp(Relief,float3(0,0,1),damp));""",'Surface relief',Zone=zone,Relief=relief,Eye=eye)
+    g.result('METALLIC',1,'return Zone.x>1.5?0.:saturate(1.+Zone.x)*saturate(ORM.b*.86+Wear.y*.23-Wear.z*.61)*(1.-Earth.x);','Iron and gold',ORM=spec,Zone=zone,Wear=wear,Earth=earth)
+    g.result('SPECULAR',1,'return lerp(.376,.478,Eye.w);','Cornea',Eye=eye)
+    g.result('ROUGHNESS',1,"""if(Zone.x>1.5)return .38;
+float r=lerp(clamp(ORM.g*.91,.307,.835),.503,saturate(-Zone.x*.79));
+float damp=Wet*(1.-smoothstep(23.,148.,Pos.z));
+r=clamp(r+Wear.x*.189-Wear.y*.242+Wear.z*.136,.246,.937);
+r=lerp(r,.89,Mend.r*.8+Mend.a*.18);
+r=lerp(r,.395+.508*Earth.y,Earth.x);
+return lerp(lerp(r,r*.63,damp),.263,Eye.w);""",'Damp hem',ORM=spec,Zone=zone,Eye=eye,Pos=bind,Wear=wear,Mend=darn,Earth=earth,
+        Wet=g.make('ScalarParameter',parameter_name='Wet',default_value=0.,use_custom_primitive_data=True,primitive_data_index=4))
+    return g.finish()
+
+def install():
+    rig=flow.load('/Game/River/People/FerryRunner/Flow/SK_Wanderer').skeleton
+    name='SK_Heron'
+    asset=DIR+'/'+name
+    d=flow.read(SOURCE/'body.json')
+    f=SOURCE/'NightHeron.glb'
+    receipt=OUT/'import.json'
+    if flow.changed(receipt,d,f,[asset]):flow.pull(f,DIR,name,rig)
+    mesh=flow.load(asset)
+    assert mesh.skeleton==rig
+    shapes=sorted(t.get_name() for t in mesh.get_editor_property('morph_targets'))
+    assert shapes==sorted(d['targets']),shapes
+    mat=doublet(d)
+    slots=mesh.get_editor_property('materials')
+    assert len(slots)==1
+    slot=slots[0]
+    slot.set_editor_property('material_interface',mat)
+    mesh.set_editor_property('materials',[slot])
+    E.save_loaded_asset(mesh,False)
+    u.EditorLoadingAndSavingUtils.save_dirty_packages(True,True)
+    receipt.write_text(json.dumps(dict(asset=asset,sha256=d['sha256'],skeleton=rig.get_path_name(),
+        morphs=shapes,bounds=str(mesh.get_bounds().box_extent),material=mat.get_path_name()),indent=2))
+    u.log('BIAN_HERON imported '+asset+' with '+str(len(shapes))+' morphs')
+if __name__=='__main__':install()

@@ -1,0 +1,37 @@
+{
+  "FerryRunner": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ],
+  "Runner": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ],
+  "Traveller": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ],
+  "Woodworker": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ],
+  "ReedGirl": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ],
+  "Fisher": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ],
+  "SilkDyer": [
+    "Guard01",
+    "Lift01",
+    "Drive01"
+  ]
+}

@@ -1,0 +1,58 @@
+#include "RiverMode.h"
+#include "RiverCrowd.h"
+#include "Components/StaticMeshComponent.h"
+
+// The chase camera can be below the apex of an approaching umbrella.
+// Test the viewing corridor against the moving paper, in the handle's local
+// centimetres. Leave the physical canopy and rain mask alone.
+bool ARiverController::TouchesCanopy(const FTransform& Pose,double Width,double Rise,const FVector& Eye,const FVector& Focus,bool bHeld)
+{
+    const FVector A=Pose.InverseTransformPosition(Eye);
+    const FVector B=Pose.InverseTransformPosition(Focus);
+    const double Margin=bHeld?17.:7.5;
+    const double Length=(A-B).Size();
+    const int32 Steps=FMath::Clamp(FMath::CeilToInt(Length/9.),2,52);
+    for(int32 I=0;I<Steps;++I)
+    {
+        const double F=double(I)/Steps;
+        const FVector At=FMath::Lerp(A,B,F);
+        const double R=At.Size2D();
+        const double Room=Margin+8.*(1.-F);
+        if(R>Width+Room)continue;
+        const double H=98.8-Rise*FMath::Clamp(R/Width,0.,1.);
+        if(FMath::Abs(At.Z-H)<=Room+3.6)return true;
+    }
+    return false;
+}
+
+void ARiverController::UpdateHiddenComponents(const FVector& ViewLocation,TSet<FPrimitiveComponentId>& Hidden)
+{
+    Super::UpdateHiddenComponents(ViewLocation,Hidden);
+    const auto* P=Cast<ARiverRunner>(GetPawn());
+    if(!P || GetViewTarget()!=P || !P->Crowd || P->bFraming || P->bTitle ||
+       (P->Mode!=ERunnerMove::Free && P->Mode!=ERunnerMove::Climb && P->Mode!=ERunnerMove::Vault))
+    { Shielded.Reset();return; }
+    const FVector Target=P->GetActorLocation()+FVector(0.,0.,41.);
+    if((Target-ViewLocation).SizeSquared()>FMath::Square(429.)){Shielded.Reset();return;}
+    TSet<int32> Now;
+    for(const FResident& N:P->Crowd->Locals)
+    {
+        if(N.Canopy.IsNone() || !N.Accessory || !N.Accessory->IsVisible())continue;
+        if(FVector::DistSquared2D(N.Ground,Target)>FMath::Square(602.))continue;
+        const double R=N.Canopy=="HoneyRain"?71.2:N.Canopy=="PeachRain"?68.1:64.5;
+        const double Rise=N.Canopy=="IndigoRain"?24.3:N.Canopy=="PeachRain"?22.4:21.7;
+        const bool bHeld=Shielded.Contains(N.Serial);
+        if(!TouchesCanopy(N.Accessory->GetComponentTransform(),R,Rise,ViewLocation,Target,bHeld))continue;
+        Now.Add(N.Serial);
+#if !UE_BUILD_SHIPPING
+        static const bool bCompare=FParse::Param(FCommandLine::Get(),TEXT("ShowCanopies"));
+        if(!bCompare && !bRevealShield)
+#endif
+        {
+            Hidden.Add(N.Accessory->GetPrimitiveSceneId());
+        }
+        if(!bHeld)++CutStarts;
+    }
+    Shielded=MoveTemp(Now);
+    if(Shielded.Num())++CutFrames;
+}

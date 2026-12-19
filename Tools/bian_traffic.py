@@ -1,0 +1,193 @@
+"""Cargo junks, covered ferries, load-bearing handcarts and a folding spar. Forward is +X."""
+from bian_mesh import *
+from bian_goods import lamp,crate,cask,bundle,weave
+def keel(m,ferry):
+    m.part='Hull'
+    # Ordered transom stations from stern to bow. Lower chine, upper rub rail.
+    stations=[(-5.7,1.04,1.072),(-5.104,1.19,.909),(-4.06,1.367,.753),(-2.615,1.446,.669),(0,1.5,.661),
+              (2.481,1.438,.677),(3.594,1.285,.769),(4.862,.958,.954),(5.627,.513,1.169),(6.094,.218,1.276)]
+    if ferry:stations=[(x*.89,w*.84,z*.87) for x,w,z in stations]
+    shape=[]
+    for x,w,z in stations:
+        shape.append([(x,-w*.631,-.467),(x,w*.631,-.467),(x,w*.92,-.192),(x,w,z*.806),(x,w,z),(x,-w,z),(x,-w,z*.806),(x,-w*.92,-.192)])
+    m.profile('Timber',shape)
+    for f,g in each(stations):
+        a,w,h=f;b,v,k=g
+        A=V((a,0,h));B=V((b,0,k))
+        d,side,up=frame(A,B)
+        steps=max(2,round((b-a)/.201))
+        for i in range(steps):
+            t=(i+.5)/steps;p=mid(A,B,t)
+            W=w*(1-t)+v*t
+            m.beam('Deck' if i%3 else 'Oak',p+Z*.018-Y*W,p+Z*.018+Y*W,(B-A).length/steps-.007,.044,up)
+        for s in [-1,1]:
+            aa=V((a,w*s,h));bb=V((b,v*s,k))
+            m.beam('Oak',aa+Z*.119,bb+Z*.119,.097,.194)
+            m.beam('Timber',aa+Z*.232,bb+Z*.232,.125,.074)
+            m.beam('Charred',aa-Z*.065,bb-Z*.065,.154,.131)
+            m.beam('Russet',aa-Z*.163,bb-Z*.163,.084,.059)
+            m.beam('Charred',(a,.968*s*w,.12),(b,.968*s*v,.12),.117,.089)
+            m.rod('Oak',aa,aa+Z*.313,.059,8)
+    for side in [-1,1]:
+        line=[(x,s*side+.032*side,z+.33) for x,s,z in stations]
+        for i,(A,B) in enumerate(each(line)):
+            if i in (2,4,5):m.cord('Straw',A,B,.116,.021,7)
+    for j in (-1,1):
+        stem=V((stations[-1 if j>0 else 0][0],0,stations[-1 if j>0 else 0][2]))
+        m.post('Timber',stem.x-.191*j,0,stem.z-.082,.542,.087,8)
+        m.box('Oak',stem+V((-.201*j,0,.31)),(.11,.661,.105))
+        for q in range(3):m.ring('Straw',stem+V((-.38*j,0,.053+q*.036)),.183,.021)
+    # A tall sculling sweep on a stern pivot.
+    end=V((stations[0][0],-.411,stations[0][2]))
+    m.rod('Bamboo',end+V((1.277,0,.632)),end+V((-2.5,-.275,-.958)),.041,9,.065)
+    m.beam('Oak',end+V((-1.784,-.223,-.668)),end+V((-2.771,-.321,-1.24)),.273,.102)
+    m.rod('Charred',end-Z*.156,end+Z*.33,.063,8)
+def cabin(m,ferry):
+    m.part='Canopy'
+    r=1.094 if ferry else 1.142
+    low=-3.434 if ferry else -3.701;high=.463 if ferry else -.33
+    key='Jade' if ferry else 'Straw'
+    ledge=1.769 if ferry else 1.49
+    def line(x,t):return V((x,r*cos(t),ledge+sin(t)*.774))
+    for s in [-1,1]:
+        for x in arc(low,high,4):
+            m.post('Timber',x,s*(r-.081),.621,ledge-.596,.05,8)
+        m.beam('Oak',(low-.182,s*r,ledge),(high+.169,s*r,ledge),.096,.069)
+        m.beam('Timber',(low,s*(r-.081),.929),(high,s*(r-.081),.929),.076,.119)
+        if ferry:
+            for x,y in each(arc(low,high,4)):
+                m.box('Paper',((x+y)/2,s*(r-.115),1.316),(y-x-.07,.035,.741))
+                for v in arc(x,y,4):m.box('Oak',(v,s*(r-.087),1.316),(.036,.037,.73))
+                m.beam('Oak',(x,s*(r-.08),1.389),(y,s*(r-.08),1.389),.041,.056)
+        else:
+            for xx in arc(low+.37,high-.41,4):cask(m,xx,.542*s,.706,.93)
+    for j,(a,b) in enumerate(each(arc(low-.109,high+.147,5))):
+        cloth=[[line(x,t) for x in arc(a,b,3)] for t in arc(0,pi,14)]
+        m.patch(key if j%2 else ('Indigo' if ferry else 'Bamboo'),cloth,True,False)
+        for p in [a,b-.021]:
+            m.pipe('Oak',[(x,y*1.017,z+.013) for x,y,z in [line(p,t) for t in arc(0,pi,14)]],.029,6,X)
+    for s in [-1,1]:
+        x=high+.157
+        lamp(m,x,s*.885,ledge-.149,.55,'Amber',True,.461)
+        m.beam('Oak',(x,s*.915,ledge+.368),(x,s*.628,ledge+.546),.053)
+    m.beam('Timber',(low,0,ledge+.759),(high,0,ledge+.759),.095,.079)
+def boat(ferry):
+    m=Kit('Ferry' if ferry else 'Barge')
+    keel(m,ferry);cabin(m,ferry)
+    m.part='Foredeck'
+    m.box('Timber',(1.193,0,.74),(.456,.526,.146))
+    m.rod('Iron',(1.19,-.29,.8),(1.19,.29,.8),.091,9)
+    for s in [-1,1]:
+        m.post('Oak',1.19,s*.188,.758,.268,.074,8)
+        if ferry:
+            m.box('Timber',(2.146,s*.766,.768),(2.16,.385,.23))
+            weave(m,2.71,.767*s,.889,.746,True)
+        else:
+            crate(m,1.996,.622*s,.711,.839,.871,.704)
+            bundle(m,3.577,.453*s,.791,1.13)
+            bundle(m,2.905,.73*s,.732,1.354)
+        for k in [0,1,2]:
+            m.ring('Straw',(.382,.67*s,.707+.032*k),.203+.028*k,.021)
+    return m
+def spar():
+    m=Kit('Mast')
+    m.post('Oak',0,0,0,6.89,.134,11,.059)
+    for z in [.12,.291,1.116,4.55,5.713,6.77]:
+        m.post('Iron',0,0,z,.084,.15-.01*z,9)
+    m.rod('Bamboo',(0,-1.805,5.345),(0,1.777,5.825),.052,8)
+    m.rod('Cream',(0,-1.764,5.204),(0,1.726,5.686),.101,10)
+    for y in arc(-1.63,1.63,9):
+        m.rod('Timber',(0,y,5.32+y*.134),(0,y,5.63+y*.134),.02,5)
+    for s in [-1,1]:
+        m.cord('Straw',(0,s*1.672,5.558+s*.207),(0,0,6.671),.132,.014,7)
+        m.cord('Straw',(0,s*1.581,5.453+s*.213),(0,s*.119,.895),.139,.013,12)
+    m.post('Brass',0,0,6.874,.219,.094,9,.041)
+    flag=[[(-t*.938,.052*sin(t*12),6.828-.257*t-.318*q+.089*sin(t*7+q)) for t in arc(0,1,12)] for q in [0,1]]
+    m.patch('Cinnabar',flag,True)
+    return m
+def wheel(m,x,y,z,r=.55):
+    c=V((x,y,z))
+    m.ring('Oak',c,r*.923,r*.078,22,Y)
+    m.ring('Iron',c,r*.983,r*.027,24,Y)
+    m.rod('Timber',c-Y*.126,c+Y*.126,.121,10)
+    for s in [-1,1]:
+        m.rod('Iron',c+Y*.107*s,c+Y*.138*s,.109,9)
+        m.rod('Brass',c+Y*.138*s,c+Y*.159*s,.053,8)
+    for t in arc(0,tau,12)[:-1]:
+        m.rod('Oak',c,c+V((cos(t),0,sin(t)))*r*.914,.031,6,.024)
+def cart(large,hitched=False):
+    m=Kit(('SilkCoach' if large else 'SaltCart') if hitched else ('Carriage' if large else 'HandCart'))
+    w=.737 if large else .494
+    l=1.135 if large else .791
+    m.rod('Timber',(0,-w-.157,.55),(0,w+.157,.55),.079,10)
+    for s in [-1,1]:
+        m.beam('Timber',(-l,s*w,.679),(l,s*w,.679),.138,.175)
+        if hitched:
+            m.beam('Oak',(.141,s*w*.813,.67),(l-.06,s*(.568 if large else .445),.773),.068,.078)
+            m.box('Iron',(l-.121,s*(.568 if large else .445),.771),(.14,.127,.124))
+        else:
+            m.beam('Oak',(.141,s*w*.813,.67),(3.672 if large else 2.641,s*(.458 if large else .366),1.027 if large else .814),.068,.078)
+        m.beam('Timber',(-l,s*w,1.19),(l,s*w,1.19),.088,.078)
+        for a in arc(-l,l,5):
+            m.box('Oak',(a,s*w,.96),(.066,.068,.446))
+    for q in arc(-l,l,12):m.box('Deck',(q,0,.768),(l/6-.01,w*2,.059))
+    if large:
+        for s in [-1,1]:
+            m.box('Vermilion',(l*s,0,.995),(.074,w*1.916,.381))
+            for k in [-1,1]:m.post('Timber',s*l,k*w,.693,1.247,.064,8)
+            for i in range(3):m.box('Jade',(-.588+i*.594,s*w,1.646),(.589,.036,.872 if i!=1 else .395))
+        sail=[[V((x,w*1.146*cos(t),1.933+.479*sin(t))) for x in arc(-l*1.161,l*1.209,10)] for t in arc(0,pi,17)]
+        m.patch('Indigo',sail,True,False)
+        for row in [0,2,5,8,10]:m.pipe('Bamboo',[p[row]+Z*.014 for p in sail],.027,6,X)
+        for y in [-.33,.33]:bundle(m,-.321,y,.806,1.165)
+        lamp(m,.921,-.701,1.637,.456,'Lamp',True,.391)
+        if hitched:
+            # An open driver's bench with a step beneath the knees.
+            m.box('Timber',(1.001,0,1.157),(.371,1.392,.081))
+            m.box('Russet',(.981,0,1.216),(.352,1.128,.049))
+            m.box('Timber',(1.451,0,.716),(.35,1.01,.06))
+            for s in (-1,1):
+                m.beam('Oak',(.956,s*.461,.688),(1.609,s*.461,.661),.065,.074)
+                m.rod('Iron',(1.148,s*.468,1.071),(1.576,s*.468,.687),.019,7)
+                for p in (1.062,1.281,1.53):
+                    m.box('Brass',(p,s*.474,.737),(.027,.081,.034))
+            # Stop just behind the face so the driver can lean forward.
+            for s in (-1,1):
+                m.beam('Bamboo',(.773,s*.731,1.25),(.773,s*.731,2.029),.067,.061)
+                lamp(m,-1.089,s*.676,1.567,.41,'Lamp',True,.344)
+    else:
+        cask(m,-.361,0,.79,.826)
+        for s in [-1,1]:bundle(m,.277,.225*s,.804,.928)
+    return m
+def hay():
+    m=Kit('Harvest')
+    for y in [-1.166,1.166]:
+        wheel(m,-.634,y,.59,.589)
+        wheel(m,.911,y,.59,.589)
+        m.box('Oak',(0,y,.72),(3.769,.15,.197))
+    m.box('Timber',(0,0,.723),(3.878,2.39,.198))
+    for y in [-1.18,1.18]:
+        for x in arc(-1.88,1.88,7):
+            m.box('Oak',(x,y,.943),(.117,.101,.783))
+        m.box('Timber',(0,y,1.033),(3.956,.121,.145))
+    for x in [-1.923,1.928]:m.box('Oak',(x,0,1.033),(.156,2.411,.49))
+    m.box('Straw',(0,0,1.043),(3.796,2.33,.508))
+    m.part='Reeds'
+    for a in range(107):
+        x=m.rng.uniform(-1.859,1.859);y=m.rng.uniform(-1.095,1.095)
+        m.melon('Straw',(x,y,1.216),.351,.239,m.rng.uniform(.12,.215),7,4)
+    for i in range(565):
+        xyz=V((m.rng.uniform(-1.92,1.92),m.rng.uniform(-1.159,1.159),m.rng.uniform(1.312,1.404)))
+        d=V((m.rng.uniform(-.346,.346),m.rng.uniform(-.214,.214),m.rng.uniform(.0,.104)))
+        m.rod(['Straw','Ochre','Bamboo','Cream'][i%4],xyz-d,xyz+d,.013,4,.003,False)
+    return m
+def author():
+    for k in [False,True]:
+        yield boat(k)
+        yield cart(k)
+        yield cart(k,True)
+    yield spar()
+    m=Kit('Wheel')
+    wheel(m,0,0,0)
+    yield m
+    yield hay()

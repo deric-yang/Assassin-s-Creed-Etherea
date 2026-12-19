@@ -1,0 +1,25 @@
+{
+ "PaperGrip": [
+  "Herbalist",
+  "Hostess",
+  "Matron",
+  "Merchant",
+  "Musician",
+  "Potter",
+  "Runner",
+  "Traveller"
+ ],
+ "ToolGrip": [
+  "Woodworker",
+  "SilkDyer",
+  "Matron",
+  "Embroiderer",
+  "Runner",
+  "InkMaster",
+  "Hauler",
+  "Fisher",
+  "Traveller",
+  "Musician",
+  "Baker"
+ ]
+}
