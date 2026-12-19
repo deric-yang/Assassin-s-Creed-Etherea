@@ -1,0 +1,26 @@
+{
+  "Traveller": {
+    "Walk": 101.2,
+    "Jog": 226.3,
+    "Skitter": 152.5723,
+    "Cheer": 108.6817
+  },
+  "Musician": {
+    "Walk": 89.7,
+    "Jog": 204.6,
+    "Skitter": 146.1607,
+    "Cheer": 104.1145
+  },
+  "SilkDyer": {
+    "Walk": 114.4,
+    "Jog": 235.1,
+    "Skitter": 162.1294,
+    "Cheer": 115.4894
+  },
+  "ReedGirl": {
+    "Walk": 112.3,
+    "Jog": 227.0,
+    "Skitter": 165.4789,
+    "Cheer": 117.8754
+  }
+}

@@ -1,0 +1,8001 @@
+{
+ "residents": [
+  {
+   "places": [
+    [
+     -2.55,
+     3.42,
+     4.52,
+     "Call",
+     86
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B01",
+   "name": "\u675c\u8001\u5927",
+   "trade": "\u5531\u7bd9\u4eba",
+   "line": "\u6845\u6746\u653e\u4f4e\u4e9b\uff01\u6865\u5e95\u4e0b\uff0c\u53ef\u53ea\u5269\u4e00\u5c3a\u4e86\u3002",
+   "skin": "RiverElder",
+   "height": 0.97,
+   "width": 0.999,
+   "speed": 1.465,
+   "timing": 1.158,
+   "dye": 3,
+   "phase": 0.4138,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -6.1,
+     3.87,
+     8.82,
+     "Pick",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B02",
+   "name": "\u963f\u4e91",
+   "trade": "\u59dc\u6c64\u644a\u4e3b",
+   "line": "\u6865\u4e0a\u98ce\u5927\uff0c\u559d\u7897\u59dc\u6c64\u518d\u8d70\u5427\u3002",
+   "skin": "ReedGirl",
+   "height": 1.027,
+   "width": 0.932,
+   "speed": 1.09,
+   "timing": 0.938,
+   "dye": 6,
+   "phase": 0.1351,
+   "voice": "Sarah",
+   "pitch": "GingerBroth"
+  },
+  {
+   "places": [
+    [
+     -18.1,
+     -1.38,
+     2.45,
+     "Nod",
+     0.0
+    ],
+    [
+     18.65,
+     -1.38,
+     3.76,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": true,
+   "rhythm": "walk",
+   "id": "B03",
+   "name": "\u5468\u4f2f",
+   "trade": "\u63a5\u7f06\u5320",
+   "line": "\u8fd9\u7ef3\u662f\u4e09\u80a1\u6413\u7684\uff0c\u6e7f\u4e86\u66f4\u7d27\u3002",
+   "skin": "Hauler",
+   "height": 0.973,
+   "width": 0.971,
+   "speed": 1.016,
+   "timing": 0.938,
+   "dye": 9,
+   "phase": 0.4245,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -10.05,
+     -3.87,
+     6.74,
+     "Wave",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B04",
+   "name": "\u5170\u513f",
+   "trade": "\u5356\u7ee2\u5e26\u7684",
+   "line": "\u85d5\u8272\u7684\u5e26\u5b50\uff0c\u6b63\u597d\u914d\u4f60\u8fd9\u8eab\u9752\u8863\u3002",
+   "skin": "Embroiderer",
+   "height": 1.034,
+   "width": 1.032,
+   "speed": 1.409,
+   "timing": 1.149,
+   "dye": 12,
+   "phase": 0.8945,
+   "voice": "Jessica",
+   "pitch": "LotusRibbon"
+  },
+  {
+   "places": [
+    [
+     14.9,
+     1.5,
+     3.32,
+     "Point",
+     180.0
+    ],
+    [
+     -15.3,
+     1.5,
+     3.49,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "walk",
+   "id": "B05",
+   "name": "\u79e6\u6728\u5320",
+   "trade": "\u4fee\u6865\u5320",
+   "line": "\u522b\u6324\u5728\u4e00\u8fb9\uff0c\u7ed9\u6311\u62c5\u7684\u8ba9\u6761\u8def\u3002",
+   "skin": "Woodworker",
+   "height": 0.972,
+   "width": 1.083,
+   "speed": 0.999,
+   "timing": 0.83,
+   "dye": 1,
+   "phase": 0.447,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     1.05,
+     -3.87,
+     8.44,
+     "Pick",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B06",
+   "name": "\u84c9\u5a18",
+   "trade": "\u7cd5\u70b9\u5e08\u5085",
+   "line": "\u9165\u997c\u624d\u521a\u51fa\u7089\uff0c\u7528\u7eb8\u57ab\u7740\uff0c\u5c0f\u5fc3\u70eb\u3002",
+   "skin": "Hostess",
+   "height": 0.97,
+   "width": 1.008,
+   "speed": 1.119,
+   "timing": 0.956,
+   "dye": 4,
+   "phase": 0.3804,
+   "voice": "Matilda",
+   "pitch": "SesameCakes"
+  },
+  {
+   "places": [
+    [
+     8.15,
+     3.5,
+     5.08,
+     "Point",
+     84
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B07",
+   "name": "\u963f\u751f",
+   "trade": "\u8239\u4f19",
+   "line": "\u5feb\u628a\u7af9\u7aff\u7ed9\u6211\uff0c\u8239\u5934\u8981\u649e\u5cb8\u4e86\uff01",
+   "skin": "Fisher",
+   "height": 1.032,
+   "width": 0.961,
+   "speed": 1.002,
+   "timing": 0.94,
+   "dye": 7,
+   "phase": 0.148,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     17.1,
+     0.33,
+     6.14,
+     "Pause",
+     180.0
+    ],
+    [
+     -24.5,
+     0.33,
+     7.5,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": true,
+   "rhythm": "errand",
+   "id": "B08",
+   "name": "\u6853\u4e8c",
+   "trade": "\u9501\u5320",
+   "line": "\u6865\u5934\u90a3\u5bb6\u9152\u697c\uff0c\u95e8\u73af\u662f\u6211\u6253\u7684\u3002",
+   "skin": "Runner",
+   "height": 0.94,
+   "width": 1.067,
+   "speed": 0.998,
+   "timing": 0.837,
+   "dye": 10,
+   "phase": 0.4123,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     5.5,
+     3.87,
+     7.74,
+     "Talk",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B09",
+   "name": "\u5f90\u4e09",
+   "trade": "\u5356\u68a8\u4eba",
+   "line": "\u8106\u68a8\u5207\u5f00\u5356\uff0c\u5148\u5c1d\u540e\u4e70\u3002",
+   "skin": "Baker",
+   "height": 0.976,
+   "width": 0.971,
+   "speed": 1.462,
+   "timing": 1.031,
+   "dye": 13,
+   "phase": 0.7524,
+   "voice": "George",
+   "pitch": "CutPears"
+  },
+  {
+   "places": [
+    [
+     11.12,
+     -3.87,
+     8.33,
+     "Point",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B10",
+   "name": "\u963f\u9759",
+   "trade": "\u706f\u5f69\u5320",
+   "line": "\u706f\u82af\u637b\u77ed\u4e00\u70b9\uff0c\u591c\u91cc\u624d\u8010\u70e7\u3002",
+   "skin": "SilkDyer",
+   "height": 1.035,
+   "width": 1.08,
+   "speed": 0.999,
+   "timing": 0.905,
+   "dye": 2,
+   "phase": 0.2708,
+   "voice": "Sarah",
+   "pitch": "LanternMaker"
+  },
+  {
+   "places": [
+    [
+     -16.8,
+     -0.42,
+     2.49,
+     "Nod",
+     0.0
+    ],
+    [
+     19.25,
+     -0.42,
+     1.76,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": true,
+   "rhythm": "walk",
+   "id": "B11",
+   "name": "\u79c0\u59d0",
+   "trade": "\u8d70\u8857\u5356\u9488",
+   "line": "\u94f6\u9488\u6015\u4e22\uff0c\u6211\u7ed9\u4f60\u522b\u5728\u5e03\u91cc\u3002",
+   "skin": "Traveller",
+   "height": 1.044,
+   "width": 0.937,
+   "speed": 1.452,
+   "timing": 1.007,
+   "dye": 5,
+   "phase": 0.6285,
+   "voice": "Jessica",
+   "canopy": "PeachRain"
+  },
+  {
+   "places": [
+    [
+     -3.2,
+     -3.48,
+     5.93,
+     "Wave",
+     -80
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B12",
+   "name": "\u7530\u5a18\u5b50",
+   "trade": "\u8239\u884c\u7259\u4eba",
+   "line": "\u5f80\u4e1c\u7684\u5ba2\u8239\u8fd8\u5dee\u4e24\u4f4d\uff0c\u5feb\u4e9b\u4e0a\u8239\u3002",
+   "skin": "Matron",
+   "height": 1.039,
+   "width": 1.016,
+   "speed": 1.445,
+   "timing": 1.046,
+   "dye": 8,
+   "phase": 0.6169,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     -16.6,
+     7.9,
+     9.04,
+     "Wave",
+     145
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B13",
+   "name": "\u90d1\u5927",
+   "trade": "\u6446\u6e21\u4eba",
+   "line": "\u5934\u4e00\u8d9f\u6446\u6e21\u4e0d\u6536\u94b1\uff0c\u8001\u89c4\u77e9\u4e86\u3002",
+   "skin": "InkMaster",
+   "height": 1.017,
+   "width": 1.115,
+   "speed": 1.078,
+   "timing": 0.823,
+   "dye": 11,
+   "phase": 0.031,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -36,
+     -3.42,
+     8.62,
+     "Nod",
+     0.0
+    ],
+    [
+     -20.25,
+     -3.42,
+     6.16,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B14",
+   "name": "\u963f\u6885",
+   "trade": "\u91c7\u8336\u4eba",
+   "line": "\u4f60\u95fb\u95fb\uff0c\u8fd9\u4e00\u7bd3\u8fd8\u5e26\u7740\u5c71\u91cc\u7684\u96fe\u6c14\u5462\u3002",
+   "skin": "Musician",
+   "height": 1.022,
+   "width": 0.946,
+   "speed": 1.051,
+   "timing": 0.91,
+   "dye": 0,
+   "phase": 0.5082,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -49,
+     1.25,
+     3.87,
+     "Pause",
+     0.0
+    ],
+    [
+     -21.55,
+     1.25,
+     1.89,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B15",
+   "name": "\u8001\u67f3",
+   "trade": "\u6311\u70ad\u4eba",
+   "line": "\u501f\u8fc7\uff0c\u70ad\u888b\u4e0a\u90fd\u662f\u9ed1\u7070\u3002",
+   "skin": "GateClerk",
+   "height": 1.023,
+   "width": 0.965,
+   "speed": 1.128,
+   "timing": 1.085,
+   "dye": 3,
+   "phase": 0.2593,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -26.85,
+     -5.74,
+     5.5,
+     "Point",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B16",
+   "name": "\u82b3\u5ac2",
+   "trade": "\u8c46\u8150\u644a\u4e3b",
+   "line": "\u8c46\u8150\u521a\u51fa\u9505\uff0c\u7ed9\u4f60\u8200\u4e00\u52fa\uff1f",
+   "skin": "Potter",
+   "height": 1.046,
+   "width": 1.064,
+   "speed": 1.483,
+   "timing": 0.977,
+   "dye": 6,
+   "phase": 0.7471,
+   "voice": "Matilda",
+   "pitch": "BeanCurds"
+  },
+  {
+   "places": [
+    [
+     -42,
+     -1.7,
+     11.64,
+     "Talk",
+     0.0
+    ],
+    [
+     -19.75,
+     -1.7,
+     9.73,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B17",
+   "name": "\u963f\u8861",
+   "trade": "\u8d76\u9aa1\u4eba",
+   "line": "\u6211\u8fd9\u5934\u9752\u9aa1\u8ba4\u8def\uff0c\u95ed\u7740\u773c\u4e5f\u80fd\u56de\u5bb6\u3002",
+   "skin": "Merchant",
+   "height": 1.025,
+   "width": 1.08,
+   "speed": 1.198,
+   "timing": 0.948,
+   "dye": 9,
+   "phase": 0.0116,
+   "voice": "Gavin",
+   "canopy": "IndigoRain"
+  },
+  {
+   "places": [
+    [
+     -19.2,
+     22,
+     3.4,
+     "Pick",
+     -90.0
+    ],
+    [
+     -19.2,
+     7,
+     2.76,
+     "Rest",
+     90.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B18",
+   "name": "\u5ff5\u5a18",
+   "trade": "\u91c7\u836f\u4eba",
+   "line": "\u7b49\u96e8\u505c\u4e86\uff0c\u518d\u5f80\u5761\u4e0a\u91c7\u827e\u8349\u3002",
+   "skin": "Herbalist",
+   "height": 0.986,
+   "width": 0.926,
+   "speed": 1.39,
+   "timing": 0.898,
+   "dye": 12,
+   "phase": 0.751,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -24.8,
+     -4.17,
+     5.69,
+     "Talk",
+     138
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B19",
+   "name": "\u79cb\u59d1",
+   "trade": "\u7f16\u8349\u4eba",
+   "line": "\u4f60\u90a3\u4ef6\u8349\u7f16\u7684\u96e8\u8863\u8865\u597d\u4e86\uff0c\u8bd5\u8bd5\u80a9\u8180\u5bbd\u4e0d\u5bbd\u3002",
+   "skin": "Traveller",
+   "height": 0.977,
+   "width": 1.033,
+   "speed": 0.941,
+   "timing": 0.996,
+   "dye": 2,
+   "phase": 0.2331,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -18.65,
+     -8.9,
+     6.68,
+     "Pause",
+     45
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B20",
+   "name": "\u84b2\u5e08\u5085",
+   "trade": "\u7b8d\u6876\u5320",
+   "line": "\u6f0f\u5728\u6876\u5e95\uff1f\u62ff\u6765\uff0c\u6211\u7ed9\u4f60\u6362\u4e2a\u7b8d\u3002",
+   "skin": "RiverElder",
+   "height": 0.979,
+   "width": 0.945,
+   "speed": 1.195,
+   "timing": 0.835,
+   "dye": 5,
+   "phase": 0.2327,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -15.35,
+     -25,
+     3.15,
+     "Point",
+     90.0
+    ],
+    [
+     -15.35,
+     -6.85,
+     1.64,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B21",
+   "name": "\u51ef\u90ce",
+   "trade": "\u5272\u82c7\u4eba",
+   "line": "\u8fd9\u6346\u957f\u7684\u7559\u7740\u7f16\u5e2d\uff0c\u53ef\u522b\u5f53\u67f4\u70e7\u4e86\u3002",
+   "skin": "Hauler",
+   "height": 1.029,
+   "width": 1.025,
+   "speed": 0.911,
+   "timing": 0.83,
+   "dye": 8,
+   "phase": 0.6693,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -39.3,
+     2.45,
+     1.69,
+     "Nod",
+     0.0
+    ],
+    [
+     -18.52,
+     2.45,
+     3.9,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B22",
+   "name": "\u963f\u5b89",
+   "trade": "\u6311\u6c34\u4eba",
+   "line": "\u4e95\u6c34\u6311\u6765\u55bd\uff0c\u5148\u628a\u7f38\u76d6\u6380\u5f00\uff01",
+   "skin": "Woodworker",
+   "height": 1.008,
+   "width": 1.084,
+   "speed": 1.207,
+   "timing": 1.112,
+   "dye": 11,
+   "phase": 0.0581,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -34.8,
+     3.57,
+     10.02,
+     "Talk",
+     0.0
+    ],
+    [
+     -27.5,
+     3.57,
+     9.05,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B23",
+   "name": "\u8339\u5a46",
+   "trade": "\u7a33\u5a46",
+   "line": "\u52b3\u4f60\u5e26\u4e2a\u8bdd\uff0c\u6bcd\u5b50\u90fd\u5e73\u5b89\u3002",
+   "skin": "Herbalist",
+   "height": 1.002,
+   "width": 0.932,
+   "speed": 1.288,
+   "timing": 1.123,
+   "dye": 0,
+   "phase": 0.9048,
+   "voice": "Matilda",
+   "canopy": "PeachRain"
+  },
+  {
+   "places": [
+    [
+     -23,
+     5.62,
+     8.85,
+     "Point",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B24",
+   "name": "\u963f\u7433",
+   "trade": "\u7f16\u67f3\u7b50\u7684",
+   "line": "\u6e7f\u67f3\u6761\u62e7\u5f97\u7d27\uff0c\u5e72\u900f\u4e86\u624d\u7ed3\u5b9e\u3002",
+   "skin": "Potter",
+   "height": 1.01,
+   "width": 0.97,
+   "speed": 0.98,
+   "timing": 0.881,
+   "dye": 3,
+   "phase": 0.3202,
+   "voice": "Sarah",
+   "pitch": "WillowBaskets"
+  },
+  {
+   "places": [
+    [
+     16.16,
+     -39.7,
+     4.91,
+     "Talk",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 26,
+   "id": "B25",
+   "name": "\u8d75\u62bc\u5b98",
+   "trade": "\u9a8c\u7cae\u5b98",
+   "line": "\u6253\u5f00\u4e00\u888b\u7c73\uff0c\u77a7\u77a7\u5e95\u4e0b\u6e7f\u4e86\u6ca1\u6709\u3002",
+   "skin": "InkMaster",
+   "height": 1.03,
+   "width": 1.068,
+   "speed": 1.29,
+   "timing": 0.918,
+   "dye": 6,
+   "phase": 0.508,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     16.16,
+     -38.3,
+     4.42,
+     "Nod",
+     270
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 25,
+   "id": "B26",
+   "name": "\u963f\u96c5",
+   "trade": "\u7f2b\u4e1d\u5de5",
+   "line": "\u6162\u70b9\u6447\uff0c\u8fd9\u6839\u4e1d\u5dee\u4e00\u70b9\u5c31\u65ad\u4e86\u3002",
+   "skin": "ReedGirl",
+   "height": 0.956,
+   "width": 1.028,
+   "speed": 1.118,
+   "timing": 0.886,
+   "dye": 9,
+   "phase": 0.1763,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     19.33,
+     -27,
+     7.85,
+     "Pick",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B27",
+   "name": "\u4e25\u4e03",
+   "trade": "\u770b\u67d3\u7f38\u7684",
+   "line": "\u6211\u8fd9\u4e24\u53ea\u624b\uff0c\u6ce1\u4e86\u4e09\u65e5\u8fd8\u662f\u84dd\u7684\u3002",
+   "skin": "GateClerk",
+   "height": 1.049,
+   "width": 1.018,
+   "speed": 1.314,
+   "timing": 1.029,
+   "dye": 12,
+   "phase": 0.4168,
+   "voice": "Roger",
+   "pitch": "DyersSamples"
+  },
+  {
+   "places": [
+    [
+     19.34,
+     -15,
+     7.79,
+     "Point",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B28",
+   "name": "\u7fe0\u5a18",
+   "trade": "\u975b\u9752\u884c\u5546",
+   "line": "\u6d17\u8fc7\u5934\u4e00\u6c34\uff0c\u5e03\u8272\u5c31\u6c89\u7a33\u4e86\u3002",
+   "skin": "Musician",
+   "height": 0.973,
+   "width": 0.928,
+   "speed": 1.336,
+   "timing": 0.954,
+   "dye": 1,
+   "phase": 0.1667,
+   "voice": "Matilda",
+   "pitch": "IndigoCloth"
+  },
+  {
+   "places": [
+    [
+     15.42,
+     -60,
+     3.24,
+     "Pause",
+     90.0
+    ],
+    [
+     15.42,
+     -11,
+     3.07,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B29",
+   "name": "\u5e73\u516d",
+   "trade": "\u6311\u592b",
+   "line": "\u7801\u5934\u5230\u6cb9\u574a\uff0c\u4e24\u8d9f\u7b97\u4f60\u4e00\u8d9f\u534a\u3002",
+   "skin": "Baker",
+   "height": 1.046,
+   "width": 0.943,
+   "speed": 0.796,
+   "timing": 0.91,
+   "dye": 4,
+   "phase": 0.9532,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     14,
+     -33,
+     8.06,
+     "Sip",
+     166
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B30",
+   "name": "\u6167\u513f",
+   "trade": "\u7b1b\u5e08",
+   "line": "\u4f60\u542c\uff0c\u6865\u5e95\u4e0b\u5439\u7b1b\u5b50\uff0c\u56de\u58f0\u6709\u4e24\u9053\u3002",
+   "skin": "Musician",
+   "height": 1.028,
+   "width": 1.027,
+   "speed": 1.132,
+   "timing": 1.061,
+   "dye": 8,
+   "phase": 0.5486,
+   "voice": "Jessica",
+   "canopy": "MintRain"
+  },
+  {
+   "places": [
+    [
+     -19.11,
+     -13,
+     9.9,
+     "Point",
+     -90.0
+    ],
+    [
+     -19.11,
+     -40,
+     7.85,
+     "Rest",
+     90.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B31",
+   "name": "\u987a\u53d4",
+   "trade": "\u8865\u7f51\u4eba",
+   "line": "\u8fd9\u4e2a\u7ed3\u662f\u6211\u7239\u6559\u7684\uff0c\u8d8a\u6323\u8d8a\u7d27\u3002",
+   "skin": "Fisher",
+   "height": 1.025,
+   "width": 1.088,
+   "speed": 0.961,
+   "timing": 0.924,
+   "dye": 10,
+   "phase": 0.4688,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -18.88,
+     -25.9,
+     7.9,
+     "Talk",
+     0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B32",
+   "name": "\u82cf\u5a18",
+   "trade": "\u6355\u867e\u4eba",
+   "line": "\u7af9\u7bee\u91cc\u8fd8\u6709\u51e0\u53ea\u6d3b\u867e\uff0c\u56de\u53bb\u8d76\u7d27\u4e0b\u9505\u3002",
+   "skin": "SilkDyer",
+   "height": 1.023,
+   "width": 1.007,
+   "speed": 0.96,
+   "timing": 1.149,
+   "dye": 13,
+   "phase": 0.4519,
+   "voice": "Sarah",
+   "pitch": "PrawnCatch"
+  },
+  {
+   "places": [
+    [
+     -19.48,
+     -50,
+     4.94,
+     "Wave",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B33",
+   "name": "\u963f\u9999",
+   "trade": "\u5356\u7682\u835a\u7684",
+   "line": "\u7682\u89d2\u6572\u788e\u518d\u6ce1\uff0c\u8863\u9886\u6d17\u5f97\u5e72\u51c0\u3002",
+   "skin": "Embroiderer",
+   "height": 0.996,
+   "width": 1.048,
+   "speed": 1.042,
+   "timing": 0.92,
+   "dye": 2,
+   "phase": 0.1629,
+   "voice": "Jessica",
+   "pitch": "HoneyLocust"
+  },
+  {
+   "places": [
+    [
+     -14.28,
+     -39,
+     4.73,
+     "Call",
+     5
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B34",
+   "name": "\u4efb\u5934\u513f",
+   "trade": "\u7ea4\u592b\u5934\u9886",
+   "line": "\u811a\u8ddf\u8e29\u5b9e\u4e86\uff0c\u542c\u6211\u558a\u53f7\u5b50\uff01",
+   "skin": "Merchant",
+   "height": 0.986,
+   "width": 1.024,
+   "speed": 0.938,
+   "timing": 0.842,
+   "dye": 5,
+   "phase": 0.3446,
+   "voice": "Roger",
+   "canopy": "HoneyRain"
+  },
+  {
+   "places": [
+    [
+     -15,
+     -60,
+     1.82,
+     "Nod",
+     90.0
+    ],
+    [
+     -15,
+     -33,
+     4.22,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B35",
+   "name": "\u7a46\u5e08\u5085",
+   "trade": "\u5236\u6868\u5320",
+   "line": "\u5de6\u8fb9\u90a3\u652f\u6868\u7a0d\u6c89\u4e9b\uff0c\u6b63\u597d\u538b\u4f4f\u6c34\u3002",
+   "skin": "Runner",
+   "height": 0.992,
+   "width": 0.95,
+   "speed": 0.807,
+   "timing": 1.117,
+   "dye": 8,
+   "phase": 0.2242,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -14.2,
+     -23,
+     7.89,
+     "Nod",
+     90.0
+    ],
+    [
+     -14.2,
+     -8,
+     9.46,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B36",
+   "name": "\u4f69\u5a18",
+   "trade": "\u5b88\u7960\u4eba",
+   "line": "\u653e\u706f\u7684\u5ba2\u4eba\uff0c\u8bb0\u5f97\u7ed5\u5f00\u7f06\u7ef3\u3002",
+   "skin": "Matron",
+   "height": 1.033,
+   "width": 1.028,
+   "speed": 1.311,
+   "timing": 1.075,
+   "dye": 11,
+   "phase": 0.475,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     19.3,
+     13,
+     4.32,
+     "Pick",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B37",
+   "name": "\u963f\u6625",
+   "trade": "\u523b\u4e66\u5320",
+   "line": "\u7eb8\u8fb9\u8fd8\u6ca1\u5e72\uff0c\u62ff\u7684\u65f6\u5019\u6258\u7740\u5e95\u3002",
+   "skin": "Hostess",
+   "height": 1.054,
+   "width": 0.99,
+   "speed": 1.378,
+   "timing": 0.88,
+   "dye": 0,
+   "phase": 0.7689,
+   "voice": "Sarah",
+   "pitch": "PearwoodShop"
+  },
+  {
+   "places": [
+    [
+     19.98,
+     20.1,
+     7.01,
+     "Talk",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 39,
+   "id": "B38",
+   "name": "\u8c2d\u4e8c",
+   "trade": "\u88c5\u4e66\u5320",
+   "line": "\u7f3a\u7684\u90a3\u9875\u627e\u7740\u4e86\uff0c\u5939\u5728\u5c01\u76ae\u91cc\u5934\u3002",
+   "skin": "InkMaster",
+   "height": 1.051,
+   "width": 1.06,
+   "speed": 1.132,
+   "timing": 1.005,
+   "dye": 4,
+   "phase": 0.5237,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     21.38,
+     20.1,
+     6.45,
+     "Nod",
+     180
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 38,
+   "id": "B39",
+   "name": "\u963f\u82ac",
+   "trade": "\u6d17\u781a\u4eba",
+   "line": "\u78e8\u58a8\u7684\u65f6\u5019\u624b\u8981\u8f7b\uff0c\u522b\u4f24\u4e86\u8fd9\u5757\u597d\u77f3\u5934\u3002",
+   "skin": "Matron",
+   "height": 1.011,
+   "width": 0.959,
+   "speed": 1.05,
+   "timing": 0.827,
+   "dye": 7,
+   "phase": 0.4557,
+   "voice": "Jessica",
+   "canopy": "IndigoRain"
+  },
+  {
+   "places": [
+    [
+     19.3,
+     27,
+     7.49,
+     "Talk",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B40",
+   "name": "\u541b\u5b9e",
+   "trade": "\u4ee3\u4e66\u5148\u751f",
+   "line": "\u5bb6\u4e66\u5199\u5230\u8fd9\u513f\uff0c\u8981\u4e0d\u8981\u6dfb\u53e5\u5e73\u5b89\uff1f",
+   "skin": "Fisher",
+   "height": 1.054,
+   "width": 0.936,
+   "speed": 1.008,
+   "timing": 0.943,
+   "dye": 10,
+   "phase": 0.2667,
+   "voice": "Gavin",
+   "pitch": "LetterWriter"
+  },
+  {
+   "places": [
+    [
+     17.14,
+     9,
+     2.77,
+     "Wave",
+     90.0
+    ],
+    [
+     17.14,
+     42,
+     1.5,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B41",
+   "name": "\u4f55\u4e1c\u5bb6",
+   "trade": "\u7c73\u884c\u638c\u67dc",
+   "line": "\u6bcf\u6597\u7c73\u90fd\u88c5\u5e73\uff0c\u8c01\u4e5f\u4e0d\u5403\u4e8f\u3002",
+   "skin": "Hauler",
+   "height": 1.04,
+   "width": 0.996,
+   "speed": 0.739,
+   "timing": 0.898,
+   "dye": 13,
+   "phase": 0.8813,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     15.35,
+     33,
+     8.63,
+     "Nod",
+     -90.0
+    ],
+    [
+     15.35,
+     6.1,
+     7.57,
+     "Rest",
+     90.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B42",
+   "name": "\u73e0\u5a18",
+   "trade": "\u7ccd\u7c91\u644a\u4e3b",
+   "line": "\u67a3\u6ce5\u7684\u5728\u5de6\u8fb9\uff0c\u829d\u9ebb\u7684\u5728\u53f3\u8fb9\u3002",
+   "skin": "Embroiderer",
+   "height": 1.04,
+   "width": 1.102,
+   "speed": 1.238,
+   "timing": 1.14,
+   "dye": 2,
+   "phase": 0.5749,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     -18.85,
+     18,
+     4.92,
+     "Point",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B43",
+   "name": "\u963f\u829d",
+   "trade": "\u8638\u70db\u4eba",
+   "line": "\u8721\u70db\u660e\u65e9\u624d\u80fd\u505a\u5f97\uff0c\u4eca\u591c\u5148\u7528\u8fd9\u5bf9\u5427\u3002",
+   "skin": "ReedGirl",
+   "height": 1.013,
+   "width": 1.02,
+   "speed": 1.047,
+   "timing": 1.148,
+   "dye": 5,
+   "phase": 0.9748,
+   "voice": "Sarah",
+   "pitch": "DippedCandles"
+  },
+  {
+   "places": [
+    [
+     -14.28,
+     20.1,
+     3.87,
+     "Pause",
+     28
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B44",
+   "name": "\u9646\u5148\u751f",
+   "trade": "\u6e21\u53e3\u8d26\u623f",
+   "line": "\u8d26\u4e0a\u591a\u51fa\u4e09\u6587\uff0c\u662f\u8c01\u843d\u4e0b\u7684\uff1f",
+   "skin": "Runner",
+   "height": 0.953,
+   "width": 1.014,
+   "speed": 0.901,
+   "timing": 0.988,
+   "dye": 8,
+   "phase": 0.1862,
+   "voice": "George",
+   "canopy": "PeachRain"
+  },
+  {
+   "places": [
+    [
+     -16.5,
+     8,
+     3.29,
+     "Nod",
+     90.0
+    ],
+    [
+     -16.5,
+     32,
+     1.79,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B45",
+   "name": "\u5c0f\u6653",
+   "trade": "\u5356\u96e8\u5e3d\u7684",
+   "line": "\u5e3d\u6cbf\u5f80\u4e0b\u538b\uff0c\u96e8\u5c31\u6253\u4e0d\u7740\u773c\u775b\u4e86\u3002",
+   "skin": "Potter",
+   "height": 0.994,
+   "width": 1.011,
+   "speed": 0.984,
+   "timing": 0.991,
+   "dye": 11,
+   "phase": 0.1434,
+   "voice": "Jessica",
+   "canopy": "MintRain"
+  },
+  {
+   "places": [
+    [
+     -20.48,
+     33.83,
+     6.21,
+     "Pause",
+     -90.0
+    ],
+    [
+     -20.48,
+     17.28,
+     8.89,
+     "Rest",
+     90.0
+    ]
+   ],
+   "carry": "PorterCart",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B46",
+   "name": "\u963f\u9510",
+   "trade": "\u811a\u592b",
+   "line": "\u628a\u7bb1\u5b50\u5f80\u91cc\u632a\uff0c\u8ba9\u8f66\u8f6e\u8fc7\u53bb\u3002",
+   "skin": "Woodworker",
+   "height": 0.947,
+   "width": 0.996,
+   "speed": 0.416,
+   "timing": 0.825,
+   "dye": 0,
+   "phase": 0.196,
+   "voice": "Roger",
+   "barrow": true
+  },
+  {
+   "places": [
+    [
+     -14.38,
+     25,
+     5.27,
+     "Talk",
+     61
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B47",
+   "name": "\u4f59\u5e08\u5085",
+   "trade": "\u9676\u5320",
+   "line": "\u8fd9\u6279\u7897\u7684\u91c9\u8272\uff0c\u50cf\u4e0d\u50cf\u96e8\u540e\u7684\u5929\uff1f",
+   "skin": "Baker",
+   "height": 0.965,
+   "width": 1.054,
+   "speed": 0.986,
+   "timing": 0.869,
+   "dye": 3,
+   "phase": 0.1598,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     14.18,
+     18.1,
+     8.81,
+     "Wave",
+     148
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B48",
+   "name": "\u83f1\u5a18",
+   "trade": "\u753b\u822b\u4e3b\u4eba",
+   "line": "\u5ba2\u4eba\u82e5\u60f3\u542c\u66f2\uff0c\u8fc7\u4e86\u6865\u518d\u4e0a\u8239\u3002",
+   "skin": "Hostess",
+   "height": 1.016,
+   "width": 1.119,
+   "speed": 0.896,
+   "timing": 0.875,
+   "dye": 6,
+   "phase": 0.1112,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     27.7,
+     -5.02,
+     5.24,
+     "Wave",
+     96
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B49",
+   "name": "\u6556\u638c\u67dc",
+   "trade": "\u9152\u697c\u7ba1\u4e8b",
+   "line": "\u4e8c\u697c\u4e34\u7a97\u8fd8\u6709\u5f20\u684c\uff0c\u6b63\u597d\u770b\u8239\u3002",
+   "skin": "GateClerk",
+   "height": 0.96,
+   "width": 1.013,
+   "speed": 0.982,
+   "timing": 1.143,
+   "dye": 9,
+   "phase": 0.5309,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     21.85,
+     2.62,
+     1.96,
+     "Nod",
+     0.0
+    ],
+    [
+     45.37,
+     2.62,
+     3.38,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B50",
+   "name": "\u660e\u53d4",
+   "trade": "\u8336\u7b45\u5320",
+   "line": "\u7af9\u4e1d\u524a\u5f97\u7ec6\uff0c\u6253\u51fa\u6765\u7684\u8336\u6cab\u624d\u5747\u5300\u3002",
+   "skin": "RiverElder",
+   "height": 1.057,
+   "width": 0.945,
+   "speed": 1.239,
+   "timing": 1.004,
+   "dye": 12,
+   "phase": 0.6516,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -22.649,
+     12.645,
+     8.95,
+     "Pick",
+     -171.918
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B51",
+   "name": "\u6e29\u5a18",
+   "trade": "\u8336\u535a\u58eb",
+   "line": "\u5148\u6696\u76cf\uff0c\u518d\u70b9\u8336\uff0c\u6162\u6162\u6765\u3002",
+   "skin": "Traveller",
+   "height": 1.031,
+   "width": 0.922,
+   "speed": 1.352,
+   "timing": 0.871,
+   "dye": 1,
+   "phase": 0.9548,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     35.1,
+     5.94,
+     7.27,
+     "Point",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B52",
+   "name": "\u67a3\u513f",
+   "trade": "\u9762\u644a\u53a8\u5a18",
+   "line": "\u9762\u521a\u9192\u597d\uff0c\u60f3\u5403\u5bbd\u7684\u8fd8\u662f\u7ec6\u7684\uff1f",
+   "skin": "SilkDyer",
+   "height": 1.003,
+   "width": 1.035,
+   "speed": 1.237,
+   "timing": 0.989,
+   "dye": 4,
+   "phase": 0.0139,
+   "voice": "Jessica",
+   "pitch": "HandcutNoodles"
+  },
+  {
+   "places": [
+    [
+     43.1,
+     5.92,
+     8.49,
+     "Pick",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B53",
+   "name": "\u963f\u559c",
+   "trade": "\u917f\u918b\u4eba",
+   "line": "\u8fd9\u575b\u918b\u5c01\u4e86\u4e24\u5e74\uff0c\u95fb\u7740\u5c31\u9999\u3002",
+   "skin": "Herbalist",
+   "height": 1.012,
+   "width": 1.073,
+   "speed": 1.211,
+   "timing": 0.838,
+   "dye": 7,
+   "phase": 0.3118,
+   "voice": "Matilda",
+   "pitch": "VinegarCrocks"
+  },
+  {
+   "places": [
+    [
+     24.3,
+     -4.18,
+     11.8,
+     "Call",
+     0.0
+    ],
+    [
+     41.7,
+     -4.18,
+     10.33,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B54",
+   "name": "\u5b8b\u56db",
+   "trade": "\u917f\u9152\u5e08",
+   "line": "\u9152\u65d7\u5377\u5230\u6a90\u4e0a\u4e86\uff0c\u642d\u628a\u624b\u53ef\u597d\uff1f",
+   "skin": "Merchant",
+   "height": 0.998,
+   "width": 0.941,
+   "speed": 1.274,
+   "timing": 0.993,
+   "dye": 10,
+   "phase": 0.4558,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     34.3,
+     -3.38,
+     5.92,
+     "Talk",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 56,
+   "id": "B55",
+   "name": "\u97e9\u4e94",
+   "trade": "\u9c7c\u8d29",
+   "line": "\u5feb\u770b\u8fd9\u9c7c\u9cde\u591a\u4eae\uff0c\u4eca\u65e9\u624d\u635e\u7684\uff01",
+   "skin": "Runner",
+   "height": 0.959,
+   "width": 1.101,
+   "speed": 1.338,
+   "timing": 0.83,
+   "dye": 0,
+   "phase": 0.178,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     35.7,
+     -3.38,
+     5.83,
+     "Nod",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 55,
+   "id": "B56",
+   "name": "\u95f5\u638c\u67dc",
+   "trade": "\u76d0\u5546",
+   "line": "\u88c5\u76d0\u7684\u7bee\u5b50\u57ab\u9ad8\u4e9b\uff0c\u8fd9\u5730\u4e0a\u6e7f\u3002",
+   "skin": "InkMaster",
+   "height": 0.983,
+   "width": 0.944,
+   "speed": 1.317,
+   "timing": 1.011,
+   "dye": 3,
+   "phase": 0.0282,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     27.04,
+     6.04,
+     6.28,
+     "Point",
+     -90
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B57",
+   "name": "\u83ba\u513f",
+   "trade": "\u5356\u67ff\u4eba",
+   "line": "\u8f6f\u7684\u7559\u7740\u81ea\u5df1\u5403\uff0c\u786c\u7684\u624d\u597d\u5e26\u8fdc\u8def\u3002",
+   "skin": "Traveller",
+   "height": 1.025,
+   "width": 1.106,
+   "speed": 0.898,
+   "timing": 0.961,
+   "dye": 6,
+   "phase": 0.5243,
+   "voice": "Jessica",
+   "pitch": "AutumnPersimmons"
+  },
+  {
+   "places": [
+    [
+     45.5,
+     -2.04,
+     2.8,
+     "Nod",
+     180.0
+    ],
+    [
+     31.3,
+     -2.04,
+     3.53,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B58",
+   "name": "\u6843\u5a18",
+   "trade": "\u5356\u871c\u4eba",
+   "line": "\u8fd9\u7f50\u662f\u69d0\u82b1\u871c\uff0c\u9001\u4e00\u5c0f\u52fa\u7ed9\u4f60\u5c1d\u3002",
+   "skin": "Potter",
+   "height": 0.941,
+   "width": 1.01,
+   "speed": 1.104,
+   "timing": 0.859,
+   "dye": 9,
+   "phase": 0.1182,
+   "voice": "Sarah",
+   "canopy": "HoneyRain"
+  },
+  {
+   "places": [
+    [
+     32,
+     6.87,
+     6.07,
+     "Talk",
+     0.0
+    ],
+    [
+     40.4,
+     6.87,
+     7.2,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B59",
+   "name": "\u5b5f\u4e09",
+   "trade": "\u5e2e\u53a8",
+   "line": "\u638c\u67dc\u7684\uff0c\u540e\u9662\u90a3\u53e3\u5927\u9505\u5f00\u4e86\uff01",
+   "skin": "Merchant",
+   "height": 0.966,
+   "width": 1.079,
+   "speed": 1.251,
+   "timing": 1.03,
+   "dye": 12,
+   "phase": 0.7665,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     41.1,
+     -4.96,
+     4.31,
+     "Talk",
+     67
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B60",
+   "name": "\u8d3e\u5a18\u5b50",
+   "trade": "\u90b8\u5e97\u638c\u67dc",
+   "line": "\u6e7f\u978b\u653e\u5728\u5eca\u4e0b\uff0c\u5230\u5929\u4eae\u5c31\u5e72\u4e86\u3002",
+   "skin": "Embroiderer",
+   "height": 0.967,
+   "width": 1.059,
+   "speed": 0.979,
+   "timing": 0.877,
+   "dye": 1,
+   "phase": 0.511,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     51.1,
+     5.3,
+     4.7,
+     "Point",
+     168
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B61",
+   "name": "\u51af\u5b88\u95e8",
+   "trade": "\u5b88\u95e8\u519b\u58eb",
+   "line": "\u57ce\u697c\u7684\u77f3\u9636\u5728\u53f3\u624b\u8fb9\uff0c\u96e8\u5929\u8def\u6ed1\u3002",
+   "skin": "GateClerk",
+   "height": 0.988,
+   "width": 0.959,
+   "speed": 0.892,
+   "timing": 1.017,
+   "dye": 4,
+   "phase": 0.5215,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     66.4,
+     -0.54,
+     1.72,
+     "Nod",
+     180.0
+    ],
+    [
+     44.5,
+     -0.54,
+     2.51,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B62",
+   "name": "\u963f\u5b81",
+   "trade": "\u4f20\u4fe1\u4eba",
+   "line": "\u8fd9\u5c01\u4fe1\u6025\u7740\u9001\u8fdb\u57ce\uff0c\u52b3\u9a7e\u501f\u4e2a\u9053\uff01",
+   "skin": "Traveller",
+   "height": 1.043,
+   "width": 1.038,
+   "speed": 1.079,
+   "timing": 0.874,
+   "dye": 8,
+   "phase": 0.6688,
+   "voice": "Jessica",
+   "canopy": "IndigoRain"
+  },
+  {
+   "places": [
+    [
+     51.12,
+     -5.6,
+     4.77,
+     "Talk",
+     152
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B63",
+   "name": "\u5b97\u548c",
+   "trade": "\u7cae\u4ed3\u4e66\u540f",
+   "line": "\u8239\u4e0a\u5378\u4e86\u51e0\u888b\uff1f\u6211\u5148\u8bb0\u5728\u8fd9\u513f\u3002",
+   "skin": "Baker",
+   "height": 1.022,
+   "width": 0.988,
+   "speed": 1.366,
+   "timing": 0.861,
+   "dye": 10,
+   "phase": 0.7522,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     48,
+     -10.92,
+     8.07,
+     "Nod",
+     121
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B64",
+   "name": "\u5cb3\u4e03",
+   "trade": "\u9a6c\u500c",
+   "line": "\u5b83\u80c6\u5b50\u5c0f\uff0c\u522b\u5728\u8033\u8fb9\u62cd\u624b\u3002",
+   "skin": "Woodworker",
+   "height": 1.016,
+   "width": 1.076,
+   "speed": 1.307,
+   "timing": 1.079,
+   "dye": 13,
+   "phase": 0.0551,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     38.3,
+     2.15,
+     6.95,
+     "Wave",
+     180
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B65",
+   "name": "\u6148\u5a18",
+   "trade": "\u8349\u6599\u7259\u4eba",
+   "line": "\u57ce\u697c\u5e95\u4e0b\u90a3\u8f66\u7a3b\u8349\uff0c\u94fa\u5f97\u539a\u5b9e\u7740\u5462\u3002",
+   "skin": "Musician",
+   "height": 1.002,
+   "width": 1.013,
+   "speed": 1.469,
+   "timing": 1.15,
+   "dye": 2,
+   "phase": 0.5304,
+   "voice": "Matilda",
+   "canopy": "PeachRain"
+  },
+  {
+   "places": [
+    [
+     52.4,
+     -30,
+     6.55,
+     "Point",
+     90.0
+    ],
+    [
+     52.4,
+     -9,
+     8.86,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B66",
+   "name": "\u7476\u59d0",
+   "trade": "\u638c\u706f\u4eba",
+   "line": "\u6211\u8fd8\u5f97\u7167\u770b\u534a\u5bbf\u7684\u706f\uff0c\u7ed9\u6211\u7559\u676f\u70ed\u8336\u5427\u3002",
+   "skin": "SilkDyer",
+   "height": 0.995,
+   "width": 1.114,
+   "speed": 1.114,
+   "timing": 0.946,
+   "dye": 5,
+   "phase": 0.8806,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     61.94,
+     4.32,
+     5.27,
+     "Pause",
+     146
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B67",
+   "name": "\u91d1\u66f4\u592b",
+   "trade": "\u62a5\u66f4\u4eba",
+   "line": "\u542c\u89c1\u9f13\u58f0\u518d\u6536\u644a\uff0c\u8fd8\u65e9\u7740\u5462\u3002",
+   "skin": "GateClerk",
+   "height": 0.943,
+   "width": 1.033,
+   "speed": 1.207,
+   "timing": 0.926,
+   "dye": 10,
+   "phase": 0.5911,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     47.52,
+     7.36,
+     3.33,
+     "Nod",
+     90.0
+    ],
+    [
+     47.52,
+     31.62,
+     3.02,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B68",
+   "name": "\u963f\u8bfa",
+   "trade": "\u626b\u8857\u4eba",
+   "line": "\u626b\u4e86\u4e00\u65e9\u4e0a\uff0c\u69d0\u82b1\u53c8\u843d\u4e86\u4e00\u5730\u3002",
+   "skin": "Hauler",
+   "height": 0.97,
+   "width": 1.003,
+   "speed": 1.07,
+   "timing": 0.853,
+   "dye": 11,
+   "phase": 0.2826,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     51.87,
+     35.93,
+     4.37,
+     "Pause",
+     178
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B69",
+   "name": "\u5b81\u5e08\u5085",
+   "trade": "\u8865\u978b\u5320",
+   "line": "\u978b\u5e95\u518d\u7f1d\u4e24\u9053\uff0c\u8e29\u77f3\u9636\u4e5f\u4e0d\u6253\u6ed1\u3002",
+   "skin": "Woodworker",
+   "height": 1.033,
+   "width": 0.943,
+   "speed": 1.074,
+   "timing": 0.838,
+   "dye": 2,
+   "phase": 0.6619,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     46.08,
+     17,
+     7.33,
+     "Nod",
+     -90.0
+    ],
+    [
+     46.08,
+     5.64,
+     5.97,
+     "Rest",
+     90.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B70",
+   "name": "\u6842\u5ac2",
+   "trade": "\u4e73\u6bcd",
+   "line": "\u5c0f\u5bb6\u4f19\u7761\u4e0b\u4e86\uff0c\u8f66\u94c3\u8f7b\u70b9\u513f\u6447\u3002",
+   "skin": "Hostess",
+   "height": 0.996,
+   "width": 1.041,
+   "speed": 1.186,
+   "timing": 1.063,
+   "dye": 3,
+   "phase": 0.4184,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     48.3,
+     -3.7,
+     1.5,
+     "Nod",
+     0.0
+    ],
+    [
+     66.48,
+     -3.7,
+     3.28,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B71",
+   "name": "\u6dd1\u5a18",
+   "trade": "\u9a8c\u5e03\u4eba",
+   "line": "\u8fd9\u5339\u5c11\u4e86\u534a\u5c3a\uff0c\u91cf\u8fc7\u518d\u4ed8\u94b1\u3002",
+   "skin": "Matron",
+   "height": 0.963,
+   "width": 1.109,
+   "speed": 1.174,
+   "timing": 0.887,
+   "dye": 6,
+   "phase": 0.7977,
+   "voice": "Sarah",
+   "canopy": "IndigoRain"
+  },
+  {
+   "places": [
+    [
+     62.48,
+     -4.43,
+     8.45,
+     "Wave",
+     16
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B72",
+   "name": "\u5170\u6eaa",
+   "trade": "\u7ed8\u9e22\u4eba",
+   "line": "\u6211\u753b\u7684\u71d5\u5b50\uff0c\u7b49\u5929\u6674\u4e86\u5c31\u80fd\u98de\u3002",
+   "skin": "ReedGirl",
+   "height": 0.973,
+   "width": 1.019,
+   "speed": 0.89,
+   "timing": 0.846,
+   "dye": 9,
+   "phase": 0.9552,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     66,
+     -1.54,
+     4.21,
+     "Nod",
+     0.0
+    ],
+    [
+     92,
+     -1.54,
+     2.62,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B73",
+   "name": "\u8463\u4e8c",
+   "trade": "\u9020\u79e4\u5320",
+   "line": "\u8fd9\u6746\u79e4\u4e0a\u7684\u8bb0\u53f7\u78e8\u6389\u4e86\uff0c\u62ff\u56de\u6765\u8865\u3002",
+   "skin": "Fisher",
+   "height": 0.975,
+   "width": 1.115,
+   "speed": 0.939,
+   "timing": 0.876,
+   "dye": 12,
+   "phase": 0.4837,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     68.51,
+     -6.17,
+     8.01,
+     "Point",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B74",
+   "name": "\u6881\u5e08\u5085",
+   "trade": "\u91d1\u5320",
+   "line": "\u8fd9\u4e48\u5c0f\u7684\u91d1\u53d1\u7c2a\uff0c\u5149\u662f\u96d5\u82b1\u5c31\u7528\u4e86\u534a\u4e2a\u6708\u3002",
+   "skin": "RiverElder",
+   "height": 0.979,
+   "width": 1.003,
+   "speed": 1.323,
+   "timing": 0.921,
+   "dye": 1,
+   "phase": 0.7156,
+   "voice": "George",
+   "pitch": "PlumHairpins"
+  },
+  {
+   "places": [
+    [
+     79.1,
+     6.15,
+     5.05,
+     "Pick",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B75",
+   "name": "\u963f\u5706",
+   "trade": "\u77f3\u8272\u94fa\u4e3b",
+   "line": "\u77f3\u9752\u548c\u77f3\u7eff\uff0c\u5206\u5f00\u5305\u8fd8\u662f\u4e00\u8d77\u5e26\u8d70\uff1f",
+   "skin": "Herbalist",
+   "height": 1.022,
+   "width": 1.097,
+   "speed": 1.409,
+   "timing": 1.114,
+   "dye": 4,
+   "phase": 0.3462,
+   "voice": "Sarah",
+   "pitch": "StonePigments"
+  },
+  {
+   "places": [
+    [
+     110,
+     0.16,
+     9.7,
+     "Wave",
+     180.0
+    ],
+    [
+     68,
+     0.16,
+     8.58,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B76",
+   "name": "\u767d\u516d",
+   "trade": "\u8f66\u592b",
+   "line": "\u5df7\u53e3\u8f6c\u4e0d\u8fc7\u53bb\uff0c\u5f97\u8bf7\u60a8\u5148\u4e0b\u8f66\u3002",
+   "skin": "RiverElder",
+   "height": 0.971,
+   "width": 0.962,
+   "speed": 1.359,
+   "timing": 0.924,
+   "dye": 8,
+   "phase": 0.2014,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     88.2,
+     -6.09,
+     9.09,
+     "Nod",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B77",
+   "name": "\u79c0\u82f1",
+   "trade": "\u68b3\u5934\u5a18\u5b50",
+   "line": "\u5750\u8fc7\u6765\uff0c\u6211\u66ff\u4f60\u628a\u9b13\u8fb9\u7684\u788e\u53d1\u7406\u4e00\u7406\u3002",
+   "skin": "Herbalist",
+   "height": 1.007,
+   "width": 1.013,
+   "speed": 1.016,
+   "timing": 1.112,
+   "dye": 11,
+   "phase": 0.6254,
+   "voice": "Matilda",
+   "pitch": "CopperMirror"
+  },
+  {
+   "places": [
+    [
+     102,
+     5.68,
+     6.56,
+     "Point",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B78",
+   "name": "\u5de7\u5a18",
+   "trade": "\u523b\u68b3\u5320",
+   "line": "\u6843\u6728\u68b3\u5b50\u7ec6\u9f7f\u7684\u6709\uff0c\u7c97\u9f7f\u7684\u4e5f\u6709\u3002",
+   "skin": "Potter",
+   "height": 1.016,
+   "width": 1.019,
+   "speed": 1.115,
+   "timing": 1.133,
+   "dye": 0,
+   "phase": 0.6218,
+   "voice": "Jessica",
+   "pitch": "PeachCombs"
+  },
+  {
+   "places": [
+    [
+     80.12,
+     2.42,
+     1.49,
+     "Nod",
+     0.0
+    ],
+    [
+     119,
+     2.42,
+     2.14,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B79",
+   "name": "\u963f\u4f51",
+   "trade": "\u4e66\u94fa\u4f19\u8ba1",
+   "line": "\u65b0\u523b\u7684\u6e38\u8bb0\uff0c\u4eca\u65e9\u624d\u9001\u5230\u94fa\u5b50\u91cc\u3002",
+   "skin": "Runner",
+   "height": 1.058,
+   "width": 1.052,
+   "speed": 1.283,
+   "timing": 0.994,
+   "dye": 3,
+   "phase": 0.2778,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     93.75,
+     4.63,
+     5.55,
+     "Call",
+     -130
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B80",
+   "name": "\u5bbd\u53d4",
+   "trade": "\u8bf4\u4e66\u4eba",
+   "line": "\u4e0a\u56de\u8bf4\u5230\u90a3\u8258\u5927\u8239\uff0c\u9669\u4e9b\u649e\u4e0a\u8679\u6865\uff01",
+   "skin": "Merchant",
+   "height": 1.0,
+   "width": 0.954,
+   "speed": 1.063,
+   "timing": 1.038,
+   "dye": 6,
+   "phase": 0.0321,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     109.19,
+     -5.84,
+     5.49,
+     "Wave",
+     73
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B81",
+   "name": "\u8776\u5a18",
+   "trade": "\u5080\u5121\u620f\u4f36",
+   "line": "\u731c\u731c\u770b\uff0c\u5e18\u5b50\u540e\u5934\u6709\u51e0\u4e2a\u4eba\uff1f",
+   "skin": "SilkDyer",
+   "height": 0.959,
+   "width": 1.054,
+   "speed": 1.172,
+   "timing": 1.144,
+   "dye": 9,
+   "phase": 0.4876,
+   "voice": "Jessica",
+   "pitch": "SilkStringStage"
+  },
+  {
+   "places": [
+    [
+     120.2,
+     6.07,
+     7.62,
+     "Nod",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B82",
+   "name": "\u851a\u5170",
+   "trade": "\u6d74\u5802\u638c\u67dc",
+   "line": "\u70ed\u6c34\u70e7\u597d\u4e86\uff0c\u5e72\u51c0\u7684\u5e03\u5dfe\u5728\u91cc\u5934\u3002",
+   "skin": "Matron",
+   "height": 1.022,
+   "width": 0.951,
+   "speed": 1.253,
+   "timing": 1.136,
+   "dye": 12,
+   "phase": 0.4365,
+   "voice": "Matilda",
+   "pitch": "BathLinen"
+  },
+  {
+   "places": [
+    [
+     108,
+     -3.31,
+     7.13,
+     "Talk",
+     180.0
+    ],
+    [
+     83,
+     -3.31,
+     11.56,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B83",
+   "name": "\u83b2\u5a18",
+   "trade": "\u5408\u9999\u5e08",
+   "line": "\u8fd9\u4e00\u5c0f\u64ae\u6c89\u9999\uff0c\u591f\u4f60\u718f\u4e00\u5c4b\u5b50\u7684\u8863\u88f3\u3002",
+   "skin": "Embroiderer",
+   "height": 0.99,
+   "width": 0.93,
+   "speed": 1.061,
+   "timing": 0.839,
+   "dye": 1,
+   "phase": 0.44,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     121.45,
+     -1.5,
+     2.22,
+     "Pause",
+     180.0
+    ],
+    [
+     96,
+     -1.5,
+     3.43,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B84",
+   "name": "\u7a0b\u5e08\u5085",
+   "trade": "\u74e6\u5320",
+   "line": "\u6211\u4e0a\u53bb\u77a7\u8fc7\u4e86\uff0c\u662f\u810a\u4e0a\u677e\u4e86\u4e00\u7247\u74e6\u3002",
+   "skin": "Fisher",
+   "height": 1.028,
+   "width": 1.018,
+   "speed": 1.161,
+   "timing": 1.112,
+   "dye": 4,
+   "phase": 0.8429,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     79,
+     -31.05,
+     4.27,
+     "Pick",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B85",
+   "name": "\u798f\u4f2f",
+   "trade": "\u69a8\u6cb9\u5320",
+   "line": "\u78e8\u6162\u4e9b\uff0c\u829d\u9ebb\u9999\u6c14\u624d\u51fa\u5f97\u6765\u3002",
+   "skin": "Hauler",
+   "height": 1.006,
+   "width": 0.927,
+   "speed": 1.261,
+   "timing": 1.12,
+   "dye": 7,
+   "phase": 0.622,
+   "voice": "Gavin",
+   "pitch": "SesameMill"
+  },
+  {
+   "places": [
+    [
+     90,
+     -40.88,
+     4.79,
+     "Pick",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B86",
+   "name": "\u963f\u5189",
+   "trade": "\u526a\u706f\u82af\u7684",
+   "line": "\u706f\u82af\u7ec6\u4e86\u7701\u6cb9\uff0c\u591c\u91cc\u8bfb\u4e66\u53ef\u5f97\u7528\u7c97\u7684\u3002",
+   "skin": "Hostess",
+   "height": 0.977,
+   "width": 1.097,
+   "speed": 0.887,
+   "timing": 1.099,
+   "dye": 10,
+   "phase": 0.7681,
+   "voice": "Sarah",
+   "pitch": "TwistedWicks"
+  },
+  {
+   "places": [
+    [
+     71.54,
+     -39.2,
+     3.83,
+     "Point",
+     5
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B87",
+   "name": "\u8302\u751f",
+   "trade": "\u78e8\u574a\u4f19\u8ba1",
+   "line": "\u8ba9\u5c0f\u6bdb\u9a74\u6b47\u4e00\u4f1a\u513f\uff0c\u78e8\u76d8\u4e5f\u8be5\u64e6\u4e00\u64e6\u4e86\u3002",
+   "skin": "InkMaster",
+   "height": 0.962,
+   "width": 1.001,
+   "speed": 1.056,
+   "timing": 1.128,
+   "dye": 13,
+   "phase": 0.0422,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     102.8,
+     -40.88,
+     4.94,
+     "Wave",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B88",
+   "name": "\u5c0f\u96c0",
+   "trade": "\u6d17\u6cb9\u7f50\u7684",
+   "line": "\u90a3\u53ea\u7a7a\u575b\u522b\u5012\u7740\u653e\uff0c\u53e3\u6cbf\u6709\u9053\u88c2\u7f1d\u3002",
+   "skin": "Musician",
+   "height": 1.037,
+   "width": 1.081,
+   "speed": 1.198,
+   "timing": 1.007,
+   "dye": 2,
+   "phase": 0.6026,
+   "voice": "Jessica",
+   "pitch": "EmptyJars"
+  },
+  {
+   "places": [
+    [
+     62.42,
+     -37.29,
+     1.86,
+     "Talk",
+     180.0
+    ],
+    [
+     48,
+     -37.29,
+     1.41,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B89",
+   "name": "\u7f57\u8001\u7fc1",
+   "trade": "\u8001\u8239\u592b",
+   "line": "\u4ece\u8fd9\u504f\u95e8\u51fa\u53bb\uff0c\u6cbf\u6cb3\u8d70\u5c31\u5230\u5c0f\u6865\u3002",
+   "skin": "Baker",
+   "height": 1.009,
+   "width": 1.04,
+   "speed": 1.065,
+   "timing": 0.973,
+   "dye": 5,
+   "phase": 0.4589,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     76.05,
+     -34.08,
+     6.21,
+     "Nod",
+     0.0
+    ],
+    [
+     92.165,
+     -34.08,
+     8.89,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "BambooCart",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B90",
+   "name": "\u5a49\u5a18",
+   "trade": "\u9171\u83dc\u644a\u4e3b",
+   "line": "\u65b0\u814c\u7684\u7b0b\u5c16\u8106\u5f97\u5f88\uff0c\u914d\u7ca5\u6700\u597d\u3002",
+   "skin": "ReedGirl",
+   "height": 1.059,
+   "width": 0.986,
+   "speed": 0.373,
+   "timing": 1.014,
+   "dye": 8,
+   "phase": 0.717,
+   "voice": "Matilda",
+   "barrow": true
+  },
+  {
+   "places": [
+    [
+     76.6,
+     -38.32,
+     1.98,
+     "Nod",
+     0.0
+    ],
+    [
+     105.47,
+     -38.32,
+     2.64,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B91",
+   "name": "\u7d2b\u5170",
+   "trade": "\u517b\u8695\u4eba",
+   "line": "\u6851\u53f6\u4e0a\u7684\u6c34\u5f97\u667e\u5e72\uff0c\u8695\u624d\u5403\u5f97\u4e0b\u3002",
+   "skin": "Musician",
+   "height": 1.044,
+   "width": 1.111,
+   "speed": 1.208,
+   "timing": 1.025,
+   "dye": 12,
+   "phase": 0.213,
+   "voice": "Sarah",
+   "canopy": "HoneyRain"
+  },
+  {
+   "places": [
+    [
+     73.84,
+     -32.14,
+     3.86,
+     "Pause",
+     -56
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B92",
+   "name": "\u5f6c\u53d4",
+   "trade": "\u9020\u8f66\u5320",
+   "line": "\u8f6e\u5b50\u6b6a\u4e86\u534a\u5bf8\uff0c\u96be\u602a\u4e00\u8def\u90fd\u54cd\u3002",
+   "skin": "RiverElder",
+   "height": 1.04,
+   "width": 1.065,
+   "speed": 0.921,
+   "timing": 1.082,
+   "dye": 2,
+   "phase": 0.8993,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     105.28,
+     -36.34,
+     2.85,
+     "Wave",
+     180.0
+    ],
+    [
+     67.4,
+     -36.34,
+     2.15,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B93",
+   "name": "\u5434\u4e09",
+   "trade": "\u70e7\u7816\u5320",
+   "line": "\u7a91\u91cc\u8fd9\u8d9f\u9752\u7816\u6210\u8272\u597d\uff0c\u4e00\u5757\u6ca1\u88c2\u3002",
+   "skin": "Merchant",
+   "height": 1.048,
+   "width": 1.073,
+   "speed": 0.938,
+   "timing": 1.084,
+   "dye": 4,
+   "phase": 0.3053,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     45.8,
+     -34.95,
+     9.22,
+     "Pause",
+     0.0
+    ],
+    [
+     72.44,
+     -34.95,
+     11.79,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B94",
+   "name": "\u90d1\u91cf",
+   "trade": "\u6c34\u5c3a\u540f",
+   "line": "\u6c34\u6bd4\u6628\u513f\u9ad8\u4e86\u4e24\u6307\uff0c\u9760\u5cb8\u8981\u6162\u4e9b\u3002",
+   "skin": "Fisher",
+   "height": 1.043,
+   "width": 1.0,
+   "speed": 1.469,
+   "timing": 0.928,
+   "dye": 7,
+   "phase": 0.3082,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     98.39999999999999,
+     -32.54,
+     6.64,
+     "Talk",
+     0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 96,
+   "id": "B95",
+   "name": "\u7409\u7483",
+   "trade": "\u8865\u4f1e\u5320",
+   "line": "\u4f1e\u9aa8\u65ad\u4e86\u4e0d\u8981\u7d27\uff0c\u6311\u6839\u76f4\u7af9\u5c31\u6210\u3002",
+   "skin": "Traveller",
+   "height": 0.945,
+   "width": 1.09,
+   "speed": 1.019,
+   "timing": 0.941,
+   "dye": 10,
+   "phase": 0.141,
+   "voice": "Jessica",
+   "canopy": "PeachRain"
+  },
+  {
+   "places": [
+    [
+     99.8,
+     -32.54,
+     8.78,
+     "Nod",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 95,
+   "id": "B96",
+   "name": "\u68a8\u82b1",
+   "trade": "\u5236\u9171\u4eba",
+   "line": "\u628a\u9171\u7f38\u76d6\u597d\u4e86\uff0c\u522b\u8ba9\u96e8\u98d8\u8fdb\u53bb\u3002",
+   "skin": "Potter",
+   "height": 0.99,
+   "width": 1.067,
+   "speed": 1.192,
+   "timing": 1.089,
+   "dye": 13,
+   "phase": 0.5363,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     81,
+     31.13,
+     4.64,
+     "Point",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B97",
+   "name": "\u77f3\u751f",
+   "trade": "\u533b\u9986\u5b66\u5f92",
+   "line": "\u5148\u751f\u51fa\u8bca\u53bb\u4e86\uff0c\u60a8\u5148\u5750\u4e0b\u6b47\u6b47\u3002",
+   "skin": "InkMaster",
+   "height": 0.939,
+   "width": 1.033,
+   "speed": 1.477,
+   "timing": 0.857,
+   "dye": 2,
+   "phase": 0.2295,
+   "voice": "Gavin",
+   "pitch": "PulseRest"
+  },
+  {
+   "places": [
+    [
+     92,
+     40.889,
+     5.62,
+     "Nod",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B98",
+   "name": "\u80e1\u5148\u751f",
+   "trade": "\u836f\u94fa\u638c\u67dc",
+   "line": "\u8fd9\u5305\u9648\u76ae\u7559\u7740\uff0c\u660e\u65e9\u6709\u4eba\u6765\u53d6\u3002",
+   "skin": "InkMaster",
+   "height": 1.027,
+   "width": 1.037,
+   "speed": 0.94,
+   "timing": 1.044,
+   "dye": 7,
+   "phase": 0.6765,
+   "voice": "George",
+   "pitch": "OrangePeel"
+  },
+  {
+   "places": [
+    [
+     105,
+     31.09,
+     7.61,
+     "Wave",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B99",
+   "name": "\u6a31\u6843",
+   "trade": "\u871c\u996f\u94fa\u4e3b",
+   "line": "\u9752\u6885\u7cd6\u6e0d\u8fc7\uff0c\u9178\u91cc\u8fd8\u5e26\u7740\u751c\u3002",
+   "skin": "Matron",
+   "height": 0.96,
+   "width": 1.043,
+   "speed": 1.303,
+   "timing": 1.135,
+   "dye": 8,
+   "phase": 0.8714,
+   "voice": "Jessica",
+   "pitch": "HoneyPlums"
+  },
+  {
+   "places": [
+    [
+     70.44,
+     33.91,
+     1.75,
+     "Nod",
+     0.0
+    ],
+    [
+     94.67,
+     33.91,
+     4.14,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B100",
+   "name": "\u963f\u6e05",
+   "trade": "\u9274\u7ee2\u4eba",
+   "line": "\u8fce\u7740\u4eae\u5904\u770b\uff0c\u6697\u82b1\u5c31\u663e\u51fa\u6765\u4e86\u3002",
+   "skin": "Hostess",
+   "height": 1.017,
+   "width": 0.986,
+   "speed": 1.261,
+   "timing": 1.063,
+   "dye": 11,
+   "phase": 0.3809,
+   "voice": "Sarah",
+   "canopy": "MintRain"
+  },
+  {
+   "places": [
+    [
+     100,
+     37.85,
+     11.75,
+     "Pick",
+     180.0
+    ],
+    [
+     76.65,
+     37.85,
+     10.4,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B101",
+   "name": "\u94f6\u5a18",
+   "trade": "\u5305\u9984\u9968\u7684",
+   "line": "\u8fd9\u997a\u5b50\u5305\u7684\u662f\u65b0\u9c9c\u97ed\u83dc\uff0c\u8d81\u70ed\u5403\u624d\u9999\u3002",
+   "skin": "Herbalist",
+   "height": 1.002,
+   "width": 0.975,
+   "speed": 0.976,
+   "timing": 0.915,
+   "dye": 0,
+   "phase": 0.8454,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     68.76,
+     35.16,
+     3.95,
+     "Nod",
+     0.0
+    ],
+    [
+     85.43,
+     35.16,
+     1.78,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B102",
+   "name": "\u5b89\u77f3",
+   "trade": "\u94f8\u949f\u5320",
+   "line": "\u5c0f\u94c3\u6302\u5230\u6a90\u89d2\uff0c\u8d77\u98ce\u5c31\u77e5\u9053\u4e86\u3002",
+   "skin": "Baker",
+   "height": 0.949,
+   "width": 0.996,
+   "speed": 0.732,
+   "timing": 0.98,
+   "dye": 3,
+   "phase": 0.3261,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     75,
+     40,
+     6.95,
+     "Call",
+     -90
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B103",
+   "name": "\u5eb7\u5458\u5916",
+   "trade": "\u6728\u884c\u5ba2\u5546",
+   "line": "\u8fd9\u6839\u6986\u6728\u7eb9\u7406\u76f4\uff0c\u505a\u6881\u518d\u597d\u4e0d\u8fc7\u3002",
+   "skin": "Hauler",
+   "height": 0.958,
+   "width": 1.062,
+   "speed": 0.96,
+   "timing": 0.836,
+   "dye": 6,
+   "phase": 0.5615,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     97.45,
+     35.92,
+     8.4,
+     "Pause",
+     180.0
+    ],
+    [
+     71.1,
+     35.92,
+     10.14,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B104",
+   "name": "\u5fb7\u53d4",
+   "trade": "\u8d28\u5e93\u638c\u67dc",
+   "line": "\u628a\u5f53\u7968\u6536\u597d\u4e86\uff0c\u8d4e\u4e1c\u897f\u8981\u51ed\u5b83\u3002",
+   "skin": "Woodworker",
+   "height": 0.99,
+   "width": 1.027,
+   "speed": 1.49,
+   "timing": 0.827,
+   "dye": 9,
+   "phase": 0.4839,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     85.5,
+     39.14,
+     6.72,
+     "Talk",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 106,
+   "id": "B105",
+   "name": "\u67d4\u5a18",
+   "trade": "\u7ee3\u5e08",
+   "line": "\u6362\u6839\u6d45\u8272\u7684\u7ebf\uff0c\u82b1\u74e3\u624d\u6709\u6df1\u6d45\u3002",
+   "skin": "SilkDyer",
+   "height": 1.001,
+   "width": 1.076,
+   "speed": 1.147,
+   "timing": 0.964,
+   "dye": 12,
+   "phase": 0.7648,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     86.9,
+     39.14,
+     6.63,
+     "Nod",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 105,
+   "id": "B106",
+   "name": "\u8d1e\u5a18",
+   "trade": "\u5ba2\u820d\u53a8\u5a18",
+   "line": "\u7076\u4e0a\u8fd8\u6e29\u7740\u4e00\u7897\u6c64\uff0c\u8d76\u8def\u7684\u4eba\u5148\u559d\u3002",
+   "skin": "ReedGirl",
+   "height": 0.955,
+   "width": 1.101,
+   "speed": 1.106,
+   "timing": 0.959,
+   "dye": 1,
+   "phase": 0.2401,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     96,
+     40.45,
+     7.03,
+     "Talk",
+     -147
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B107",
+   "name": "\u6167\u97f3",
+   "trade": "\u6b4c\u5e08",
+   "line": "\u66f2\u5b50\u5531\u5b8c\u522b\u6025\uff0c\u7559\u4e00\u70b9\u4f59\u97f3\u3002",
+   "skin": "Embroiderer",
+   "height": 1.031,
+   "width": 1.082,
+   "speed": 1.397,
+   "timing": 1.05,
+   "dye": 4,
+   "phase": 0.9475,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     117.981,
+     37.113,
+     9.36,
+     "Nod",
+     61.0
+    ],
+    [
+     88.9,
+     36.77,
+     2.15,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "walk",
+   "id": "B108",
+   "name": "\u5f6d\u5e08\u5085",
+   "trade": "\u6c34\u8f6e\u6728\u5320",
+   "line": "\u6cb3\u6c34\u518d\u6025\u6211\u4e5f\u4e0d\u6015\uff0c\u5c31\u6015\u6728\u5934\u63a5\u5f97\u4e0d\u7262\u3002",
+   "skin": "Runner",
+   "height": 0.957,
+   "width": 1.076,
+   "speed": 1.38,
+   "timing": 1.001,
+   "dye": 7,
+   "phase": 0.2909,
+   "voice": "Roger",
+   "canopy": "IndigoRain"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     4.81,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 0,
+   "id": "B109",
+   "name": "\u6587\u5fb7",
+   "trade": "\u7cae\u8239\u8235\u624b",
+   "line": "\u6865\u4e0a\u7684\u4e61\u4eb2\uff0c\u8ba9\u4e00\u8ba9\uff0c\u8239\u8981\u8fc7\u4e86\uff01",
+   "skin": "RiverElder",
+   "height": 1.009,
+   "width": 1.005,
+   "speed": 0.913,
+   "timing": 0.963,
+   "dye": 11,
+   "phase": 0.4232,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     7.9,
+     "Push",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 1,
+   "id": "B110",
+   "name": "\u6dd1\u5170",
+   "trade": "\u6e21\u8239\u638c\u8235",
+   "line": "\u5750\u7a33\u4e9b\uff0c\u51fa\u4e86\u6865\u6d1e\u624d\u597d\u8d77\u8eab\u3002",
+   "skin": "Hostess",
+   "height": 0.961,
+   "width": 1.051,
+   "speed": 1.094,
+   "timing": 0.87,
+   "dye": 1,
+   "phase": 0.3505,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     8.01,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 2,
+   "id": "B111",
+   "name": "\u6c38\u53d4",
+   "trade": "\u76d0\u8239\u8239\u4e3b",
+   "line": "\u7f06\u7ef3\u90fd\u6536\u597d\uff0c\u522b\u62d6\u5728\u6c34\u91cc\u3002",
+   "skin": "Hauler",
+   "height": 0.966,
+   "width": 0.996,
+   "speed": 1.314,
+   "timing": 0.842,
+   "dye": 3,
+   "phase": 0.1387,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     5.57,
+     "Push",
+     90
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 3,
+   "id": "B112",
+   "name": "\u5927\u6cb3",
+   "trade": "\u671b\u8239\u4eba",
+   "line": "\u5cb8\u4e0a\u7684\u670b\u53cb\uff0c\u524d\u9762\u6c34\u6df1\u4e0d\u6df1\uff1f",
+   "skin": "Fisher",
+   "height": 1.031,
+   "width": 0.935,
+   "speed": 0.95,
+   "timing": 0.83,
+   "dye": 6,
+   "phase": 0.5522,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     4.39,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 4,
+   "id": "B113",
+   "name": "\u674f\u5a18",
+   "trade": "\u884c\u5546\u8239\u4e3b",
+   "line": "\u8239\u4e0a\u8fd8\u6709\u7a7a\u4f4d\uff0c\u53bb\u57ce\u5357\u7684\u6765\u5440\u3002",
+   "skin": "ReedGirl",
+   "height": 0.99,
+   "width": 1.105,
+   "speed": 1.03,
+   "timing": 1.12,
+   "dye": 10,
+   "phase": 0.5098,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     5.07,
+     "Push",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 5,
+   "id": "B114",
+   "name": "\u963f\u660c",
+   "trade": "\u638c\u8235\u4eba",
+   "line": "\u987a\u7740\u6c34\u8d70\uff0c\u8fc7\u4e86\u6865\u5c31\u80fd\u770b\u89c1\u57ce\u95e8\u3002",
+   "skin": "Woodworker",
+   "height": 1.036,
+   "width": 0.96,
+   "speed": 1.07,
+   "timing": 1.127,
+   "dye": 12,
+   "phase": 0.268,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     6.86,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 6,
+   "id": "B115",
+   "name": "\u6842\u82b1",
+   "trade": "\u8336\u8239\u4e3b\u4eba",
+   "line": "\u96e8\u4e00\u505c\uff0c\u54b1\u4eec\u5c31\u628a\u65b0\u8336\u642c\u4e0a\u5cb8\u3002",
+   "skin": "SilkDyer",
+   "height": 0.976,
+   "width": 1.085,
+   "speed": 1.135,
+   "timing": 0.991,
+   "dye": 1,
+   "phase": 0.4944,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     7.91,
+     "Push",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 7,
+   "id": "B116",
+   "name": "\u963f\u4e49",
+   "trade": "\u6e21\u8239\u8244\u516c",
+   "line": "\u8f7b\u4e00\u70b9\uff0c\u9760\u5cb8\u522b\u78b0\u7740\u90a3\u51e0\u76cf\u706f\u3002",
+   "skin": "Fisher",
+   "height": 0.997,
+   "width": 0.999,
+   "speed": 1.243,
+   "timing": 0.918,
+   "dye": 5,
+   "phase": 0.3314,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -56.933,
+     -33.23,
+     5.26,
+     "Pick",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      5.43
+     ]
+    ]
+   },
+   "id": "B117",
+   "name": "\u5b88\u793c",
+   "trade": "\u7eb8\u9a6c\u5320",
+   "line": "\u8fd9\u5339\u7eb8\u9a6c\uff0c\u9b03\u6bdb\u662f\u7528\u7ec6\u9ebb\u624e\u7684\u3002",
+   "skin": "Woodworker",
+   "height": 0.945,
+   "width": 0.993,
+   "speed": 1.363,
+   "timing": 1.022,
+   "dye": 8,
+   "phase": 0.6204,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -51.383,
+     -37.771,
+     8.81,
+     "Talk",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 119,
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      5.43
+     ]
+    ]
+   },
+   "id": "B118",
+   "name": "\u5982\u5170",
+   "trade": "\u7ce8\u7cca\u94fa\u4e3b",
+   "line": "\u8584\u8584\u5237\u4e00\u5c42\u6d46\u7cca\uff0c\u8fd9\u7eb8\u5c31\u4e0d\u4f1a\u76b1\u3002",
+   "skin": "Matron",
+   "height": 1.019,
+   "width": 1.075,
+   "speed": 1.301,
+   "timing": 0.983,
+   "dye": 10,
+   "phase": 0.8362,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     -49.983,
+     -37.771,
+     4.0,
+     "Nod",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 118,
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      5.43
+     ]
+    ]
+   },
+   "id": "B119",
+   "name": "\u91d1\u548c",
+   "trade": "\u88c1\u91d1\u7b94\u7684",
+   "line": "\u522b\u5439\uff0c\u91d1\u7b94\u6bd4\u8749\u7ffc\u8fd8\u8f7b\u5462\u3002",
+   "skin": "Merchant",
+   "height": 1.036,
+   "width": 1.065,
+   "speed": 0.899,
+   "timing": 1.08,
+   "dye": 13,
+   "phase": 0.1205,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -55.173,
+     -30.843,
+     8.89,
+     "Wave",
+     -97
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      5.43
+     ]
+    ]
+   },
+   "id": "B120",
+   "name": "\u5b89\u5b81",
+   "trade": "\u7ed5\u7ebf\u4eba",
+   "line": "\u5feb\u6536\u8d77\u90a3\u53ea\u71d5\u5b50\u98ce\u7b5d\uff0c\u83ab\u8ba9\u96e8\u6253\u6e7f\u4e86\u3002",
+   "skin": "ReedGirl",
+   "height": 1.024,
+   "width": 0.978,
+   "speed": 0.999,
+   "timing": 0.933,
+   "dye": 3,
+   "phase": 0.427,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -23.31,
+     -32.1,
+     6.55,
+     "Nod",
+     180.0
+    ],
+    [
+     -52.63,
+     -32.1,
+     9.22,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      -45.18,
+      5.43
+     ],
+     [
+      -44.9454,
+      5.43
+     ],
+     [
+      -44.6154,
+      5.25
+     ],
+     [
+      -44.2854,
+      5.07
+     ],
+     [
+      -43.9554,
+      4.89
+     ],
+     [
+      -43.6254,
+      4.71
+     ],
+     [
+      -43.2954,
+      4.53
+     ],
+     [
+      -42.9654,
+      4.35
+     ],
+     [
+      -42.6354,
+      4.17
+     ],
+     [
+      -42.3054,
+      3.99
+     ],
+     [
+      -41.9754,
+      3.81
+     ],
+     [
+      -41.6454,
+      3.63
+     ],
+     [
+      -41.55,
+      3.45
+     ],
+     [
+      -38.46,
+      3.45
+     ],
+     [
+      -38.2241,
+      3.45
+     ],
+     [
+      -37.8923,
+      3.27545
+     ],
+     [
+      -37.5604,
+      3.10091
+     ],
+     [
+      -37.2286,
+      2.92636
+     ],
+     [
+      -36.8968,
+      2.75182
+     ],
+     [
+      -36.565,
+      2.57727
+     ],
+     [
+      -36.2332,
+      2.40273
+     ],
+     [
+      -35.9014,
+      2.22818
+     ],
+     [
+      -35.5695,
+      2.05364
+     ],
+     [
+      -35.2377,
+      1.87909
+     ],
+     [
+      -34.9059,
+      1.70455
+     ],
+     [
+      -34.81,
+      1.53
+     ],
+     [
+      -31.52,
+      1.53
+     ],
+     [
+      -31.2767,
+      1.53
+     ],
+     [
+      -30.9345,
+      1.36
+     ],
+     [
+      -30.5922,
+      1.19
+     ],
+     [
+      -30.25,
+      1.02
+     ],
+     [
+      -29.9078,
+      0.85
+     ],
+     [
+      -29.5656,
+      0.68
+     ],
+     [
+      -29.2233,
+      0.51
+     ],
+     [
+      -28.8811,
+      0.34
+     ],
+     [
+      -28.5389,
+      0.17
+     ],
+     [
+      -28.44,
+      0
+     ]
+    ]
+   },
+   "id": "B121",
+   "name": "\u6000\u751f",
+   "trade": "\u6311\u5e03\u4eba",
+   "line": "\u501f\u4e2a\u9053\uff0c\u67d3\u574a\u7684\u5e03\u6015\u6cbe\u6ce5\u3002",
+   "skin": "Hauler",
+   "height": 1.059,
+   "width": 1.05,
+   "speed": 0.704,
+   "timing": 0.959,
+   "dye": 6,
+   "phase": 0.0903,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -33.467,
+     -31.039,
+     4.62,
+     "Pick",
+     -85
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      -45.18,
+      5.43
+     ],
+     [
+      -44.9454,
+      5.43
+     ],
+     [
+      -44.6154,
+      5.25
+     ],
+     [
+      -44.2854,
+      5.07
+     ],
+     [
+      -43.9554,
+      4.89
+     ],
+     [
+      -43.6254,
+      4.71
+     ],
+     [
+      -43.2954,
+      4.53
+     ],
+     [
+      -42.9654,
+      4.35
+     ],
+     [
+      -42.6354,
+      4.17
+     ],
+     [
+      -42.3054,
+      3.99
+     ],
+     [
+      -41.9754,
+      3.81
+     ],
+     [
+      -41.6454,
+      3.63
+     ],
+     [
+      -41.55,
+      3.45
+     ],
+     [
+      -38.46,
+      3.45
+     ],
+     [
+      -38.2241,
+      3.45
+     ],
+     [
+      -37.8923,
+      3.27545
+     ],
+     [
+      -37.5604,
+      3.10091
+     ],
+     [
+      -37.2286,
+      2.92636
+     ],
+     [
+      -36.8968,
+      2.75182
+     ],
+     [
+      -36.565,
+      2.57727
+     ],
+     [
+      -36.2332,
+      2.40273
+     ],
+     [
+      -35.9014,
+      2.22818
+     ],
+     [
+      -35.5695,
+      2.05364
+     ],
+     [
+      -35.2377,
+      1.87909
+     ],
+     [
+      -34.9059,
+      1.70455
+     ],
+     [
+      -34.81,
+      1.53
+     ],
+     [
+      -31.52,
+      1.53
+     ],
+     [
+      -31.2767,
+      1.53
+     ],
+     [
+      -30.9345,
+      1.36
+     ],
+     [
+      -30.5922,
+      1.19
+     ],
+     [
+      -30.25,
+      1.02
+     ],
+     [
+      -29.9078,
+      0.85
+     ],
+     [
+      -29.5656,
+      0.68
+     ],
+     [
+      -29.2233,
+      0.51
+     ],
+     [
+      -28.8811,
+      0.34
+     ],
+     [
+      -28.5389,
+      0.17
+     ],
+     [
+      -28.44,
+      0
+     ]
+    ]
+   },
+   "id": "B122",
+   "name": "\u7075\u829d",
+   "trade": "\u6d17\u975b\u4eba",
+   "line": "\u8fd9\u84dd\u5e03\u8fd8\u5f97\u8fc7\u4e00\u9053\u6e05\u6c34\u3002",
+   "skin": "SilkDyer",
+   "height": 1.011,
+   "width": 0.979,
+   "speed": 1.349,
+   "timing": 0.843,
+   "dye": 10,
+   "phase": 0.017,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -54.926,
+     -35.91,
+     2.85,
+     "Nod",
+     -90.0
+    ],
+    [
+     -54.926,
+     -55.34,
+     2.17,
+     "Rest",
+     90.0
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "walk",
+   "grade": {
+    "axis": 1,
+    "knots": [
+     [
+      -53.22,
+      0
+     ],
+     [
+      -53.1139,
+      0.181
+     ],
+     [
+      -52.7469,
+      0.362
+     ],
+     [
+      -52.3799,
+      0.543
+     ],
+     [
+      -52.0129,
+      0.724
+     ],
+     [
+      -51.6459,
+      0.905
+     ],
+     [
+      -51.2789,
+      1.086
+     ],
+     [
+      -50.9119,
+      1.267
+     ],
+     [
+      -50.5449,
+      1.448
+     ],
+     [
+      -50.1779,
+      1.629
+     ],
+     [
+      -49.8109,
+      1.81
+     ],
+     [
+      -49.55,
+      1.81
+     ],
+     [
+      -46.54,
+      1.81
+     ],
+     [
+      -46.4334,
+      1.991
+     ],
+     [
+      -46.0644,
+      2.172
+     ],
+     [
+      -45.6954,
+      2.353
+     ],
+     [
+      -45.3264,
+      2.534
+     ],
+     [
+      -44.9574,
+      2.715
+     ],
+     [
+      -44.5884,
+      2.896
+     ],
+     [
+      -44.2194,
+      3.077
+     ],
+     [
+      -43.8504,
+      3.258
+     ],
+     [
+      -43.4814,
+      3.439
+     ],
+     [
+      -43.1124,
+      3.62
+     ],
+     [
+      -42.85,
+      3.62
+     ],
+     [
+      -40.21,
+      3.62
+     ],
+     [
+      -40.1028,
+      3.801
+     ],
+     [
+      -39.7318,
+      3.982
+     ],
+     [
+      -39.3608,
+      4.163
+     ],
+     [
+      -38.9898,
+      4.344
+     ],
+     [
+      -38.6188,
+      4.525
+     ],
+     [
+      -38.2478,
+      4.706
+     ],
+     [
+      -37.8768,
+      4.887
+     ],
+     [
+      -37.5058,
+      5.068
+     ],
+     [
+      -37.1348,
+      5.249
+     ],
+     [
+      -36.7638,
+      5.43
+     ],
+     [
+      -36.5,
+      5.43
+     ]
+    ]
+   },
+   "id": "B123",
+   "name": "\u5112\u6797",
+   "trade": "\u9001\u6cb9\u7eb8\u7684",
+   "line": "\u540e\u5df7\u77f3\u9636\u6ed1\uff0c\u6276\u7740\u70b9\u513f\u3002",
+   "skin": "Fisher",
+   "height": 0.955,
+   "width": 1.061,
+   "speed": 1.111,
+   "timing": 1.053,
+   "dye": 13,
+   "phase": 0.8595,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -39.383,
+     -33.956,
+     5.26,
+     "Point",
+     9
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      7.05
+     ]
+    ]
+   },
+   "id": "B124",
+   "name": "\u6167\u6587",
+   "trade": "\u5de1\u6cb3\u4e66\u624b",
+   "line": "\u4e0a\u5eca\u6865\u5f80\u4e1c\u77a7\uff0c\u80fd\u671b\u89c1\u57ce\u95e8\u3002",
+   "skin": "Embroiderer",
+   "height": 1.028,
+   "width": 0.977,
+   "speed": 1.394,
+   "timing": 0.869,
+   "dye": 0,
+   "phase": 0.2415,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     7.946,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "Hat",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 14,
+   "id": "B125",
+   "name": "\u6d4e\u5ddd",
+   "trade": "\u6447\u6a79\u4eba",
+   "line": "\u5ba2\u5b98\uff0c\u5f80\u5f53\u4e2d\u5750\u3002\u624b\u522b\u642d\u5728\u8239\u8237\u4e0a\u3002",
+   "skin": "RiverElder",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.127,
+   "timing": 1.0,
+   "dye": 4,
+   "phase": 0.9762,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -45.321,
+     7.437,
+     5.26,
+     "Wave",
+     157
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.432
+     ]
+    ]
+   },
+   "id": "B126",
+   "name": "\u82b8\u5a18",
+   "trade": "\u4e1d\u884c\u7259\u4eba",
+   "line": "\u9752\u7684\u90a3\u5339\u7559\u7ed9\u6865\u4e1c\u7684\u8336\u697c\uff0c\u5ba2\u5b98\u77a7\u77a7\u8fd9\u5339\u3002",
+   "skin": "Hostess",
+   "height": 1.006,
+   "width": 0.96,
+   "speed": 1.342,
+   "timing": 0.96,
+   "dye": 7,
+   "phase": 0.0941,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     -50.467,
+     7.676,
+     8.81,
+     "Pick",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.432
+     ]
+    ]
+   },
+   "id": "B127",
+   "name": "\u79be\u7d20",
+   "trade": "\u6253\u5305\u4eba",
+   "line": "\u6253\u4e2a\u6d3b\u7ed3\uff0c\u56de\u53bb\u624d\u597d\u62c6\u3002",
+   "skin": "Matron",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.017,
+   "timing": 1.0,
+   "dye": 11,
+   "phase": 0.4771,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -50.619,
+     14.504,
+     4.0,
+     "Pick",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.432
+     ]
+    ]
+   },
+   "id": "B128",
+   "name": "\u971c\u5a18",
+   "trade": "\u67d3\u574a\u5e08\u5085",
+   "line": "\u6c34\u8f6e\u82e5\u662f\u505c\u4e86\uff0c\u5230\u540e\u5934\u62c9\u4e00\u4e0b\u7ef3\u5b50\u3002",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.002,
+   "timing": 1.0,
+   "dye": 0,
+   "phase": 0.2283,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -44.754,
+     14.274,
+     8.89,
+     "Pick",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.432
+     ]
+    ]
+   },
+   "id": "B129",
+   "name": "\u963f\u6850",
+   "trade": "\u6f02\u6d17\u5de5",
+   "line": "\u522b\u64a9\u8d77\u7f38\u5e95\u7684\u6c89\u6e23\uff0c\u8f7b\u7740\u70b9\u3002",
+   "skin": "Woodworker",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.266,
+   "timing": 1.0,
+   "dye": 3,
+   "phase": 0.8434,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -46.317,
+     16.214,
+     6.55,
+     "Nod",
+     90.0
+    ],
+    [
+     -46.317,
+     26.675,
+     9.22,
+     "Rest",
+     -1.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.432
+     ]
+    ]
+   },
+   "id": "B130",
+   "name": "\u6625\u751f",
+   "trade": "\u67d3\u574a\u8f66\u592b",
+   "line": "\u642d\u628a\u624b\uff0c\u628a\u8fd9\u6346\u9001\u53bb\u5357\u8fb9\u7684\u6728\u6865\u3002",
+   "skin": "Hauler",
+   "height": 0.996,
+   "width": 0.968,
+   "speed": 0.709,
+   "timing": 0.835,
+   "dye": 7,
+   "phase": 0.9425,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     -56.72,
+     22.936,
+     4.62,
+     "Point",
+     -3
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      1.304
+     ]
+    ]
+   },
+   "id": "B131",
+   "name": "\u6731\u4f2f",
+   "trade": "\u5b88\u95f8\u4eba",
+   "line": "\u542c\uff0c\u6c34\u58f0\u5c0f\u4e86\u3002\u6cbf\u7740\u6728\u680f\u5f80\u91cc\u8d70\uff0c\u95f8\u7ef3\u5c31\u5728\u706f\u65c1\u3002",
+   "skin": "RiverElder",
+   "height": 1.012,
+   "width": 1.105,
+   "speed": 1.053,
+   "timing": 1.028,
+   "dye": 9,
+   "phase": 0.9507,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -50.686,
+     28.026,
+     8.89,
+     "Pause",
+     0.0
+    ],
+    [
+     -50.686,
+     18.552,
+     7.45,
+     "Rest",
+     0.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.152
+     ]
+    ]
+   },
+   "id": "B132",
+   "name": "\u7389\u8749",
+   "trade": "\u6652\u5e03\u4eba",
+   "line": "\u628a\u7a97\u5b50\u652f\u8d77\u6765\uff0c\u53eb\u98ce\u4ece\u5e95\u4e0b\u7a7f\u8fc7\u53bb\u3002",
+   "skin": "ReedGirl",
+   "height": 0.973,
+   "width": 1.042,
+   "speed": 1.001,
+   "timing": 1.068,
+   "dye": 12,
+   "phase": 0.3028,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -44.961,
+     28.414,
+     5.26,
+     "Pick",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.432
+     ]
+    ]
+   },
+   "id": "B133",
+   "name": "\u6587\u79c0",
+   "trade": "\u6574\u7ee2\u4eba",
+   "line": "\u82b1\u9762\u671d\u91cc\u53e0\uff0c\u522b\u53eb\u6ce5\u6c34\u6e85\u4e86\u3002",
+   "skin": "Embroiderer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.986,
+   "timing": 1.0,
+   "dye": 3,
+   "phase": 0.4402,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     -51.348,
+     13.577,
+     2.55,
+     "Talk",
+     0.0
+    ],
+    [
+     -45.823,
+     13.577,
+     4.18,
+     "Rest",
+     -92.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "walk",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.152
+     ]
+    ]
+   },
+   "id": "B134",
+   "name": "\u5b9d\u5b81",
+   "trade": "\u88c1\u82b1\u6837\u7684",
+   "line": "\u9694\u7740\u5929\u4e95\uff0c\u4e5f\u80fd\u542c\u89c1\u5979\u6253\u7b97\u76d8\u3002",
+   "skin": "InkMaster",
+   "height": 1.003,
+   "width": 1.008,
+   "speed": 0.888,
+   "timing": 0.992,
+   "dye": 5,
+   "phase": 0.8026,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -52.23370332051366,
+     44.525461816427566,
+     9.17,
+     "Talk",
+     12
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 136,
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B135",
+   "name": "\u6765\u798f",
+   "trade": "\u6cb3\u57e0\u811a\u592b",
+   "line": "\u6865\u6d1e\u5e95\u4e0b\u6401\u7740\u4e00\u6761\u5c0f\u8239\uff0c\u8c01\u5bb6\u7684\uff1f",
+   "skin": "Fisher",
+   "height": 1.047,
+   "width": 1.084,
+   "speed": 1.291,
+   "timing": 1.107,
+   "dye": 8,
+   "phase": 0.42,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -50.86429667948634,
+     44.81653818357243,
+     6.02,
+     "Nod",
+     192
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 135,
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B136",
+   "name": "\u7d20\u9526",
+   "trade": "\u6e21\u53e3\u8bb0\u8d26",
+   "line": "\u90a3\u6761\u8239\u9001\u5e03\u6765\u7684\uff0c\u7f06\u7ef3\u8fd8\u62f4\u5728\u67f3\u6811\u4e0a\u5462\u3002",
+   "skin": "Musician",
+   "height": 0.957,
+   "width": 0.962,
+   "speed": 1.272,
+   "timing": 1.004,
+   "dye": 8,
+   "phase": 0.9655,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -43.984,
+     37.479,
+     9.87,
+     "Pause",
+     108.0
+    ],
+    [
+     -35.965,
+     37.479,
+     9.54,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B137",
+   "name": "\u77f3\u6210",
+   "trade": "\u4fee\u6876\u5320",
+   "line": "\u6728\u7b8d\u5f97\u8d81\u7740\u6e7f\u6c14\u7d27\u4e00\u7d27\u3002",
+   "skin": "Runner",
+   "height": 1.042,
+   "width": 0.984,
+   "speed": 1.212,
+   "timing": 0.982,
+   "dye": 11,
+   "phase": 0.6212,
+   "voice": "Gavin",
+   "canopy": "PeachRain"
+  },
+  {
+   "places": [
+    [
+     35.8,
+     -76.247,
+     4.27,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      1.207
+     ]
+    ]
+   },
+   "id": "B138",
+   "name": "\u970d\u9752",
+   "trade": "\u5410\u706b\u827a\u4eba",
+   "line": "\u770b\u4ed4\u7ec6\u55bd\uff0c\u672b\u4e86\u8fd8\u6709\u4e00\u6735\u5927\u7684\uff01",
+   "skin": "Hauler",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.134,
+   "timing": 1.0,
+   "dye": 4,
+   "phase": 0.1824,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     27.306999999999995,
+     -73.17,
+     7.21,
+     "Rest",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      6.46
+     ]
+    ]
+   },
+   "id": "B139",
+   "name": "\u5de7\u71d5",
+   "trade": "\u8d70\u7d22\u827a\u4eba",
+   "line": "\u4f60\u542c\uff0c\u5e95\u4e0b\u90a3\u4e48\u591a\u4eba\uff0c\u5ffd\u7136\u5c31\u9759\u4e86\u3002",
+   "skin": "Traveller",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.439,
+   "timing": 1.0,
+   "dye": 3,
+   "phase": 0.1391,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     39.491,
+     -76.97,
+     8.58,
+     "Rest",
+     102
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      1.207
+     ]
+    ]
+   },
+   "id": "B140",
+   "name": "\u963f\u5b9d",
+   "trade": "\u629b\u4e38\u827a\u4eba",
+   "line": "\u4e09\u4e2a\u5f69\u7403\uff0c\u731c\u731c\u6211\u624b\u91cc\u8fd8\u85cf\u7740\u51e0\u4e2a\uff1f",
+   "skin": "Runner",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.437,
+   "timing": 1.0,
+   "dye": 7,
+   "phase": 0.9023,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     31.258999999999997,
+     -78.332,
+     5.73,
+     "Rest",
+     63
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      1.207
+     ]
+    ]
+   },
+   "id": "B141",
+   "name": "\u96f7\u537f",
+   "trade": "\u9f13\u5e08",
+   "line": "\u542c\u89c1\u8fd9\u58f0\u9f13\uff0c\u53f0\u4e0a\u7684\u4eba\u5c31\u77e5\u9053\u8be5\u8f6c\u8eab\u4e86\u3002",
+   "skin": "Fisher",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.065,
+   "timing": 1.0,
+   "dye": 13,
+   "phase": 0.2851,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     41.074,
+     -79.787,
+     6.66,
+     "Call",
+     114
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      1.207
+     ]
+    ]
+   },
+   "id": "B142",
+   "name": "\u82b1\u771f",
+   "trade": "\u74e6\u820d\u73ed\u4e3b",
+   "line": "\u7261\u4e39\u68da\u5f00\u573a\u5566\uff01\u5f80\u91cc\u8bf7\uff0c\u524d\u5934\u8fd8\u6709\u5ea7\u513f\uff01",
+   "skin": "Embroiderer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.46,
+   "timing": 1.0,
+   "dye": 5,
+   "phase": 0.253,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     32.919,
+     -76.468,
+     4.37,
+     "Rest",
+     77
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      1.207
+     ]
+    ]
+   },
+   "id": "B143",
+   "name": "\u7075\u4ed9",
+   "trade": "\u821e\u7ef8\u4eba",
+   "line": "\u8fd9\u4e24\u6761\u7eeb\u5b50\uff0c\u6296\u5f00\u6765\u6709\u4e00\u95f4\u5c4b\u90a3\u4e48\u957f\u3002",
+   "skin": "Musician",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.222,
+   "timing": 1.0,
+   "dye": 3,
+   "phase": 0.7734,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     29.049999999999997,
+     -71.974,
+     7.61,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.5122,
+   "id": "B144",
+   "name": "\u83ab\u6101",
+   "trade": "\u5356\u68b3\u5b50\u7684",
+   "line": "\u54ce\u54df\uff0c\u5dee\u70b9\u513f\u628a\u6211\u7684\u68b3\u5b50\u7ed9\u6324\u6389\u4e86\u3002",
+   "skin": "Potter",
+   "height": 0.951,
+   "width": 0.982,
+   "speed": 1.095,
+   "timing": 0.948,
+   "dye": 4,
+   "phase": 0.0541,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     30.456999999999997,
+     -71.974,
+     7.73,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.5122,
+   "id": "B145",
+   "name": "\u4ef2\u548c",
+   "trade": "\u64c0\u6be1\u5320",
+   "line": "\u706b\u5149\u4e00\u7167\uff0c\u8fd9\u6ee1\u68da\u5b50\u7684\u4eba\u90fd\u7ea2\u4e86\u8138\u3002",
+   "skin": "Merchant",
+   "height": 1.054,
+   "width": 1.116,
+   "speed": 1.278,
+   "timing": 1.035,
+   "dye": 8,
+   "phase": 0.1576,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     31.645999999999994,
+     -71.974,
+     4.12,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.5122,
+   "id": "B146",
+   "name": "\u8fde\u751f",
+   "trade": "\u523b\u5370\u4eba",
+   "line": "\u4e0a\u56de\u6211\u6765\uff0c\u53ea\u5269\u697c\u4e0a\u90a3\u6839\u67f1\u5b50\u540e\u5934\u7684\u5ea7\u3002",
+   "skin": "InkMaster",
+   "height": 1.046,
+   "width": 1.07,
+   "speed": 1.296,
+   "timing": 0.975,
+   "dye": 12,
+   "phase": 0.1065,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     29.122,
+     -70.09400000000001,
+     5.66,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6047,
+   "id": "B147",
+   "name": "\u91c7\u5170",
+   "trade": "\u82b1\u519c",
+   "line": "\u8ba4\u51fa\u6765\u4e86\uff0c\u5e18\u5b50\u4e0a\u7ee3\u7684\u662f\u59da\u9ec4\u3002",
+   "skin": "ReedGirl",
+   "height": 0.941,
+   "width": 1.041,
+   "speed": 0.934,
+   "timing": 0.9,
+   "dye": 2,
+   "phase": 0.517,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     30.310999999999996,
+     -70.09400000000001,
+     5.68,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6047,
+   "id": "B148",
+   "name": "\u6167\u59dd",
+   "trade": "\u5236\u5e3d\u4eba",
+   "line": "\u5f80\u90a3\u8fb9\u632a\u4e00\u70b9\uff0c\u8ba9\u4eba\u5bb6\u4e5f\u77a7\u77a7\u3002",
+   "skin": "Matron",
+   "height": 1.037,
+   "width": 1.096,
+   "speed": 0.997,
+   "timing": 0.974,
+   "dye": 4,
+   "phase": 0.4706,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     31.717999999999996,
+     -70.09400000000001,
+     4.49,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6047,
+   "id": "B149",
+   "name": "\u987a\u4f2f",
+   "trade": "\u78e8\u94dc\u5320",
+   "line": "\u90a3\u9762\u5927\u9f13\uff0c\u662f\u6211\u5e08\u5144\u7ed9\u4e0a\u7684\u9489\u3002",
+   "skin": "Woodworker",
+   "height": 1.006,
+   "width": 1.023,
+   "speed": 1.217,
+   "timing": 1.111,
+   "dye": 9,
+   "phase": 0.071,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     28.975999999999992,
+     -68.23400000000001,
+     7.55,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6972,
+   "id": "B150",
+   "name": "\u7ea2\u8896",
+   "trade": "\u5356\u6885\u5e72\u7684",
+   "line": "\u7ed9\uff0c\u542b\u9897\u6885\u5b50\u3002\u7b49\u4f1a\u513f\u53ef\u5f97\u4f7f\u52b2\u53eb\u597d\uff01",
+   "skin": "Embroiderer",
+   "height": 0.979,
+   "width": 1.025,
+   "speed": 1.19,
+   "timing": 1.008,
+   "dye": 11,
+   "phase": 0.5853,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     30.382999999999996,
+     -68.23400000000001,
+     9.16,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6972,
+   "id": "B151",
+   "name": "\u963f\u65fa",
+   "trade": "\u6311\u7164\u4eba",
+   "line": "\u6211\u4eca\u513f\u6311\u4e86\u516b\u8d9f\u62c5\uff0c\u5c31\u7b49\u7740\u770b\u8fd9\u4e00\u573a\u3002",
+   "skin": "Hauler",
+   "height": 1.049,
+   "width": 0.93,
+   "speed": 1.059,
+   "timing": 1.099,
+   "dye": 1,
+   "phase": 0.0814,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     31.571999999999996,
+     -68.23400000000001,
+     6.83,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6972,
+   "id": "B152",
+   "name": "\u9053\u53d4",
+   "trade": "\u7c73\u884c\u7259\u4eba",
+   "line": "\u96e8\u4e00\u843d\uff0c\u5916\u5934\u7684\u5ba2\u4eba\u5168\u6324\u5230\u8fd9\u513f\u6765\u4e86\u3002",
+   "skin": "GateClerk",
+   "height": 0.959,
+   "width": 1.091,
+   "speed": 1.435,
+   "timing": 1.151,
+   "dye": 13,
+   "phase": 0.5149,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     39.97899999999999,
+     -71.974,
+     3.82,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.5122,
+   "id": "B153",
+   "name": "\u7ee3\u5a18",
+   "trade": "\u9488\u7ebf\u94fa\u4e3b",
+   "line": "\u522b\u626f\u6211\u7684\u8896\u5b50\uff0c\u6b63\u5230\u597d\u770b\u7684\u5730\u65b9\u5462\u3002",
+   "skin": "Herbalist",
+   "height": 0.982,
+   "width": 1.114,
+   "speed": 1.114,
+   "timing": 1.132,
+   "dye": 3,
+   "phase": 0.4675,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     41.16799999999999,
+     -71.974,
+     7.54,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.5122,
+   "id": "B154",
+   "name": "\u6728\u5170",
+   "trade": "\u91c7\u66f2\u4eba",
+   "line": "\u8fd9\u652f\u66f2\u5b50\u6211\u8bb0\u5f97\uff0c\u5934\u4e00\u53e5\u5531\u7684\u662f\u6625\u6c34\u3002",
+   "skin": "Musician",
+   "height": 0.982,
+   "width": 1.012,
+   "speed": 1.168,
+   "timing": 0.834,
+   "dye": 9,
+   "phase": 0.9065,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     42.574999999999996,
+     -71.974,
+     6.4,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.5122,
+   "id": "B155",
+   "name": "\u4e07\u91cc",
+   "trade": "\u6311\u836f\u4eba",
+   "line": "\u4f60\u770b\u4ed6\u624b\u4e0a\uff0c\u5f69\u7403\u4e00\u4e2a\u4e5f\u6ca1\u843d\u5730\uff01",
+   "skin": "Fisher",
+   "height": 0.985,
+   "width": 1.021,
+   "speed": 1.22,
+   "timing": 1.031,
+   "dye": 0,
+   "phase": 0.3826,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     39.907,
+     -70.09400000000001,
+     6.25,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6047,
+   "id": "B156",
+   "name": "\u963f\u5a07",
+   "trade": "\u918b\u884c\u638c\u67dc",
+   "line": "\u90a3\u8fb9\u6709\u4e2a\u7a7a\u513f\uff0c\u5750\u4e0b\u6b47\u4f1a\u513f\u5427\u3002",
+   "skin": "Hostess",
+   "height": 1.032,
+   "width": 1.105,
+   "speed": 1.28,
+   "timing": 1.098,
+   "dye": 2,
+   "phase": 0.6859,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     41.314,
+     -70.09400000000001,
+     8.55,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6047,
+   "id": "B157",
+   "name": "\u7ecd\u5e73",
+   "trade": "\u5f69\u724c\u753b\u5e08",
+   "line": "\u6881\u4e0a\u7684\u91d1\u8fb9\u513f\uff0c\u53ef\u8d39\u4e86\u6211\u4e09\u5929\u5de5\u592b\u3002",
+   "skin": "RiverElder",
+   "height": 1.007,
+   "width": 0.994,
+   "speed": 1.04,
+   "timing": 0.827,
+   "dye": 4,
+   "phase": 0.5522,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     42.503,
+     -70.09400000000001,
+     4.48,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6047,
+   "id": "B158",
+   "name": "\u78a7\u4e91",
+   "trade": "\u7f16\u82b1\u8fb9\u7684",
+   "line": "\u59d1\u5a18\u5f80\u7d22\u4e0a\u4e00\u7ad9\uff0c\u6211\u8fde\u6c14\u90fd\u4e0d\u6562\u5598\u3002",
+   "skin": "Traveller",
+   "height": 1.054,
+   "width": 1.072,
+   "speed": 0.999,
+   "timing": 0.933,
+   "dye": 5,
+   "phase": 0.8317,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     40.053,
+     -68.23400000000001,
+     5.38,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6972,
+   "id": "B159",
+   "name": "\u7389\u6210",
+   "trade": "\u6247\u9aa8\u5320",
+   "line": "\u54b1\u4eec\u5750\u8fd1\u4e9b\uff0c\u5f85\u4f1a\u513f\u597d\u770b\u4e2a\u660e\u767d\u3002",
+   "skin": "Baker",
+   "height": 1.059,
+   "width": 1.053,
+   "speed": 1.222,
+   "timing": 1.014,
+   "dye": 7,
+   "phase": 0.8884,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     41.242,
+     -68.23400000000001,
+     5.17,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6972,
+   "id": "B160",
+   "name": "\u671d\u971e",
+   "trade": "\u4e32\u73e0\u4eba",
+   "line": "\u5979\u90a3\u6735\u73e0\u82b1\uff0c\u8f6c\u8fc7\u8eab\u624d\u770b\u5f97\u89c1\u3002",
+   "skin": "SilkDyer",
+   "height": 1.035,
+   "width": 1.051,
+   "speed": 1.244,
+   "timing": 1.086,
+   "dye": 13,
+   "phase": 0.2169,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     42.649,
+     -68.23400000000001,
+     7.54,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "seat": 0.6972,
+   "id": "B161",
+   "name": "\u5fd7\u6587",
+   "trade": "\u5080\u5121\u753b\u5e08",
+   "line": "\u6563\u4e86\u573a\u8fd8\u6709\u5f71\u620f\uff0c\u4f60\u4eec\u8d70\u4e0d\u8d70\uff1f",
+   "skin": "Runner",
+   "height": 0.958,
+   "width": 1.054,
+   "speed": 1.488,
+   "timing": 1.06,
+   "dye": 1,
+   "phase": 0.9424,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     25.51,
+     -71.072,
+     5.67,
+     "Nod",
+     -22
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B162",
+   "name": "\u963f\u7984",
+   "trade": "\u697c\u4e0a\u5f15\u5ea7",
+   "line": "\u9760\u91cc\u8d70\uff0c\u53f0\u9636\u53eb\u96e8\u6dcb\u6e7f\u4e86\u3002",
+   "skin": "GateClerk",
+   "height": 1.037,
+   "width": 1.004,
+   "speed": 1.076,
+   "timing": 0.866,
+   "dye": 2,
+   "phase": 0.208,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     25.58,
+     -68.988,
+     6.08,
+     "Point",
+     -31
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B163",
+   "name": "\u7d20\u6708",
+   "trade": "\u7ec7\u5e18\u4eba",
+   "line": "\u4ece\u697c\u4e0a\u671b\u8fc7\u53bb\uff0c\u8fd9\u53f0\u5b50\u50cf\u6735\u5f00\u7684\u82b1\u3002",
+   "skin": "Embroiderer",
+   "height": 1.029,
+   "width": 1.089,
+   "speed": 1.154,
+   "timing": 1.02,
+   "dye": 9,
+   "phase": 0.8346,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     31.681,
+     -65.64,
+     7.98,
+     "Talk",
+     -68
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B164",
+   "name": "\u5c0f\u6ee1",
+   "trade": "\u9999\u7c89\u94fa\u4e3b",
+   "line": "\u5979\u4e00\u56de\u5934\uff0c\u79bb\u6211\u4eec\u53ef\u771f\u8fd1\u54ea\uff01",
+   "skin": "Hostess",
+   "height": 0.962,
+   "width": 1.007,
+   "speed": 1.443,
+   "timing": 1.003,
+   "dye": 11,
+   "phase": 0.1428,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     32.684,
+     -65.52,
+     5.84,
+     "Rest",
+     -74
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B165",
+   "name": "\u592a\u548c",
+   "trade": "\u7eb8\u9762\u5177\u5320",
+   "line": "\u4f60\u77a7\u90a3\u4e24\u76cf\u5c0f\u706f\uff0c\u8ddf\u7740\u811a\u6b65\u4e00\u9ad8\u4e00\u4f4e\u3002",
+   "skin": "InkMaster",
+   "height": 0.946,
+   "width": 0.943,
+   "speed": 1.068,
+   "timing": 0.954,
+   "dye": 0,
+   "phase": 0.4001,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     45.895,
+     -73.857,
+     8.89,
+     "Nod",
+     -164
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B166",
+   "name": "\u6e05\u8377",
+   "trade": "\u884c\u5934\u7ba1\u4e8b",
+   "line": "\u540e\u573a\u667e\u7684\u8863\u88f3\u8fd8\u6ca1\u6536\uff0c\u53ef\u522b\u518d\u4e0b\u5927\u4e86\u3002",
+   "skin": "Musician",
+   "height": 0.947,
+   "width": 0.999,
+   "speed": 1.284,
+   "timing": 0.952,
+   "dye": 4,
+   "phase": 0.4558,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     46.0,
+     -70.738,
+     8.32,
+     "Point",
+     -148
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B167",
+   "name": "\u5927\u5c71",
+   "trade": "\u5236\u5f26\u5320",
+   "line": "\u6211\u5bb6\u8001\u7237\u5b50\u6700\u7231\u5750\u8fd9\u513f\u542c\u9f13\u3002",
+   "skin": "Merchant",
+   "height": 0.998,
+   "width": 1.012,
+   "speed": 1.213,
+   "timing": 0.892,
+   "dye": 5,
+   "phase": 0.1194,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     39.18,
+     -65.53,
+     8.39,
+     "Talk",
+     -106
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B168",
+   "name": "\u66fc\u537f",
+   "trade": "\u620f\u5ba2",
+   "line": "\u8fd9\u4e00\u68da\u91cc\uff0c\u5c31\u6570\u8fd9\u513f\u770b\u5f97\u6700\u5168\u3002",
+   "skin": "Matron",
+   "height": 0.975,
+   "width": 1.119,
+   "speed": 1.263,
+   "timing": 0.938,
+   "dye": 9,
+   "phase": 0.5645,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     40.379,
+     -65.646,
+     8.35,
+     "Rest",
+     -121
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      4.23
+     ]
+    ]
+   },
+   "id": "B169",
+   "name": "\u8340\u4e8c",
+   "trade": "\u8721\u70db\u884c\u5546",
+   "line": "\u6211\u66ff\u4f60\u5360\u7740\u4f4d\u5b50\uff0c\u5feb\u53bb\u5feb\u56de\u554a\u3002",
+   "skin": "Baker",
+   "height": 1.05,
+   "width": 1.099,
+   "speed": 1.29,
+   "timing": 0.86,
+   "dye": 11,
+   "phase": 0.3943,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     24.069,
+     -64.232,
+     7.13,
+     "Call",
+     54
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B170",
+   "name": "\u5c0f\u96e8",
+   "trade": "\u5370\u620f\u5355\u7684",
+   "line": "\u7eb8\u4e0a\u753b\u7684\u8fd9\u51e0\u4f4d\uff0c\u4eca\u513f\u4e2a\u90fd\u8981\u4e0a\u53f0\u3002",
+   "skin": "ReedGirl",
+   "height": 1.038,
+   "width": 0.983,
+   "speed": 1.461,
+   "timing": 0.945,
+   "dye": 4,
+   "phase": 0.7286,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     47.515,
+     -64.144,
+     7.09,
+     "Wave",
+     110
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B171",
+   "name": "\u4e94\u67f3",
+   "trade": "\u7092\u6817\u4eba",
+   "line": "\u65b0\u7092\u7684\u6817\u5b50\uff01\u8d81\u70ed\uff0c\u62ff\u7eb8\u5305\u7740\uff01",
+   "skin": "Hauler",
+   "height": 1.033,
+   "width": 1.089,
+   "speed": 1.481,
+   "timing": 0.971,
+   "dye": 6,
+   "phase": 0.9679,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     34.688,
+     -63.716,
+     7.46,
+     "Nod",
+     60
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B172",
+   "name": "\u548c\u4e4b",
+   "trade": "\u95e8\u623f",
+   "line": "\u60f3\u770b\u8d70\u7d22\u5c31\u4e0a\u697c\uff0c\u4e24\u8fb9\u90fd\u6709\u68af\u5b50\u3002",
+   "skin": "RiverElder",
+   "height": 1.03,
+   "width": 0.982,
+   "speed": 1.087,
+   "timing": 0.822,
+   "dye": 8,
+   "phase": 0.6936,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     28.08,
+     -51.95,
+     8.05,
+     "Rest",
+     0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "id": "B173",
+   "name": "\u5b50\u98ce",
+   "trade": "\u897f\u961f\u7403\u5934",
+   "line": "\u6765\uff0c\u6362\u4f60\u4e0a\uff01\u7784\u51c6\u7f51\u5f53\u4e2d\u90a3\u4e2a\u773c\u513f\u3002",
+   "skin": "Runner",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.223,
+   "timing": 1.0,
+   "dye": 10,
+   "phase": 0.9168,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     46.4,
+     -51.95,
+     6.83,
+     "Rest",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "id": "B174",
+   "name": "\u91d1\u6708",
+   "trade": "\u4e1c\u961f\u7403\u5934",
+   "line": "\u597d\u7403\uff01\u4e0b\u4e00\u811a\u80fd\u4e0d\u80fd\u8fd8\u4ece\u8fd9\u513f\u8fc7\uff1f",
+   "skin": "Traveller",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.251,
+   "timing": 1.0,
+   "dye": 12,
+   "phase": 0.5209,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     32.75,
+     -55.91,
+     8.48,
+     "Rest",
+     49
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "id": "B175",
+   "name": "\u6b63\u5143",
+   "trade": "\u897f\u961f\u5de6\u7ffc",
+   "line": "\u5f80\u6211\u8fd9\u513f\u4f20\uff0c\u522b\u8ba9\u7403\u843d\u5730\uff01",
+   "skin": "Woodworker",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.962,
+   "timing": 1.0,
+   "dye": 4,
+   "phase": 0.3239,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     41.72,
+     -47.981,
+     9.03,
+     "Rest",
+     -127
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "id": "B176",
+   "name": "\u963f\u82b8",
+   "trade": "\u4e1c\u961f\u53f3\u7ffc",
+   "line": "\u770b\u6211\u811a\u5c16\uff0c\u5148\u8f7b\u8f7b\u5730\u5f80\u4e0a\u4e00\u6311\u3002",
+   "skin": "ReedGirl",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.935,
+   "timing": 1.0,
+   "dye": 7,
+   "phase": 0.5897,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     42.89,
+     -55.983,
+     8.67,
+     "Rest",
+     119
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "id": "B177",
+   "name": "\u5706\u901a",
+   "trade": "\u4e1c\u961f\u4f20\u7403\u624b",
+   "line": "\u83ab\u6025\uff0c\u7b49\u7403\u843d\u5230\u811a\u9762\u518d\u8d77\u3002",
+   "skin": "Fisher",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.936,
+   "timing": 1.0,
+   "dye": 11,
+   "phase": 0.8513,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     31.58,
+     -47.92,
+     3.8,
+     "Rest",
+     -62
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "id": "B178",
+   "name": "\u5a49\u4e4b",
+   "trade": "\u897f\u961f\u4f20\u7403\u624b",
+   "line": "\u6211\u7ed9\u4f60\u6258\u4e2a\u597d\u7403\uff0c\u63a5\u4f4f\u4e86\uff01",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.946,
+   "timing": 1.0,
+   "dye": 1,
+   "phase": 0.6632,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     31.568000000000005,
+     -57.636,
+     6.34,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B179",
+   "name": "\u7acb\u6625",
+   "trade": "\u8bb0\u7b79\u4eba",
+   "line": "\u7403\u8fc7\u4e86\u98ce\u6d41\u773c\uff0c\u54b1\u4eec\u5c31\u591a\u7cfb\u4e00\u6761\u7ea2\u7ef8\u3002",
+   "skin": "Potter",
+   "height": 1.05,
+   "width": 1.112,
+   "speed": 1.135,
+   "timing": 0.84,
+   "dye": 12,
+   "phase": 0.0808,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     33.232000000000006,
+     -57.636,
+     4.55,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B180",
+   "name": "\u4e01\u56db",
+   "trade": "\u7f1d\u76ae\u5320",
+   "line": "\u8fd9\u53ea\u97a0\u7528\u4e86\u5341\u4e8c\u7247\u76ae\u5b50\uff0c\u9488\u811a\u85cf\u5728\u91cc\u5934\u3002",
+   "skin": "Woodworker",
+   "height": 0.939,
+   "width": 0.937,
+   "speed": 1.137,
+   "timing": 0.886,
+   "dye": 5,
+   "phase": 0.1027,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     41.248,
+     -57.636,
+     6.14,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B181",
+   "name": "\u677e\u5e74",
+   "trade": "\u7403\u573a\u88c1\u5224",
+   "line": "\u64e6\u7740\u8fb9\u8fc7\u53bb\u4e5f\u7b97\uff0c\u78b0\u4e86\u7f51\u53ef\u4e0d\u6210\u554a\u3002",
+   "skin": "Baker",
+   "height": 0.981,
+   "width": 1.018,
+   "speed": 1.21,
+   "timing": 0.921,
+   "dye": 5,
+   "phase": 0.7804,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     42.912,
+     -57.636,
+     7.39,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B182",
+   "name": "\u660e\u73e0",
+   "trade": "\u5356\u6d41\u82cf\u7684",
+   "line": "\u4eca\u513f\u4e2a\u7ea2\u7ef8\u90fd\u5feb\u53eb\u4ed6\u4eec\u8d62\u5b8c\u4e86\u3002",
+   "skin": "Musician",
+   "height": 0.983,
+   "width": 1.108,
+   "speed": 0.952,
+   "timing": 1.087,
+   "dye": 10,
+   "phase": 0.424,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     31.568000000000005,
+     -46.264,
+     6.76,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B183",
+   "name": "\u5409\u7965",
+   "trade": "\u7ed3\u5f69\u4eba",
+   "line": "\u4f60\u731c\u8fd9\u4e00\u56de\uff0c\u662f\u4e1c\u670b\u8d62\uff0c\u8fd8\u662f\u897f\u670b\u8d62\uff1f",
+   "skin": "Traveller",
+   "height": 0.989,
+   "width": 1.109,
+   "speed": 1.274,
+   "timing": 0.98,
+   "dye": 13,
+   "phase": 0.9171,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     33.232000000000006,
+     -46.264,
+     5.12,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B184",
+   "name": "\u79e6\u4f2f",
+   "trade": "\u5236\u97a0\u5320",
+   "line": "\u6211\u505a\u7684\u7403\uff0c\u542c\u58f0\u513f\u5c31\u77e5\u9053\u662f\u54ea\u4e00\u53ea\u3002",
+   "skin": "GateClerk",
+   "height": 0.955,
+   "width": 1.087,
+   "speed": 1.238,
+   "timing": 0.919,
+   "dye": 0,
+   "phase": 0.0831,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     41.248,
+     -46.264,
+     5.44,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B185",
+   "name": "\u963f\u6cf0",
+   "trade": "\u8865\u9774\u4eba",
+   "line": "\u8fd9\u573a\u8e22\u5b8c\uff0c\u53c8\u8be5\u6765\u627e\u6211\u8865\u978b\u5e95\u5566\u3002",
+   "skin": "InkMaster",
+   "height": 0.987,
+   "width": 1.037,
+   "speed": 0.972,
+   "timing": 1.067,
+   "dye": 8,
+   "phase": 0.885,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     42.912,
+     -46.264,
+     9.17,
+     "Rest",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.064
+     ]
+    ]
+   },
+   "seat": 0.50249,
+   "id": "B186",
+   "name": "\u4e39\u7389",
+   "trade": "\u8349\u978b\u644a\u4e3b",
+   "line": "\u5f53\u5fc3\uff0c\u7403\u6765\u4e86\uff01\u5feb\u62ac\u5934\u770b\u770b\uff01",
+   "skin": "Hostess",
+   "height": 1.004,
+   "width": 1.02,
+   "speed": 1.003,
+   "timing": 1.037,
+   "dye": 8,
+   "phase": 0.4058,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     22.484,
+     -43.612,
+     7.6,
+     "Wave",
+     -4.1
+    ],
+    [
+     30.351,
+     -44.181,
+     10.86,
+     "Rest",
+     175.9
+    ]
+   ],
+   "carry": "Umbrella",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B187",
+   "name": "\u542c\u6f9c",
+   "trade": "\u9ea6\u8336\u644a\u4e3b",
+   "line": "\u770b\u7403\u7684\u5ba2\u4eba\uff0c\u6765\u7897\u9ea6\u8336\u6da6\u6da6\u55d3\u5b50\u5427\uff01",
+   "skin": "Herbalist",
+   "height": 0.943,
+   "width": 1.103,
+   "speed": 0.969,
+   "timing": 0.855,
+   "dye": 8,
+   "phase": 0.3254,
+   "voice": "Sarah",
+   "canopy": "MintRain"
+  },
+  {
+   "places": [
+    [
+     19.864,
+     -78.018,
+     7.01,
+     "Rest",
+     90.0
+    ],
+    [
+     19.864,
+     -61.634,
+     0,
+     "Rest",
+     90.0
+    ],
+    [
+     19.864,
+     -46.789,
+     8.56,
+     "Nod",
+     -90.0
+    ],
+    [
+     19.864,
+     -61.705,
+     0,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "Bundle",
+   "bridge": false,
+   "rhythm": "errand",
+   "id": "B188",
+   "name": "\u5e73\u5b89",
+   "trade": "\u642c\u620f\u7bb1\u7684",
+   "line": "\u9523\u9f13\u5bb6\u4ec0\u90fd\u9f50\u4e86\uff0c\u5f97\u8d76\u5728\u5f00\u573a\u524d\u9001\u5230\u3002",
+   "skin": "Woodworker",
+   "height": 0.98,
+   "width": 1.025,
+   "speed": 1.137,
+   "timing": 1.109,
+   "dye": 2,
+   "phase": 0.6239,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     26.375,
+     -40.312,
+     7.0,
+     "Call",
+     -73
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B189",
+   "name": "\u8fde\u7fd8",
+   "trade": "\u7119\u8336\u4eba",
+   "line": "\u9ea6\u5b50\u7092\u9999\u4e86\u518d\u716e\uff0c\u559d\u7740\u624d\u6709\u56de\u7518\u3002",
+   "skin": "Hostess",
+   "height": 1.002,
+   "width": 1.075,
+   "speed": 1.469,
+   "timing": 1.124,
+   "dye": 5,
+   "phase": 0.5068,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     43.885000000000005,
+     -40.408,
+     8.6,
+     "Nod",
+     -108
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B190",
+   "name": "\u6587\u864e",
+   "trade": "\u88c1\u76ae\u5320",
+   "line": "\u8fd9\u5757\u76ae\u5b50\u8584\uff0c\u7f1d\u4e2a\u5c0f\u97a0\u7ed9\u5b69\u5b50\u73a9\u3002",
+   "skin": "Fisher",
+   "height": 0.941,
+   "width": 1.092,
+   "speed": 1.345,
+   "timing": 0.959,
+   "dye": 9,
+   "phase": 0.0339,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     38.654,
+     -42.108,
+     4.52,
+     "Talk",
+     -128
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B191",
+   "name": "\u4ef2\u6797",
+   "trade": "\u8bf4\u5f71\u4eba",
+   "line": "\u60a8\u77a7\u597d\uff0c\u8fd9\u5c3e\u9ca4\u9c7c\u53ef\u5f97\u8df3\u4e0a\u4e09\u56de\u3002",
+   "skin": "Merchant",
+   "height": 1.052,
+   "width": 0.954,
+   "speed": 0.99,
+   "timing": 1.03,
+   "dye": 9,
+   "phase": 0.2923,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     32.349000000000004,
+     -42.092,
+     4.22,
+     "Rest",
+     -54
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "id": "B192",
+   "name": "\u78a7\u82b3",
+   "trade": "\u9523\u5e08",
+   "line": "\u542c\u89c1\u9523\u54cd\uff0c\u6c34\u91cc\u5c31\u8be5\u51fa\u9f99\u5566\uff01",
+   "skin": "ReedGirl",
+   "height": 1.053,
+   "width": 0.976,
+   "speed": 0.898,
+   "timing": 1.024,
+   "dye": 0,
+   "phase": 0.4719,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     7.449,
+     24.925,
+     9.48,
+     "Pick",
+     0.0
+    ],
+    [
+     10.912,
+     24.925,
+     9.69,
+     "Rest",
+     180.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      7.87,
+      -0.845
+     ],
+     [
+      9.26,
+      -0.338
+     ],
+     [
+      9.35,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B193",
+   "name": "\u632f\u516d",
+   "trade": "\u8fd0\u7cae\u4eba",
+   "line": "\u8df3\u677f\u4e0a\u6ed1\uff0c\u52b3\u9a7e\u7ed9\u6211\u8ba9\u4e00\u6b65\uff01",
+   "skin": "Hauler",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.929,
+   "timing": 1.0,
+   "dye": 5,
+   "phase": 0.083,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     11.227,
+     23.205,
+     6.69,
+     "Point",
+     165.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B194",
+   "name": "\u656c\u4e4b",
+   "trade": "\u638c\u7b79\u4eba",
+   "line": "\u4e09\u5341\u888b\u9f50\u4e86\uff0c\u628a\u8239\u4e0a\u7684\u7af9\u724c\u9012\u7ed9\u6211\u3002",
+   "skin": "InkMaster",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.456,
+   "timing": 1.0,
+   "dye": 9,
+   "phase": 0.1511,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     -10.793,
+     16.842,
+     5.62,
+     "Nod",
+     0.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B195",
+   "name": "\u5c0f\u5a49",
+   "trade": "\u7ed5\u4e1d\u4eba",
+   "line": "\u5e2e\u6211\u77a7\u77a7\uff0c\u4e1d\u5934\u662f\u4e0d\u662f\u6302\u5728\u7af9\u679d\u4e0a\u4e86\uff1f",
+   "skin": "Embroiderer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.049,
+   "timing": 1.0,
+   "dye": 8,
+   "phase": 0.3592,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -10.551,
+     19.544,
+     5.28,
+     "Pick",
+     -92.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B196",
+   "name": "\u6ee1\u8d22",
+   "trade": "\u6536\u8327\u4eba",
+   "line": "\u8fd9\u7b50\u6625\u8327\u5012\u662f\u767d\u51c0\uff0c\u634e\u4e24\u7b50\u56de\u53bb\u5427\u3002",
+   "skin": "Fisher",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.169,
+   "timing": 1.0,
+   "dye": 1,
+   "phase": 0.2539,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     10.779,
+     -41.782,
+     6.17,
+     "Call",
+     180.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B197",
+   "name": "\u94f6\u73e0",
+   "trade": "\u706f\u6cb9\u94fa\u4e3b",
+   "line": "\u628a\u706f\u82af\u6311\u77ed\u4e9b\uff0c\u8fd9\u76cf\u6cb9\u591f\u7528\u4e00\u5bbf\u3002",
+   "skin": "Matron",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.339,
+   "timing": 1.0,
+   "dye": 13,
+   "phase": 0.5164,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -10.759,
+     -41.324,
+     5.92,
+     "Nod",
+     0.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B199",
+   "name": "\u7fe0\u6843",
+   "trade": "\u62e7\u5e03\u4eba",
+   "line": "\u6c34\u8fd8\u5e26\u7740\u84dd\u5462\uff0c\u518d\u6d17\u4e00\u904d\u5c31\u597d\u3002",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.16,
+   "timing": 1.0,
+   "dye": 6,
+   "phase": 0.0508,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -10.324,
+     -35.719,
+     5.97,
+     "Point",
+     172.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B200",
+   "name": "\u6587\u7d20",
+   "trade": "\u9a8c\u7ee2\u4eba",
+   "line": "\u8fd9\u4e00\u5339\u9001\u5230\u6865\u4e1c\u53bb\uff0c\u83ab\u6cbe\u4e86\u6ce5\u3002",
+   "skin": "Runner",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.938,
+   "timing": 1.0,
+   "dye": 8,
+   "phase": 0.2651,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     10.746,
+     -35.145,
+     8.14,
+     "Nod",
+     90.0
+    ],
+    [
+     10.746,
+     -32.704,
+     10.99,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B198",
+   "name": "\u767b\u797a",
+   "trade": "\u6311\u7f38\u4eba",
+   "line": "\u542c\u89c1\u6ca1\uff1f\u74e6\u7f50\u78b0\u5728\u4e00\u8d77\uff0c\u50cf\u4e0d\u50cf\u6572\u9523\uff1f",
+   "skin": "Woodworker",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.873,
+   "timing": 1.0,
+   "dye": 6,
+   "phase": 0.377,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     122.297,
+     33.014,
+     5.43,
+     "Nod",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 1,
+    "knots": [
+     [
+      0.0,
+      4.92
+     ]
+    ]
+   },
+   "id": "B201",
+   "name": "\u7984\u751f",
+   "trade": "\u8d64\u9f99\u638c\u8f6e",
+   "line": "\u770b\u597d\u55bd\uff0c\u7b49\u6211\u4e00\u62db\u624b\uff0c\u5c31\u7ed9\u8d64\u9f99\u5f00\u95f8\u3002",
+   "skin": "Woodworker",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.178,
+   "timing": 1.0,
+   "dye": 7,
+   "phase": 0.5573,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     122.297,
+     38.986,
+     8.23,
+     "Rest",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 1,
+    "knots": [
+     [
+      0.0,
+      4.92
+     ]
+    ]
+   },
+   "id": "B202",
+   "name": "\u84c9\u971e",
+   "trade": "\u9752\u9f99\u638c\u8f6e",
+   "line": "\u77a7\uff0c\u5c0f\u6728\u6876\u4e00\u4e2a\u63a5\u4e00\u4e2a\uff0c\u628a\u6c34\u9001\u4e0a\u53bb\u4e86\u3002",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.943,
+   "timing": 1.0,
+   "dye": 3,
+   "phase": 0.8286,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     110.207,
+     32.834,
+     8.15,
+     "Point",
+     19.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B203",
+   "name": "\u5e73\u987a",
+   "trade": "\u624e\u706f\u67b6\u7684",
+   "line": "\u4f60\u731c\uff0c\u8fd9\u4e48\u957f\u7684\u4e00\u6761\u9f99\uff0c\u5f97\u5288\u591a\u5c11\u6839\u7af9\u5b50\uff1f",
+   "skin": "Baker",
+   "height": 0.977,
+   "width": 1.002,
+   "speed": 1.045,
+   "timing": 0.879,
+   "dye": 2,
+   "phase": 0.1308,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     117.621,
+     34.673,
+     5.72,
+     "Talk",
+     -112.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B204",
+   "name": "\u9526\u7edc",
+   "trade": "\u7cca\u7eb1\u5c4f\u7684",
+   "line": "\u628a\u706f\u7eb1\u7ef7\u7d27\uff0c\u9a6c\u513f\u8dd1\u8d77\u6765\u624d\u7a33\u5f53\u3002",
+   "skin": "Embroiderer",
+   "height": 1.018,
+   "width": 1.118,
+   "speed": 1.24,
+   "timing": 1.15,
+   "dye": 10,
+   "phase": 0.9459,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     119.418,
+     37.531,
+     3.94,
+     "Point",
+     -153.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B205",
+   "name": "\u5b97\u5143",
+   "trade": "\u523b\u5f71\u9a6c\u7684",
+   "line": "\u6211\u523b\u4e86\u516d\u5339\u9a6c\u3002\u6700\u540e\u4e00\u5339\uff0c\u8033\u6735\u7f3a\u4e86\u4e2a\u5c16\u3002",
+   "skin": "InkMaster",
+   "height": 1.036,
+   "width": 0.939,
+   "speed": 0.959,
+   "timing": 0.916,
+   "dye": 1,
+   "phase": 0.1043,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     115.684,
+     42.281,
+     5.57,
+     "Call",
+     -52.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B206",
+   "name": "\u5c0f\u5170",
+   "trade": "\u5356\u7cd6\u6885\u7684",
+   "line": "\u7cd6\u6885\u5b50\uff0c\u4e09\u6587\u94b1\u4e00\u4e32\uff0c\u5c1d\u4e00\u9897\u5427\u3002",
+   "skin": "Hostess",
+   "height": 0.939,
+   "width": 1.108,
+   "speed": 1.386,
+   "timing": 0.951,
+   "dye": 3,
+   "phase": 0.4472,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     112.327,
+     39.711,
+     8.45,
+     "Nod",
+     -29.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B207",
+   "name": "\u7115\u4e4b",
+   "trade": "\u8c1c\u9762\u5148\u751f",
+   "line": "\u4e00\u5bf9\u86df\u9f99\uff0c\u809a\u91cc\u85cf\u706b\uff0c\u5634\u91cc\u5410\u6c34\u3002\u731c\u731c\u770b\uff1f",
+   "skin": "Musician",
+   "height": 0.994,
+   "width": 1.006,
+   "speed": 1.155,
+   "timing": 1.115,
+   "dye": 5,
+   "phase": 0.4765,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     111.687,
+     33.411,
+     3.95,
+     "Wave",
+     24.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B208",
+   "name": "\u5b88\u4e49",
+   "trade": "\u4fee\u98ce\u7bb1\u7684",
+   "line": "\u6c34\u73e0\u5b50\u6e85\u5230\u8116\u5b50\u91cc\u4e86\uff0c\u771f\u51c9\u5feb\uff01",
+   "skin": "Hauler",
+   "height": 0.974,
+   "width": 0.952,
+   "speed": 1.451,
+   "timing": 1.119,
+   "dye": 8,
+   "phase": 0.9483,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     115.247,
+     37.548,
+     7.93,
+     "Pick",
+     35.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B209",
+   "name": "\u98de\u71d5",
+   "trade": "\u5356\u8377\u82b1\u7684",
+   "line": "\u90a3\u6735\u5c0f\u8377\u82b1\u5440\uff0c\u662f\u6211\u62ff\u7ee2\u505a\u7684\u3002",
+   "skin": "Potter",
+   "height": 0.979,
+   "width": 1.024,
+   "speed": 1.423,
+   "timing": 0.952,
+   "dye": 5,
+   "phase": 0.537,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     124.093,
+     32.517,
+     7.08,
+     "Nod",
+     90.0
+    ],
+    [
+     124.093,
+     39.146,
+     7.04,
+     "Rest",
+     -90.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "errand",
+   "grade": {
+    "axis": 1,
+    "knots": [
+     [
+      0.0,
+      4.92
+     ]
+    ]
+   },
+   "id": "B210",
+   "name": "\u6731\u989c",
+   "trade": "\u5f69\u7ed8\u7b14\u67b6",
+   "line": "\u4e0a\u56de\u6211\u7ad9\u5728\u697c\u4e0b\uff0c\u4eca\u665a\u60f3\u6362\u4e2a\u5730\u65b9\u770b\u3002",
+   "skin": "Traveller",
+   "height": 0.962,
+   "width": 1.047,
+   "speed": 0.822,
+   "timing": 0.936,
+   "dye": 10,
+   "phase": 0.4995,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     115.468,
+     29.416,
+     5.7,
+     "Wave",
+     107.0
+    ]
+   ],
+   "carry": "Lantern",
+   "bridge": false,
+   "rhythm": "post",
+   "id": "B211",
+   "name": "\u6c11\u6cfd",
+   "trade": "\u5b88\u697c\u4eba",
+   "line": "\u4e24\u8fb9\u7684\u68af\u5b50\u90fd\u80fd\u8d70\uff0c\u7ed9\u4e0b\u697c\u7684\u8ba9\u6761\u9053\u3002",
+   "skin": "GateClerk",
+   "height": 1.007,
+   "width": 1.023,
+   "speed": 1.008,
+   "timing": 0.992,
+   "dye": 11,
+   "phase": 0.2848,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     122.852,
+     30.731,
+     4.56,
+     "Talk",
+     -164.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 1,
+    "knots": [
+     [
+      0.0,
+      4.92
+     ]
+    ]
+   },
+   "id": "B212",
+   "name": "\u661f\u6cb3",
+   "trade": "\u94dc\u7c2a\u5320",
+   "line": "\u542c\u8fd9\u6728\u5934\u54cd\uff0c\u8ddf\u6253\u9f13\u4f3c\u7684\uff0c\u4e00\u4e0b\u4e00\u4e0b\u3002",
+   "skin": "Merchant",
+   "height": 0.941,
+   "width": 1.033,
+   "speed": 1.488,
+   "timing": 1.113,
+   "dye": 2,
+   "phase": 0.1918,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     7.07,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 0,
+   "id": "B213",
+   "name": "\u803f\u5927",
+   "trade": "\u8239\u5934\u7bd9\u5de5",
+   "line": "\u9876\u4f4f\u5566\uff01\u8239\u5934\u522b\u518d\u5f80\u524d\u4e86\uff01",
+   "skin": "Hauler",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.442,
+   "timing": 1.0,
+   "dye": 9,
+   "phase": 0.6201,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     0,
+     0,
+     6.65,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 0,
+   "id": "B214",
+   "name": "\u4e39\u4e91",
+   "trade": "\u770b\u6845\u4eba",
+   "line": "\u597d\uff0c\u677e\u7ef3\uff01\u628a\u6845\u6746\u6162\u6162\u653e\u4e0b\u6765\uff01",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.233,
+   "timing": 1.0,
+   "dye": 11,
+   "phase": 0.269,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     6.79,
+     -3.78,
+     8.68,
+     "Call",
+     -110
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B215",
+   "name": "\u8521\u7b19",
+   "trade": "\u4f20\u7b79\u4eba",
+   "line": "\u5582\uff01\u6865\u4e0b\u90a3\u6761\u7cae\u8239\uff01\u5feb\u6536\u5e06\uff01",
+   "skin": "ReedGirl",
+   "height": 1.034,
+   "width": 0.92,
+   "speed": 1.03,
+   "timing": 0.988,
+   "dye": 8,
+   "phase": 0.4876,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     1.934,
+     3.743,
+     5.24,
+     "Wave",
+     69.0
+    ]
+   ],
+   "carry": "",
+   "bridge": true,
+   "rhythm": "post",
+   "id": "B216",
+   "name": "\u79cb\u5170",
+   "trade": "\u91cf\u7c73\u4eba",
+   "line": "\u8fc7\u53bb\u4e86\uff01\u4e00\u8239\u65b0\u7c73\uff0c\u6ca1\u6e7f\u4e00\u888b\uff01",
+   "skin": "Matron",
+   "height": 0.988,
+   "width": 0.992,
+   "speed": 1.142,
+   "timing": 0.962,
+   "dye": 1,
+   "phase": 0.7016,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     0.0,
+     0.0,
+     8.57,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 15,
+   "id": "B217",
+   "name": "\u666f\u6b66",
+   "trade": "\u4e1c\u8239\u6c34\u620f",
+   "line": "\u963f\u78a7\uff01\u8c01\u6e85\u7684\u6c34\u82b1\u5927\uff0c\u8c01\u8bf7\u5403\u9762\uff01",
+   "skin": "Runner",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.479,
+   "timing": 1.0,
+   "dye": 4,
+   "phase": 0.3693,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     0.0,
+     0.0,
+     6.08,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 16,
+   "id": "B218",
+   "name": "\u963f\u78a7",
+   "trade": "\u897f\u8239\u6c34\u620f",
+   "line": "\u597d\u554a\uff01\u90a3\u6211\u8fd9\u7897\uff0c\u53ef\u8981\u52a0\u4e2a\u86cb\uff01",
+   "skin": "Traveller",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.302,
+   "timing": 1.0,
+   "dye": 7,
+   "phase": 0.835,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     0.0,
+     0.0,
+     8.77,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 15,
+   "id": "B219",
+   "name": "\u5e9e\u4e09",
+   "trade": "\u79cb\u5343\u9f13\u624b",
+   "line": "\u597d\uff01\u50cf\u6839\u9488\u4f3c\u7684\uff0c\u76f4\u624e\u8fdb\u53bb\u4e86\uff01",
+   "skin": "Woodworker",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.909,
+   "timing": 1.0,
+   "dye": 0,
+   "phase": 0.0347,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     0.0,
+     0.0,
+     7.56,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "crew",
+   "boat": 16,
+   "id": "B220",
+   "name": "\u6620\u7af9",
+   "trade": "\u7b19\u5e08",
+   "line": "\u963f\u78a7\uff0c\u522b\u5fd8\u4e86\u8ba8\u4f60\u90a3\u7897\u9762\u554a\uff01",
+   "skin": "Musician",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.416,
+   "timing": 1.0,
+   "dye": 0,
+   "phase": 0.3704,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     -10.083,
+     46.58,
+     5.82,
+     "Call",
+     32.0
+    ]
+   ],
+   "carry": "Basket",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B221",
+   "name": "\u91d1\u7f57",
+   "trade": "\u54b8\u9e2d\u86cb\u644a\u4e3b",
+   "line": "\u4e24\u53ea\u7fe0\u9e1f\u8981\u4e0b\u6c34\u5566\uff01\u5feb\u6765\u770b\u54ea\uff01",
+   "skin": "Matron",
+   "height": 0.969,
+   "width": 1.106,
+   "speed": 1.068,
+   "timing": 0.905,
+   "dye": 3,
+   "phase": 0.2486,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     9.914,
+     53.97,
+     3.96,
+     "Point",
+     171.0
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "grade": {
+    "axis": 0,
+    "knots": [
+     [
+      0.0,
+      -0.36
+     ]
+    ]
+   },
+   "id": "B222",
+   "name": "\u97e9\u76f4",
+   "trade": "\u5356\u84d1\u8863\u7684",
+   "line": "\u56af\uff01\u6211\u8fd9\u8eab\u84d1\u8863\uff0c\u7b97\u7a7f\u5bf9\u4e86\uff01",
+   "skin": "Fisher",
+   "height": 1.041,
+   "width": 1.02,
+   "speed": 0.904,
+   "timing": 0.914,
+   "dye": 12,
+   "phase": 0.9746,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -27.04,
+     -0.32,
+     7.76,
+     "Walk",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 224,
+   "company": "Family",
+   "id": "B223",
+   "name": "\u6625\u7eeb",
+   "trade": "\u7ee3\u5e26\u5a18\u5b50",
+   "line": "\u56e2\u513f\uff0c\u7275\u597d\u5a18\u7684\u624b\u3002\u5148\u770b\u98ce\u8f66\uff0c\u518d\u8fc7\u6865\u3002",
+   "skin": "Hostess",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.967,
+   "timing": 0.962,
+   "dye": 6,
+   "phase": 0.3956,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     -27.04,
+     -0.99,
+     4.84,
+     "Walk",
+     180
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.598,
+   "partner": 223,
+   "company": "Family",
+   "id": "B224",
+   "name": "\u56e2\u513f",
+   "trade": "\u8ffd\u98ce\u8f66\u7684\u5c0f\u4e2b\u5934",
+   "line": "\u963f\u5a18\uff0c\u5feb\u770b\uff01\u8fd9\u6735\u82b1\u4f1a\u8f6c\u5462\uff01",
+   "skin": "Musician",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.303,
+   "timing": 0.967,
+   "dye": 4,
+   "phase": 0.4146,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     16.65,
+     -21.31,
+     4.07,
+     "Walk",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 226,
+   "company": "Family",
+   "id": "B225",
+   "name": "\u962e\u516c",
+   "trade": "\u8001\u8244\u516c",
+   "line": "\u5feb\u770b\u8239\u5934\u3002\u7237\u7237\u5e74\u8f7b\u7684\u65f6\u5019\uff0c\u5c31\u7ad9\u5728\u90a3\u513f\u6491\u8239\u3002",
+   "skin": "RiverElder",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.079,
+   "timing": 0.87,
+   "dye": 6,
+   "phase": 0.1996,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     17.32,
+     -21.31,
+     6.02,
+     "Walk",
+     -90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.658,
+   "partner": 225,
+   "company": "Family",
+   "id": "B226",
+   "name": "\u4e5d\u65a4",
+   "trade": "\u6570\u8239\u7684\u7537\u5b69",
+   "line": "\u7237\u7237\uff0c\u6211\u6570\u5230\u7b2c\u4e03\u6761\u8239\u5566\uff01",
+   "skin": "Traveller",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.128,
+   "timing": 0.827,
+   "dye": 12,
+   "phase": 0.3785,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     18.46,
+     -34.73,
+     8.71,
+     "Walk",
+     4
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 228,
+   "company": "Family",
+   "id": "B227",
+   "name": "\u697c\u5148\u751f",
+   "trade": "\u8499\u9986\u5148\u751f",
+   "line": "\u963f\u781a\uff0c\u4e66\u4ea4\u7ed9\u6211\u3002\u4f60\u8e22\u5b8c\u4e86\u7403\uff0c\u518d\u6765\u62ff\u3002",
+   "skin": "InkMaster",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.243,
+   "timing": 0.962,
+   "dye": 10,
+   "phase": 0.6496,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     19.17,
+     -34.05,
+     7.52,
+     "Walk",
+     2
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.752,
+   "partner": 227,
+   "company": "Family",
+   "id": "B228",
+   "name": "\u963f\u781a",
+   "trade": "\u521a\u6563\u5b66\u7684\u5b66\u7ae5",
+   "line": "\u770b\u6211\u7684\uff01\u8fd9\u56de\u51c6\u80fd\u63a5\u4f4f\uff01",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.044,
+   "timing": 0.95,
+   "dye": 7,
+   "phase": 0.3316,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     92.47,
+     -4.25,
+     5.43,
+     "Talk",
+     -42
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "partner": 230,
+   "company": "Family",
+   "id": "B229",
+   "name": "\u8303\u5a46\u5a46",
+   "trade": "\u5356\u7ee6\u7ed3\u7684\u5a46\u5a46",
+   "line": "\u4e2b\u5934\uff0c\u4f60\u6570\u7740\u3002\u7b49\u9f13\u54cd\u4e09\u58f0\uff0c\u72ee\u5b50\u5c31\u9192\u5566\uff01",
+   "skin": "Matron",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.251,
+   "timing": 0.87,
+   "dye": 6,
+   "phase": 0.8406,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     93.28,
+     -4.47,
+     5.0,
+     "Wave",
+     -45
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.766,
+   "partner": 229,
+   "company": "Family",
+   "id": "B230",
+   "name": "\u6625\u674f",
+   "trade": "\u7c2a\u674f\u82b1\u7684\u59d1\u5a18",
+   "line": "\u5a46\u5a46\u4f60\u77a7\uff0c\u72ee\u5b50\u671d\u54b1\u4eec\u7728\u773c\u5566\uff01",
+   "skin": "ReedGirl",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.035,
+   "timing": 1.065,
+   "dye": 3,
+   "phase": 0.5416,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     95.76,
+     -10.45,
+     6.8,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "company": "Lion",
+   "id": "B231",
+   "name": "\u90ac\u5927\u90ce",
+   "trade": "\u821e\u72ee\u5934\u7684",
+   "line": "\u4e8c\u90ce\uff0c\u542c\u7740\u9f13\uff0c\u54b1\u4eec\u518d\u8d77\u4e00\u56de\uff01",
+   "skin": "Hauler",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.43,
+   "timing": 1.146,
+   "dye": 10,
+   "phase": 0.8949,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     95.76,
+     -11.77,
+     6.0,
+     "Rest",
+     90
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "company": "Lion",
+   "id": "B232",
+   "name": "\u90ac\u4e8c\u90ce",
+   "trade": "\u821e\u72ee\u5c3e\u7684",
+   "line": "\u5927\u54e5\uff0c\u6162\u534a\u62cd\uff0c\u5c3e\u5df4\u90fd\u8ddf\u4e0d\u4e0a\u5566\uff01",
+   "skin": "Runner",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.372,
+   "timing": 1.033,
+   "dye": 5,
+   "phase": 0.352,
+   "voice": "Roger"
+  },
+  {
+   "places": [
+    [
+     96.03,
+     -7.87,
+     4.02,
+     "Wave",
+     -94
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "company": "Lion",
+   "id": "B233",
+   "name": "\u5de7\u51e4",
+   "trade": "\u5f15\u72ee\u4eba",
+   "line": "\u7ee3\u7403\u5f80\u54ea\u513f\u8d70\uff0c\u72ee\u5b50\u5c31\u8ddf\u5230\u54ea\u513f\u3002",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.395,
+   "timing": 1.139,
+   "dye": 8,
+   "phase": 0.2048,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     98.04,
+     -7.74,
+     4.28,
+     "Call",
+     154
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "company": "Lion",
+   "id": "B234",
+   "name": "\u725b\u56db",
+   "trade": "\u9f13\u5e08",
+   "line": "\u6765\uff0c\u501f\u4f60\u4e00\u53cc\u9f13\u69cc\u3002\u6572\u4e09\u4e0b\uff0c\u53eb\u5b83\u9192\u9192\uff01",
+   "skin": "Baker",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.881,
+   "timing": 0.897,
+   "dye": 9,
+   "phase": 0.5095,
+   "voice": "George"
+  },
+  {
+   "places": [
+    [
+     -30.82,
+     -5.59,
+     6.33,
+     "Wave",
+     55
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "company": "Toys",
+   "id": "B235",
+   "name": "\u94bf\u513f",
+   "trade": "\u70b9\u82b1\u7684\u5b66\u5f92",
+   "line": "\u6211\u7ed9\u82b1\u74e3\u70b9\u4e86\u6731\u7802\u3002\u8f6c\u8d77\u6765\uff0c\u50cf\u4e0d\u50cf\u4e00\u56e2\u706b\uff1f",
+   "skin": "Potter",
+   "height": 0.938,
+   "width": 1.098,
+   "speed": 1.418,
+   "timing": 0.93,
+   "dye": 7,
+   "phase": 0.0263,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     -28.93,
+     -5.83,
+     5.52,
+     "Talk",
+     132
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "company": "Toys",
+   "id": "B236",
+   "name": "\u82cf\u4e03",
+   "trade": "\u73a9\u5177\u8d27\u90ce",
+   "line": "\u98ce\u5c0f\u4e5f\u4e0d\u8981\u7d27\uff0c\u7528\u624b\u6307\u8f7b\u8f7b\u4e00\u62e8\u3002",
+   "skin": "Woodworker",
+   "height": 0.966,
+   "width": 1.049,
+   "speed": 1.345,
+   "timing": 1.06,
+   "dye": 10,
+   "phase": 0.097,
+   "voice": "Gavin"
+  },
+  {
+   "places": [
+    [
+     23.31,
+     -37.57,
+     5.18,
+     "Wave",
+     45
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.598,
+   "company": "Pupils",
+   "id": "B237",
+   "name": "\u9ea6\u7c92",
+   "trade": "\u62a2\u7403\u7684\u5c0f\u59d1\u5a18",
+   "line": "\u8fd9\u513f\uff01\u5f80\u6211\u8fd9\u513f\u4f20\uff01",
+   "skin": "Musician",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.063,
+   "timing": 0.825,
+   "dye": 3,
+   "phase": 0.2632,
+   "voice": "Jessica"
+  },
+  {
+   "places": [
+    [
+     26.52,
+     -36.56,
+     8.95,
+     "Rest",
+     143
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.766,
+   "company": "Pupils",
+   "id": "B238",
+   "name": "\u5c0f\u65e6",
+   "trade": "\u7a7f\u82b1\u978b\u7684\u5b66\u7ae5",
+   "line": "\u8bf4\u597d\u5566\uff0c\u4e0d\u8bb8\u62ff\u624b\u63a5\uff01",
+   "skin": "ReedGirl",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.404,
+   "timing": 1.121,
+   "dye": 2,
+   "phase": 0.1677,
+   "voice": "Matilda"
+  },
+  {
+   "places": [
+    [
+     25.94,
+     -33.66,
+     7.15,
+     "Call",
+     -120
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.658,
+   "company": "Pupils",
+   "id": "B239",
+   "name": "\u53cc\u559c",
+   "trade": "\u8e22\u97a0\u7684\u987d\u7ae5",
+   "line": "\u597d\u811a\u6cd5\uff01\u518d\u6765\u4e00\u56de\uff01",
+   "skin": "Traveller",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 1.346,
+   "timing": 0.851,
+   "dye": 0,
+   "phase": 0.9635,
+   "voice": "Sarah"
+  },
+  {
+   "places": [
+    [
+     22.63,
+     -34.14,
+     7.89,
+     "Nod",
+     -32
+    ]
+   ],
+   "carry": "",
+   "bridge": false,
+   "rhythm": "post",
+   "child": true,
+   "stature": 0.752,
+   "company": "Pupils",
+   "id": "B240",
+   "name": "\u5c0f\u79be",
+   "trade": "\u7ba1\u7403\u7684\u5c0f\u59d1\u5a18",
+   "line": "\u7403\u662f\u6211\u5a18\u7f1d\u7684\uff0c\u522b\u8e22\u5230\u6c34\u91cc\u53bb\u5440\uff01",
+   "skin": "SilkDyer",
+   "height": 1.0,
+   "width": 1.0,
+   "speed": 0.936,
+   "timing": 1.028,
+   "dye": 12,
+   "phase": 0.7314,
+   "voice": "Jessica"
+  }
+ ]
+}

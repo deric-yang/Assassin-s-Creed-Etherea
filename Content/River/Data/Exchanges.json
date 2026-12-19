@@ -1,0 +1,58 @@
+{
+  "B25": {
+    "answer": "B26",
+    "line": "DryRice"
+  },
+  "B26": {
+    "answer": "B25",
+    "line": "ReelStop"
+  },
+  "B38": {
+    "answer": "B39",
+    "line": "FrontLeaf"
+  },
+  "B39": {
+    "answer": "B38",
+    "line": "SofterInk"
+  },
+  "B55": {
+    "answer": "B56",
+    "line": "SmallFish"
+  },
+  "B56": {
+    "answer": "B55",
+    "line": "SaltStand"
+  },
+  "B95": {
+    "answer": "B96",
+    "line": "SplitReed"
+  },
+  "B96": {
+    "answer": "B95",
+    "line": "SealedJar"
+  },
+  "B105": {
+    "answer": "B106",
+    "line": "PetalThread"
+  },
+  "B106": {
+    "answer": "B105",
+    "line": "SoupBowl"
+  },
+  "B118": {
+    "answer": "B119",
+    "line": "PasteBrush"
+  },
+  "B119": {
+    "answer": "B118",
+    "line": "StillAir"
+  },
+  "B136": {
+    "answer": "B135",
+    "line": "ClothOrder"
+  },
+  "B135": {
+    "answer": "B136",
+    "line": "Primary"
+  }
+}
