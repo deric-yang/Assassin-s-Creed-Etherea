@@ -47,7 +47,7 @@ foreach($key in $routes.Keys){
     $scene=$key+'QA'+$Tag
     if($Record){
         $hz,$extra=$routes[$key].Split(' ',2)
-        $options="-CoreLimit=6 -RiverFoley -ScholarPaper -NoRiverShots -logPSO -ini:Engine:[ConsoleVariables]:r.ShaderPipelineCache.ExcludePrecachePSO=1 -ini:Engine:[ConsoleVariables]:r.ShaderPipelineCache.OnlyOpenUserCache=1 $extra"
+        $options="-CoreLimit=6 -RiverFoley -NoRiverShots -logPSO -ini:Engine:[ConsoleVariables]:r.ShaderPipelineCache.ExcludePrecachePSO=1 -ini:Engine:[ConsoleVariables]:r.ShaderPipelineCache.OnlyOpenUserCache=1 $extra"
         Write-Host "Recording $scene"
         & (Join-Path $PSScriptRoot 'test_game.ps1') -Name $Name -Probe $scene -Width 1920 -Height 1080 `
             -Quiet -Hz $hz -Timeout 1200 -Options $options | Out-Null

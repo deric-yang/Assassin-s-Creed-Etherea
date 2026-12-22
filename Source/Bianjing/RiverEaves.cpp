@@ -39,18 +39,6 @@ void ARiverEaves::Tick(float Dt)
     Age+=Dt;
     Spin+=Dt*(24.+13.*FMath::Sin(Age*1.326)+366.*WheelMotion);
     WheelMotion=FMath::Max(0.f,WheelMotion-Dt);
-    Tutor.Tick();
-    if(Current()==ERiverVisit::Tutor && Tutor.Ready() && (bWaiting || LastTutor!=Tutor.Turns))
-    {
-        Reply();
-        if(Player->Sound && LastTutor>0)Player->Sound->Cue("Rustle");
-    }
-    if(Current()==ERiverVisit::Tutor && bWaiting && !Tutor.FirstAnswer().IsEmpty() && Speech!=Tutor.FirstAnswer())
-    {
-        Speech=Tutor.FirstAnswer();
-        Aside=Speech.EndsWith(TEXT("…"))?TEXT("夫子答曰"):TEXT("斟酌追问中");
-        if(Player->Sound)Player->Sound->Cue("Rustle");
-    }
     if(Current()==ERiverVisit::Mirror)Reflect();
     PeopleStep(Dt);
     Chimes.Tick(*this,Dt);
@@ -103,7 +91,7 @@ bool ARiverEaves::Visit()
     Entry=Player->GetActorLocation();
     Approach=Player->GetActorRotation();
     Highlight=0;Act=0.f;Exit=-1.f;Growth=0.f;Start=-99.f;
-    bWaiting=false;Aside.Reset();
+    Aside.Reset();
     Player->BeginMove(ERunnerMove::Courtyard,3600.f,S->Mark+FVector(0,0,
         Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+2.15));
     Player->NoteTime=0;
@@ -113,6 +101,12 @@ bool ARiverEaves::Visit()
     if(Player->Sound)Player->Sound->Cue(S->Work==ERiverVisit::Overlook?"Survey":"Rustle");
     return true;
 }
+void ARiverEaves::NewQuestions()
+{
+    if(Exit>=0.f || Current()!=ERiverVisit::Tutor || !Tutor.ChangeSubject())return;
+    Reply();
+    if(Player->Sound)Player->Sound->Cue("Rustle");
+}
 bool ARiverEaves::TurnNote(int32 Direction)
 {
     if(Exit>=0.f || Current()!=ERiverVisit::Tutor || !Tutor.Browse(Direction))return false;
@@ -121,7 +115,7 @@ bool ARiverEaves::TurnNote(int32 Direction)
 }
 void ARiverEaves::Step(int32 Delta)
 {
-    if(Exit<0.f && Choices.Num() && !bWaiting && !Tutor.Page())
+    if(Exit<0.f && Choices.Num() && !Tutor.Page())
         Highlight=(Highlight+Choices.Num()+Delta)%Choices.Num();
 }
 void ARiverEaves::Pick(){Select(Highlight);}

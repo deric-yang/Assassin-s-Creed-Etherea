@@ -2,14 +2,16 @@ param(
     [ValidateSet('Development','Shipping')][string]$Config='Development',
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='Preview',
     [switch]$Compiled,
-    [switch]$Iterative,
-    [switch]$WithLecturer
+    [switch]$Iterative
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $ueRoot = & (Join-Path $PSScriptRoot 'engine_path.ps1')
 $project=Join-Path $root 'Bianjing.uproject'
 $destination=Join-Path $root "Distribution/$Name"
+if (Test-Path -LiteralPath "$destination/Windows/Bianjing/Local/Scholar") {
+  throw 'Please use a clean archive directory. A retired runtime is present in this one.'
+}
 $log=Join-Path $root "QA/Cook_$Name.log"
 New-Item -ItemType Directory -Path (Join-Path $root 'QA') -Force |Out-Null
 try { & (Join-Path $PSScriptRoot 'survey.ps1') -Verify }
@@ -26,10 +28,4 @@ if($exitCode -ne 0 -or !(Test-Path -LiteralPath "$destination/Windows/Bianjing.e
   throw "Packaging failed with exit code $exitCode. See $log"
 }
 & (Join-Path $PSScriptRoot 'guide_copy.ps1') -Name $Name
-if ($WithLecturer) {
-  $python = Join-Path $root 'Local/py/Scripts/python.exe'
-  if (!(Test-Path -LiteralPath $python)) { $python = 'python' }
-  & $python (Join-Path $PSScriptRoot 'lecturer_runtime.py') --stage $Name
-  if ($LASTEXITCODE -ne 0) { throw 'No verified on-device model. Run Tools/lecturer_runtime.py --download.' }
-}
 Write-Output "$destination/Windows/Bianjing.exe"

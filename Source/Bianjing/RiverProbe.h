@@ -61,7 +61,7 @@ private:
     void CourtCheck(float Dt);
     bool CourtResult() const;
     bool bRound=false;
-    TSet<FString> CourtCues;
+    TSet<FString> CourtCues,Lessons;
     int32 LastPress=-1,KeyTaps=0;
     void FestivalInput(int32 Action);
     int32 PendingKey=0;

@@ -320,6 +320,8 @@ void ARiverRunner::SetupPlayerInputComponent(UInputComponent* I)
     I->BindAction("Restart",IE_Pressed,this,&ARiverRunner::Recenter);
     I->BindKey(EKeys::LeftMouseButton,IE_Pressed,this,&ARiverRunner::PointAt);
     I->BindKey(EKeys::J,IE_Pressed,this,&ARiverRunner::PointAt);
+    for(auto K:{EKeys::Y,EKeys::Gamepad_RightShoulder})
+        I->BindKey(K,IE_Pressed,this,&ARiverRunner::NewDebate).bConsumeInput=false;
     I->BindKey(EKeys::One,IE_Pressed,this,&ARiverRunner::ResponseOne);
     I->BindKey(EKeys::Two,IE_Pressed,this,&ARiverRunner::ResponseTwo);
     I->BindKey(EKeys::Three,IE_Pressed,this,&ARiverRunner::ResponseThree);
@@ -367,6 +369,7 @@ void ARiverRunner::PadSword()
     else if(PC && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder))ReturnBlade();
     else PointAt();
 }
+void ARiverRunner::NewDebate(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->NewQuestions();}
 void ARiverRunner::ResponseOne(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(0);}
 void ARiverRunner::ResponseTwo(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(1);}
 void ARiverRunner::ResponseThree(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(2);}

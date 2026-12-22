@@ -13,7 +13,7 @@
 ./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesTitleHUD,heronEavesTitleEarlyHUD,heronCowlWristStudy,heronEavesGlassHUD,heronLoftViews,heronEavesSlateHUD,heronEavesChartHUD
 ```
 
-- 第一组覆盖五十三条路线，查屋脊、手势、面罩与袖剑、郊野、书院、山寺和舆图。问答使用书札，无须账号。第二组为七项短检查，第三组为完整的十六项市井复核。驴车马车和攀檐在第一组和第三组都会复核。
+- 第一组覆盖全套路线，查屋脊、手势、面罩与袖剑、郊野、书院、山寺和舆图。问答使用书札，无须账号。第二组为七项短检查，第三组为完整的十六项市井复核。驴车马车和攀檐在第一组和第三组都会复核。
 - 默认关闭图形渲染，声音检查另开音频设备。第四条按指定路线渲染，逐处存图。实况录屏另用录制脚本。测试时可能需要等待上一个进程关完。
 - 报告位于 `QA/Standalone/InkEaves/Saved/Checks/路线名QA时间戳/report.json`。截图也在这个目录中，运行日志在 `QA/Standalone/InkEaves`。指定数字参数 `-Tag` 可固定时间戳。重跑同一个后缀会覆盖同名结果。
 - 大范围检查会在考察点之间移位，例如 `heronLoftSteps` 逐处布置主角。`heronLoftCross` 则从同一起点连走木桥、瓦脊和步索，再从破洞进入铺子。实机剪辑用的近景机位只在特定检查中启用。
@@ -21,13 +21,13 @@
 - 制作环境还可用 `-Lens`。九处屋洞检查近裁、兜帽上方留空、头和胸口处的遮挡。东水门、观澜阁和四处塔顶检查镜头穿模、近裁、朝前 75 厘米的视线及移动与转向速度。各来向单独计数，跨镜跳过的部分不计。需要 NumPy、SciPy、trimesh、embreex 和 `SourceAssets/Architecture` 下的原始网格。网格名见 `Tools/eaves_routes.ps1` 中的 `$Lens` 检查，屋洞、楼阁和四塔共九份。上述四条命令均可在没有原始网格的仓库副本里运行。
 - `cragRoofDelay` 在攀墙、横移、梁下交替和翻檐时保存衣片。`-Measure` 调用 `Tools/robe_bend.py`，读取每帧实际布面，核对腰线下 17 条经线各 10 个弯折点。手臂换力时衣角可以被风托起，检查范围止于腰下的上半片。
 - `python Tools/cart_envelope.py --check` 单独检验六条车道。需要制作时的 `SourceAssets/Architecture/kit.json`、沿街的原始 GLB、NumPy、SciPy 和 trimesh。车身、车辕、车轮、车夫和牲口用五个随朝向变化的包围盒近似，水平方向多留四厘米。逐处比对街景实例的三角面，忽略雨丝和飘叶。动画、行人和场景碰撞另在引擎内检查。
-- 检查[本机模型](Academy.md)要用附带推理程序和权重的构建。以下两项检查明确使用本机推理，无须向云端提问。无独立显卡时去掉 `-ScholarGPU`。
+- [明伦堂](Academy.md)按 7 卷、每卷 81 条四步路径遍历，再查每一条转题边。下列命令还可复核翻页、换题及席间操作。
 
 ```powershell
-./Tools/eaves_routes.ps1 -Name InkEaves -LocalScholar -ScholarGPU -Include heronEavesTutorLiveLong,heronEavesVisitDebateHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Include heronEavesTutor,heronEavesTutorLeaves,heronEavesVisitDebateHUD
 ```
 
-- 用 `python Tools/portable.py InkEaves` 生成压缩包之后，可用 `python Tools/test_portable.py InkEaves` 复核这次本机打出的开发版。请留出一份解压目录的空间。它会比对压缩包、当前打包目录与解压后的每个文件，在新的 `QA/试玩 时间戳` 目录下启动游戏，先看片头，再与夫子交谈、翻阅问札并退出。含权重时测本机推理，可加 `--cpu`，无权重时测书札。两种都不会用云端。
+- 用 `python Tools/portable.py InkEaves` 生成压缩包之后，可用 `python Tools/test_portable.py InkEaves` 复核这次本机打出的开发版。请留出一份解压目录的空间。它会比对压缩包、当前打包目录与解压后的每个文件，在新的 `QA/试玩 时间戳` 目录下启动游戏，先看片头，再与夫子交谈、翻阅问札并退出。
 
 ### 重采首启渲染管线
 
@@ -48,7 +48,7 @@
 复查开场和过桥的帧间隔时，避免同时运行其他测试，使用新目录做首启观察。下例用同样的六核限制重复一条路线。去掉固定步长和截图，以游戏获得控制时为分界。报告 `Pace.json` 中的 `wall.ready` 统计可控阶段的真实帧间隔，单位为毫秒。
 
 ```powershell
-./Tools/test_game.ps1 -Name InkEaves -Probe grainPaceTitleTrace -Width 1920 -Height 1080 -Quiet -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -ScholarPaper -RiverTiming -NoRiverShots -RiverTitles'
+./Tools/test_game.ps1 -Name InkEaves -Probe grainPaceTitleTrace -Width 1920 -Height 1080 -Quiet -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -RiverTiming -NoRiverShots -RiverTitles'
 python Tools/pace_review.py InkEaves grainPaceTitleTrace
 ```
 
@@ -142,7 +142,7 @@ python Tools/bracer_fit.py --installed InkEaves --verify heronCowlWristStudyQA42
 - 制作机用 `watchGalleryLineReady` 录制从敲钟到落岸的片段，以下命令需要原始网格、前述测量依赖和 `imageio-ffmpeg`。请为这段录像留出 15 GB 空间。451 帧中用钟、柱和梁等五份原始几何检查头、胸、骨盆至摄影机之间的视线。353 帧的滑行和缓冲阶段另查手腕。未发现静态遮挡或手腕出画。抬手近景有 22 帧腰线越过画面上下留白的 3%。动态滑轮、行人等仍要看片。
 
 ```powershell
-./Tools/record_take.ps1 -Probe watchGalleryLineReadyFilm63 -Start 36.35 -Span 26.32 -Rate 60 -Width 1920 -Height 1080 -Options '-ScholarPaper -RiverQuiet -RiverFoley -CoreLimit=6 -RiverBones'
+./Tools/record_take.ps1 -Probe watchGalleryLineReadyFilm63 -Start 36.35 -Span 26.32 -Rate 60 -Width 1920 -Height 1080 -Options '-RiverQuiet -RiverFoley -CoreLimit=6 -RiverBones'
 python Tools/watch_lens.py watchGalleryLineReadyFilm63 --panorama --check
 python Tools/eaves_pose.py watchGalleryLineReadyFilm63 --check
 ```

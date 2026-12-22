@@ -133,6 +133,7 @@ public:
     void ClearUI();
     void Recenter();
     void PointAt();
+    void NewDebate();
     void ResponseOne();
     void ResponseTwo();
     void ResponseThree();

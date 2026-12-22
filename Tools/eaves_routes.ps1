@@ -5,8 +5,6 @@ param(
     [ValidatePattern('^[0-9]{1,14}$')][string]$Tag=(Get-Date -Format 'yyyyMMddHHmmss'),
     [string[]]$Include=@(),
     [switch]$Render,
-    [switch]$LocalScholar,
-    [switch]$ScholarGPU,
     [switch]$Measure,
     [switch]$Lens,
     [string]$Python=''
@@ -63,16 +61,13 @@ $routes=[ordered]@{
     heronEavesVisitHandsAll='60 -RiverBones'
     heronEavesVisitHUD='30'
     heronEavesTutor='30'
+    heronEavesTutorLeaves='30'
+    heronEavesVisitDebateHUD='30'
     heronEavesVisitOnlyLecturerFolioHUD='30'
     heronEavesSlateHUD='30'
     heronEavesBalcony='30'
     heronEavesBalconyGateTurn='30'
     heronEavesChartHUD='24 -HoldSilk'
-}
-if($ScholarGPU -and !$LocalScholar){throw 'Use -ScholarGPU together with -LocalScholar.'}
-if($LocalScholar){
-    $routes.heronEavesTutorLiveLong='30 -ScholarLocal'
-    $routes.heronEavesVisitDebateHUD='30 -ScholarLocal'
 }
 if($Render){
     $routes.heronEavesTitleHUD='30 -RiverTitles'
@@ -88,7 +83,7 @@ if($Render){
     $routes.heronEavesSurvey='20'
 }
 foreach($key in $Include){
-    if(!$routes.Contains($key)){throw "Unknown or disabled route $key. Check -Render and -LocalScholar."}
+    if(!$routes.Contains($key)){throw "Unknown or disabled route $key. Check -Render."}
 }
 $skins=@($routes.Keys | Where-Object {
     (!$Include.Count -or $Include -contains $_) -and $routes[$_] -match '-RiverBones'
@@ -124,8 +119,6 @@ if($Lens){
 foreach($key in $routes.Keys){
     if($Include.Count -and $Include -notcontains $key){continue}
     $hz,$argsText=$routes[$key].Split(' ',2)
-    if($argsText -notmatch '-ScholarLocal'){$argsText+=" -ScholarPaper"}
-    elseif($ScholarGPU){$argsText+=" -ScholarGPU"}
     $probe=$key+'QA'+$Tag
     $file=Join-Path $save "$probe/report.json"
     $w,$h=if($key -eq 'heronEavesSurvey'){3072,1728}else{1920,1080}
@@ -306,8 +299,9 @@ foreach($key in $routes.Keys){
             $last=$fraction
         }
     }
-    if($key -match 'EavesTutor' -and ($r.turns -ne 12 -or $r.kept -ne 10 -or
-       $r.folio_back -ne 75 -or $r.folio_forward -ne 75 -or $r.open_while_waiting -ne 11)){throw "Unexpected dialogue length in $file"}
+    if($key -eq 'heronEavesTutorLeaves' -and ($r.paths -ne 567 -or $r.debate_answers -ne 336 -or $r.choices -ne 2835)){throw "Incomplete question book in $file"}
+    if($key -eq 'heronEavesTutor' -and ($r.turns -ne 12 -or $r.kept -ne 10 -or
+       $r.folio_back -ne 75 -or $r.folio_forward -ne 75 -or $r.oldest_kept -ne 12 -or $r.openings -ne 7 -or $r.debate_answers -ne 336)){throw "Unexpected dialogue length in $file"}
     if($key -in 'heronEavesVisitOnlyLecturerFolioHUD','heronEavesVisitDebateHUD' -and
        ($r.folio_seen -ne 1 -or $r.folio_closed -ne 1)){throw "Failed to review the answer in $file"}
     if($key -eq 'cragRoofDelay'){

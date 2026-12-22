@@ -27,19 +27,9 @@ void ARiverEaves::Reply()
             Choices={TEXT("清水净面"),TEXT("点一瓣梅花钿"),TEXT("试一笔螺子黛")};
             break;
         case V::Tutor:
-            LastTutor=Tutor.Turns;
-            bWaiting=!Tutor.Ready();
-            if(bWaiting)
-            {
-                Speech=Tutor.Question();
-                Aside=TEXT("夫子沉吟片刻");
-            }
-            else
-            {
-                const auto& R=Tutor.Read();
-                Speech=R.Answer;Choices=R.Choices;
-                Aside=R.Voice;
-            }
+            Speech=Tutor.Read().Answer;
+            Choices=Tutor.Read().Choices;
+            Aside=Tutor.Read().Title;
             break;
         case V::Divination:
             Choices={TEXT("问行舟"),TEXT("问功名"),TEXT("问归人")};
@@ -143,12 +133,13 @@ void ARiverEaves::DrawLot(bool Temple,int32 School)
 
 void ARiverEaves::Select(int32 Which)
 {
-    if(!Sites.IsValidIndex(Selected) || Exit>=0.f || bWaiting || !Choices.IsValidIndex(Which))return;
+    if(!Sites.IsValidIndex(Selected) || Exit>=0.f || !Choices.IsValidIndex(Which))return;
     using V=ERiverVisit;
     const auto& S=Sites[Selected];
     if(S.Work==V::Tutor)
     {
         if(!Tutor.Select(Which))return;
+        if(Player->Sound)Player->Sound->Cue("Rustle");
         ++Clicks;Start=Act;
         Reply();return;
     }

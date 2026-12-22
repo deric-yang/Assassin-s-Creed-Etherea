@@ -13,7 +13,7 @@ COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.uto
           'global.ucas', 'global.utoc')
 
 
-def staged(folder, *, paper=False):
+def staged(folder):
     # Use UAT's list, never a recursive glob over a played build.
     runtime = (folder / RUNTIME).read_text(encoding='utf-8-sig').splitlines()
     names = {line.split('\t')[0].replace('\\', '/') for line in runtime if line}
@@ -22,15 +22,8 @@ def staged(folder, *, paper=False):
     names.update([RUNTIME, 'Manifest_UFSFiles_Win64.txt', 'Walk.txt'])
     names.update('Credits/' + item + '.txt' for item in CREDITS)
     names.update('Bianjing/Content/Paks/' + item for item in COOKED)
-    relative = 'Bianjing/Local/Scholar/'
-    if not paper and (folder / relative / 'qwen.gguf').is_file():
-        from lecturer_runtime import NAMES, LICENSES, SOURCES, digest
-        if digest(folder / relative / 'qwen.gguf') != SOURCES['qwen.gguf'][1]:
-            raise ValueError('The staged on-device model is incomplete')
-        names.update(relative + key for key in [*NAMES, 'qwen.gguf'])
-        names.update(relative + item + '.txt' for item in LICENSES)
-    if paper:
-        names = {item for item in names if not item.casefold().startswith(relative.casefold())}
+    if any(n.casefold().startswith('bianjing/local/') or n.casefold().endswith('.gguf') for n in names):
+        raise ValueError('Unexpected external service in stage')
     if len(names) != len({item.casefold() for item in names}):
         raise ValueError('Case collision in stage')
     for name in sorted(names):
@@ -45,16 +38,16 @@ def staged(folder, *, paper=False):
         yield src, 'Windows/' + name
 
 
-def archive_name(paper):
-    return 'Bianjing-Win64-Paper.zip' if paper else 'Bianjing-Win64.zip'
+def archive_name():
+    return 'Bianjing-Win64.zip'
 
 
-def archive(name, *, paper=False):
+def archive(name):
     if not re.fullmatch('[A-Za-z0-9_-]+', name):
         raise ValueError(name)
     folder = (ROOT / 'Distribution' / name / 'Windows').resolve()
-    files = list(staged(folder, paper=paper))
-    target = folder.parent / archive_name(paper)
+    files = list(staged(folder))
+    target = folder.parent / archive_name()
     temp = target.with_suffix('.zip.partial')
     with zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED, compresslevel=4) as z:
         for src, path in files:
@@ -74,6 +67,5 @@ def archive(name, *, paper=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('name', help='Same name as package.ps1 -Name')
-    parser.add_argument('--paper', action='store_true', help='Write a second archive without the model and its runtime')
     opts = parser.parse_args()
-    archive(opts.name, paper=opts.paper)
+    archive(opts.name)

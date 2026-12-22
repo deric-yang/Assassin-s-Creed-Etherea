@@ -79,6 +79,7 @@ public:
     void Release();
     void Select(int32 Which);
     void Pick();
+    void NewQuestions();
     bool TurnNote(int32 Direction);
     void Step(int32 Delta);
     void ActStep(float Dt);
@@ -118,9 +119,8 @@ private:
     friend struct FRiverHarvest;
     friend struct FRiverSpring;
     float Age=0.f,Start=0.f,Growth=0.f,Exit=-1.f,CaptureAt=0.f;
-    int32 LastTutor=-1,Lot=INDEX_NONE;
+    int32 Lot=INDEX_NONE;
     FRotator Approach=FRotator::ZeroRotator;
-    bool bWaiting=false;
     FVector Entry=FVector::ZeroVector;
     FRandomStream Chance{81471};
     int32 Guest(const FString& Type,const FString& Job,double X,double Y,double Z,double Angle,

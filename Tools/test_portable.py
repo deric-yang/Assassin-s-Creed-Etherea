@@ -1,5 +1,6 @@
 """Verify and launch a local Development zip from a separate Unicode directory."""
 import argparse
+import hashlib
 from datetime import datetime
 import json
 from pathlib import Path
@@ -8,20 +9,27 @@ import shutil
 import subprocess
 import zipfile
 
-from lecturer_runtime import digest
 from portable import ROOT, archive_name, staged
 
 
-def copy_archive(name, tag, *, paper=False):
+def digest(path):
+    sha = hashlib.sha256()
+    with path.open('rb') as f:
+        for block in iter(lambda: f.read(2**20), b''):
+            sha.update(block)
+    return sha.hexdigest()
+
+
+def copy_archive(name, tag):
     if not all(re.fullmatch('[A-Za-z0-9_-]+', v) for v in [name, tag]):
         raise ValueError('Invalid build name or tag')
     build = ROOT / 'Distribution' / name
-    archive = build / archive_name(paper)
+    archive = build / archive_name()
     expected = archive.with_suffix('.zip.sha256').read_text(encoding='ascii').split()[0]
     if digest(archive) != expected:
         raise ValueError('Archive checksum differs')
     # Check against the current local stage, including the game executable.
-    items = list(staged((build / 'Windows').resolve(), paper=paper))
+    items = list(staged((build / 'Windows').resolve()))
     root = ROOT / 'QA' / ('试玩 ' + tag)
     if not root.resolve().is_relative_to((ROOT / 'QA').resolve()):
         raise ValueError('Unsafe test directory')
@@ -57,18 +65,12 @@ def exit_delay(log):
     return f'{seconds:.2f}s'
 
 
-def play(root, cpu):
+def play(root):
     # Use the same driver as in the workspace, with a separate UserDir.
     (root / 'Tools').mkdir()
     script = root / 'Tools/test_game.ps1'
     shutil.copy2(ROOT / 'Tools/test_game.ps1', script)
-    stage = root / 'Distribution/Test/Windows/Bianjing'
-    tests = [('heronEavesTitleHUDBox', '-RiverTitles -ScholarPaper')]
-    if (stage / 'Local/Scholar/qwen.gguf').is_file():
-        option = '-ScholarCPU' if cpu else '-ScholarGPU'
-        tests.append(('heronEavesVisitDebateHUDBox', '-ScholarLocal -ScholarTiming ' + option))
-    else:
-        tests.append(('heronEavesVisitOnlyLecturerFolioHUDBox', '-ScholarPaper'))
+    tests = [('heronEavesTitleHUDBox', '-RiverTitles'), ('heronEavesVisitDebateHUDBox', '')]
     shell = shutil.which('pwsh') or 'powershell.exe'
     cast = ROOT / 'Content/River/Data/Riverfolk.json'
     count = len(json.loads(cast.read_text(encoding='utf-8-sig'))['residents'])
@@ -101,7 +103,5 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('name', help='Same name as portable.py')
     p.add_argument('--tag', default=datetime.now().strftime('%Y%m%d%H%M%S'))
-    p.add_argument('--cpu', action='store_true', help='Disable model acceleration')
-    p.add_argument('--paper', action='store_true', help='Check the same-build edition without the on-device model')
     args = p.parse_args()
-    play(copy_archive(args.name, args.tag, paper=args.paper), args.cpu)
+    play(copy_archive(args.name, args.tag))

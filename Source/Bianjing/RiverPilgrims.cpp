@@ -331,7 +331,7 @@ void ARiverEaves::PeopleStep(float Dt)
         else if(Focus || Lecturer || N.Job==TEXT("Teacher"))
         {
             const double Cycle=FMath::Fmod(Focus?double(Act):T,8.81);
-            if(Focus && bWaiting && Tutor.FirstAnswer().IsEmpty())Pose=Cycle<1.7?"Nod":"Pause";
+            if(Focus && Tutor.Page())Pose=Cycle<1.7?"Nod":"Pause";
             else if(Cycle<4.75)Pose="Talk";
             else if(Cycle<6.57)Pose=Focus?"Nod":"Point";
             Rate=Lecturer?.89f:.91f;

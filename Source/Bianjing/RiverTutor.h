@@ -1,9 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Async/Future.h"
-
-struct FRiverTutorServer;
 
 struct FRiverDispute
 {
@@ -12,50 +9,46 @@ struct FRiverDispute
 
 struct FRiverDiscourse
 {
-    FString Answer;
+    FString Answer, Title, Recording;
     TArray<FString> Choices;
-    FString Voice;
-    int32 Service=0;
-    bool bFresh=false;
 };
 
-// Plain game-thread state. Network and local inference retain only a copy of the
-// last complete exchanges. Nothing from the conversation is saved to disk.
+// All answers and all links are authored. There is no request or pending
+// state between selecting a question and reading the next three options.
 class FRiverTutor
 {
 public:
-    FRiverTutor();
-    ~FRiverTutor();
-    FRiverTutor(const FRiverTutor&)=delete;
-    FRiverTutor& operator=(const FRiverTutor&)=delete;
-
     void Enter();
     void Leave();
+    bool ChangeSubject();
     bool Select(int32 Index);
-    void Tick();
-    bool Ready() const { return bOpen && !Flight.IsValid() && Lines.Choices.Num()==3; }
+    bool Ready() const {return bOpen && Lines.Choices.Num()==3;}
     bool IsOpen() const {return bOpen;}
     const FRiverDiscourse& Read() const {return Lines;}
     const FString& Question() const {return Asked;}
     int32 Kept() const {return Logbook.Num();}
-    // The folio is a cursor into the same rolling buffer as inference.
-    // Zero means the conversation. Positive numbers name completed turns.
+    int32 Subjects() const {return Openings.Num();}
+    int32 Slate() const {return Opening;}
+    int32 Answers() const {return Library.Num();}
+    bool CheckLinks() const;
+    // The folio holds ten complete turns, including those on other topics.
     bool Browse(int32 Direction);
     const FRiverDispute* Page() const;
     int32 Folio() const {return Reviewing;}
     int32 Turns=0;
-    int32 Generated=0;
-    double Start=0.,FirstSeconds=0.;
-    const FString& FirstAnswer() const {return Preview;}
 private:
+    struct FEntry
+    {
+        FString Title, Question, Answer, Recording;
+        int32 Links[3]{};
+    };
+    TArray<FEntry> Library,Openings;
     TArray<FRiverDispute> Logbook;
-    int32 Reviewing=0;
-    TSharedPtr<FRiverTutorServer,ESPMode::ThreadSafe> Server;
-    TFuture<FRiverDiscourse> Flight;
+    int32 Reviewing=0,Opening=-1,Next[3]{};
     FRiverDiscourse Lines;
-    FString Asked,Preview;
+    FString Asked;
     bool bOpen=false;
-    double LastSeen=0.;
-    int32 Subject=0;
-    int32 Topic=0; // Opening topic only. Exchanges live in Logbook.
+    uint64 Latest=MAX_uint64;
+    bool Load();
+    void Display(const FEntry& Entry);
 };

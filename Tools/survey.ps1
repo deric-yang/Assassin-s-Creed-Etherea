@@ -26,7 +26,7 @@ if ($Capture) {
 }
 if ($Apply -or $RefreshPins) {
     $name='heronEavesChartHUD'+(Get-Date -Format 'yyyyMMddHHmmss')
-    & "$PSScriptRoot/play.ps1" -Probe $name -Width 1600 -Height 900 -Hz 24 -Offscreen -NoAudio -Options '-RiverQuiet -ScholarPaper -CoreLimit=6'
+    & "$PSScriptRoot/play.ps1" -Probe $name -Width 1600 -Height 900 -Hz 24 -Offscreen -NoAudio -Options '-RiverQuiet -CoreLimit=6'
     if ($RefreshPins) { Invoke-InkCheck --refresh-pins $name }
     else { Invoke-InkCheck --accepted $name }
     Write-Output "Visually inspect $root/Saved/Checks/$name before release."

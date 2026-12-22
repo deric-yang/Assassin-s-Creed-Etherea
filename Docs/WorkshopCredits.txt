@@ -78,17 +78,7 @@ https://github.com/googlefonts/zhimangxing
 
 明伦堂问答
 
-开场三问与书札由本作撰写，夫子的动态问答可由硅基流动或本机模型生成。
-推演内容为虚构故事的一部分。若使用云端服务，请遵照服务商条款。
-选装本机模型后，推理程序及模型署名和许可见 Bianjing/Local/Scholar 目录。
-Qwen3-4B-Instruct-2507 · Qwen Team · Apache License 2.0
-https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
-Q4_K_M · Unsloth
-https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF
-llama.cpp · MIT License
-https://github.com/ggml-org/llama.cpp
-LLVM OpenMP · Apache License v2.0 with LLVM Exceptions
-https://llvm.org/
+《明伦问札》由本作撰写，七卷的开场、辩题和答辞均为虚构。
 
 引擎及动作资料原文署名
 

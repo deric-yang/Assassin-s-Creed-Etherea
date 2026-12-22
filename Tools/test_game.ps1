@@ -34,7 +34,7 @@ if(!$NoGraphics -and $Options -notmatch 'RiverTitles|RiverTiming|RiverColdStart|
 # A headless lecturer check can still allocate GPU memory. Honour the
 # same preview marker as a render, including when a viewer leaves mid-wait.
 $marker=Join-Path $root 'QA/PreviewInUse'
-if($Quiet -and (!$NoGraphics -or ($params -contains '-ScholarGPU'))){
+if($Quiet -and !$NoGraphics){
     while($true){
         $stamp=Get-Item -LiteralPath $marker -ErrorAction SilentlyContinue
         $held=$stamp -and ((Get-Date)-$stamp.LastWriteTime).TotalMinutes -lt 18

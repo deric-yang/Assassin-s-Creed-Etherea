@@ -775,7 +775,7 @@ void ARiverProbe::EavesShow(float Dt)
     {
         const bool Mirror=Name.Contains(TEXT("Glass"));
         const bool Full=Name.Contains(TEXT("All"));
-        const bool Machine=Name.Contains(TEXT("Debate"));
+        const bool Dispute=Name.Contains(TEXT("Debate"));
         const bool Solo=Name.Contains(TEXT("Only"));
         struct FOrder{const TCHAR* Key;int32 Option;};
         static const FOrder Tour[]={
@@ -799,13 +799,13 @@ void ARiverProbe::EavesShow(float Dt)
             int32 Missing=0;for(const auto& N:Hall.People)if(N.Missing)++Missing;
             Trait(TEXT("missing"),Missing);
             const bool Journeys=Hall.Aid==3 && Hall.Seal==3 && Hall.InkPage==3 && Hall.Petition==3;
-            Finish(Hall.Visits>0 && !Missing && (Mirror||Solo||Machine||Full||Journeys) &&
+            Finish(Hall.Visits>0 && !Missing && (Mirror||Solo||Dispute||Full||Journeys) &&
                (!Mirror || (Hall.Reflections>12 && Hall.Costume==2)) && !Traits.FindRef(TEXT("visit_blocked")) &&
-               (!Machine || Hall.Tutor.Generated>0),TEXT("Approach, listen, respond, release and resume"));return;
+               (!Dispute || Hall.Tutor.Turns>0),TEXT("Approach, listen, respond, release and resume"));return;
         }
         const auto* S=Full?&Hall.Sites[Index]:Hall.Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==Tour[Index].Key;});
         if(!S){Finish(false,TEXT("Undeclared station"));return;}
-        if((Solo && !Name.Contains(S->Tag)) || (Machine && S->Tag!=TEXT("Lecturer"))){++Index;return;}
+        if((Solo && !Name.Contains(S->Tag)) || (Dispute && S->Tag!=TEXT("Lecturer"))){++Index;return;}
         const FString Title=S->Tag+FString::FromInt(Index);
         auto Stuck=[&](const TCHAR* Why){
             UE_LOG(LogTemp,Display,TEXT("BIAN inaccessible %s %s %s mode=%d at=%s"),*S->Tag,Why,*P->Note,
@@ -867,7 +867,7 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(RouteStep==2)
         {
-            if(Hall.Act<1.47f || (Machine && !Hall.Tutor.Ready()))return;
+            if(Hall.Act<1.47f)return;
             if(!Full)Plate(Seconds-Dt*.1f,Title+TEXT("Open"));
             int32 Which=Full?(Hall.Choices.Num()?0:-1):Tour[Index].Option;
             if(Solo && S->Work==ERiverVisit::Prayer)Which=1;
@@ -879,16 +879,6 @@ void ARiverProbe::EavesShow(float Dt)
             }
             RouteStep=3;return;
         }
-        if(Machine && !Hall.Tutor.Ready())
-        {
-            if(Hall.Tutor.FirstAnswer().EndsWith(TEXT("…")))
-            {
-                Trait(TEXT("stream_ticks"));Plate(0,Title+TEXT("Live"));
-            }
-            else if(!Hall.Tutor.FirstAnswer().IsEmpty())Plate(0,Title+TEXT("Answer"));
-            if(FPlatformTime::Seconds()-Hall.Tutor.Start>140.)Finish(false,TEXT("Tutor response timeout"));
-            return;
-        }
         if(Name.Contains(TEXT("Hands")))
         {
             if(Hall.Act>1.89f)Plate(0,Title+TEXT("Reach"));
@@ -898,17 +888,16 @@ void ARiverProbe::EavesShow(float Dt)
         if(Hall.Act<2.21f)return;
         if(RouteStep==3)
         {
-            if(Machine)
+            if(Dispute)
             {
-                Peak(TEXT("first_seconds"),Hall.Tutor.FirstSeconds);
-                Peak(TEXT("turn_seconds"),FPlatformTime::Seconds()-Hall.Tutor.Start);
-                Peak(TEXT("generated"),Hall.Tutor.Generated);
-                Peak(TEXT("service_status"),Hall.Tutor.Read().Service);
+                if(!Hall.Tutor.Ready() || Hall.Choices.Num()!=3 || Hall.Tutor.Turns!=1)
+                {Stuck(TEXT("Minglun reply unavailable on selection"));return;}
+                Peak(TEXT("debate_answers"),Hall.Tutor.Answers());
             }
             if(!Full)Plate(Seconds-Dt*.1f,Title+TEXT("Act"));
             RouteStep=4;MarkSeconds=Seconds;return;
         }
-        if(S->Work==ERiverVisit::Tutor && (Name.Contains(TEXT("Folio")) || Machine))
+        if(S->Work==ERiverVisit::Tutor && (Name.Contains(TEXT("Folio")) || Dispute))
         {
             auto& Book=Hall.Tutor;
             if(RouteStep==4)
@@ -1038,38 +1027,53 @@ void ARiverProbe::EavesShow(float Dt)
         auto& T=Hall.Tutor;
         if(!T.IsOpen()){T.Enter();return;}
         const bool Published=Name.Contains(TEXT("Published"));
-        const bool Machine=Name.Contains(TEXT("Live"));
-        const int32 Limit=Machine?(Name.Contains(TEXT("Long"))?12:2):12;
-        if(!T.Ready())
+        if(!T.Ready()){Finish(false,TEXT("Missing local debate"));return;}
+        if(Name.Contains(TEXT("Leaves")))
         {
-            if(!T.FirstAnswer().IsEmpty())Trait(TEXT("preview_ticks"));
-            if(T.FirstAnswer().EndsWith(TEXT("…")))Trait(TEXT("stream_ticks"));
-            if(FPlatformTime::Seconds()-T.Start>150.)Finish(false,TEXT("Unresponsive tutor"));
+            // Visit every possible four-choice argument from every opening
+            // slate. The fifth choice checks all three bridges out of a coda.
+            const int32 Page=Index%7, Path=Index/7;
+            if(T.Slate()!=Page || T.Answers()!=336 || T.Subjects()!=7)
+            {Finish(false,TEXT("Minglun slate failed to rotate"));return;}
+            const int32 Slots[]={Path%3,(Path/3)%3,(Path/9)%3,Path/27,(Path/3)%3};
+            const FString Question=T.Read().Choices[Slots[RouteStep]];
+            const double Before=FPlatformTime::Seconds();
+            if(!T.Select(Slots[RouteStep]) || !T.Ready() || T.Question()!=Question || T.Read().Answer.IsEmpty() ||
+               T.Read().Recording.IsEmpty() || T.Kept()!=FMath::Min(T.Turns,10) || T.Select(2))
+            {Finish(false,TEXT("Missing, doubled or misdirected choice"));return;}
+            Peak(TEXT("choice_ms"),(FPlatformTime::Seconds()-Before)*1000.);
+            Lessons.Add(T.Read().Recording);
+            if(++RouteStep==5)
+            {
+                T.Leave();++Index;RouteStep=0;
+                if(Index==567)
+                {
+                    Peak(TEXT("paths"),Index);Peak(TEXT("choices"),T.Turns);Peak(TEXT("debate_answers"),Lessons.Num());
+                    Finish(Lessons.Num()==336 && T.Turns==2835 && T.CheckLinks(),TEXT("All seven books and codas"));
+                }
+            }
             return;
         }
-        auto& R=T.Read();
-        if(T.Turns)
-        {
-            Peak(TEXT("turn_seconds"),FPlatformTime::Seconds()-T.Start);
-            Peak(TEXT("first_seconds"),T.FirstSeconds);
-        }
+        constexpr int32 Limit=12;
+        const auto& R=T.Read();
         if(R.Choices.Num()!=3 || R.Choices[0]==R.Choices[1] || R.Choices[0]==R.Choices[2] ||
            R.Choices[1]==R.Choices[2] || T.Kept()!=FMath::Min(T.Turns,10))
         {
             Finish(false,TEXT("Turn count or distinct choices"));return;
         }
-        Peak(TEXT("kept"),T.Kept());Peak(TEXT("generated"),T.Generated);
-        Peak(TEXT("service_status"),R.Service);Peak(TEXT("turns"),T.Turns);
+        Peak(TEXT("kept"),T.Kept());Peak(TEXT("debate_answers"),T.Answers());
+        Peak(TEXT("turns"),T.Turns);Peak(TEXT("openings"),T.Subjects());
         if(Published && T.Turns)UE_LOG(LogTemp,Display,TEXT("BIAN fictional exam %s %s / %s / %s / %s"),
-            *R.Voice,*R.Answer,*R.Choices[0],*R.Choices[1],*R.Choices[2]);
+            *R.Title,*R.Answer,*R.Choices[0],*R.Choices[1],*R.Choices[2]);
         if(T.Turns)
         {
-            // Keep the oldest exchange open while the pending answer arrives.
-            // A rollover may evict that exchange, never the one after it.
-            if(T.Turns>=2)
+            // No answer is pending. Reviewing the oldest entry may not
+            // mutate a new exchange or let a button leak through the folio.
+            if(T.Turns>=1)
             {
-                if(T.Folio()!=T.Turns-T.Kept()+1 || !T.Page()){Finish(false,TEXT("Folio slipped during an answer"));return;}
-                Trait(TEXT("open_while_waiting"));
+                if(T.Folio()!=T.Turns-T.Kept()+1 || !T.Page() || T.ChangeSubject())
+                {Finish(false,TEXT("Folio slipped during a topic change"));return;}
+                Trait(TEXT("oldest_kept"));
                 T.Browse(0);
             }
             for(int32 I=0;I<T.Kept();++I)
@@ -1089,19 +1093,25 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(T.Turns>=Limit)
         {
+            const FString Response=R.Answer;
+            const int32 Prior=T.Slate();
             T.Browse(-1);T.Leave();
             if(T.Page() || T.Browse(-1) || T.Folio()){Finish(false,TEXT("Folio did not close"));return;}
             T.Enter();
-            if(!T.Ready() || !T.Browse(-1) || !T.Page() || T.Page()->Master!=R.Answer)
-            {Finish(false,TEXT("Could not resume conversation"));return;}
+            if(!T.Ready() || T.Slate()==Prior || !T.Browse(-1) || !T.Page() || T.Page()->Master!=Response)
+            {Finish(false,TEXT("Could not resume folio with a new opening"));return;}
+            T.Browse(0);
+            const auto Choices=T.Read().Choices;
+            const bool Valid=T.ChangeSubject() && T.Read().Choices!=Choices && T.Kept()==10 &&
+                T.CheckLinks() && T.Answers()==336 && T.Subjects()==7;
             T.Leave();
-            Finish(!Machine || T.Generated==Limit,TEXT("A bounded conversation with three replies per step"));return;
+            Finish(Valid,TEXT("A bounded conversation with three choices per step"));return;
         }
         // Use separate sessions for all three opening problems. Keep
         // cycling slots so later checks cover the full input path.
         const int32 Opening=Name.Contains(TEXT("OldBridge"))?1:Name.Contains(TEXT("Fate"))?2:0;
         const int32 Choice=(T.Turns*2+Opening)%3;
-        if(!T.Select(Choice) || T.Select(0)){Finish(false,TEXT("Input accepted twice"));return;}
+        if(!T.Select(Choice) || !T.Ready() || T.Select(0)){Finish(false,TEXT("Input accepted twice"));return;}
         for(int32 I=0;I<T.Kept();++I)T.Browse(-1);
         return;
     }

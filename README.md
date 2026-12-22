@@ -31,7 +31,7 @@
 
 ![登过十处望点的汴京全图](Docs/Views/Survey.jpg)
 
-- **汴水书院**　从月轮塔向西，过学舍北上进明伦堂。书案前按 E 与夫子论辩。每轮可选三问，按左方向键翻阅最近十轮《明伦问札》。可选[本机模型、硅基流动或书札](Docs/Academy.md)。东面有人在找半篇文章，往西沿书库的楼梯登观澜阁。
+- **汴水书院**　从月轮塔向西，过学舍北上进明伦堂。书案前按 E 与夫子论辩。每轮可选三问，按左方向键翻阅最近十轮《明伦问札》。按 Y 可另抽一卷，详见[七卷辩题](Docs/Academy.md)。东面有人在找半篇文章，往西沿书库的楼梯登观澜阁。
 - **西山寺院**　从栖云塔附近沿石阶上山。穿过[天王殿](Docs/Views/Vigil.jpg)，沿[灯下的廊桥](Docs/Views/Climb.jpg)拾级而上，绕到大雄宝殿的佛座背面。还可去藏经楼查往来人名，在结愿树系绡，或循山路到闻钟阁撞钟。
 - **北郭与芦湾**　从苇桥沿西岸出小门，在望禾台下压木柄引水。沿东岸往南，过候潮台去找补网婆婆。等两枚红浮子都没入水中再起网，替晒网棚的阿沅找一尾会叫的鱼。
 - **桑坞、听竹涧、草市与燕尾坡**　西北缫丝留一段朱线，西南辨鸟声得一管风哨，东北投壶赢一片金箔。再去东南角放纸鸢。三样收获都能用上，也能空手去看孩子们的沙燕。
@@ -76,7 +76,7 @@ $env:BIAN_UE_ROOT = 'D:/UE_5.8'
 ./Tools/play.ps1 -Width 1920 -Height 1080
 ```
 
-夫子默认有离线书札。要使用生成式问答，可参看[书院问答、凭据和本机模型](Docs/Academy.md)。服务密钥保留在玩家自己的 Windows 账户中。若要把本地模型随游戏打包，先运行 `python Tools/lecturer_runtime.py --download`，再给下方的打包命令加上 `-WithLecturer`。
+[明伦堂问答](Docs/Academy.md)使用七卷本地书稿，共 336 条答辞。打开游戏就能论辩，无须模型或账号。
 
 打包和复核可以分开执行。首轮会编译游戏并烘焙资源。
 
@@ -94,14 +94,7 @@ $env:BIAN_UE_ROOT = 'D:/UE_5.8'
 ./Tools/heron_routes.ps1 -Name InkEaves -Render -Include heronWornCourt,heronBankRinse,brushAtlas
 ```
 
-用 Python 3.9 或更高版本执行 `python Tools/portable.py InkEaves`，把当前的 Windows 构建打成 `Distribution/InkEaves/Bianjing-Win64.zip`，再用 `python Tools/test_portable.py InkEaves` 校验并从含中文与空格的新目录启动。压缩包附带 SHA-256 校验文件，不含存档、个人凭据与日志。如果打包时用了 `-WithLecturer`，这份压缩包会带上模型和推理程序。
-
-要从同一份构建再打一个轻量包，运行下面两条命令。生成的 `Bianjing-Win64-Paper.zip` 保留书札和云端接入，不含本机模型及其运行库。两版都要完整解压，再打开 `Windows/Bianjing.exe`。
-
-```powershell
-python Tools/portable.py InkEaves --paper
-python Tools/test_portable.py InkEaves --paper
-```
+用 Python 3.9 或更高版本执行 `python Tools/portable.py InkEaves`，把当前的 Windows 构建打成 `Distribution/InkEaves/Bianjing-Win64.zip`，再用 `python Tools/test_portable.py InkEaves` 校验并从含中文与空格的新目录启动。压缩包附带 SHA-256 校验文件，不含存档、个人凭据与日志。完整解压后打开 `Windows/Bianjing.exe`。
 
 仓库含有从实机路线采样的[渲染管线清单](Build/Windows/PipelineCaches/Crossing_Bianjing_PCD3D_SM6.spc)。日常构建会自动读取。大改材质或更换引擎时，按[复核说明](Docs/Verification.md#重采首启渲染管线)重录后再全量打包。
 
