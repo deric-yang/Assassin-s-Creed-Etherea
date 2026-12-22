@@ -16,8 +16,11 @@ void ARiverEaves::Reply()
     Aside.Reset();
     switch(S.Work)
     {
+        case V::Outing:Spring.Welcome(*this);break;
         case V::Music:case V::Kiln:case V::Lantern:
             Chimes.Welcome(*this);break;
+        case V::Irrigate:case V::Fishery:case V::Towpath:
+            Harvest.Welcome(*this);break;
         case V::Mirror:
             Costume=Player->Veil?Player->Veil->StyleId:0;
             Highlight=Costume;
@@ -148,6 +151,16 @@ void ARiverEaves::Select(int32 Which)
         if(!Tutor.Select(Which))return;
         ++Clicks;Start=Act;
         Reply();return;
+    }
+    if(S.Work==V::Outing)
+    {
+        if(Spring.Select(*this,Which)){++Clicks;Start=Act;}
+        return;
+    }
+    if(S.Work==V::Irrigate || S.Work==V::Fishery || S.Work==V::Towpath)
+    {
+        if(Harvest.Select(*this,Which)){++Clicks;Start=Act;}
+        return;
     }
     if(S.Work==V::Music || S.Work==V::Kiln || S.Work==V::Lantern)
     {

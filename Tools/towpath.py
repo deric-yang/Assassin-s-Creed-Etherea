@@ -6,6 +6,9 @@ import unreal as u
 import river_fields
 import spring
 river_fields.prepare('T_Loam',True)
+river_fields.prepare('T_LaneWidth',True)
+from precinct_floor import mountains
+mountains()
 spring.paving()
 from surface_lib import Graph,BASE
 g=Graph('Sole',two=True,fx=True)

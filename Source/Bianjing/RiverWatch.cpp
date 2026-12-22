@@ -18,6 +18,10 @@ namespace FireWatch
     const FVector BellAt(3450.,-3084.,1685.8);
     const FVector Peg(3450.,-3191.,1685.8);
     constexpr double Pendulum=98.9;
+    // Only the view across the city is stretched. Strike the bell in time
+    // with the clapper, and keep boarding and landing on the cable clock.
+    constexpr double TurnStart=3.096, TurnEnd=14.59;
+    constexpr double Home=14.195, Shoulder=16.46;
     const FVector Hip(0,0,92.2);
     constexpr double Start=.97,Span=4.07,Accel=2.08,Brake=1.69,Rate=1./(Span-(Accel+Brake)*.5);
     double Slide(double Time)
@@ -173,7 +177,7 @@ bool ARiverWatch::Survey(ARiverRunner& P)
 {
     using namespace FireWatch;
     if(!AtRail(P))return false;
-    P.BeginMove(ERunnerMove::Watchtower,8.76f,Out+Hip);
+    P.BeginMove(ERunnerMove::Watchtower,float(Shoulder+.06),Out+Hip);
     P.NoteTime=0.f;
     bLocked=false;
     bManual=true;
@@ -265,7 +269,9 @@ void ARiverWatch::Step(ARiverRunner& P)
         RingTime=bLocked && RingTime<0.?0.:T-.813;
         Chime(RingTime);
     }
-    if(P.Controller)P.Controller->SetControlRotation(FRotator(bRide?-9.:-17.,Face.Yaw,0.));
+    // Do not turn the spring arm under a partially visible tracking shot.
+    if(P.Controller && (!bRide || T>1.045))
+        P.Controller->SetControlRotation(FRotator(bRide?-9.:-17.,Face.Yaw,0.));
 }
 
 void ARiverWatch::Measure(const ARiverRunner& P)
@@ -326,17 +332,11 @@ void ARiverWatch::Camera(const ARiverRunner& P,FMinimalViewInfo& View) const
     const FVector Feet=P.GetActorLocation()-Hip;
     FVector Eye,Focus;
     double Fov=66.,Roll=0.;
-    if(P.Mode==ERunnerMove::Watchtower && T<1.60)
-    {
-        const double S=FMath::SmoothStep(0.,1.695,T);
-        Eye=BellAt+FVector(-121.+37.*S,-206.-14.*S,-87.+27.*S);
-        Focus=BellAt+FVector(0.,-54.+10.*S,-92.+21.*S);
-        Fov=58.-3.*S;
-    }
-    else if(P.Mode==ERunnerMove::Watchtower)
+    double Weight=1.;
+    if(P.Mode==ERunnerMove::Watchtower)
     {
         // Follow the sound across the river before returning to the beam.
-        const double Pan=FMath::SmoothStep(1.60,8.58,T);
+        const double Pan=FMath::SmoothStep(TurnStart,TurnEnd,T);
         const double Wide=FMath::Square(FMath::Sin(Pan*UE_PI));
         // A complete orbit would put the brick shaft between the eye and
         // the beam for two seconds. Stay on the open side of the tower.
@@ -345,6 +345,20 @@ void ARiverWatch::Camera(const ARiverRunner& P,FMinimalViewInfo& View) const
         Eye=Out+FVector(FMath::Cos(Az)*Reach,FMath::Sin(Az)*Reach,168.+694.*Wide);
         Focus=Out+FVector(-117.+Wide*434.,117.-Pan*208.,119.-Wide*142.);
         Fov=65.+Wide*8.;
+        // Ease off the striker, linger over the river, then meet the live
+        // shoulder camera. Space can launch the rider as soon as we return.
+        constexpr double Recede=3.548;
+        if(T<Recede)
+        {
+            const double S=FMath::SmoothStep(0.,1.695,T);
+            const double Tone=FMath::SmoothStep(1.042,Recede,T);
+            const FVector Close=BellAt+FVector(-121.+37.*S,-206.-14.*S,-87.+27.*S);
+            const FVector Strike=BellAt+FVector(0.,-54.+10.*S,-92.+21.*S);
+            Eye=FMath::Lerp(Close,Eye,Tone);
+            Focus=FMath::Lerp(Strike,Focus,Tone);
+            Fov=FMath::Lerp(58.-3.*S,Fov,Tone);
+        }
+        Weight=1.-FMath::SmoothStep(Home,Shoulder,T);
     }
     else
     {
@@ -355,19 +369,50 @@ void ARiverWatch::Camera(const ARiverRunner& P,FMinimalViewInfo& View) const
         const double Dip=FMath::SmoothStep(5.034,5.214,T)*(1.-FMath::SmoothStep(5.214,5.763,T));
         // Keep the player in profile as the trolley brakes. From directly
         // behind, the hem hides the flex of both knees at first contact.
-        const double Coil=FMath::SmoothStep(2.467,4.753,T)*(1.-FMath::SmoothStep(5.26,6.,T));
-        const double Angle=.709*Coil;
+        const double Coil=FMath::SmoothStep(2.184,4.792,T);
+        const double Angle=.894*Coil;
+        Weight=FMath::SmoothStep(0.,1.015,T)*(1.-FMath::SmoothStep(5.131,5.989,T));
         const double Along=FMath::Lerp(101.,316.,Change)+Flight*81.;
-        const double Side=FMath::Lerp(202.,-39.,Change)+Flight*121.+Ease*84.;
+        const double Side=FMath::Lerp(202.,-39.,Change)+Flight*121.+Ease*64.;
         Eye=Feet-Heading*(Along*FMath::Cos(Angle)-Side*FMath::Sin(Angle))
                 +Right*(Side*FMath::Cos(Angle)+Along*FMath::Sin(Angle))
                 +FVector(0,0,172.+Flight*202.+Fall*91.-Ease*61.-Dip*8.-Coil*13.);
-        Focus=Feet+Heading*(46.+Flight*117.-Coil*37.)+FVector(0,0,102.-Flight*82.-Ease*13.-Dip*9.);
-        Fov=73.+Flight*5.+Change*1.-Coil*11.;
+        Focus=Feet+Heading*(46.+Flight*117.-Coil*37.)+FVector(0,0,102.-Flight*82.+Ease*9.-Dip*8.);
+        Fov=73.+Flight*5.+Change*1.-Coil*5.5;
         Roll=Flight*-3.6;
     }
-    View.Location=Eye;
-    View.Rotation=(Focus-Eye).Rotation();
-    View.Rotation.Roll=Roll;
-    View.FOV=Fov;
+    // Follow a short arc, even if the player turned on the platform.
+    // A straight chord between opposite views can cross the torso.
+    FRotator Aim=(Focus-Eye).Rotation();
+    Aim.Roll=Roll;
+    if(Weight>=1.)
+    {
+        View.Location=Eye;
+        View.Rotation=Aim;
+        View.FOV=Fov;
+        return;
+    }
+    const FVector From=View.Location-Feet,To=Eye-Feet;
+    const double Turn=FRotator::NormalizeAxis(To.Rotation().Yaw-From.Rotation().Yaw);
+    const FVector Side=From.SizeSquared2D()<.01 ?
+        To.GetSafeNormal2D() : From.GetSafeNormal2D().RotateAngleAxis(Turn*Weight,FVector::UpVector);
+    const double SpanXY=FMath::Lerp(From.Size2D(),To.Size2D(),Weight);
+    View.Location=Feet+Side*SpanXY+FVector(0.,0.,FMath::Lerp(From.Z,To.Z,Weight));
+    View.Rotation+=(Aim-View.Rotation).GetNormalized()*Weight;
+    View.FOV=FMath::Lerp(double(View.FOV),Fov,Weight);
+    // Clear both sides of the cable frame. The bell rack and paired
+    // uprights sit 2.4 and 1.71 metres from the launch mark. Never force
+    // an already retracted spring arm outwards.
+    const bool Boarding=P.Mode==ERunnerMove::Roller;
+    if(!Boarding || T<1.015)
+    {
+        const double Close=Boarding ?
+            FMath::SmoothStep(0.,.426,T)*(1.-FMath::SmoothStep(.686,1.015,T)) :
+            FMath::SmoothStep(Home,Home+.796,T)*(1.-FMath::SmoothStep(Shoulder-.754,Shoulder,T));
+        const double Inset=FMath::Max(0.,SpanXY-(Boarding?133.:142.))*Close;
+        View.Location-=Side*Inset+FVector(0,0,.232*Inset);
+        // The hands rise to the grips as the shoulder moves past the post.
+        View.Rotation.Pitch+=Boarding?.076*Inset:0.;
+        View.FOV+=5.4*Close;
+    }
 }

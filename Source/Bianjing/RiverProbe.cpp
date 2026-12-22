@@ -76,7 +76,13 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
         PaceCSV=TEXT("row,clock,real_ms,game_ms,route_s,mark,title,pending,mode,x,y,z,camx,camy,camz,pitch,yaw,fov,plate,age\n");
     }
     bOfflineMix=FParse::Param(FCommandLine::Get(),TEXT("RiverMix")) && FParse::Param(FCommandLine::Get(),TEXT("DeterministicAudio"));
-    if(!Name.StartsWith(TEXT("input")) && !Name.StartsWith(TEXT("camera")) && !Name.Contains(TEXT("Reset")) && !Name.Contains(TEXT("Keys")) && !Name.StartsWith(TEXT("echo"))) P->DisableInput(Cast<APlayerController>(P->GetController()));
+    // Most probes drive the pawn directly. The hold-to-view test sends
+    // real mouse and trigger events through the normal action bindings.
+    const bool bInkInputs=Name.StartsWith(TEXT("heronEavesChart")) &&
+        (Name.Contains(TEXT("Bare")) || FParse::Param(FCommandLine::Get(),TEXT("HoldSilk")));
+    if(!bInkInputs && !Name.StartsWith(TEXT("input")) && !Name.StartsWith(TEXT("camera")) &&
+        !Name.Contains(TEXT("Reset")) && !Name.Contains(TEXT("Keys")) && !Name.StartsWith(TEXT("echo")))
+        P->DisableInput(Cast<APlayerController>(P->GetController()));
     RootFolder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Checks")/Name);
     IFileManager::Get().MakeDirectory(*RootFolder,true);
 #if WITH_EDITOR
@@ -775,7 +781,8 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
         const bool bTimed=FFileHelper::SaveStringToFile(PaceCSV,*(RootFolder/TEXT("FrameTimes.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         bPassed=bPassed && bTimed;
     }
-    if(!Traits.IsEmpty())FamilyNotes(*J);
+    if(!WindowCSV.IsEmpty())
+        bPassed=FFileHelper::SaveStringToFile(WindowCSV,*(RootFolder/TEXT("Window.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM) && bPassed;
     if(!PairCSV.IsEmpty())
         bPassed=FFileHelper::SaveStringToFile(PairCSV,*(RootFolder/TEXT("Partners.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM) && bPassed;
     if(!WetCSV.IsEmpty())ChannelReport(*J);
@@ -859,6 +866,9 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
         J->SetNumberField(TEXT("playing_loops"),P->Sound->Playing());
         J->SetNumberField(TEXT("footsteps"),P->Sound->Steps);
         J->SetNumberField(TEXT("wooden_steps"),P->Sound->Boards);
+        J->SetNumberField(TEXT("tile_steps"),P->Sound->RoofSteps);
+        J->SetNumberField(TEXT("plank_steps"),P->Sound->BridgeSteps);
+        J->SetNumberField(TEXT("cord_steps"),P->Sound->CableSteps);
         J->SetNumberField(TEXT("repeat_last_two"),P->Sound->Repeats);
         J->SetNumberField(TEXT("events"),P->Sound->Events);
         J->SetNumberField(TEXT("dips"),P->Sound->Oars);
@@ -1257,6 +1267,20 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
         J->SetNumberField(TEXT("p50_ms"),1000*FrameDurations[FrameDurations.Num()/2]);
         J->SetNumberField(TEXT("p95_ms"),1000*FrameDurations[int(FrameDurations.Num()*.95)]);
     }
+    // Write per-route metrics last. Never report a successful check if a
+    // common statistic would silently replace one of its measurements.
+    for(const auto& Metric:Traits)
+    {
+        if(J->HasField(Metric.Key))
+        {
+            UE_LOG(LogTemp,Error,TEXT("BIAN %s duplicate metric %s"),*Name,*Metric.Key);
+            bPassed=false;
+            J->SetStringField(TEXT("duplicate_metric"),Metric.Key);
+            J->SetBoolField(TEXT("pass"),false);
+            continue;
+        }
+        J->SetNumberField(Metric.Key,Metric.Value);
+    }
     FString Str;
     FJsonSerializer::Serialize(J,TJsonWriterFactory<>::Create(&Str));
     FFileHelper::SaveStringToFile(Str,*(RootFolder/TEXT("report.json")));
@@ -1328,7 +1352,17 @@ void ARiverProbe::Tick(float Dt)
     if(Name.StartsWith(TEXT("gazette"))){StreetBook(Dt);return;}
     if(!WetCSV.IsEmpty()){Channel(Dt);return;}
     if(!Name.StartsWith(TEXT("stride")) && (bSampleSeams || FParse::Param(FCommandLine::Get(),TEXT("RiverBones"))))SampleBody(P->GetMesh(),Dt);
-    if(Name.StartsWith(TEXT("heron"))){HeronShow(Dt);return;}
+    if(Name.StartsWith(TEXT("heron")))
+    {
+        // These checks return before the legacy walk's warmup and timing.
+        // Keep the title in FrameTimes.csv but out of the route quantiles.
+        if(bObservePace && (ActiveFrom || (!P->bTitle && PaceRow>1)))
+        {
+            if(!ActiveFrom)ActiveFrom=PaceRow;
+            FrameDurations.Add(Dt);
+        }
+        HeronShow(Dt);return;
+    }
     if(Inspection && Name.Contains(TEXT("SilkClose")) && P->Mode!=ERunnerMove::Watch)
     {
         auto* PC=CastChecked<APlayerController>(P->GetController());
@@ -1569,8 +1603,29 @@ void ARiverProbe::Tick(float Dt)
         Finish(bOutcome,bOutcome?TEXT("Continuous route"):TEXT("Missing action"));return;
     }
     auto& Mark=Route[Index];
+    // Include the two short spells of free control between shots. End the
+    // lens measurement before the driver turns to look back at the cable.
+    if(Dt>0.f && (Mark.Action==TEXT("slide") ||
+        (Mark.Action==TEXT("ring") && P->MoveTime>.183 && bIssued) ||
+        (Mark.Label==TEXT("Stand") && Name.StartsWith(TEXT("watch")))))
+    {
+        const auto* Player=Cast<APlayerController>(P->GetController());
+        if(const auto* Camera=Player?Player->PlayerCameraManager.Get():nullptr)
+        {
+            const auto& Prev=Camera->GetLastFrameCameraCacheView();
+            const auto& Now=Camera->GetCameraCacheView();
+            const double Rate=FMath::RadiansToDegrees(Now.Rotation.Quaternion().AngularDistance(Prev.Rotation.Quaternion()))/Dt;
+            const double Pace=FVector::Dist(Prev.Location,Now.Location)/Dt*.01;
+            const bool Bell=Mark.Action==TEXT("ring");
+            const bool Boarding=Mark.Action==TEXT("slide") && P->MoveTime<1.096;
+            Trait(TEXT("outlook_frames"));
+            Peak(Bell?TEXT("bell_pan"):Boarding?TEXT("grip_pan"):TEXT("cable_pan"),Rate);
+            Peak(Bell?TEXT("bell_metres"):Boarding?TEXT("grip_metres"):TEXT("cable_metres"),Pace);
+            if(Rate>152. || Pace>24.9)Trait(TEXT("outlook_cut"));
+        }
+    }
     MarkSeconds+=Dt;
-    if(MarkSeconds>(Mark.Action==TEXT("swing") || Mark.Action==TEXT("barge") || Mark.Action==TEXT("wake") || Mark.Action==TEXT("yield") || Mark.Action==TEXT("cross") || Mark.Action==TEXT("hail") || Mark.Action==TEXT("watch") || Mark.Action==TEXT("float") || Mark.Action==TEXT("shoot")?96:(Mark.Action==TEXT("tea")?21:16))){Finish(false,TEXT("Timed out toward ")+Mark.Goal.ToCompactString());return;}
+    if(MarkSeconds>(Mark.Action==TEXT("swing") || Mark.Action==TEXT("barge") || Mark.Action==TEXT("wake") || Mark.Action==TEXT("yield") || Mark.Action==TEXT("cross") || Mark.Action==TEXT("hail") || Mark.Action==TEXT("watch") || Mark.Action==TEXT("float") || Mark.Action==TEXT("shoot")?96:(Mark.Action==TEXT("tea") || Mark.Action==TEXT("ring")?21:16))){Finish(false,TEXT("Timed out toward ")+Mark.Goal.ToCompactString());return;}
     if(P->Mode!=ERunnerMove::Free)
     {
         if(P->Mode==ERunnerMove::Halcyon)
@@ -1736,7 +1791,7 @@ void ARiverProbe::Tick(float Dt)
         }
         if(P->Mode==ERunnerMove::Watchtower && WatchFrame<12)
         {
-            const float T[]={.422f,.81f,.94f,1.42f,2.07f,2.84f,3.629f,4.51f,5.49f,6.59f,7.39f,8.18f};
+            const float T[]={.422f,.81f,1.65f,2.19f,2.763f,3.836f,6.007f,8.692f,11.46f,14.182f,15.29f,16.29f};
             if(P->MoveTime>T[WatchFrame]){Snap(FString::Printf(TEXT("Bell%02d"),WatchFrame));++WatchFrame;}
         }
         if(P->Mode==ERunnerMove::Roller)
@@ -1749,7 +1804,7 @@ void ARiverProbe::Tick(float Dt)
         {
             const float T[]={.354f,.811f,1.372f,2.345f,3.357f,4.49f,5.412f,5.977f,6.451f};
             const TCHAR* FrameNames[]={TEXT("Lift"),TEXT("Arch"),TEXT("South"),TEXT("Crossing"),TEXT("Panorama"),TEXT("Quarter"),TEXT("North"),TEXT("VistaReturn"),TEXT("Perch")};
-            if(P->MoveTime>T[VistaFrame]){Snap(FrameNames[VistaFrame]);++VistaFrame;}
+            if(P->MoveTime>P->MoveDuration*T[VistaFrame]/6.8f){Snap(FrameNames[VistaFrame]);++VistaFrame;}
         }
         if(P->Mode==ERunnerMove::Dive && !bJumpShot && P->MoveTime>.85){Snap(TEXT("Air"));bJumpShot=true;}
         return;

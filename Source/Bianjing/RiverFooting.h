@@ -1,5 +1,7 @@
 #pragma once
 #include "RiverLimb.h"
+#include "RiverTilePatch.inl"
+#include "RiverAssets.h"
 #include "RiverPalmer.h"
 #include "RiverMode.h"
 #include "RiverMotion.h"
@@ -79,9 +81,14 @@ struct FGangway
     }
 };
 
+
 struct FSupport
 {
     FGangway Gangway;
+    FTilePatch Tile;
+    FVector LastAnkle=FVector::ZeroVector;
+    bool bWasOnTile=false;
+    double Run=0.;
     // World plane sampled on the main thread. Retain the contact point
     // on the actual skin, including the roll from heel to forefoot.
     static constexpr int32 Radius=16;
@@ -93,6 +100,7 @@ struct FSupport
     double Height(double Forward) const
     {
         if(Gangway.bActive)return Gangway.Height(LaneX,Forward);
+        if(Tile.Covers(LaneX,Forward))return Tile.Sample(LaneX,Forward);
         if(bFlat)return Profile[Radius];
         const double X=FMath::Clamp((Forward+Grid)/Span+Radius,0.,double(2*Radius)-.001);
         const int32 J=FMath::FloorToInt(X);
@@ -107,10 +115,10 @@ struct FSupport
     }
     void Survey(UWorld* Scene,const FTransform& World,const FCollisionQueryParams& Params,double TrackX,double Perch,double StepHeight)
     {
-        if(Gangway.bActive)
+        LaneX=TrackX;
+        if(Gangway.bActive || Tile.Complete())
         {
             bFlat=false;
-            LaneX=TrackX;
             Grid=0.;
             for(int J=-Radius;J<=Radius;++J)Profile[J+Radius]=Height(Span*J);
             return;
@@ -125,13 +133,16 @@ struct FSupport
         Grid=FMath::Fmod(FVector::DotProduct(World.GetLocation(),World.GetUnitAxis(EAxis::Y)),Span);
         const auto Read=[&](double J)
         {
+            if(Tile.Covers(TrackX,J*Span-Grid))return Tile.Sample(TrackX,J*Span-Grid);
             FVector P=World.TransformPosition(FVector(TrackX,J*Span-Grid,0.));
             FHitResult Hit;
             const bool bHit=Scene->LineTraceSingleByChannel(Hit,P+FVector(0,0,66),P-FVector(0,0,69),ECC_Pawn,Params);
-            return bHit && Hit.ImpactNormal.Z>.666?double(Hit.ImpactPoint.Z):Base;
+            if(bHit && (Hit.ImpactNormal.Z>.666 || (Hit.ImpactNormal.Z>.50 &&
+                River::IsPantile(Cast<UStaticMeshComponent>(Hit.GetComponent())))))return double(Hit.ImpactPoint.Z);
+            return Base;
         };
         Profile[Radius]=Read(0);
-        bFlat=true;
+        bFlat=!Tile.bActive;
         for(int32 J:{-16,-12,-6,6,12,16})
         {
             Profile[Radius+J]=Read(J);
@@ -170,7 +181,7 @@ struct FSupport
     double SideGrade=0.,LaneX=0.;
     bool Rolling() const
     {
-        if(bFlat)return true;
+        if(bFlat || Tile.bActive)return true;
         for(int J=0;J<2*Radius;++J)
             if(FMath::Abs(Profile[J+1]-Profile[J])>Span*.78)return false;
         return true;
@@ -190,6 +201,7 @@ struct FSupport
     double Surface(const FVector& P) const
     {
         if(Gangway.bActive)return Gangway.Height(P.X,P.Y);
+        if(Tile.Covers(P.X,P.Y))return Tile.Sample(P.X,P.Y);
         return Height(P.Y)+SideGrade*(P.X-LaneX);
     }
     double Tread(double Heel,double Toe) const
@@ -217,6 +229,7 @@ struct FSupport
     bool bAnchored=false,bLoaded=false;
     void Reset()
     {
+        bWasOnTile=false;
         bAnchored=bLoaded=bTransfer=false; Depth=100.;Flex=LastHeight=Outward=0.;
         FloorLift=0.f;Offset=FVector::ZeroVector;
     }
@@ -272,14 +285,36 @@ struct FBoot
             const auto Y=Ankle.Y+6.5;
             double Pitch=(Pin.Height(Y+15.)-Pin.Height(Y-15.))/30.;
             double Across=Pin.SideGrade;
-            if(Pin.Gangway.bActive)
+            if(Pin.Gangway.bActive || Pin.Tile.bActive)
             {
                 const auto Last=World.InverseTransformVectorNoScale(Pin.Offset);
                 const double X=Ankle.X+Last.X;
                 const double Centre=Y+Last.Y;
-                auto Height=[&](double I,double J){return Pin.Gangway.Height(X+I,Centre+J);};
-                Pitch=(Height(0.,16.)-Height(0.,-16.))/32.;
-                Across=(Height(14.,0.)-Height(-14.,0.))/28.;
+                auto Height=[&](double I,double J){return Pin.Surface(FVector(X+I,Centre+J,0.));};
+                if(Pin.Tile.bActive)
+                {
+                    // Fit the incline over the whole footprint. In flight
+                    // widen the patch as the ball of the foot travels over
+                    // the crown, avoiding a one-frame reversal at the edge.
+                    const double Span=19.+23.*FMath::SmoothStep(204.,609.,Pin.Run)*FMath::SmoothStep(.0,6.,Bottom);
+                    double Moment=0.;
+                    Pitch=Across=0.;
+                    for(int I=1;I<=9;I++)
+                    {
+                        const double D=Span*(I/9.);
+                        const double W=D*(1.-D*D/(Span*Span));
+                        Moment+=2.*W*D;
+                        Pitch+=W*(Height(0.,D)-Height(0.,-D));
+                        Across+=W*(Height(D,0.)-Height(-D,0.));
+                    }
+                    Pitch=FMath::Clamp(Pitch/Moment,-.86,.86);
+                    Across=FMath::Clamp(Across/Moment,-.62,.62);
+                }
+                else
+                {
+                    Pitch=(Height(0.,16.)-Height(0.,-16.))/32.;
+                    Across=(Height(14.,0.)-Height(-14.,0.))/28.;
+                }
             }
             const auto Facing=FVector(-Across,-Pitch,1.).GetSafeNormal();
             const auto Rot=FQuat::FindBetweenNormals(FVector::UpVector,Facing);
@@ -316,7 +351,7 @@ struct FBoot
         {
             const auto Target=Delta.GetClampedToMaxSize2D(23.5);
             Pin.Offset=Target;
-            if(!Pin.bFlat && !Pin.Gangway.bActive && Pin.Profile[FSupport::Radius-12]-Pin.Profile[FSupport::Radius+12]>7.)
+            if(!Pin.bFlat && !Pin.Gangway.bActive && !Pin.Tile.bActive && Pin.Profile[FSupport::Radius-12]-Pin.Profile[FSupport::Radius+12]>7.)
             {
                 // On descent, the heel of a rolling boot must clear the
                 // previous tread, even if the toe is already on the next one.
@@ -337,7 +372,7 @@ struct FBoot
         else
         {
             FVector Adjust=FVector::ZeroVector;
-            if(!Pin.bFlat && !Pin.Gangway.bActive && Bottom<17.)
+            if(!Pin.bFlat && !Pin.Gangway.bActive && !Pin.Tile.bActive && Bottom<17.)
             {
                 double First=1000.,Last=-1000.;
                 for(int32 I=0;I<Count;++I)
@@ -352,7 +387,7 @@ struct FBoot
             Pin.Offset=FMath::Lerp(Adjust,Pin.Offset,FMath::Exp(-Rate*(bSwinging?24.f:18.f)));
             if(Pin.Offset.SizeSquared()<.0001)Pin.Offset=FVector::ZeroVector;
         }
-        if(!Pin.bFlat && !Pin.Gangway.bActive && !bHold && !bCatch && Pin.bLoaded && Bottom<12.)
+        if(!Pin.bFlat && !Pin.Gangway.bActive && !Pin.Tile.bActive && !bHold && !bCatch && Pin.bLoaded && Bottom<12.)
         {
             // As a descending foot leaves its stair, a rotating heel
             // should clear that edge ahead rather than popping up on it.
@@ -452,7 +487,7 @@ struct FBoot
             const double Field=FMath::Max(Ramp,Future-FMath::Min(7.,Clearance*.52));
             Floor=FMath::Max(Plane+.151-Clearance,FMath::Lerp(Plane,Field,Weight));
         }
-        if(!Pin.bFlat && !Pin.Gangway.bActive && Pin.bAnchored && Pin.bLoaded && FMath::Abs(Pin.Depth-Floor)>2.3)
+        if(!Pin.bFlat && !Pin.Gangway.bActive && !Pin.Tile.bActive && !Pin.bGrade && Pin.bAnchored && Pin.bLoaded && FMath::Abs(Pin.Depth-Floor)>2.3)
         {
             // At the rounded stair nose the raised toe can overhang a
             // vertical face while the weight is still on this heel. Test
@@ -509,7 +544,7 @@ struct FBoot
                 const double Skin=Pin.Surface(P)-(Sole[I].Z-Low);
                 Real=FMath::Max(Real,Skin);
             }
-            if(Pin.Gangway.bActive)
+            if(Pin.Gangway.bActive || Pin.Tile.bActive)
             {
                 // At the hinge the loaded point can be inside the convex
                 // footprint, well away from heel and toe. The simple hull
@@ -540,6 +575,57 @@ struct FBoot
             }
             if(Descent>309.)Board=FMath::Max(Board,FMath::Min(Pin.Depth-Rate*309.,Real+.151-Clearance));
         }
+        if(Pin.Tile.bActive && Pin.bWasOnTile && Pin.bLoaded)
+        {
+            // Lead a swinging boot toward the next high tile. Carry
+            // that lift into the descent instead of dropping an entire
+            // coping block as soon as the heel crosses its sharp edge.
+            const FVector Base=World.TransformPosition(Leg.End.GetLocation())+Advance+Pin.Offset;
+            const auto VelocityXY=World.InverseTransformVectorNoScale((Base-Pin.LastAnkle)/Rate).GetClampedToMaxSize2D(1640.);
+            const double Pace=FMath::SmoothStep(173.,600.,Pin.Run);
+            const double RiseRate=318.+Pace*250.;
+            double Lead=.0;
+            if(!Pin.bAnchored && VelocityXY.SizeSquared2D()>90.*90.)
+            {
+                for(int I=0;I<Count;I+=4)
+                {
+                    const auto P=World.InverseTransformPositionNoScale(Sole[I]+Pin.Offset);
+                    for(int J=1;J<=6;J++)
+                    {
+                        const double T=.012*J;
+                        auto NextSole=P+VelocityXY*T;
+                        const double Under=Pin.Surface(NextSole)-(Sole[I].Z-Low);
+                        Lead=FMath::Max(Lead,(Under-Plane-RiseRate*T)*(1.-FMath::SmoothStep(.048,.077,T)));
+                    }
+                }
+            }
+            // Let the crown consume the air already under a swinging
+            // boot. Adding its full height to the capture would raise a
+            // high trailing heel twice, then snap it down over the edge.
+            const double Y=Leg.End.GetLocation().Y+Step+World.InverseTransformVectorNoScale(Pin.Offset).Y;
+            const double ReachY=Y*(.84-.24*Pace);
+            double Tangent=0.;
+            for(int I=-8;I<=8;I++)Tangent+=Pin.Height(ReachY+I*(4.+Pace*3.));
+            Tangent/=17.;
+            const double Credit=FMath::Clamp(Clearance-1.96,0.,55.);
+            const double Offer=FMath::Lerp(Plane,FMath::Min(Tangent,Plane),FMath::SmoothStep(1.54,6.,Clearance));
+            double Target=FMath::Max(Offer,Plane+Lead-Credit);
+            const double Approach=Pin.Run*FMath::Abs(Pin.Tile.Axis.Y);
+            if(Pin.Tile.Count && Approach>124.)
+            {
+                double RampTop=Plane;
+                for(int I=0;I<Count;I++)
+                {
+                    const auto Point=World.InverseTransformPositionNoScale(Sole[I]+Pin.Offset);
+                    RampTop=FMath::Max(RampTop,Pin.Tile.RollHeight(Point.X,Point.Y,Approach)-(Sole[I].Z-Low));
+                }
+                const double Shift=FMath::SmoothStep(124.,456.,Approach);
+                Target=FMath::Lerp(Target,FMath::Max(Target,RampTop-Credit),Shift);
+            }
+            const double Trail=Pin.LastAnkle.Z-(Base.Z+Target+Clearance-Low)-Rate*(335.+Pace*328.);
+            Board=Target+FMath::Clamp(Trail,0.,37.);
+            Plane=FMath::Max(Plane,Target-2.55);
+        }
         Pin.Depth=Board;
         Move=Pin.Offset;
         Move.Z=Board+Clearance-Low;
@@ -553,11 +639,29 @@ struct FBoot
         bAscending=Pin.Profile[FSupport::Radius+10]-Pin.Profile[FSupport::Radius-10]>7.;
         Want=Leg.End.GetLocation()+World.InverseTransformVectorNoScale(Move+Advance);
     }
+    // At the crest the ankle can meet its anatomical limit before
+    // the intended pitch. Check that *actual* orientation, even if the
+    // ankle target was achievable, before loading the heel.
+    double HeelLift(const FCompactPose& Pose,const FSupport& Pin,const FTransform& World) const
+    {
+        const auto Toe=FRiverLimb::Lookup(Pose,Toes[BootSide]);
+        const auto Heel=FRiverLimb::Absolute(Pose,Leg.Tip);
+        const auto Flat=Leg.RefTip.Inverse()*Heel;
+        const auto Fore=(Pose.GetRefPose(Toe)*Leg.RefTip).Inverse()*Pose[Toe]*Heel;
+        double Lift=0.;
+        for(const auto& V:Shoe->Hull)
+        {
+            const FVector Bind(V.X,V.Y,V.Z);
+            const auto P=FMath::Lerp(Flat.TransformPosition(Bind),Fore.TransformPosition(Bind),V.Toe);
+            Lift=FMath::Max(Lift,Pin.Surface(P)+.141-P.Z-World.GetLocation().Z);
+        }
+        return Lift;
+    }
     // The supporting hull models the shoe, while the top of the boot
     // deforms with the shin. Test the latter after bending the knee.
     FVector Gaiter(const FCompactPose& Pose,int32 Side,const FSupport& Pin,const FTransform& World) const
     {
-        if(Pin.bFlat || Pin.Gangway.bActive)return FVector::ZeroVector;
+        if(Pin.bFlat || Pin.Gangway.bActive || Pin.Tile.bActive)return FVector::ZeroVector;
         bool bSteps=false;
         for(int32 I=0;I<2*FSupport::Radius;++I)
             bSteps|=FMath::Abs(Pin.Profile[I]-Pin.Profile[I+1])>7.;
@@ -695,6 +799,7 @@ struct FTakeoff
     }
 };
 
+#include "RiverLowPose.inl"
 #include "RiverPivot.inl"
 #include "RiverStrideRoom.inl"
 #include "RiverExchange.inl"
@@ -712,6 +817,7 @@ struct FSolver
     float Dt=0,Blend=1,Drop=0,Settle=1;
     double Ground=0.,Hang=0.,LeanIn=0.;
     double PerchHeight=0.,OverhangAge=0.;
+    double Fold=0.;
     struct FDeparture
     {
         FQuat Last[3];
@@ -758,6 +864,7 @@ struct FSolver
         auto* Mesh=M->GetSkelMeshComponent();
         const auto* Player=Mesh?Cast<ARiverRunner>(Mesh->GetOwner()):nullptr;
         Shoes=Player && Player->bHeron?HeronShoes:CourierShoes;
+        Fold=Player?Player->CoverDepth():0.;
         if(Player && Player->Traverse && ((Player->Mode==ERunnerMove::Wall && M->State=="Underbeam") ||
             (Player->Mode==ERunnerMove::Crest && (M->State=="Crown" || M->State=="Vault"))))
         {
@@ -839,6 +946,9 @@ struct FSolver
            Over>.44 && Over<34. && FVector::DistSquared2D(Contact.HitResult.ImpactPoint,World.GetLocation())<36.*36.)
             PerchHeight=Over;
         OverhangAge=0.;
+        Feet[0].Tile.Read(Mesh->GetWorld(),World,Params,Contact.HitResult);
+        Feet[1].Tile=Feet[0].Tile;
+        Feet[1].Run=Feet[0].Run=C->Velocity.Size2D();
         for(int32 I=0;I<2;I++)
         {
             Feet[I].Gangway.Sample(Player->Passage.Get(),World,bBoarding);
@@ -846,7 +956,7 @@ struct FSolver
         }
         const double Cross=(Feet[0].Height(.0)-Feet[1].Height(.0))/19.6;
         const bool Graded=Feet[0].Gangway.bActive || (( !Feet[0].bFlat || !Feet[1].bFlat || FMath::Abs(Cross)>.02) &&
-            Feet[0].Rolling() && Feet[1].Rolling() && FMath::Abs(Cross)<.76);
+            Feet[0].Rolling() && Feet[1].Rolling() && FMath::Abs(Cross)<(Feet[0].Tile.bActive?1.7:.76));
         Feet[0].TiltPlane(9.8,Cross,Graded);
         Feet[1].TiltPlane(-9.8,Cross,Graded);
         bPassOnFlat=!bLanding && !bBoarding && !bCrest && !FParse::Param(FCommandLine::Get(),TEXT("NarrowLegs"));
@@ -969,7 +1079,7 @@ struct FSolver
         // otherwise buckle, respecting the opposite leg's reach as well.
         const float Target=FMath::Min(Ceiling-BaseDrop,FMath::Max(.0f,Drop-Dt*107.f));
         Drop=FMath::Clamp(FMath::Max(WantDrop-BaseDrop,Target),Uneven?-4.2f:0.f,18.f);
-        const FVector Shift(0,0,-(Drop+BaseDrop)*Settle);
+        const FVector Shift(0.,-12.5*Fold,-(Drop+BaseDrop)*Settle-39.5*Fold);
         if(FMath::Abs(Shift.Z)>.001)
         {
             const auto Pelvis=Boots[0].Leg.Parent;
@@ -1002,22 +1112,51 @@ struct FSolver
                 }
                 Request.Z-=Take;
             }
+            if(Feet[I].Tile.bActive && Feet[I].bWasOnTile && Feet[I].Flex>0. && Settle>=.999f)
+            {
+                // Do not snap to lockout when the trailing leg leaves a
+                // high tile. Spend unneeded air below the heel first; the
+                // real contact test below always wins at the last instant.
+                const auto Hip=L.Start.GetLocation()+Shift;
+                const FVector Limb=Request-Hip;
+                const auto SpanFor=[&](double Angle){return FMath::Sqrt(L.U*L.U+L.V*L.V+2.*L.U*L.V*FMath::Cos(Angle));};
+                const double Previous=Feet[I].Flex;
+                const double Rate=FMath::Lerp(720.,971.,FMath::SmoothStep(282.,608.,Feet[I].Run))*Dt;
+                const double Min=SpanFor(FMath::Min(2.448,Previous+FMath::DegreesToRadians(Rate)));
+                const double Max=SpanFor(FMath::Max(.272,Previous-FMath::DegreesToRadians(Rate)));
+                if(Limb.SizeSquared()<Min*Min)
+                {
+                    const double Low=Hip.Z-FMath::Sqrt(FMath::Max(.0,Min*Min-Limb.SizeSquared2D()));
+                    Request.Z-=FMath::Clamp(Request.Z-Low,0.,FMath::Max(.0,Request.Z-Foot.Want.Z+Foot.Above-.15));
+                }
+                if(Limb.SizeSquared()>Max*Max)Request=Hip+Limb.GetSafeNormal()*Max;
+            }
             if(GiveRoom && bExchange)Request=Balance.Fold(Foot,Feet[I],Request,Shift,World,I,Dt);
             const FQuat Tilt=FQuat::Slerp(L.End.GetRotation(),Foot.Angle,Settle);
-            const auto Toward=GiveRoom?FStrideRoom::Knee(Foot,Request,Shift,Feet[I],Dt,Pivot.TurnRoom):L.Pole();
+            const auto Rest=GiveRoom?FStrideRoom::Knee(Foot,Request,Shift,Feet[I],Dt,Pivot.TurnRoom):L.Pole();
+            const auto Toward=FMath::Lerp(Rest,FVector(I==0?.38:-.38,1.,0.),Fold);
             FVector Goal=L.Solve(Pose,Request,Tilt,Toward,Shift);
             if(Settle>=.999f && !Feet[I].bFlat)
             {
                 const auto Step=Foot.Gaiter(Pose,I,Feet[I],World);
                 if(!Step.IsNearlyZero())Goal=L.Solve(Pose,Goal+Step,Tilt,Toward,Shift);
+                if(Feet[I].Tile.bActive)for(int It=0;It<3;It++)
+                {
+                    const double Lift=Foot.HeelLift(Pose,Feet[I],World);
+                    if(Lift<.03)break;
+                    Goal=L.Solve(Pose,Goal+FVector(0.,0.,Lift),Tilt,Toward,Shift);
+                }
             }
             const double Span=FVector::Distance(Goal,L.Start.GetLocation()+Shift);
             Feet[I].Flex=FMath::Acos(FMath::Clamp((Span*Span-L.U*L.U-L.V*L.V)/(2.*L.U*L.V),-1.,1.));
             const FVector Actual=World.TransformVectorNoScale(Goal-L.End.GetLocation()-FVector(0,I==0?Stagger:-Stagger,0));
             Foot.Roll(Pose,Feet[I],World,Goal,Actual,Dt);
             Foot.Save(Feet[I],Actual-Balance.Residual[I]);
+            Feet[I].LastAnkle=World.TransformPosition(Goal);
+            Feet[I].bWasOnTile=Feet[I].Tile.bActive;
             AirLegs[I].Track(Pose,L,0.);
         }
+        Tuck(Pose,Fold);
     }
 };
 }

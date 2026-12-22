@@ -12,12 +12,13 @@ ART = ROOT / "SourceAssets/Handscroll"
 CAMERA = "Source/Bianjing/RiverSurvey.h"
 BASIS = (CAMERA, "Source/Bianjing/RiverSpire.h", "Design/city.json",
          "Content/River/Maps/L_Bian.umap", "Content/River/Data/Precincts.json",
-         "Content/River/Data/Lofts.json")
+         "Content/River/Data/Lofts.json", "Source/Bianjing/RiverHarvestGear.cpp",
+         "Source/Bianjing/RiverSpring.cpp", "Source/Bianjing/RiverSpringGear.cpp")
 PAINTS = ("City", "Clouds", "Locations", "SwordDance")
 BLOB = tuple(f"Content/River/Scroll/T_{name}.uasset" for name in PAINTS)
 SOURCE = tuple(f"SourceAssets/Handscroll/{name}.png" for name in (*PAINTS, "Survey"))
 FILES = BASIS + SOURCE + BLOB
-PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims"))
+PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims", "RoofIndex"))
 
 
 def sha(path):
@@ -60,7 +61,8 @@ def proof(name, kind):
 
 def capture(name):
     r, d = proof(name, "Survey")
-    if r["projected"] < 7 or not 0 <= r["registration_px"] < 1:
+    if (r["projected"] != pin_revision()["locations"] + 9 or r.get("off_page") or
+        r.get("gutter") or not 0 <= r["registration_px"] < 1):
         raise ValueError("Camera axes do not match the map")
     source = d / "Survey.png"
     return dict(probe=name, size=check_size(source, True), points=r["projected"],
@@ -72,17 +74,24 @@ def stamp(name, reference):
     report, d = proof(name, "ChartHUD")
     fields = sorted(k for k in report if re.fullmatch("covered[0-9]+", k))
     values = [report["covered" + str(i+1)] for i in range(len(fields))]
-    if (len(fields) < 8 or values[-1] != 0 or not report["hidden_turns"] or
+    if (len(fields) != 10 or values[-1] != 0 or not report["hidden_turns"] or
         any(b >= a for a, b in zip([1.] + values, values))):
         raise ValueError("Missing sequential district discoveries")
     if reference["basis"] != {f: sha(ROOT/f) for f in BASIS}:
         raise ValueError("Re-survey the changed world before accepting this painting")
     pins = pin_revision()
-    if report["pages"] != pins["locations"] or report.get("wrong_region") or report.get("covered"):
+    if (report["pages"] != pins["locations"] or report.get("wrong_region") or
+        report.get("wrong_outskirts") or report.get("covered")):
         raise ValueError("Check site count, marker visibility and district assignments")
-    body = dict(version=2, plate=reference, pins=pins, paint_size=check_size(ART/"City.png"),
+    roof = json.loads((ROOT/"Content/River/Data/Lofts.json").read_text("utf-8"))
+    paths = len(roof["walks"]) + len(roof["pits"])
+    if (report.get("roof_routes") != paths or report.get("trace_checks") != paths * (len(fields)+1) or
+        report.get("hidden_roads", 0) < paths):
+        raise ValueError("Missing roof discovery check")
+    body = dict(version=3, plate=reference, pins=pins, paint_size=check_size(ART/"City.png"),
                 chart=dict(probe=name, revealed=report["pages"], covered=values,
-                           hidden_turns=report["hidden_turns"]),
+                           hidden_turns=report["hidden_turns"], roof_paths=paths,
+                           roof_checks=report["trace_checks"]),
                 files={f: sha(ROOT/f) for f in FILES})
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_bytes((json.dumps(body, indent=2, ensure_ascii=False)+"\n").encode())

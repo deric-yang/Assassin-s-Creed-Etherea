@@ -77,6 +77,34 @@
             }
             FCanvasTriangleItem Fill(Tris,GWhiteTexture);Fill.BlendMode=SE_BLEND_Translucent;C->DrawItem(Fill);
         }
+        // North is -Y on the ground. Axonometric foreshortening means
+        // the two projected meridians need not be perpendicular on paper.
+        void Compass(float X,float Y)
+        {
+            const FVector2D Centre(X,Y);
+            const FVector2D Origin=FRiverScroll::Site(FVector::ZeroVector);
+            const FVector2D Axis=(FRiverScroll::Site(FVector(0.,-1.,0.))-Origin).GetSafeNormal();
+            const FVector2D East=(FRiverScroll::Site(FVector(1.,0.,0.))-Origin).GetSafeNormal();
+            const FVector2D Across(-Axis.Y,Axis.X);
+            auto Draw=[&](FVector2D U,FVector2D V,FLinearColor Tint,float Width){
+                Line(X+U.X,Y+U.Y,X+V.X,Y+V.Y,Tint,Width);
+            };
+            Field(X,Y,25,Alpha(Black,.4f));
+            Hollow(X,Y,27,Alpha(Parchment,.8f),1.1f,.05f,5.73f);
+            Hollow(X,Y,24,Alpha(Brass,.86f),1.61f,.67f,3.71f);
+            for(const FVector2D D:{Axis,-Axis,East,-East})
+                Draw(D*20.,D*30.,Parchment,1.13f);
+            for(double Side:{-1.,1.})
+            {
+                const auto Edge=Across*(4.3*Side);
+                Draw(Edge,Axis*31.,Brass,1.79f);
+                Draw(Edge,-Axis*17.,Parchment,1.17f);
+            }
+            Draw(Axis*3.,Axis*25.,Lacquer,2.61f);
+            Field(X,Y,3.12f,Letter);
+            const auto North=Centre+Axis*48.;
+            Text(TEXT("北"),North.X,North.Y-13.,17,Letter,1,.5f,30,true);
+        }
         void EdgeWash(bool bDetails,bool bRight,bool bUpper)
         {
             constexpr int32 M=42,N=25;
@@ -418,7 +446,8 @@
             Field(X,Y-.586*R,R*.102,Brass,10);
             if(Marked)Field(X,Y-R-9.f,5.f,Lacquer,4);
         }
-        void Chart(const ARiverRunner& R,const FString& Here,const FString& Hint,UTexture2D* Paper,UTexture2D* Silk,UTexture2D* Mist)
+#include "RiverRoofIndex.inl"
+        void Chart(const ARiverRunner& R,const FString& Here,UTexture2D* Paper,UTexture2D* Silk,UTexture2D* Mist)
         {
             const auto& Scroll=R.Scroll;
             const int32 Wish=Scroll.Leaf-FRiverWish::FirstLeaf;
@@ -441,6 +470,8 @@
             if(Scroll.Clear)Sheet(Paper,Start.X,Start.Y,FRiverScroll::Width*Z,FRiverScroll::Height*Z,
                 FLinearColor(.831f,.878f,.945f));
             MountainMist(Scroll,Mist);
+            if(Scroll.bBare)return;
+            if(Scroll.bRoofPage){RidgePaper(R,Actor);return;}
             const auto& Entries=Scroll.Entries;
             if(!Entries.IsValidIndex(Selected))return;
             const int32 Count=FPlatformMath::CountBits64(uint64(Scroll.Clear));
@@ -470,8 +501,9 @@
                     const auto Home=View.Paper(FRiverScroll::Site(Entries[I].Destination));
                     if(!Reserve.IsInside(Home) && FVector2D::Distance(A,Home)>30.)
                     {
-                        Line(A.X,A.Y,Home.X,Home.Y,Black,3.4f);
-                        Line(A.X,A.Y,Home.X,Home.Y,Parchment,1.36f);
+                        const bool Trace=I==Selected || I==Scroll.Hover || I==R.Bookmark;
+                        Line(A.X,A.Y,Home.X,Home.Y,Alpha(Black,Trace?1.f:.59f),Trace?3.4f:2.2f);
+                        Line(A.X,A.Y,Home.X,Home.Y,Alpha(Parchment,Trace?1.f:.71f),Trace?1.36f:.95f);
                     }
                 }
                 const bool Focus=I==Selected||I==Scroll.Hover;
@@ -484,22 +516,7 @@
             if(Scroll.Hover && Scroll.Hover!=Selected)Site(Scroll.Hover);
             if(!Reserve.IsInside(Actor) && Actor.X>0 && Actor.X<W && Actor.Y>72 && Actor.Y<H-71)
             {
-                const float X=Actor.X,Y=Actor.Y;
-                const auto Direction=FRiverScroll::Site(R.GetActorForwardVector())-FRiverScroll::Site(FVector::ZeroVector);
-                const float Angle=FMath::Atan2(Direction.Y,Direction.X);
-                const auto Needle=[&](float D,float A){return Actor+FVector2D(D*FMath::Cos(Angle+A),D*FMath::Sin(Angle+A));};
-                const float Radius=16.f+FMath::Sin(Time*2.85f)*2.f;
-                Field(X,Y,14,Alpha(Black,.91f));
-                Hollow(X,Y,Radius+4,Black,3.1f,.35f,6.1f);
-                Hollow(X,Y,Radius+3,Letter,2,.41f,5.8f);
-                Field(X,Y,6,FLinearColor(.963f,.842f,.542f));
-                const auto Lead=Needle(29,0);
-                for(float D:{-.43f,.43f})
-                {
-                    const auto Tail=Needle(15,D);
-                    Line(Lead.X,Lead.Y,Tail.X,Tail.Y,Black,6.7f);
-                    Line(Lead.X,Lead.Y,Tail.X,Tail.Y,Letter,4.1f);
-                }
+                NeedleOnChart(R,Actor,Time);
             }
             const int32 Label=Scroll.Hover?Scroll.Hover:Selected;
             if(Label)
@@ -535,6 +552,7 @@
             ShadeMargin(false);
             Seal(58,42,33);
             Text(TEXT("上河图记"),110,32,30,Letter,1,0,280,true,127);
+            Compass(W-206.,56.);
             Text(TEXT("汴 京"),W-61,42,19,Parchment,1,1,135,true,133);
             const int Before=Scroll.Adjacent(Selected,-1),After=Scroll.Adjacent(Selected,1);
             Text(Name(Before),Mid-171,43,16,Alpha(Letter,.765f),0,1,231,true,43);
@@ -562,25 +580,27 @@
             {
                 Text(Here,X,Dock.Min.Y+1,41,Letter,1,0,430,true,44);
                 Brushstrokes(X,Dock.Min.Y+73,360,Letter);
-                Text(Count<8?TEXT("循楼阁印记登高，望远散雾。"):Hint,X,Dock.Min.Y+91,16,Letter,0,0,372,true);
-                Text(FString::Printf(TEXT("登高　%d ／ %d"),Count,FRiverScroll::Views),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
+                Text(Scroll.Aside(R),X,Dock.Min.Y+91,16,Letter,0,0,391,true);
+                Text(FString::Printf(TEXT("登高　%d ／ %d%s"),Count,FRiverScroll::Views,Count==FRiverScroll::Views?TEXT("　·　十景尽收"):TEXT("")),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
             }
             const auto Guide=[&](float X0,const TCHAR* Button,const TCHAR* Caption)
             {
                 const float L=Text(Button,X0,H-69,15,Parchment,2,0,113,true);
                 Text(Caption,X0+L+9,H-70,16,Letter,0,0,155,true);
             };
-            Guide(64,TEXT("左键"),TEXT("点选或拖动"));
-            Guide(Mid-409,TEXT("左右键"),TEXT("翻阅"));
-            Guide(Mid-218,TEXT("滚轮"),TEXT("缩放"));
-            Guide(Mid-32,TEXT("Tab"),View.Zoom>1.13?TEXT("全图"):TEXT("详图"));
-            Guide(Mid+149,TEXT("R"),TEXT("复位"));
-            Guide(Mid+287,TEXT("E"),TEXT("路引"));
+            Guide(37,TEXT("左键"),TEXT("点选或拖动"));
+            Guide(209,TEXT("右键"),TEXT("赏画"));
+            Guide(Mid-473,TEXT("左右键"),TEXT("翻阅"));
+            Guide(Mid-327,TEXT("滚轮"),TEXT("缩放"));
+            Guide(Mid-196,TEXT("Tab"),View.Zoom>1.13?TEXT("全图"):TEXT("详图"));
+            Guide(Mid-75,TEXT("R"),TEXT("复位"));
+            Guide(Mid+29,TEXT("E"),TEXT("路引"));
+            Guide(Mid+132,TEXT("F"),TEXT("飞檐图"));
             const bool bLetters=R.Traverse && R.Traverse->Wish.ReadCount();
-            if(bLetters)Guide(Mid+420,TEXT("L"),TEXT("灯笺"));
+            if(bLetters)Guide(Mid+266,TEXT("L"),TEXT("灯笺"));
             if(Selected!=FRiverWish::Chart && R.Fair && R.Fair->Prints &&
                 (R.Fair->Prints->Count() || Scroll.CanShow(21)))
-                Guide(Mid+(bLetters?509:420),TEXT("C"),TEXT("画匣"));
+                Guide(Mid+(bLetters?393:266),TEXT("C"),TEXT("画匣"));
             Guide(W-222,TEXT("M ／ Esc"),TEXT("收卷"));
         }
         void Help(const ARiverRunner& R,UTexture2D* Paper)
@@ -597,11 +617,14 @@
                 {TEXT("Shift"),TEXT("右肩键"),TEXT("按住疾跑或快速游水")},
                 {TEXT("空格"),TEXT("A"),TEXT("跳跃、攀墙或蹬离")},
                 {TEXT("E"),TEXT("X"),TEXT("互动，空处弹出或收回袖剑")},
-                {TEXT("鼠标右键"),TEXT("左扳机"),TEXT("按住近看")},
+                {TEXT("Z"),TEXT("左肩键"),TEXT("瓦面收剑站稳，按住伏低")},
+                {TEXT("鼠标右键"),TEXT("左扳机"),TEXT("近看、探头或在舆图中赏画")},
+                {TEXT("Q"),TEXT("左肩＋右扳机"),TEXT("拔剑或还剑")},
+                {TEXT("左键 ／ J"),TEXT("右扳机"),TEXT("挥剑，连按可接三式")},
                 {TEXT("M"),TEXT("视图键"),TEXT("展开上河图记")},
                 {TEXT("Tab"),TEXT("十字键上"),TEXT("收起或显示界面")},
                 {TEXT("T"),TEXT("Y"),TEXT("切换晨昏")},
-                {TEXT("C"),TEXT("右扳机"),TEXT("更衣")},
+                {TEXT("C"),TEXT("左扳机＋右扳机"),TEXT("更衣")},
                 {TEXT("P"),TEXT("按下右摇杆"),TEXT("取景或返回")},
                 {TEXT("F"),TEXT("按下左摇杆"),TEXT("取景时留影")},
                 {TEXT("R"),TEXT("十字键下"),TEXT("回到渡头")},
@@ -617,7 +640,7 @@
             Text(TEXT("身法与行止"),Left+396,Top+103,15,Brass);
             for(int I=0;I<UE_ARRAY_COUNT(Controls);++I)
             {
-                const float Y=Top+143+I*34.f;
+                const float Y=Top+142+I*28.1f;
                 const auto& Row=Controls[I];
                 Text(Row.Key,Left+3,Y,16,Parchment,0,0,160,true);
                 Text(Row.Pad,Left+180,Y,15,Slate,0,0,185,true);
@@ -636,8 +659,8 @@
             Note(Top+283,TEXT("入水逐波"),TEXT("跳入汴河，松开方向键便可浮在水面。"),
                 TEXT("游到岸边继续向前，或按空格上岸。"),TEXT("沿着河岸走，留意石阶和渡船。"));
             Note(Top+469,TEXT("循图寻人"),TEXT("按 M 展卷。循楼阁印记登高，驱散云雾。"),
-                TEXT("点选印记可看详情，按 E 留下路引。"),TEXT("左键连击，按 Q 收剑。交谈时按一、二、三选答。"));
+                TEXT("点选印记可看详情，按 E 留下路引。"),TEXT("按一、二、三应答夫子，左方向键读问札。"));
             Rect(Left,Top+671,1272,1.3f,Alpha(Parchment,.6f));
-            Text(TEXT("M　上河图记　　　卷中　L ／ Y 读灯笺　　C ／ 右扳机 翻画匣"),Left,Top+700,17,Parchment,0,0,785,true);
+            Text(TEXT("M  展卷　　　卷中　F 看飞檐图　　L 读灯笺　　C 翻画匣"),Left,Top+700,17,Parchment,0,0,785,true);
             Text(TEXT("H ／ 菜单键 ／ Esc　返回"),Mid+636,Top+700,17,Letter,0,1,460,true);
         }

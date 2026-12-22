@@ -133,7 +133,12 @@ def cart(large,hitched=False):
     for q in arc(-l,l,12):m.box('Deck',(q,0,.768),(l/6-.01,w*2,.059))
     if large:
         for s in [-1,1]:
-            m.box('Vermilion',(l*s,0,.995),(.074,w*1.916,.381))
+            if hitched and s>0:
+                # A notched front rail below the driver's folded knees.
+                m.box('Vermilion',(l,0,.9),(.074,w*1.916,.192))
+                for k in [-1,1]:
+                    m.box('Vermilion',(l,k*.557,1.091),(.074,.297,.19))
+            else:m.box('Vermilion',(l*s,0,.995),(.074,w*1.916,.381))
             for k in [-1,1]:m.post('Timber',s*l,k*w,.693,1.247,.064,8)
             for i in range(3):m.box('Jade',(-.588+i*.594,s*w,1.646),(.589,.036,.872 if i!=1 else .395))
         sail=[[V((x,w*1.146*cos(t),1.933+.479*sin(t))) for x in arc(-l*1.161,l*1.209,10)] for t in arc(0,pi,17)]
@@ -142,22 +147,43 @@ def cart(large,hitched=False):
         for y in [-.33,.33]:bundle(m,-.321,y,.806,1.165)
         lamp(m,.921,-.701,1.637,.456,'Lamp',True,.391)
         if hitched:
-            # An open driver's bench with a step beneath the knees.
-            m.box('Timber',(1.001,0,1.157),(.371,1.392,.081))
-            m.box('Russet',(.981,0,1.216),(.352,1.128,.049))
-            m.box('Timber',(1.451,0,.716),(.35,1.01,.06))
+            # The compressed pad follows the two seated profiles. The offset
+            # soles of the teamster and ferryman share this one wide tread.
+            m.beam('Timber',(.803,0,1.144),(1.091,0,1.003),1.392,.068)
+            m.beam('Russet',(.837,0,1.184),(1.088,0,1.062),1.128,.041)
             for s in (-1,1):
-                m.beam('Oak',(.956,s*.461,.688),(1.609,s*.461,.661),.065,.074)
-                m.rod('Iron',(1.148,s*.468,1.071),(1.576,s*.468,.687),.019,7)
-                for p in (1.062,1.281,1.53):
-                    m.box('Brass',(p,s*.474,.737),(.027,.081,.034))
+                m.box('Timber',(.859,s*.513,.916),(.096,.085,.363))
+                m.beam('Oak',(.959,s*.393,.678),(1.742,s*.393,.666),.065,.073)
+                m.rod('Iron',(1.148,s*.457,1.065),(1.637,s*.401,.687),.019,7)
+                for p in (1.062,1.281,1.53,1.732):
+                    m.box('Brass',(p,s*.408,.717),(.027,.076,.04))
+            m.box('Timber',(1.522,0,.711),(.519,.88,.058))
             # Stop just behind the face so the driver can lean forward.
             for s in (-1,1):
                 m.beam('Bamboo',(.773,s*.731,1.25),(.773,s*.731,2.029),.067,.061)
                 lamp(m,-1.089,s*.676,1.567,.41,'Lamp',True,.344)
     else:
         cask(m,-.361,0,.79,.826)
-        for s in [-1,1]:bundle(m,.277,.225*s,.804,.928)
+        if hitched:
+            # The smaller load leaves space for a driver on the headboard.
+            # Keep both heels inside the traces at their tightest steering lock.
+            for s in [-1,1]:
+                bundle(m,.205,.176*s,.804,.591)
+                m.box('Oak',(.617,s*.364,.933),(.212,.066,.292))
+                m.beam('Timber',(.388,s*.284,.694),(1.227,s*.284,.673),.061,.076)
+                m.rod('Iron',(.784,s*.346,1.12),(1.198,s*.314,.681),.014,8)
+                m.box('Iron',(.604,s*.361,1.071),(.073,.075,.089))
+            m.beam('Timber',(.416,0,1.186),(.763,0,1.036),.846,.072)
+            m.beam('Deck',(.455,0,1.223),(.752,0,1.095),.737,.037)
+            # Narrow footrest across the two forward rails, with a raised toe strip.
+            for x in [.986,1.197]:m.box('Oak',(x,0,.725),(.203,.714,.058))
+            m.box('Timber',(1.324,0,.747),(.05,.716,.093))
+            for s in [-1,1]:
+                m.box('Iron',(.974,s*.287,.702),(.066,.064,.094))
+                for z in (.954,1.002,1.047):
+                    m.rod('Bamboo',(.493,s*.334,z),(.751,s*.334,z),.014,7)
+        else:
+            for s in [-1,1]:bundle(m,.277,.225*s,.804,.928)
     return m
 def hay():
     m=Kit('Harvest')

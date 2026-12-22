@@ -19,19 +19,90 @@ void ARiverProbe::CoachShow(float Dt)
     auto& East=Traffic->Carts[0];
     auto& Pack=Traffic->Carts[1];
     const double T=Seconds;
-    const bool Circuit=Name.Contains(TEXT("Circuit"));
+    const bool Curb=Name.Contains(TEXT("CoachCurb"));
+    const bool Circuit=Name.Contains(TEXT("Circuit")) || Curb;
+    const bool Full=Circuit && Name.Contains(TEXT("Wards"));
+    const bool Salt=Name.Contains(TEXT("Salt"));
+    const bool Byway=Name.Contains(TEXT("BywayRoad"));
     auto Once=[&](double At){return T>=At && T-Dt<At;};
+    if(Circuit)
+    {
+        for(const auto& N:P->Crowd->Locals)
+        {
+            if(!N.bLoaded || N.Boat>=0 || !N.WorkSteps.IsEmpty() || N.Cart.bActive)continue;
+            FVector& Before=LastWalker.FindOrAdd(N.Serial);
+            if(T>1. && !Before.IsNearlyZero() && Dt>0.)
+            {
+                const double Speed=FVector::Dist2D(Before,N.Ground)/Dt;
+                for(const auto& C:Traffic->Carts)
+                {
+                    if(FVector::DistSquared2D(C.Seat,N.Ground)>FMath::Square(1275.))continue;
+                    Peak(TEXT("pedestrian_speed"),Speed);
+                    if(Speed>430.)
+                    {
+                        const FString Key=FString::Printf(TEXT("snap_B%d"),N.Serial);
+                        if(!Traits.Contains(Key))
+                            UE_LOG(LogTemp,Display,TEXT("BIAN fast step B%d t=%.2f from=%s to=%s axle=%s back=%d arc=%.1f"),
+                                N.Serial,T,*Before.ToCompactString(),*N.Ground.ToCompactString(),*C.Seat.ToCompactString(),int(C.bBack),C.Arc);
+                        Peak(*Key,Speed);
+                        Trait(TEXT("fast_steps"));
+                    }
+                }
+            }
+            Before=N.Ground;
+        }
+        if(West.Seat.X<-12400. && West.bBack)
+            Trait(TEXT("arrival_at_pagoda"),Dt);
+    }
     for(auto& C:Traffic->Carts)
     {
         if(!C.Tack || !C.Bed || !C.Left || !C.Right || !C.Beast || !C.Animal || !C.Cab ||
-          (C.Offset>250.f && (!C.Motion || !C.Driver || !C.Motion->Ready("Stalls"))))
+          (!C.Motion || !C.Driver || !C.Motion->Ready("Stalls")))
         {Finish(false,TEXT("Missing harness, driver or wheels"));return;}
+        if(C.OtherRoad.IsEmpty() || FMath::Abs(C.Total-C.OtherRoad.Last().Distance)<1250.)
+        {Finish(false,TEXT("Missing alley itinerary"));return;}
         if(C.Beast->GetBoneIndex("Head_6")==INDEX_NONE){Finish(false,TEXT("Missing poll bone"));return;}
         if(Frame==1)
         {
             const auto End=C.Get(C.Total-.00001),Start=C.Get(0.);
             Peak(TEXT("seam"),FVector2D::Distance(Start.Axle,End.Axle)+
                 FMath::Abs(FMath::UnwindRadians(End.Yaw-Start.Yaw))*C.Offset);
+        }
+        if(Frame==2 && (Full || Byway))
+        {
+            // Check *all* baked axle samples, including the beginning of
+            // each route skipped by its launch phase. The timed circuit
+            // below independently checks actual component poses and people.
+            FCollisionQueryParams Check(SCENE_QUERY_STAT(InnYard),false,Traffic);
+            Check.AddIgnoredActor(P);
+            for(const auto* Course:{&C.Road,&C.OtherRoad})
+            {
+                for(const auto& Mark:*Course)
+                {
+                    Trait(TEXT("mapped_spurs"));
+                    FHitResult Surface;
+                    if(!GetWorld()->LineTraceSingleByChannel(Surface,FVector(Mark.Axle,67.),FVector(Mark.Axle,-82.),ECC_Pawn,Check))
+                        Trait(TEXT("missing_road"));
+                    else
+                        Peak(TEXT("road_rise"),FMath::Abs(Surface.ImpactPoint.Z));
+                    const FTransform Bed(FRotator(0.,FMath::RadiansToDegrees(Mark.Yaw),0.),FVector(Mark.Axle,.5));
+                    const FTransform Horse(FRotator(0.,FMath::RadiansToDegrees(Mark.Bend)-90.,0.),FVector(C.Offset,0.,0.));
+                    for(const auto* Box:{C.Cab,C.Tongue,C.Animal})
+                    {
+                        const auto Pose=Box->GetRelativeTransform()*(Box==C.Animal?Horse*Bed:Bed);
+                        const auto Volume=FCollisionShape::MakeBox(Box->GetUnscaledBoxExtent()-FVector(0.,0.,2.));
+                        TArray<FOverlapResult> Blocks;
+                        if(!GetWorld()->OverlapMultiByChannel(Blocks,Pose.GetLocation(),Pose.GetRotation(),ECC_Pawn,Volume,Check))continue;
+                        Trait(TEXT("mapped_overlap"));
+                        for(const auto& Hit:Blocks)if(Hit.bBlockingHit && Hit.GetActor())
+                        {
+                            const FString Key=TEXT("mapped_")+Hit.GetActor()->GetActorNameOrLabel();
+                            if(!Traits.Contains(Key))UE_LOG(LogTemp,Display,TEXT("BIAN alley %s near %s"),*Key,*Pose.GetLocation().ToString());
+                            Trait(*Key);
+                        }
+                    }
+                }
+            }
         }
         if(Circuit && T>.74)
         {
@@ -50,6 +121,10 @@ void ARiverProbe::CoachShow(float Dt)
                     if(N.Body->IsVisible())Trait(TEXT("visible_encroachment"),Dt);
                     Peak(TEXT("depth"),14.-H);
                     const FString Key=FString::Printf(TEXT("overlap_B%d"),N.Serial);
+                    if(!Traits.Contains(Key))
+                        UE_LOG(LogTemp,Display,TEXT("BIAN cart passage B%d t=%.2f feet=%s axle=%s hitch=%s back=%d arc=%.1f box=%s"),
+                            N.Serial,T,*Foot.ToCompactString(),*C.Seat.ToCompactString(),*C.Front.ToCompactString(),
+                            int(C.bBack),C.Arc,Box==C.Animal?TEXT("horse"):Box==C.Cab?TEXT("cart"):TEXT("yoke"));
                     Peak(*Key,14.-H);
                     break;
                 }
@@ -82,6 +157,8 @@ void ARiverProbe::CoachShow(float Dt)
         Peak(TEXT("reach"),FMath::Abs(FVector::Distance(C.Front,C.Seat)-C.Offset));
         if(C.Driver && T>.561)
         {
+            if(Salt && FParse::Param(FCommandLine::Get(),TEXT("RiverBones")))
+                SampleBody(C.Driver,Dt,&C==&Pack?228:&C==&West?229:227);
             for(int I=0;I<2;++I)
             {
                 const auto& Grip=C.Motion->Hands[I];
@@ -90,11 +167,115 @@ void ARiverProbe::CoachShow(float Dt)
                 const auto Socket=C.Driver->GetSocketTransform(Bone,RTS_Component);
                 const FVector Pad=I?FVector(-9.8,-1.2,.9):FVector(9.8,-1.2,.5);
                 const FVector At=Socket.TransformPosition(Rest.GetRotation().UnrotateVector(Pad));
-                Peak(TEXT("target_limit"),FVector::Distance(At,Grip.Target+Grip.Attitude.RotateVector(Pad)));
+                const double Limit=FVector::Distance(At,Grip.Target+Grip.Attitude.RotateVector(Pad));
+                Peak(TEXT("target_limit"),Limit);
+                if(&C==&Pack)
+                {
+                    Trait(TEXT("salt_holds"));
+                    Peak(TEXT("salt_limit"),Limit);
+                }
                 const auto* Tack=CastChecked<URiverBridle>(C.Tack);
                 Peak(TEXT("rein_error"),FVector::Distance(C.Driver->GetRelativeTransform().TransformPosition(At),Tack->Ends[I]));
             }
         }
+    }
+    if(Curb)
+    {
+        // Launch the same silks wagon once while the pair is on the
+        // verge and once with both already in the street. In the latter
+        // case they have stopped for a moment to look at the lion.
+        auto& Kin=P->Crowd->Kin;
+        auto* Pair=Kin.Pairs.FindByPredicate([this](const FHandInHand& Group)
+        {
+            return P->Crowd->Locals[Group.Member[0]].Serial==229;
+        });
+        if(!Pair){Finish(false,TEXT("Missing lion spectators"));return;}
+        const bool Crossing=Name.Contains(TEXT("CurbTalk"));
+        if(Frame==1)
+        {
+            Stand({9423.,375.,.6},-103.);
+            Pair->Phase=(Crossing?46.:39.5)*Kin.Hz;
+            Pair->Waiting=Crossing?6.f:0.f;
+            const double Start=Crossing?8445.:8285.;
+            for(const auto& Mark:East.Road)
+            {
+                if(Mark.Axle.X<Start)continue;
+                East.Arc=Mark.Distance;
+                break;
+            }
+            East.Delivery=East.Total;
+            East.Hang=East.Pause=0.;
+            East.Cruise=East.Pace=East.Speed;
+        }
+        const auto& A=P->Crowd->Locals[Pair->Member[0]];
+        const auto& B=P->Crowd->Locals[Pair->Member[1]];
+        const FVector Aim=(A.Ground+B.Ground)*.5+FVector(0.,0.,104.);
+        const FVector Bull=FMath::Lerp(East.Front,East.Seat,.42)+FVector(0.,0.,99.);
+        Scope({9016.,385.,246.},FMath::Lerp(Aim,Bull,.254),65.f);
+        if(T>.31)
+        {
+            if(Pair->TrafficWait>.01 && Pair->Speed<.03)Trait(TEXT("waiting_on_verge"),Dt);
+            if(East.PedestrianWait>.01 && East.Pace<.1)Trait(TEXT("waiting_at_reins"),Dt);
+            if(Pair->Speed>.73 && East.Pace>51. && East.Seat.X>9580.)Trait(TEXT("resumed_crossing"),Dt);
+        }
+        for(int J=0;J<24;++J)Plate(.51f+J,FString::Printf(TEXT("Curb%02d"),J));
+        if(T>24.)
+        {
+            Trait(TEXT("driver_yield"),East.PedestrianWait);
+            Trait(TEXT("family_yield"),Pair->TrafficWait);
+            Trait(TEXT("seat_x"),East.Seat.X);
+            Finish(Traits.FindRef(Crossing?TEXT("waiting_at_reins"):TEXT("waiting_on_verge"))>.41 &&
+                   Traits.FindRef(TEXT("resumed_crossing"))>.6 &&
+                   !Traits.FindRef(TEXT("depth")) && !Traits.FindRef(TEXT("fast_steps")),
+                   TEXT("Silk lane, paired walkers and a returning wagon"));
+        }
+        return;
+    }
+    if(Byway)
+    {
+        // Bring the three test rigs to different bends. Their ordinary
+        // clocks, acceleration, steer, hooves, driver and steering reins
+        // run from here on. No vehicle is advanced by the spectator lens.
+        if(Frame==1)
+        {
+            const FVector2D Corner[]={{9849.,1781.},{6422.,-3358.},{-7388.,-1311.}};
+            for(int32 I=0;I<3;++I)
+            {
+                auto& C=Traffic->Carts[I];
+                if(!C.bBack){Finish(false,TEXT("No turn selected"));return;}
+                double Best=DBL_MAX,Gate=0.;
+                for(const auto& Spot:C.Road)
+                {
+                    const double D=FVector2D::DistSquared(Corner[I],Spot.Axle);
+                    if(D<Best){Best=D;Gate=Spot.Distance;}
+                }
+                C.Arc=Gate-C.Speed*(5.25+I*10.);
+                C.Delivery=C.Total;
+                C.Pace=C.Speed;C.Cruise=C.Speed;
+            }
+        }
+        const int32 I=FMath::Clamp(int32(T*.1),0,2);
+        if(Frame==1 || Once(10.) || Once(20.))
+        {
+            const FVector Places[]={{10419.,2103.,.6},{7324.,-3217.,.6},{-8242.,-1711.,.6}};
+            Stand(Places[I],0.f);
+        }
+        const auto& C=Traffic->Carts[I];
+        const FVector Eyes[]={{10333.,2092.,295.},{6957.,-3735.,219.},{-8059.,-1606.,282.}};
+        const FVector Focus=FMath::Lerp(C.Seat,C.Front,.58)+FVector(0.,0.,105.);
+        Scope(Eyes[I],Focus,66.f);
+        if(Frame%30==16)
+            UE_LOG(LogTemp,Display,TEXT("BIAN coach lens %d t=%.2f eye=%s aim=%s axle=%s hitch=%s"),I,T,
+                *Eyes[I].ToCompactString(),*Focus.ToCompactString(),*C.Seat.ToCompactString(),*C.Front.ToCompactString());
+        if(T>.6 && FMath::Abs(C.Deflection)>.31 && C.Pace>35.)Trait(TEXT("driving_bend"),Dt);
+        for(int J=0;J<30;++J)Plate(.55f+float(J),FString::Printf(TEXT("Way%02d"),J));
+        if(T>29.99)
+        {
+            Finish(!Traits.FindRef(TEXT("mapped_overlap")) && Traits.FindRef(TEXT("driving_bend"))>3. &&
+                Traits.FindRef(TEXT("rein_error"))<.4 && Traits.FindRef(TEXT("mapped_spurs"))>17000. && !Traits.FindRef(TEXT("missing_road")) && Traits.FindRef(TEXT("road_rise"))<5.,
+                TEXT("All street envelopes and three delivery turns"));
+        }
+        return;
     }
     if(Frame==1)Stand(West.Front+FVector(459.,0.,0.),180.f);
     if(T>1. && T<5.1)
@@ -135,6 +316,14 @@ void ARiverProbe::CoachShow(float Dt)
         const FVector Mid=(East.Seat+East.Front)*.5;
         Scope(Mid+FVector(494.,448.,136.),Mid+FVector(0,0,108.),60.f);
     }
+    if(Salt && T>=13.)
+    {
+        const auto& Bed=Pack.Bed->GetComponentTransform();
+        if(Once(13.) || Once(21.))Stand(Pack.Seat+FVector(0.,480.,0.),-90.f);
+        const auto Eye=T<17.4?FVector(345.,-268.,173.):T<21.5?FVector(193.,-115.,186.):FVector(102.,406.,137.);
+        const auto Aim=T<17.4?FVector(143.,0.,114.):T<21.5?FVector(90.,0.,168.):FVector(117.,0.,109.);
+        Scope(Bed.TransformPosition(Eye),Bed.TransformPosition(Aim),T<17.4?71.f:T<21.5?53.f:68.f);
+    }
     if(Name.Contains(TEXT("Tack")) && T>2.25 && T<12.5)
     {
         auto& Rig=T<7.?West:Pack;
@@ -146,24 +335,33 @@ void ARiverProbe::CoachShow(float Dt)
         13.57f,14.67f,15.67f,16.67f,17.67f,18.67f,19.67f,20.67f,21.57f,22.8f,24.65f,26.78f};
     for(int J=0;J<UE_ARRAY_COUNT(Views);J++)Plate(Views[J],FString::Printf(TEXT("Coach%02d"),J));
     if(Circuit && Once(27.73))Stand({-3108.,0.,.5},0.f);
-    if(T>(Circuit?387.:27.68))
+    if(T>(Full?705.:Circuit?387.:27.68))
     {
         int32 Laps=100;
+        double MinAlley=DBL_MAX;
         for(const auto& C:Traffic->Carts)
         {
             Trait(TEXT("berths"),C.Calls);
+            Trait(TEXT("driver_yield"),C.PedestrianWait);
             Trait(TEXT("unloading_seconds"),C.Waited);
             Trait(TEXT("laps"),C.Laps);
+            Trait(&C==&West?TEXT("laps_dyers"):&C==&East?TEXT("laps_silk"):TEXT("laps_salt"),C.Laps);
+            Trait(TEXT("alley_metres"),C.BackLane*.01);
+            MinAlley=FMath::Min(MinAlley,C.BackLane);
             Trait(TEXT("turns"),C.Turnouts);
             Trait(TEXT("hoofs"),C.Hoves);
             Laps=FMath::Min(Laps,C.Laps);
         }
+        for(const auto& G:P->Crowd->Kin.Pairs)
+            Trait(TEXT("family_yield"),G.TrafficWait);
         Trait(TEXT("stops"),West.Stops);
         Trait(TEXT("restarts"),West.Restarts);
-        Finish(West.Stops>0 && West.Restarts>0 && Traits.FindRef(TEXT("waited"))>.53 &&
+        Trait(TEXT("shortest_alley"),MinAlley*.01);
+        Finish((!Full || (Laps>=2 && MinAlley>3210. && !Traits.FindRef(TEXT("mapped_overlap")) &&
+                !Traits.FindRef(TEXT("missing_road")) && Traits.FindRef(TEXT("road_rise"))<5. && Traits.FindRef(TEXT("arrival_at_pagoda"))>1.)) && West.Stops>0 && West.Restarts>0 && Traits.FindRef(TEXT("waited"))>.53 &&
             Traits.FindRef(TEXT("nose"))<354. && Traits.FindRef(TEXT("bend"))>.79 &&
             Traits.FindRef(TEXT("seam"))<.1 && Traits.FindRef(TEXT("reach"))<.01 &&
-            Traits.FindRef(TEXT("rein_error"))<.4 && Traits.FindRef(TEXT("blocked_by_static"))==0. && Traits.FindRef(TEXT("depth"))<.02 && (!Circuit || (Laps>0 && West.Calls>=2 && East.Calls>=2 && Pack.Calls>=2 && !Traits.FindRef(TEXT("sliding_berth")))),
+            Traits.FindRef(TEXT("salt_holds"))>730 && Traits.FindRef(TEXT("rein_error"))<.4 && Traits.FindRef(TEXT("blocked_by_static"))==0. && Traits.FindRef(TEXT("depth"))<.02 && !Traits.FindRef(TEXT("fast_steps")) && (!Circuit || (Laps>0 && West.Calls>=2 && East.Calls>=2 && Pack.Calls>=2 && !Traits.FindRef(TEXT("sliding_berth")))),
             TEXT("Deliveries through two gates and the dyers lane, hands, stops and clearance"));
     }
 }

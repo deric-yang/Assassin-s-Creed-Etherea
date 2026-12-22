@@ -226,6 +226,20 @@ namespace
     {
         const int32 Tower=River::CourtAt(P*100.);
         if(Tower!=INDEX_NONE)return River::CourtName(Tower);
+        if(FMath::Abs(P.Y)>152. &&
+            (P.X> -100. || P.Y>0. || P.Y< -169.))
+        {
+            if(FMath::Abs(P.X)<13.05)return TEXT("汴河");
+            if(P.X< -137. && P.Y< -182.)return TEXT("桑坞");
+            if(P.X< -131. && P.Y>174.)return TEXT("听竹涧");
+            if(P.X>139. && P.Y< -171.)return TEXT("草市");
+            if(P.X>123. && P.Y>210.)return TEXT("燕尾坡");
+            if(P.Z>6.6 && FMath::Abs(FMath::Abs(P.Y)-180.5)<5. &&
+                FMath::Abs(FMath::Abs(P.X)-30.5)<5. && P.X*P.Y>0.)
+                return P.Y>0.?TEXT("候潮台"):TEXT("望禾台");
+            if(P.Y>0.)return P.X>0. && P.X<47.?TEXT("芦湾渔棚"):TEXT("南浦");
+            return P.X<0. && P.X> -22.?TEXT("北郭水车"):TEXT("北郭麦畦");
+        }
         if(P.X< -49.58 && P.X>=-97. && P.Y< -89. && P.Y>=-148.5)
         {
             if(P.Z>6.1 && P.X< -84.)return TEXT("观澜阁");
@@ -337,9 +351,13 @@ namespace
                 if(!Lamp.bLaunched && FVector::Dist2D(V*100.,Lamp.Foot)<686.)
                     return TEXT("拾级而下，放一盏灯");
         }
-        if(R.bDove)return TEXT("循水北上，前方是苇桥");
+        if(V.Y< -169.)return V.Z>6.6?TEXT("下高台，沿木埠去寻水车"):TEXT("北郭水车西边有座高台");
+        if(V.Y>152.)return V.X>0?TEXT("渔棚东面的高台可望潮"):TEXT("沿西岸往南，循鸟声入竹林");
+        if(V.X< -97. && V.Y< -21.43)return TEXT("沿石阶上山，灯下有人等你");
+        if(V.X< -49.58 && V.Y< -89.)return TEXT("书院西面沿回廊登阁");
+        if(R.bDove && V.Y> -50. && V.Y<48.)return TEXT("循水北上，前方是苇桥");
         if(R.AtOutlook())return R.bSurveyed?TEXT("往下望，找一辆草车"):TEXT("登上挑梁，望一望汴河");
-        if(R.bSurveyed)return TEXT("回到东水门的挑梁上");
+        if(R.bSurveyed)return TEXT("展开舆图，选一处印记作路引");
         if(V.Z>8.3)return TEXT("城门上方有根挑梁");
         if(V.X<-16)return TEXT("过虹桥，往东去");
         if(V.X<17)return TEXT("穿过街市便是城门");
@@ -408,7 +426,7 @@ void ARiverHUD::DrawHUD()
     {
         if(!MountSilk && FMath::Abs(B.W/B.H-1672.f/941.f)>.003f)
             MountSilk=BianScroll::Mount();
-        B.Chart(*P,Place(V),Guidance(V,*P),Painting,MountSilk,Vapour);return;
+        B.Chart(*P,Place(V),Painting,MountSilk,Vapour);return;
     }
     if(P->bHelp){B.Help(*P,Vapour);return;}
     if(P->bClear && !P->bQuitConfirm)return;
@@ -611,9 +629,9 @@ void ARiverHUD::DrawHUD()
             B.Wash(W-334,38,348,51,.48f,true);
             B.Text(TEXT("M　舆图　　 H　指引"),W-49,52,14,Letter,2,1,0,true,32);
         }
-        if(P->Bookmark)
+        if(P->Bookmark || P->Scroll.RoofPin!=INDEX_NONE)
         {
-            const auto Mark=FAtlasEntry::Find(*P,P->Bookmark);
+            const auto Mark=P->Bookmark?FAtlasEntry::Find(*P,P->Bookmark):P->Scroll.HighMark();
             if(Mark.bActive)
             {
                 const FVector Delta=Mark.Destination-V;
@@ -649,7 +667,7 @@ void ARiverHUD::DrawHUD()
         if(!bSpeech && P->Clock<12.f && !P->bQuitConfirm && P->NoteTime<=0 && P->Hint().IsEmpty())
         {
             B.Wash(Mid-522,H-102,1044,57,.56f,true);
-            B.Text(P->bHeron && P->Clock>5.5f ? TEXT("左键　连击　　 Q　拔剑或收剑　　 C　换装　　 M　舆图") : TEXT("W A S D　移动　　 Shift　疾跑　　 空格　跳跃或攀墙　　 E　交谈"),Mid,H-87,15,Letter,2,.5f,818,true);
+            B.Text(P->bHeron && P->Clock>5.5f ? TEXT("左键　连击　　 Q　拔剑或收剑　　 E　空处试袖剑　　 C　换装　　 M　舆图") : TEXT("W A S D　移动　　 Shift　疾跑　　 空格　跳跃或攀墙　　 E　交谈"),Mid,H-87,15,Letter,2,.5f,818,true);
         }
     }
     const FString Prompt=P->NoteTime>0?P->Note:P->Hint();

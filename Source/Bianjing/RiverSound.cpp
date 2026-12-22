@@ -15,13 +15,71 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Sound/SoundBase.h"
+#include "Materials/MaterialInterface.h"
 #include "Sound/SoundAttenuation.h"
 
 namespace
 {
+    enum class FTread : uint8 { Ground, ClayTile, Boardwalk, Cable, Timber };
+
+    // Each span is defined by the very same pieces used to make the ramps.
+    // Inspect the actual floor hit in 3D, not the XY footprint of a bridge.
+    FTread DeckAt(const FVector& Point)
+    {
+        struct FSection
+        {
+            FVector A,B;
+            bool bCord;
+        };
+        static const auto Crossings=[]()
+        {
+            TArray<FSection> Out;
+            const auto Book=River::Read("Lofts");
+            if(!Book)return Out;
+            for(const auto& Row:Book->GetArrayField(TEXT("walks")))
+            {
+                const auto& Walk=Row->AsObject();
+                const bool bCord=Walk->GetBoolField(TEXT("rope"));
+                FVector Last=FVector::ZeroVector;
+                int32 Index=0;
+                for(const auto& Value:Walk->GetArrayField(TEXT("points")))
+                {
+                    const auto& P=Value->AsArray();
+                    const FVector Next=FVector(P[0]->AsNumber(),P[1]->AsNumber(),P[2]->AsNumber())*100.;
+                    if(Index++)Out.Add(FSection{Last,Next,bCord});
+                    Last=Next;
+                }
+            }
+            return Out;
+        }();
+        for(const auto& Span:Crossings)
+        {
+            const auto Delta=Point-FMath::ClosestPointOnSegment(Point,Span.A,Span.B);
+            if(FMath::Abs(Delta.Z)<6. && Delta.SizeSquared2D()<FMath::Square(Span.bCord?25.:70.))
+                return Span.bCord?FTread::Cable:FTread::Boardwalk;
+        }
+        return FTread::Timber;
+    }
+    FTread Underfoot(const ARiverRunner& Runner)
+    {
+        if(Runner.Mode!=ERunnerMove::Free)return FTread::Ground;
+        const auto& Floor=Runner.GetCharacterMovement()->CurrentFloor;
+        if(!Floor.IsWalkableFloor())return FTread::Ground;
+        const auto& Hit=Floor.HitResult;
+        const auto* Surface=Cast<UStaticMeshComponent>(Hit.GetComponent());
+        if(!Surface || !Surface->GetStaticMesh())return FTread::Ground;
+        if(River::IsPantile(Surface))return FTread::ClayTile;
+        const UMaterialInterface* Mat=Surface->GetMaterial(0);
+        if(!Mat)return FTread::Ground;
+        const FName Name=Mat->GetFName();
+        if(Name==TEXT("M_DeckWorld") || Name==TEXT("M_Deck"))
+            return Hit.ImpactPoint.Z>230.?DeckAt(Hit.ImpactPoint):FTread::Timber;
+        if(Name==TEXT("M_TimberWorld") || Name==TEXT("M_Timber"))return FTread::Timber;
+        return FTread::Ground;
+    }
     const TArray<FName>& StreetSounds()
     {
-        static const TArray<FName> Cues={"Bare","Pack","Rise","Turn","Drop","Porcelain","Timber","Chip","Shear","Loam","Shoal","Rein","Hoof","Brace","Ford","Handles","MoonChime","ReedChime","CloudChime","SpringBlade","FoldBlade","ShrineBell","Fortune","Rustle","HeelSet","GongCup","ShangCup","ZhiCup"};
+        static const TArray<FName> Cues={"Bare","Pack","Rise","Turn","Drop","Porcelain","Timber","Chip","Shear","Loam","Shoal","Rein","Hoof","Brace","Ford","Handles","MoonChime","ReedChime","CloudChime","SpringBlade","FoldBlade","ShrineBell","Fortune","Rustle","HeelSet","Minnow","Dove","Finch","Skylark","Reeler","BatWind","PotRim","EarthTap","SparrowWing","GongCup","ShangCup","ZhiCup"};
         return Cues;
     }
 }
@@ -83,6 +141,7 @@ void URiverSound::Open(ARiverRunner* Player)
         }
     };
     for(const FName Key:StreetSounds())Bank(Key,4);
+    Bank("PanTile",4);Bank("Footbridge",4);Bank("Hawser",4);
     Bank("Halt",4);Bank("Fright",4);Bank("Shield",2);
     for(int32 I=0;I<UE_ARRAY_COUNT(Layers);++I)
     {
@@ -239,6 +298,11 @@ void URiverSound::Footfall(const FVector& At,float Speed,bool bLanding)
     const double Above=Pagoda==INDEX_NONE?Z:Z-River::Courts[Pagoda].Foot.Z;
     const bool bGallery=Pagoda!=INDEX_NONE && Above>=352. && Above<=River::GalleryZ+109. &&
         (At-River::Courts[Pagoda].Foot).Size2D()<(Above>River::GalleryZ+65.?687.:553.);
+    const FTread Floor=Underfoot(*P);
+    const bool bBridge=Floor==FTread::Boardwalk;
+    const bool bTile=Floor==FTread::ClayTile;
+    const bool bCord=Floor==FTread::Cable;
+    const bool bRooftop=bTile || bBridge || bCord;
     const bool bWood=bGallery || bTower || bDyerWood || P->Mode==ERunnerMove::Passage || bPassage || (FMath::Abs(X)<1740 && FMath::Abs(Y)<460) ||
         (FMath::Abs(X)<1540 && FMath::Abs(Y+6200)<251) ||
         (X>=-3530 && X<=-3100 && Y>=-566 && Y<=-394 && Z>158 && Z<389) ||
@@ -246,15 +310,19 @@ void URiverSound::Footfall(const FVector& At,float Speed,bool bLanding)
         (X>4780 && X<5410 && FMath::Abs(Y)<138 && Z>1100) ||
         (X>=-2841 && X<=-1894 && Y>=580 && Y<=1440 && Z>119) ||
         (!bSteps && FMath::Abs(X)>856 && FMath::Abs(X)<1199 && Z<80);
+    const bool Timber=!bRooftop && (bWood || Floor==FTread::Timber);
+    const FName Tiles[]={"PanTile1","PanTile2","PanTile3","PanTile4"};
+    const FName Spans[]={"Footbridge1","Footbridge2","Footbridge3","Footbridge4"};
+    const FName Lines[]={"Hawser1","Hawser2","Hawser3","Hawser4"};
     const FName Wood[]={"Board1","Board2","Board3","Board4"};
     const FName Paving[]={"Stone1","Stone2","Stone3","Stone4"};
     const FName Earth[]={"Loam1","Loam2","Loam3","Loam4"};
     const FName Margin[]={"Shoal1","Shoal2","Shoal3","Shoal4"};
-    const bool AtRoad=!bWood && FMath::Abs(Z-92.15)<5.2;
+    const bool AtRoad=!Timber && !bRooftop && FMath::Abs(Z-92.15)<5.2;
     const float Clay=AtRoad?River::Soil(At):0.f;
     const bool Soft=Clay>.51f;
     const bool Wet=Soft && River::Saturation(At)>.496f;
-    const FName* Set=bWood?Wood:Wet?Margin:Soft?Earth:Paving;
+    const FName* Set=bTile?Tiles:bCord?Lines:bBridge?Spans:Timber?Wood:Wet?Margin:Soft?Earth:Paving;
     if(AtRoad && P->Garden.IsValid())P->Garden->FootMark(bLanding,Speed,Clay,Wet);
     FName Pool[4];
     int32 Count=0;
@@ -268,21 +336,33 @@ void URiverSound::Footfall(const FVector& At,float Speed,bool bLanding)
     if(Last==Key || PreviousTake==Key)++Repeats;
     PreviousTake=Last;Last=Key;
     ++Steps;
-    if(bWood)++Boards;
+    if(bTile)++RoofSteps;
+    else if(bBridge)++BridgeSteps;
+    else if(bCord)++CableSteps;
+    else if(Timber)++Boards;
     else if(Wet)++ShoreSteps;
     else if(Soft)++ClaySteps;
     else ++StoneSteps;
     const float Weight=bLanding?1.18f:FMath::Clamp(Speed/330.f,.69f,1.07f);
     // Match the short contact, not the length of the tail. The four
     // board takes differ by almost 5 dB in their first 50 milliseconds.
-    const float Attack=Soft?1.f:bWood?(Key=="Board2"?.788f:Key=="Board3"?1.18f:1.f):
+    const float Attack=(bRooftop || Soft)?1.f:Timber?(Key=="Board2"?.788f:Key=="Board3"?1.18f:1.f):
         (Key=="Stone1"?.766f:Key=="Stone2"?.94f:1.095f);
-    const float Gain=(bWood?.925f:Wet?.617f:Soft?.743f:.559f)*Attack*Weight*Rng.FRandRange(.937f,1.052f);
+    const float Base=bTile?.467f:bBridge?.589f:bCord?.398f:Timber?.925f:Wet?.617f:Soft?.743f:.559f;
+    const float Gain=Base*Attack*Weight*Rng.FRandRange(.937f,1.052f);
     const float Pitch=Rng.FRandRange(.942f,1.053f);
 #if WITH_EDITOR
     if(FParse::Param(FCommandLine::Get(),TEXT("RiverFoley")))
     {
         UE_LOG(LogTemp,Display,TEXT("BIAN tread %d %s %.6f %.6f %d"),Steps,*Key.ToString(),Pitch,Gain,int32(bLanding));
+        if(FParse::Param(FCommandLine::Get(),TEXT("RiverTreadSurvey")))
+        {
+            const auto& Ground=P->GetCharacterMovement()->CurrentFloor;
+            auto* Surface=Cast<UStaticMeshComponent>(Ground.HitResult.GetComponent());
+            UE_LOG(LogTemp,Display,TEXT("BIAN tread survey %d %s %s %s %s %d"),Steps,
+                *GetNameSafe(Surface?Surface->GetStaticMesh():nullptr),*GetNameSafe(Surface?Surface->GetMaterial(0):nullptr),
+                *At.ToCompactString(),*Ground.HitResult.ImpactPoint.ToCompactString(),int32(Ground.IsWalkableFloor()));
+        }
     }
 #endif
     UGameplayStatics::PlaySound2D(P,Samples.FindRef(Key),Gain,Pitch);
@@ -327,7 +407,18 @@ void URiverSound::Mix(float Dt)
     const float Water=1-FMath::SmoothStep(7.f,29.f,FMath::Abs(X));
     const float Paper=.69f*(1-FMath::SmoothStep(5.1f,16.f,FMath::Abs(Y+33.25f)))*
         (1-FMath::SmoothStep(11.f,22.f,FMath::Abs(X+38.f)));
+    // Let the bridge market die away on the banks. Small groups gather
+    // at the academy steps, incense court and pitch-pot flags, not on
+    // the exposed walkways above them.
+    const auto Voices=[X,Y](float CX,float CY,float Range)
+    {
+        const float D=FMath::Sqrt(FMath::Square(X-CX)+FMath::Square(Y-CY));
+        return 1.f-FMath::SmoothStep(Range*.15f,Range,D);
+    };
     const float Market=FMath::Max(Paper,(1-FMath::SmoothStep(6.f,31.f,FMath::Abs(Y)))*FMath::SmoothStep(-56.f,-26.f,X)*(1-FMath::SmoothStep(110.f,146.f,X)));
+    const float Away=FMath::Max(FMath::SmoothStep(46.f,101.f,FMath::Abs(Y)),FMath::SmoothStep(72.f,116.f,FMath::Abs(X)));
+    const float Neighbours=.123f*Voices(-72,-111,21)+.115f*Voices(-111,-49,17)+.344f*Voices(159,-188,38)
+        +.135f*Voices(27,181,24)+.109f*Voices(-151,-205,27)+.099f*Voices(139,224,20);
     const float Edge=FMath::Min(FMath::Abs(FMath::Abs(Y)-7.3f),FMath::Abs(FMath::Abs(X)-23.f));
     const bool bTeaRoom=X>-28.48f && X< -19.07f && Y>5.84f && Y<14.48f && H<7.06f;
     const bool bCovered=bTeaRoom || (X>53.5f && X<61.5f && H<6.8f)||(X>24 && X<46 && Y>-8.6f && Y<-5.5f && H<3.25f);
@@ -340,10 +431,10 @@ void URiverSound::Mix(float Dt)
         const float Ear=H+.631f;
         auto Tap=[&](float DX,float DY)
         {
-            if(HighRain.Num()==1024*1024 && (X+DX< -69.f || Y+DY< -94.f || Ear>26.f))
+            if(HighRain.Num()==1024*1024 && (X+DX< -69.f || X+DX>156.f || FMath::Abs(Y+DY)>94.f || Ear>26.f))
             {
-                const int32 U=FMath::FloorToInt((X+DX+Ear*.045f+192.f)*(1024.f/352.f));
-                const int32 V=FMath::FloorToInt((Y+DY-Ear*.019f+160.f)*(1024.f/352.f));
+                const int32 U=FMath::FloorToInt((X+DX+Ear*.045f+256.f)*(1024.f/512.f));
+                const int32 V=FMath::FloorToInt((Y+DY-Ear*.019f+256.f)*(1024.f/512.f));
                 if(U>=0 && U<1024 && V>=0 && V<1024)
                     return FMath::SmoothStep(.055f,.41f,float(HighRain[U+V*1024])*(72.f/256.f)-4.f-Ear);
             }
@@ -385,7 +476,8 @@ void URiverSound::Mix(float Dt)
     const float Visit=Company && Company->Breeze.Active()?FMath::SmoothStep(.0f,.91f,Company->Listening):.0f;
     const float Close=Visit>.001f?Visit*float(Company->Breeze.DetailWeight()):0.f;
     const float Voice=Company && Company->SpeechTime>.0f?.64f:1.f;
-    const float Duck=FMath::Min(Voice,1.f-.36f*Visit)*(P->bHelp || P->bMap?.76f:1.f);
+    const float Pages=P->Mode==ERunnerMove::Courtyard?.768f:1.f;
+    const float Duck=FMath::Min(Voice,1.f-.36f*Visit)*(P->bHelp || P->bMap?.68f:Pages);
     MillMix(At,Duck);
     auto Change=[this,Duck](FName Name,float Gain)
     {
@@ -409,13 +501,16 @@ void URiverSound::Mix(float Dt)
         FMath::SmoothStep(4.18f,4.68f,P->MoveTime)*(1.f-FMath::SmoothStep(5.29f,5.91f,P->MoveTime)):0.f;
     const float Weather=bFlight?.383f:(bLamp?.487f:Arena);
     const float Wharf=P->Mode==ERunnerMove::Halcyon?.37f:P->Mode==ERunnerMove::Grain?.421f:bFlight?FMath::Lerp(.309f,.045f,Climb):(bLamp?.334f:1.f);
-    Change("RoofRain",Weather*(1.f-.34f*Touch)*(1.f-.33f*Close)*FMath::Lerp(.321f,.154f,Enclosure));
+    const float Height=FMath::SmoothStep(9.f,30.f,H);
+    Change("RoofRain",Weather*(1.f-.34f*Touch)*(1.f-.33f*Close)*FMath::Lerp(.321f+.042f*Height,.138f,Enclosure));
     // The deck of the high bridge is almost seven metres above the
     // stream. Keep the current near the ferry and the swimmer's ears.
     const float Below=FMath::Lerp(1.f,.417f,FMath::SmoothStep(1.2f,5.67f,H));
-    Change("Canal",Wharf*Arena*(1.f-.63f*Touch)*(1.f-.47f*Visit-.184f*Close)*(.009f+.334f*Water*Below));
-    Change("Market",Wharf*(.036f+.304f*Market)*(1-.44f*FMath::SmoothStep(5.f,11.f,H))*(bTeaRoom?.46f:1.f));
-    Change("Rigging",Wharf*(1.f-.29f*Touch)*.166f*Water*Water*FMath::Sqrt(Below));
+    Change("Canal",Wharf*Arena*(1.f-.63f*Touch)*(1.f-.47f*Visit-.184f*Close)*(.001f+.334f*Water*Below));
+    Change("Market",Wharf*(FMath::Lerp(.036f,.002f,Away)+.304f*(Market+Neighbours))*
+        (1-.44f*FMath::SmoothStep(5.f,11.f,H))*(1.f-.78f*Height)*(bTeaRoom?.46f:1.f));
+    Change("Rigging",Wharf*(1.f-.29f*Touch)*.166f*Water*Water*FMath::Sqrt(Below)*
+        (1.f-.948f*FMath::SmoothStep(62.f,112.f,FMath::Abs(Y))));
     Change("Eaves",Weather*(1.f-.28f*Visit-.38f*Close)*(.004f+.151f*Drip+(bTeaRoom?.043f:.014f)*Enclosure));
 }
 

@@ -145,10 +145,23 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         case V::Mirror:
             From=Shoulder;To=Centre+FVector(14.6,0.,-1.);
             Fov=64.f;break;
+        case V::Outing:Spring.Camera(*this,From,To,Fov);break;
+        case V::Irrigate:case V::Fishery:Harvest.Camera(*this,From,To,Fov);break;
         case V::Overlook:
         {
-            const double U=FMath::SmoothStep(.0,10.,double(Act));
-            From=K(123.+379.*U,14.+134.*U,172.+336.*U);
+            const double Time=Exit<0.f?Act:Exit;
+            const double U=FMath::SmoothStep(.0,10.,Time);
+            if(S.Tag==TEXT("Reading"))
+            {
+                // The book tower has projecting tiled eaves. Glide under
+                // the lintel before rising. On a cancelled view reverse
+                // the lift from its current height before crossing back.
+                const double Over=FMath::SmoothStep(.41,6.12,Time);
+                double Lift=FMath::SmoothStep(5.01,8.71,Time);
+                if(Exit>=0.f)Lift*=1.-FMath::SmoothStep(.0,1.24,double(Act-Exit));
+                From=K(123.+423.*Over,14.+131.*Over,172.+44.*Over+204.*Lift);
+            }
+            else From=K(123.+379.*U,14.+134.*U,172.+336.*U);
             To=K(3051.,638.-1307.*U,-672.);
             Fov=72.f;break;
         }
@@ -195,7 +208,47 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         default:break;
     }
     const float B=Blend();
+    const FRotator Behind=Out.Rotation;
     Out.Location=FMath::Lerp(Out.Location,From,double(B));
     Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(To-From).Rotation().Quaternion(),B).Rotator();
     Out.FOV=FMath::Lerp(Out.FOV,Fov,B);
+    if(S.Work==V::Overlook)
+    {
+        // A visitor facing away from the railing needs longer to pan
+        // than to clear it. Choose one yaw arc at entry; a shortest-arc
+        // slerp to a moving target can reverse while crossing 180 degrees.
+        const double StartYaw=Player->InitialAim.Yaw;
+        const double Sweep=FMath::UnwindDegrees(S.Face-StartYaw);
+        const FRotator Aim=(To-From).Rotation();
+        const double Pan=FMath::SmoothStep(.03,FMath::Clamp(.046*FMath::Abs(Sweep),2.81,7.82),double(Exit<0.f?Act:Exit));
+        const double Heading=StartYaw+(Sweep+FMath::UnwindDegrees(Aim.Yaw-S.Face))*Pan;
+        const double Back=Exit<0.f?0.:FMath::SmoothStep(double(Exit),double(Player->MoveDuration),double(Act));
+        Out.Rotation=FRotator(FMath::Lerp(Behind.Pitch,Aim.Pitch,double(B)),
+            Heading+FMath::UnwindDegrees(Behind.Yaw-Heading)*Back,0.).GetNormalized();
+        // Cross above the hood, even with the player's camera centred
+        // directly behind the head.
+        const double Crown=1.-FMath::SmoothStep(25.,131.,FVector::Dist2D(Out.Location,S.Mark));
+        Out.Location.Z=FMath::Lerp(Out.Location.Z,FMath::Max(Out.Location.Z,S.Mark.Z+227.),Crown*4.*B*(1.-B));
+    }
+    if(Spring.Kind==FRiverSpring::Kite && Exit>=0.f)
+    {
+        // The string leads back to the operator. Bow out to the side so
+        // the line of sight never crosses the vertical above the head.
+        const double U=FMath::Clamp(double((Act-Exit)/FMath::Max(.1f,Player->MoveDuration-Exit)),0.,1.);
+        const double Summit=FMath::SmoothStep(175.,1129.,double(Spring.FloatHeight));
+        const double Arc=Summit*4.*B*(1.-B);
+        const double Turn=Summit*FMath::SmoothStep(.037,.463,U)*(1.-FMath::SmoothStep(.597,1.,U));
+        Out.Location+=F.RotateVector({0.,351.,129.})*Arc;
+        const FRotator Down=(K(38.,0.,104.)-Out.Location).Rotation();
+        const FRotator Above=(To-From).Rotation();
+        // Interpolate the yaw along one shortest arc. Deriving it from
+        // the near-vertical look vector makes the last few metres whip by.
+        const double Yaw=Above.Yaw+FMath::UnwindDegrees(Behind.Yaw-Above.Yaw)*
+            FMath::SmoothStep(.355,1.,U);
+        Out.Rotation.Yaw+=FMath::UnwindDegrees(Yaw-Out.Rotation.Yaw)*Summit;
+        Out.Rotation.Pitch+=FMath::UnwindDegrees(Down.Pitch-Out.Rotation.Pitch)*Turn;
+        Out.Rotation.Roll*=1.-Summit;
+        Out.Rotation.Normalize();
+        Out.FOV+=Arc*6.;
+    }
 }

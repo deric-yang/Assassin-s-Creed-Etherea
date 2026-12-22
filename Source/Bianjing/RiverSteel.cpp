@@ -181,7 +181,10 @@ void ARiverSteel::Advance(float Dt)
     {
         case EPhase::Drawing:
         {
-            At+=Dt*(Queue>0?86.f:62.f);
+            // The bracer has to clear the bent knee before the hand can
+            // reach the back clip. Slow only that part of the draw.
+            const float Rise=At<Forms[4].Chain?Player->CoverDepth():0.f;
+            At+=Dt*(Queue>0?86.f:62.f)*(1.f-.895f*Rise);
             if(At>=Forms[4].Chain && !bSounded)
             {
                 bSounded=true;
@@ -256,7 +259,8 @@ bool ARiverSteel::Pose(URiverMotion& Motion,float Dt)
         const auto& F=Forms[Cut?Active:4];
         static const FName Low[]={"LowA","LowB","LowC"};
         const FName Key=Cut && bLow && Motion.Ready(Low[Active])?Low[Active]:F.Name;
-        Motion.Pose(Key,Dt,0.f,Cut?(Active==0?.076f:.015f):.097f,FMath::Clamp(At/F.End,.0f,.99999f));
+        const float Fade=Cut?(Active==0?.076f:.015f):.097f+.151f*Player->CoverDepth();
+        Motion.Pose(Key,Dt,0.f,Fade,FMath::Clamp(At/F.End,.0f,.99999f));
     }
     return true;
 }

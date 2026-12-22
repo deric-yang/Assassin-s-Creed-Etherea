@@ -22,6 +22,7 @@
 #include "CollisionShape.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/BoxComponent.h"
 #include "AudioDeviceManager.h"
 #include "AudioMixerDevice.h"
 #include "GameFramework/PlayerController.h"
@@ -37,6 +38,32 @@
 
 namespace
 {
+    // The closest point on a hairpin can be on the other side of the
+    // street. Slide the final step along the actual wagon in that case.
+    // Rounded corners avoid a sudden change of side at the back wheel.
+    FVector2D ClearWheel(FVector2D Step,const ARiverTraffic& Street,double Radius)
+    {
+        for(const auto& C:Street.Carts)
+        {
+            if(FVector2D::DistSquared(Step,FVector2D(C.Seat))>FMath::Square(567.))continue;
+            for(const auto* Box:{C.Cab,C.Tongue,C.Animal})
+            {
+                if(!Box)continue;
+                const FTransform& Pose=Box->GetComponentTransform();
+                const FVector2D E(Box->GetUnscaledBoxExtent());
+                const FVector2D At(Pose.InverseTransformPosition(FVector(Step,0.)));
+                FVector2D Offset=At-FVector2D(FMath::Clamp(At.X,-E.X,E.X),FMath::Clamp(At.Y,-E.Y,E.Y));
+                const double R=Offset.Size();
+                if(R>=Radius)continue;
+                if(R>UE_KINDA_SMALL_NUMBER)Offset*=(Radius-R)/R;
+                else if(E.X-FMath::Abs(At.X)<E.Y-FMath::Abs(At.Y))
+                    Offset.X=(At.X<0.?-1.:1.)*(E.X+Radius)-At.X;
+                else Offset.Y=(At.Y<0.?-1.:1.)*(E.Y+Radius)-At.Y;
+                Step+=FVector2D(Pose.TransformVector(FVector(Offset,0.)));
+            }
+        }
+        return Step;
+    }
     float TimeTo(const FMarketStop& A,const FMarketStop& B,const FResident& N)
     {return FVector2D::Distance(A.XY,B.XY)/N.Speed;}
 }
@@ -612,17 +639,41 @@ void ARiverCrowd::Schedule(FResident& N,int32 I,float Dt,bool bPassing)
     }
     if(Traffic && N.Stops.Num()>1 && !N.bWatch && N.Boat<0 && N.Seat<=0. && !N.bFamily)
     {
+        const FVector2D Before(N.Ground);
+        bool Yielding=false;
         for(const auto& Coach:Traffic->Carts)
         {
-            const FVector2D Divert=Coach.Avoidance(FVector(XY,.9));
+            const FVector2D Divert=Coach.Avoidance(FVector(XY,.9),Before);
             if(Divert.SizeSquared()<=.01)continue;
             XY+=Divert;
-            const FVector2D Shift=XY-FVector2D(N.Ground);
-            if(Dt>.0 && Shift.Size()>Dt*17. && Shift.Size()<Dt*312. && !N.bListeningIn && N.SpeakLeft<=0.)
+            Yielding=true;
+        }
+        // A change of waybill or a tight U-turn must not flip a walker
+        // straight across the carriage. Leave the road and return on foot.
+        if((Yielding || N.bLeavingRoad) && Dt>0.f && !N.Ground.IsNearlyZero())
+        {
+            FVector2D Shift=XY-Before;
+            const double Allowance=Dt*FMath::Clamp(1.46*N.Speed,196.,275.);
+            // Keep the speed limit on the first frame outside the
+            // avoidance envelope as well, until back on the original path.
+            const bool CatchingUp=Shift.SizeSquared()>FMath::Square(Allowance);
+            N.bLeavingRoad=Yielding || CatchingUp;
+            if(CatchingUp)
             {
-                Facing=FMath::RadiansToDegrees(FMath::Atan2(Shift.Y,Shift.X));
-                if(!bMoving)Act=N.Prop=="Bundle"?FName("Carry"):FName("Walk");
-                bMoving=true;
+                Shift=Shift.GetSafeNormal()*Allowance;
+                XY=Before+Shift;
+            }
+            XY=ClearWheel(XY,*Traffic,40.);
+            Shift=XY-Before;
+            if(!N.bListeningIn && N.SpeakLeft<=0.)
+            {
+                if(Shift.SizeSquared()>FMath::Square(Dt*17.))
+                {
+                    Facing=FMath::RadiansToDegrees(FMath::Atan2(Shift.Y,Shift.X));
+                    if(!bMoving)Act=N.Prop=="Bundle"?FName("Carry"):FName("Walk");
+                    bMoving=true;
+                }
+                else if(bMoving){bMoving=false;Act="Rest";}
             }
         }
     }
@@ -655,7 +706,7 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
         if(N.Accessory)N.Accessory->SetVisibility(bVisible,true);
         if(!bVisible)for(auto* Piece:N.Liquid)Piece->SetVisibility(false);
     }
-    if(!bVisible)return;
+    if(!bVisible){N.Sidestep=FVector2D::ZeroVector;return;}
     // Count eligible poses independently of the equipment/clip load path.
     if((N.Serial>=127 && N.Serial<=129) || N.Serial==133)
     {
@@ -739,6 +790,11 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
     }
     if(Repel.SizeSquared()>43*43) Repel=Repel.GetSafeNormal()*43.0;
     N.Sidestep=FMath::Vector2DInterpTo(N.Sidestep,Repel,Dt,6.f);
+    if(Traffic && N.bLeavingRoad && !N.Sidestep.IsNearlyZero())
+    {
+        const FVector2D Feet(N.Ground);
+        N.Sidestep=ClearWheel(Feet+N.Sidestep,*Traffic,29.)-Feet;
+    }
     FVector2D XY=FVector2D(N.Ground)+N.Sidestep;
     const FVector Loc(XY.X,XY.Y,(N.Boat>=0 || !N.WorkSteps.IsEmpty())?N.Ground.Z:StepHeight(N,XY)+.9);
     if((N.Serial==201 || N.Serial==202) && P->Mountain && P->Mountain->bBuilt && N.Motion->Ready("Windlass"))

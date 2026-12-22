@@ -1,5 +1,8 @@
 #include "RiverRobe.h"
 #include "RiverAssets.h"
+#include "RiverTilePatch.inl"
+#include "Components/CapsuleComponent.h"
+#include "RiverVeil.h"
 #include "RiverMode.h"
 #include "Engine/SkeletalMesh.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -77,6 +80,52 @@ namespace
     }
 }
 
+// Use the same roof faces as the boots, even as the character capsule
+// changes height. The cloth evolves in world space. This snapshot lasts
+// one tick and is shared by all its substeps and constraint passes.
+struct FRiverHemFloor
+{
+    BianFooting::FTilePatch Roof;
+    FVector Origin;
+    double Level=-1.e6;
+    double Low=0.;
+    explicit FRiverHemFloor(const ARiverRunner& Player)
+    {
+        Origin=Player.GetActorLocation();
+        const auto* Move=Player.GetCharacterMovement();
+        if(!Move->IsMovingOnGround())return;
+        Level=Origin.Z-Player.GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-2.1;
+        Origin.Z=Level;
+        Low=Player.CoverDepth();
+        Roof.Read(Player.GetWorld(),FTransform(Origin),FCollisionQueryParams(SCENE_QUERY_STAT(HemTiles),false,&Player),
+                  Move->CurrentFloor.HitResult);
+    }
+    double Height(const FVector& At) const
+    {
+        if(!Roof.bActive)return Level;
+        const double X=At.X-Origin.X,Y=At.Y-Origin.Y;
+        return Roof.Covers(X,Y)?Roof.Sample(X,Y)+1.73:Level;
+    }
+    // Feed the long tail backwards as it meets the tiles. Turn the
+    // fall into a short arc before spending the remaining length down
+    // the slope. Gravity, stitch lengths and the wind still set the hem.
+    void Spread(FVector& At,const FVector& Back,double Length,double Share) const
+    {
+        if(Low<.001 || Share<=.0)return;
+        constexpr double Radius=15.;
+        const double Slip=Radius+1.68-(At.Z-Height(At));
+        if(Slip<=.0)return;
+        const double Arc=FMath::Min(Slip/Radius,UE_DOUBLE_HALF_PI);
+        const double Extra=FMath::Max(.0,Slip-Radius*UE_DOUBLE_HALF_PI);
+        const double Released=Low*Share*Ease(9.,42.,Length);
+        const double Distance=Radius*(1.-FMath::Cos(Arc))+Extra;
+        const double Before=Height(At);
+        At+=Back*(Distance*Released);
+        const double Grade=Height(At)-Before;
+        At.Z+=Released*(Slip-Radius*FMath::Sin(Arc))+FMath::Clamp(Grade,-Distance*.61,Distance*.63);
+    }
+};
+
 URiverRobe::URiverRobe(const FObjectInitializer& Init):Super(Init)
 {
     PrimaryComponentTick.bCanEverTick=true;
@@ -105,6 +154,9 @@ void URiverRobe::FFit::Read(const USkeletalMeshComponent* Mesh)
 void URiverRobe::FFit::Interpolate(const FFit& A,const FFit& B,double T)
 {
     Waist.Blend(A.Waist,B.Waist,T);
+    WristGuard=FMath::Lerp(A.WristGuard,B.WristGuard,T);
+    Hilt=FMath::Lerp(A.Hilt,B.Hilt,T);
+    Tip=FMath::Lerp(A.Tip,B.Tip,T);
     for(int32 I=0;I<2;++I)
     {
         Upper[I].Blend(A.Upper[I],B.Upper[I],T);
@@ -120,6 +172,7 @@ void URiverRobe::Fit()
     const auto* P=CastChecked<ARiverRunner>(GetOwner());
     SetAbsolute(true,true,true);
     AddTickPrerequisiteComponent(P->GetMesh());
+    if(P->Veil)AddTickPrerequisiteComponent(P->Veil);
     SetMaterial(0,River::Asset<UMaterialInterface>(TEXT("People/NightHeron/M_HeronSilk")));
     for(int32 Id=0;Id<UE_ARRAY_COUNT(Cuts);++Id)
     {
@@ -175,7 +228,7 @@ FVector URiverRobe::Hem(int32 Section) const
 // Position-based cloth. Impulses are integrated in world space even while
 // the character changes heading. The moving anchors and body contacts are
 // sampled at sub-frame poses so the knees can lift the front, not tunnel.
-void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
+void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset,const FRiverHemFloor& SurfaceFloor)
 {
     const FTransform& B=Pose.Waist;
     const FVector Left=B.GetUnitAxis(EAxis::X);
@@ -226,7 +279,8 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
             Dial=FMath::Lerp(Dial,DrapePoint,Climbing);
         }
         if(Sleeve)Dial=Anchor.TransformPositionNoScale(V.Rest);
-        Dial.Z=FMath::Max(Dial.Z,Ground+.92);
+        else SurfaceFloor.Spread(Dial,TrailBack,Drop,V.Piece==0?1.:SidePiece?.74:Tape?.48:.0);
+        Dial.Z=FMath::Max(Dial.Z,SurfaceFloor.Height(Dial)+.92);
         const FVector Frame=bReset?FVector::ZeroVector:Dial-V.Goal;
         V.Goal=Dial;
         if(bReset || V.Free<.0001)
@@ -319,6 +373,25 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
                     OutOfCapsule(V.At,Pose.Shin[I],Pose.Toe[I],7.+Thickness,5.43+Thickness);
                 }
             }
+            if(Pose.WristGuard>.001)
+            {
+                // Shoulder motion carries the blade past the outside of the
+                // sash. A round constraint alone can let a tie flip onto the
+                // far side. Keep the panel on the hip side of that sweep.
+                const FVector Closest=FMath::ClosestPointOnSegment(V.At,Pose.Hilt,Pose.Tip);
+                const FVector Delta=V.At-Closest;
+                const double Outward=Delta.Dot(Left);
+                const double SideSq=FMath::Max(0.,Delta.SizeSquared()-Outward*Outward);
+                if(Outward>-5.8 && Outward<12. && SideSq<81.)
+                {
+                    const double Keep=(Tape?5.7:4.86)*Pose.WristGuard;
+                    const double Lateral=Ease(81.,9.,SideSq)*Ease(12.,5.,Outward);
+                    const double Slide=FMath::Min(2.67,FMath::Max(0.,Keep+Outward)*Lateral*Pose.WristGuard);
+                    V.At-=Left*Slide;
+                    V.Last-=Left*(Slide*.73);
+                }
+            }
+            const double Ground=SurfaceFloor.Height(V.At);
             if(V.At.Z<Ground+.82)
             {
                 V.At.Z=Ground+.82;
@@ -362,6 +435,8 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
                 Next=L.At+(Next-L.At).GetClampedToMaxSize(Width);
             }
             Next=B0.At+(Next-B0.At).GetClampedToMaxSize(Limit);
+            // At a ridge, the length pass must not undo the contact.
+            if(SurfaceFloor.Roof.bActive && Id<6)Next.Z=FMath::Max(Next.Z,SurfaceFloor.Height(Next)+.69);
             A.Last+=(Next-A.At)*.72;
             A.At=Next;
         }
@@ -448,13 +523,21 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
     if(!Visible){bPlaced=false;return;}
     FFit Present;
     Present.Read(Mesh);
+    if(P->Veil)
+    {
+        Present.WristGuard=P->Veil->Clearance();
+        Present.Hilt=P->Veil->Hilt();
+        const auto Along=(Mesh->GetSocketLocation("hand_l")-Present.Elbow[0]).GetSafeNormal();
+        // The glove pushes the cloth aside before the catch releases.
+        Present.Tip=Present.Hilt+Along*FMath::Max(13.,22.13*P->Veil->Travel);
+    }
     if(!bPlaced || Dt>.167f || FVector::DistSquared(Present.Waist.GetLocation(),Prior.Waist.GetLocation())>FMath::Square(126.))
     {
         Prior=Present;
         bPlaced=false;
         ++Rebases;
     }
-    Ground=P->GetCharacterMovement()->IsMovingOnGround()?P->GetActorLocation().Z-92.1:-1.e6;
+    const FRiverHemFloor SurfaceFloor(*P);
     const bool Fold=P->UsingHands() || P->Mode==ERunnerMove::Tea || P->Mode==ERunnerMove::Passage;
     Tuck=FMath::FInterpConstantTo(Tuck,Fold?1.:0.,Dt,3.25);
     const bool Wall=P->Mode==ERunnerMove::Wall || P->Mode==ERunnerMove::Crest || P->Mode==ERunnerMove::Climb;
@@ -467,7 +550,7 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
         FFit Pose;
         Pose.Interpolate(Prior,Present,double(I)/Count);
         Time+=H;
-        Integrate(Pose,H,!bPlaced);
+        Integrate(Pose,H,!bPlaced,SurfaceFloor);
         bPlaced=true;
     }
     Drape(Present);

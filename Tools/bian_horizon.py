@@ -119,6 +119,7 @@ def banks():
     # Soft, interleaved ridges with erosion in world units. Evaluate noise in
     # Cartesian space so there is no vertical seam where the angle wraps.
     from mathutils.noise import noise
+    from rural_paths import saddle
     m=Kit('Headwaters')
     def n(x,y,z):return noise((x,y,z),noise_basis='PERLIN_NEW')
     for tier,(R,H,samples) in enumerate([(224,19,1088),(332,56,1328),(474,117,1680),(674,178,2032)]):
@@ -151,6 +152,19 @@ def banks():
                          +.044*n(12.33*px,12.33*py,11.)+.021*n(23.21*px,23.21*py,17.)
                          +.009*n(51.27*px,51.27*py,seed))
                 h=H*(q*macro+q**.652*erosion)-5.5
+                if tier<2:
+                    # The river used to end in a solid wall of hills just
+                    # past the last ferry. Open a misty defile beyond the
+                    # limit of play without moving the near-bank contacts.
+                    distance=abs(d.y*r)
+                    if 254.<distance<367.:
+                        X=d.x*r+31.
+                        channel=(1 if d.y>0 else -1)*21.*knot((distance-297.)/42.)
+                        reach=abs(X-channel)
+                        section=knot((distance-254.)/14.)*(1.-knot((distance-328.)/31.))
+                        target=-4.61+min(knot((reach-13.)/27.),1.)*(5.3+.46*max(0.,h))
+                        h+=(min(h,target)-h)*section*(1.-knot((reach-31.)/24.))
+                if not tier:h=saddle(d.x*r+31.,d.y*r,h-.3)+.3
                 row.append(d*r+Z*h)
         m.patch(['Laurel','Moss','Brick','Haze'][tier],rows,True,True)
     # Land outside the playable bank conceals the previous vertical map edge.

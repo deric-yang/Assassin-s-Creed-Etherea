@@ -42,6 +42,7 @@ private:
     double Age=0.,Begin=0.;
     bool bSecond=false,bRung=false;
     FRotator StartFacing;
+    FVector EntryEye=FVector::ZeroVector;
     FVector Grasp(int32 I,double T)const;
     int32 Near() const;
     void Attach(int32 I,FVector A,FVector B,float Dt,bool Held);

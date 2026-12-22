@@ -32,35 +32,65 @@ def read(path):
     return x
 
 def rain(rng,src,size,ledge=False):
-    """Multi-scale, decorrelated rain, plus close drops with rising resonance."""
+    """Fine distant rain and slightly larger splatters at the drip line."""
     n=size+FS
     t=np.arange(n)[:,None]/FS
     x=np.zeros((n,2))
     swell=.89+.12*np.sin(.61*t)+.076*np.cos(1.555*t)+.097*np.cos(.227*t)
     # Distant wash. Tiny differences between channels instead of alternating samples.
-    for lo,hi,w in [(66,222,.21),(218,659,.37),(529,1530,.54),
-                  (1600,4910,.49),(4230,9240,.34),(9141,14400,.14)]:
+    for lo,hi,w in [(58,218,.179),(199,697,.46),(476,1481,.523),
+                  (1430,3180,.37),(3100,8770,.302),(8080,14400,.137)]:
         u=rng.normal(size=(n,2))+.81*rng.normal(size=(n,1))
         x+=w*unit(band(u,lo,hi))
-    x*=swell*(.25 if ledge else .96)
+    x*=swell*(.229 if ledge else .743)
+    # Retain the changing density of the recording. Its individual drops
+    # were in deep liquid. Use their timing, not their pitched plop, on tile.
+    src_sq=np.maximum(0, sig.sosfilt(sig.butter(2,4.,fs=FS,output='sos'),src*src))
+    shade=np.clip(np.sqrt(src_sq)/max(1e-9,np.std(src)),.1,2.41)
+    weather=np.resize(shade,n)
+    x*=.903+.103*weather[:,None]
+    # Inside the awning a muted scatter of nearby impacts arrives from
+    # above and from the opposite wall. Their tails need not rise in pitch.
     dur=np.arange(int(.114*FS))/FS
     # Each impact is a brief spatter, a damped ring, then an irregular reflection.
     for k in range(round((53 if ledge else 310)*n/FS)):
         i=rng.integers(0,n-len(dur)-941)
-        pitch=rng.uniform(740,2600)*(1 if ledge else 1.47)
-        d=rng.uniform(.003,.014)*(1 if ledge else .48)
+        pitch=rng.uniform(623,1644)*(1 if ledge else 1.38)
+        d=rng.uniform(.003,.0121)*(1 if ledge else .58)
         z=dur/d
-        env=(1-np.exp(-9*z))*np.exp(-z)
-        wet=np.sin(2*np.pi*pitch*dur*(1+.031*z))
-        splash=env*(rng.normal(size=len(dur))+rng.uniform(.09,.67)*wet)
-        amp=(rng.random()**3+.09)*rng.uniform(.48,2.04)
+        env=(1-np.exp(-17*z))*np.exp(-z)
+        phase=2*np.pi*pitch*dur
+        hit=(np.sin(phase)+.42*np.sin(phase*1.491)+.28*np.sin(phase*2.179))
+        fuzz=rng.normal(size=len(dur))
+        grain=.38*fuzz+.38*np.roll(fuzz,1)+.18*np.roll(fuzz,2)+.06*np.roll(fuzz,3)
+        splash=env*(.82*grain+.18*fuzz+rng.uniform(.034,.28)*hit)
+        amp=(rng.random()**3+.091)*rng.uniform(.477,1.883)
+        amp*=.645+.244*weather[i]
         p=rng.uniform(-.93,.93)
         x[i:i+len(z)]+=amp*splash[:,None]*pan(p)
         j=i+rng.integers(197,940)
         x[j:j+len(z)]+=.14*amp*splash[:,None]*pan(-p*.73)
     for k,p in enumerate([-.63,.15,.81]):
         y=np.resize(np.roll(src,int(k*FS*3.623)),n)
-        x+=unit(band(y,510,12400))[:,None]*pan(p)*(.28 if ledge else .177)
+        flecks=unit(band(y,7590,14110))
+        x+=np.tanh(.71*flecks)[:,None]*pan(p)*(.075 if ledge else .038)
+    if ledge:
+        # One narrow line of runoff to either side of the listener.
+        drip=np.random.default_rng(482923)
+        for k in range(int(n/FS*6.3)):
+            i=drip.integers(0,n-len(dur)-737)
+            s=dur/drip.uniform(.003,.0085)
+            a=drip.normal(size=len(dur))
+            body=(.51*a+.29*np.roll(a,1)+.20*np.roll(a,2))
+            theta=2*np.pi*drip.uniform(352.,822.)*dur
+            wood=.295*np.sin(theta)+.142*np.sin(theta*2.87)+.092*np.sin(theta*1.4)
+            tap=np.exp(-s)*(1.-np.exp(-s*8.))*(body+.58*wood)
+            gain=drip.uniform(.46,1.19)*(.623+.36*weather[i])
+            p=drip.uniform(.34,.84)*(1 if k%2 else -1)
+            x[i:i+len(tap)]+=gain*tap[:,None]*pan(p)
+            j=i+drip.integers(182,736)
+            x[j:j+len(tap)]+=.37*gain*tap[:,None]*pan(p*.93)
+    x=band(x,68,11180 if ledge else 12840)
     return lap(x,size)
 
 def market(rng,lines,size):
@@ -113,22 +143,22 @@ def design(meta,dest):
         row['fieldSeconds']=row['length']
         if name=='RoofRain':
             x=rain(rng,close,FS*31)
-            level=.087
+            level=.072
         elif name=='Market':
             x=market(rng,lines,FS*39)
             row['unusedRecording']=row.pop('source')
             row['source']='SourceAssets/Audio/Prepared/VO_B01..B116.wav'
             level=.062
         elif name=='Eaves':
-            x=unit(rain(rng,close,FS*27,True))
+            x=unit(rain(np.random.default_rng(571523),close,FS*27,True))
             bell=band(src,820,7030)
             for t,p,f in [(2.5,-.51,1.11),(19.6,.64,.934)]:
                 start=int(FS*t)
                 a=sig.resample_poly(bell,int(100*f),100)[:FS*4]
                 z=np.arange(len(a))/FS
-                x[start:start+len(a)]+=(unit(a)*.69*(1-np.exp(-z*8))*np.exp(-.89*z))[:,None]*pan(p)
+                x[start:start+len(a)]+=(unit(a)*.34*(1-np.exp(-z*8))*np.exp(-.89*z))[:,None]*pan(p)
             row['water']='SourceAssets/Audio/Field/RoofRain.mp3'
-            level=.055
+            level=.047
         else:
             x=runnel(rng,src,FS*(23 if name=='Canal' else 29),name=='Rigging')
             level=.077 if name=='Canal' else .057

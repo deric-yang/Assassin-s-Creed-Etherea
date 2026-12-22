@@ -32,6 +32,50 @@
                 }
                 return Rows;
             };
+            // A turn stays on its own page. The player can keep reading it
+            // while the reply and the three new branches finish in the room.
+            if(Tutor)if(const auto* Leaf=E.Tutor.Page())
+            {
+                const auto Student=Words(Leaf->Student,21);
+                const auto Master=Words(Leaf->Master,21);
+                const int32 Count=E.Tutor.Kept();
+                const int32 Page=E.Tutor.Folio();
+                const int32 Index=Page-(E.Tutor.Turns-Count+1);
+                const auto Gold=Alpha(Brass,Op);
+                const auto Paper=Alpha(Parchment,Op);
+                const auto Chalk=Alpha(Letter,Op);
+                const float Top=FMath::Max(67.f,(H-323.f-33.f*(Student.Num()+Master.Num()))*.5f);
+                Text(TEXT("明伦问札"),L,Top,35.f,Paper,1,0,268.f,true,91);
+                Text(FString::Printf(TEXT("第 %d 问"),Page),R,Top+21.f,17.f,Gold,0,1,170.f,true,58);
+                Rect(L,Top+68,502,1.2f,Alpha(Brass,.65f*Op));
+                Rect(L,Top+67,162,2.3f,Gold);
+                float Y=Top+96;
+                auto Passage=[&](const TCHAR* Label,const TArray<FString>& Rows,const FLinearColor Ink)
+                {
+                    Text(Label,L,Y,16.f,Gold,0,0,120.f,true,63);
+                    Y+=38.f;
+                    for(const auto& Line:Rows)
+                    {
+                        Text(Line,L,Y,18.5f,Ink,0,0,501.f,true,14);
+                        Y+=33.f;
+                    }
+                    Y+=22.f;
+                };
+                Passage(TEXT("我问"),Student,Paper);
+                Passage(TEXT("夫子答"),Master,Chalk);
+                for(int32 I=0;I<Count;++I)
+                {
+                    const float X=L+8.f+22.f*I;
+                    Diamond(X,Y+18.f,5.9f,Alpha(Brass,Op*(Index==I?1.f:.52f)),1.4f);
+                    if(Index==I)Field(X,Y+18.f,3.3f,Gold,4);
+                }
+                if(Asking)Text(TEXT("夫子沉吟中"),R,Y+3.f,15.f,Gold,0,1,227.f,true);
+                else if(Index==Count-1)Text(TEXT("已至末页"),R,Y+3.f,15.f,Gold,0,1,227.f,true);
+                else Text(FString::Printf(TEXT("尚有 %d 问"),Count-1-Index),R,Y+3.f,15.f,Paper,0,1,227.f,true);
+                Text(TEXT("左右方向键　翻页　　Esc　回席"),L,H-82.f,15.3f,Chalk,0,0,375,true);
+                Text(TEXT("E　告辞"),R,H-82.f,16.f,Paper,0,1.f,118.f,true);
+                return;
+            }
             const auto Lines=Words(E.Speech,21);
             const bool Full=E.Choices.Num()>=3;
             const float Top=FMath::Max(53.f,H*.5f-(Full||Tutor?253.f:130.f)-16.f*Lines.Num());
@@ -69,6 +113,11 @@
                    Text(Rows[K],L+69.f,LineY+6.f+K*28.f-(Rows.Num()>1?14.f:0.f),17.74f,Dye,0,0,429.f,true,11);
             }
             const float Hints=H-82.f;
+            if(Tutor && E.Tutor.Kept()>0)
+            {
+                Text(TEXT("左方向键　翻阅问札"),L,Hints-38.f,15.3f,Highlight,0,0,332.f,true,7);
+                Text(FString::Printf(TEXT("已答 %d 问"),E.Tutor.Turns),R,Hints-38.f,15.f,Alpha(Parchment,.8f*Op),0,1,160.f,true,35);
+            }
             if(E.Choices.Num())Text(TEXT("数字键选择　　回车确认"),L,Hints,15.3f,Alpha(Letter,Op*.79f),0,0,300,true);
             Text(TEXT("E　告辞"),R,Hints,16.f,Ivory,0,1.f,130.f,true);
         }

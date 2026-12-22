@@ -1,6 +1,7 @@
 #include "RiverKin.h"
 #include "RiverWard.h"
 #include "RiverCrowd.h"
+#include "RiverTraffic.h"
 #include "RiverMotion.h"
 #include "RiverAssets.h"
 #include "RiverLaneShow.h"
@@ -149,6 +150,19 @@ void FRiverKin::Advance(ARiverCrowd& C,ARiverRunner& P,float Dt)
                     Halt=true;
             }
         }
+        const FMarketCart* Passing=nullptr;
+        if(C.Traffic && !Talking)
+        {
+            const auto Next=G.At(G.Phase+Hz*.62);
+            for(const FMarketCart& Cart:C.Traffic->Carts)
+            {
+                if(!Cart.HoldAtCurb(Here.XY,Next.XY))continue;
+                Passing=&Cart;
+                Halt=true;
+                G.TrafficWait+=Dt;
+                break;
+            }
+        }
         if(Halt && !G.bBlocked)++G.Stops;
         G.bBlocked=Halt;
         if(Halt)G.Waiting=.25f;
@@ -219,6 +233,7 @@ void FRiverKin::Advance(ARiverCrowd& C,ARiverRunner& P,float Dt)
                 N.Motion->Look(Where,.891f,Dt);
             }
             else if(Called)N.Motion->Look(At+FVector(0.,0.,57.),.756f,Dt);
+            else if(Passing)N.Motion->Look(Passing->Front+FVector(0.,0.,111.),.71f,Dt);
             else N.Motion->Look(Gaze,Weight,Dt);
             FName Pose=Row.Action[j];
             // Keep the authored step across low speeds at either end of

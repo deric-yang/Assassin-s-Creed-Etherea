@@ -40,10 +40,6 @@ void ARiverProbe::Peak(const TCHAR* Key,double Value)
     double& V=Traits.FindOrAdd(Key);
     V=FMath::Max(V,Value);
 }
-void ARiverProbe::FamilyNotes(FJsonObject& Report) const
-{
-    for(const auto& Metric:Traits)Report.SetNumberField(Metric.Key,Metric.Value);
-}
 void ARiverProbe::Plate(float T,const FString& Label)
 {
     if(Seconds>=T && !WetTaken.Contains(Label))

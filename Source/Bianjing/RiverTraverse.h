@@ -74,7 +74,7 @@ private:
     float DriftYaw=0.f,EyeRetreat=1.f;
     double WaterView(const FVector& Head,const FVector& Eye) const;
     FVector Bank=FVector::ZeroVector,Shore=FVector::ZeroVector,Cliff=FVector::ZeroVector;
-    bool bKicking=false,bSlipIn=false;
+    bool bKicking=false,bSlipIn=false,bWading=false;
     double TurnStart=0.,TurnSpan=0.;
     float TurnAge=-1.f;
     bool bFromWater=false,bHeld=false,bEddy=false,bShoreward=false,bFending=false;

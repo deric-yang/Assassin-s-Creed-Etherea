@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>汴京舆图 · 汴水听澜</title>
+<style>
+:root{color-scheme:dark;--paper:#ebe1ca;--bronze:#c9ac77;--rim:#6e6552;--seal:#a53f2f;--clear:transparent}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:radial-gradient(ellipse at top,#262923,#151917 74%);color:var(--paper);font:16px/1.5 "KaiTi","STKaiti","Songti SC","SimSun",serif}
+button{border:none;font:inherit;cursor:pointer;background:none;color:inherit;padding:.3em .7em;border-radius:2px}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #ffda85;outline-offset:3px}
+button:hover{background:#cab88c19;color:#fff}
+button:disabled{opacity:.34;cursor:default}
+main{width:min(95vw,calc((100dvh - 199px)*16/9));min-width:min(95vw,680px);margin:auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:12px;padding-block:10px}
+header,.tools,.strip,.title,nav,.title div,.control{display:flex;align-items:center;gap:12px}
+header,.strip{justify-content:space-between;flex-wrap:wrap}
+.seal{background:var(--seal);color:#fff0d9;border:2px solid var(--seal);box-shadow:inset 0 0 0 1px #efd3a3;border-radius:6px 3px 5px 3px;width:33px;height:34px;display:grid;place-items:center;transform:rotate(-3deg);font-size:21px}
+h1{font-weight:normal;font-size:clamp(19px,1.8vw,30px);letter-spacing:.18em;line-height:1;margin:0}
+.minor,.hint,output{font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;font-size:13px;color:#c9c4b5}
+.minor{color:var(--bronze);letter-spacing:.24em}
+nav{gap:9px}
+nav button{padding:5px 15px;letter-spacing:.1em;border-bottom:2px solid var(--clear);color:#c9c4b5}
+nav [aria-pressed=true]{color:#ffe9bd;border-color:var(--bronze)}
+#stage{aspect-ratio:16/9;position:relative;overflow:hidden;outline:1px solid var(--rim);background:#1d211f;touch-action:none;user-select:none}
+.layer,.layer img{width:100%;height:100%;position:absolute;inset:0;overflow:hidden}
+.layer img{transform-origin:0 0;pointer-events:none}
+#paint{clip-path:inset(0 0 0 var(--split))}
+#grip{position:absolute;top:0;bottom:0;left:var(--split);width:38px;margin-left:-19px;cursor:ew-resize;display:flex;align-items:center;justify-content:center}
+#grip:before{content:"";position:absolute;height:100%;background:#ffefc9;box-shadow:0 0 5px #251c11aa;width:2px}
+#grip span{width:35px;height:35px;display:grid;place-items:center;position:relative;border-radius:50%;background:#312b23ef;border:1px solid #fff0cb;box-shadow:0 1px 10px #33281655;color:white;font:20px/1 system-ui}
+#grip:focus-visible{outline:none}
+#grip:focus-visible span{outline:3px solid #ffd486;outline-offset:2px}
+#stage[data-move=true]{cursor:grab}
+#stage[data-active=pan]{cursor:grabbing}
+#stage[data-active=split]{cursor:ew-resize}
+.control{gap:4px}
+.tools{gap:5px}
+.tools button,.control button{border:1px solid #8278647a;min-height:33px}
+.tools button{padding-inline:10px}
+.control .on{background:#a53f2f;color:white;border-color:#ac6449}
+output{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#itinerary{display:flex;gap:3px}
+#itinerary button{flex:1;padding:4px 3px;border:1px solid var(--clear);color:#c9c3b2;white-space:nowrap}
+#itinerary [aria-pressed=true]{color:#ffe8c3;border-color:var(--bronze);background:#58442b54}
+#itinerary [data-done=true]{color:#e9d5ab}
+#status{font-size:15px;color:#ead49b;margin-inline:6px}
+.hint{margin:0;line-height:1.55;letter-spacing:.035em}
+@media (min-width:1450px){main{gap:16px;width:min(93vw,calc((100dvh - 229px)*16/9))}.hint,.minor,output{font-size:15px}body{font-size:18px}}
+@media (max-width:830px){main{justify-content:flex-start;padding-block:17px}header,.strip{gap:8px}#itinerary{display:grid;grid-template-columns:repeat(6,1fr)}.minor{display:none}button,nav button{padding-inline:8px}#itinerary button{font-size:15px}}
+@media (max-width:570px){header,nav{width:100%}nav button{flex:1}.tools{width:100%;justify-content:end}.control{width:100%;justify-content:space-between}#status{margin:auto}.strip{font-size:14px}#itinerary{grid-template-columns:repeat(4,1fr)}.tools button,.control button{padding-inline:8px}}
+</style>
+<main>
+<header>
+<div class="title"><span class="seal" aria-hidden="true">汴</span><h1>汴京舆图</h1><span class="minor">汴水听澜</span></div>
+<nav aria-label="观看方式"><button id="compare" aria-pressed="true">底图与画稿</button><button id="visit" aria-pressed="false">登高开雾</button></nav>
+</header>
+<section id="stage" aria-label="汴京全图" style="--split:44%">
+<div class="layer" id="survey"><img alt="引擎正交镜头拍下的街市和周围山水"></div>
+<div class="layer" id="paint"><img alt="按实机图绘就的淡彩水墨画稿"></div>
+<div class="layer" id="atlas" hidden><img alt="游戏舆图的实际画面"></div>
+<div id="grip" role="slider" tabindex="0" aria-label="左侧底图所占宽度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44"><span aria-hidden="true">↔</span></div>
+</section>
+<div class="strip">
+<div id="wipes" class="control"><button data-wipe="100">左 · 实机轴测</button><button data-wipe="50">并看</button><button data-wipe="0">右 · 水墨画稿</button></div>
+<div id="steps" class="control" hidden><button id="prev">上一处</button><span id="status" role="status"></span><button id="next">下一处</button></div>
+<div class="tools"><button id="out" aria-label="缩小">－</button><output id="level">100%</output><button id="in" aria-label="放大">＋</button><button id="reset">复位</button><button id="full">全屏</button></div>
+</div>
+<div id="itinerary" role="group" aria-label="已登望点" hidden></div>
+<p class="hint" id="note"></p>
+</main>
+<script>
+"use strict";
+// Opening this template in a checkout also works without exporting.
+const data=[/* ATLAS */][0]||{
+  survey:"../SourceAssets/Handscroll/Survey.png",
+  ink:"../SourceAssets/Handscroll/City.png",view:[]
+};
+const $=id=>document.getElementById(id);
+const stage=$("stage"), grip=$("grip"), stops=data.view;
+const layers=[...stage.querySelectorAll("img")];
+let split=44, zoom=1, x=0, y=0, exploring=false, step=0, drag=null;
+const clamp=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));
+layers[0].src=data.survey;
+layers[1].src=data.ink;
+$("visit").hidden=!stops.length;
+function divider(q) {
+  split=clamp(q,0,100);
+  stage.style.setProperty("--split",split+"%");
+  grip.setAttribute("aria-valuenow", Math.round(split));
+  grip.hidden=exploring||split===100||split===0;
+  document.querySelectorAll("[data-wipe]").forEach(b=>b.classList.toggle("on",split===+b.dataset.wipe));
+}
+function draw() {
+  x=clamp(x,1-zoom,0); y=clamp(y,1-zoom,0);
+  for(const img of layers) img.style.transform="translate("+x*100+"%,"+y*100+"%) scale("+zoom+")";
+  $("level").value=Math.round(zoom*100)+"%";
+  $("in").disabled=zoom>=4; $("out").disabled=zoom<=1;
+  stage.dataset.move=zoom>1;
+}
+function scale(k,px=.5,py=.5) {
+  const z=clamp(zoom*k,1,4);
+  x=px-(px-x)*z/zoom; y=py-(py-y)*z/zoom;
+  zoom=z; draw();
+}
+function page(i) {
+  step=clamp(i,0,stops.length-1);
+  const now=stops[step];
+  layers[2].src=now.src;
+  layers[2].alt="汴京舆图 · "+now.site;
+  $("status").textContent=step+" / "+(stops.length-1)+"　"+now.site+(step?"　雾覆 "+now.fog:"　满城云雾");
+  $("prev").disabled=!step; $("next").disabled=step===stops.length-1;
+  [...$("itinerary").children].forEach((b,k)=>{
+    b.setAttribute("aria-pressed",k===step); b.dataset.done=k<step;
+  });
+}
+function mode(visit) {
+  exploring=visit;
+  $("compare").setAttribute("aria-pressed",!visit);
+  $("visit").setAttribute("aria-pressed",visit);
+  $("atlas").hidden=$("steps").hidden=$("itinerary").hidden=!visit;
+  $("survey").hidden=$("paint").hidden=$("wipes").hidden=visit;
+  $("note").textContent=visit
+    ?"用左右键依次看实机开雾记录。雾覆比例取自舆图采样点。游戏里可自行决定登高次序。"
+    :"左右拖动分界线，沿汴河找虹桥。放大后可拖动画面移图。画中山水经过取舍，不能据此量脚程。";
+  if(visit)page(step);
+  divider(split); scale(0);
+}
+stops.forEach(({site},i)=>{
+  const b=document.createElement("button");
+  b.textContent=site; b.onclick=()=>page(i);
+  $("itinerary").append(b);
+});
+$("compare").onclick=()=>mode(false);
+$("visit").onclick=()=>mode(true);
+$("next").onclick=()=>page(step+1);
+$("prev").onclick=()=>page(step-1);
+$("in").onclick=()=>scale(1.25);
+$("out").onclick=()=>scale(.8);
+$("reset").onclick=()=>{scale(0); if(exploring)page(0);else divider(44)};
+$("full").hidden=!document.fullscreenEnabled;
+$("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"还原":"全屏"});
+document.querySelectorAll("[data-wipe]").forEach(b=>b.onclick=()=>divider(+b.dataset.wipe));
+function position(evt) {
+  const r=stage.getBoundingClientRect();
+  return [(evt.clientX-r.left)/r.width, (evt.clientY-r.top)/r.height];
+}
+stage.addEventListener("pointerdown", e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const side=!exploring&&(zoom===1||grip.contains(e.target));
+  if(!side&&zoom===1)return;
+  const [px,py]=position(e);
+  drag={id:e.pointerId, side, px, py, x, y};
+  stage.setPointerCapture(e.pointerId);
+  stage.dataset.active=side?"split":"pan";
+  if(side)divider(100*px);
+});
+stage.addEventListener("pointermove", e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const [px,py]=position(e);
+  if(drag.side)divider(px*100);
+  else {x=drag.x+px-drag.px;y=drag.y+py-drag.py;draw()}
+});
+stage.addEventListener("lostpointercapture",()=>{drag=null;stage.dataset.active=""});
+stage.addEventListener("wheel", e=>{
+  e.preventDefault();scale(e.deltaY<0?1.15:1/1.15,...position(e));
+},{passive:false});
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){
+    e.preventDefault();
+    const n=e.key==="Home"?-100:e.key==="End"?100:e.key==="ArrowLeft"?-1:1;
+    if(exploring)page(step+n);else divider(split+n*(e.shiftKey?10:2));
+  }
+});
+mode(false);
+</script>
+</html>

@@ -368,12 +368,26 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         else if(I==1)E.Trail={{-31.,-1.5},{-18.36,-.67},{18.5,0.},{44.,-3.17},{63.33,4.33},
             {63.,6.17},{62.67,6.67},{62.83,9.33},{65.5,19.83},{66.83,36.5},{64.83,64.17},{99.5,68.33}};
         else if(I==2)E.Trail={{-31.,-1.5},{-48.17,-3.33},{-52.83,-11.17}};
-        else E.Trail={{-163.,-92.},{-163.,-101.},{-163.,-116.}};
+        else
+        {
+            // The pagoda stands on a second datum, 22.10 m above the river.
+            // Approach along the west gate and the gallery beside the nave.
+            constexpr double Hill=22.10;
+            const FVector Path[]={
+                {-31.,-1.5,0.},{-48.17,-3.33,0.},{-52.83,-11.17,0.},{-73.,-13.726,0.},
+                {-116.,-13.726,0.},{-116.,-31.,.012},{-116.,-41.,3.},{-116.,-51.,3.},
+                {-116.,-62.,3.},{-116.,-80.,9.2},{-116.,-88.,9.2},{-121.,-88.,9.2},
+                {-121.,-92.,9.2},{-133.,-92.,9.2},{-152.,-92.,15.2},{-163.,-92.,15.2},
+                {-163.,-101.,15.2},{-163.,-122.,Hill},{-153.,-123.3,Hill},{-146.05,-126.,Hill}
+            };
+            for(FVector Step:Path){E.Trail.Add(FVector2D(Step));E.Heights.Add(Step.Z);}
+            E.Heights.Append({Gate.Z,Gate.Z,E.Destination.Z});
+        }
         E.Trail.Add(FVector2D(Gate));
         E.Trail.Add(FVector2D(C.World(1620.,0.))*.01);
         E.Trail.Add(FVector2D(E.Destination));
-        E.Lines={I==0?TEXT("苇桥西去，过桑畦向北。"):I==1?TEXT("穿城门，沿东墙下的长巷往南。"):I==2?TEXT("茶行尽头，绕到铺子背后。"):TEXT("闻钟阁往北，沿山脊到塔前。"),
-                 TEXT("跨过山门，拾级入塔。"),TEXT("佛龛左后方有木梯，"),
+        E.Lines={I==0?TEXT("苇桥西去，过桑畦向北。"):I==1?TEXT("穿城门，沿东墙下的长巷往南。"):I==2?TEXT("茶行尽头，绕到铺子背后。"):TEXT("从茶行出西门，过天王殿。"),
+                 I==3?TEXT("大殿西廊转北，过闻钟阁上山脊。"):TEXT("跨过山门，拾级入塔。"),TEXT("佛龛左后方有木梯，"),
                  TEXT("七层回廊，向城的一面，"),
                  E.bComplete?TEXT("一缕红绡，犹在风里。"):TEXT("按 E 在檐铃下系一缕红绡。")};
         break;
@@ -457,7 +471,16 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("Copy"),TEXT("芸窗"),TEXT("书院　·　临帖"),TEXT("穿过讲堂，到东面的学舍。"),TEXT("案上新添了墨，"),TEXT("研一研，读几行残卷。")},
             {TEXT("Glaze"),TEXT("杨记瓷摊"),TEXT("东城　·　窑师"),TEXT("油市向北进长巷。"),TEXT("找摊上那匹青釉小马，"),TEXT("听窑师说说它的来历。")},
             {TEXT("Cups"),TEXT("竹箸击瓯"),TEXT("东城　·　归马曲"),TEXT("杨记瓷摊往西。"),TEXT("三只瓷瓯，四声小曲。"),TEXT("且凭一双耳朵试试。")},
-            {TEXT("Carousel"),TEXT("檐下走马灯"),TEXT("东城　·　灯影"),TEXT("北墙向东走到长巷尽头。"),TEXT("等你敲完《归马》，"),TEXT("灯影里还会多些什么？")}
+            {TEXT("Carousel"),TEXT("檐下走马灯"),TEXT("东城　·　灯影"),TEXT("北墙向东走到长巷尽头。"),TEXT("等你敲完《归马》，"),TEXT("灯影里还会多些什么？")},
+            {TEXT("Windpost"),TEXT("望禾台"),TEXT("鸟瞰　·　北郭"),TEXT("过苇桥，沿西岸往北出小门。"),TEXT("循水车声到田头，"),TEXT("从木梯折上高台。")},
+            {TEXT("Heronpost"),TEXT("候潮台"),TEXT("鸟瞰　·　芦湾"),TEXT("从虹桥东岸沿汴河南去。"),TEXT("穿过堤门，过了渔棚，"),TEXT("往左找临水的木梯。")},
+            {TEXT("Turnspit"),TEXT("北郭水车"),TEXT("农事　·　引水"),TEXT("望禾台下，回到西岸木埠。"),TEXT("压下三回木柄，"),TEXT("让河水越过麦地的田埂。")},
+            {TEXT("Castnet"),TEXT("芦湾渔罾"),TEXT("渔家　·　起罾"),TEXT("候潮台西南，东岸的挑篙下。"),TEXT("提网前先问补网婆婆，"),TEXT("看住那两枚红浮子。")},
+            {TEXT("Minnow"),TEXT("晒网棚"),TEXT("芦湾　·　竹鱼"),TEXT("沿粗缆往回走，到了草屋下。"),TEXT("阿沅丢了一尾会叫的鱼，"),TEXT("也许它还在罾底。")},
+            {TEXT("Silkworm"),TEXT("桑坞"),TEXT("田家　·　缫丝"),TEXT("望禾台往西，循畦间的土路上坡。"),TEXT("过一对挑灯，找开着的凉棚。"),TEXT("丝线拉直时，换手缓一缓。")},
+            {TEXT("Bamboo"),TEXT("听竹涧"),TEXT("山谷　·　辨音"),TEXT("从芦湾西岸往南，到长篱尽头。"),TEXT("西行过山口，循鸟鸣声进竹林。"),TEXT("试吹三管，寻那只归鸟。")},
+            {TEXT("Pitchpot"),TEXT("草市"),TEXT("百戏　·　投壶"),TEXT("北郭东岸，出村后折向东。"),TEXT("穿过两片花田，循彩旗找铜壶。"),TEXT("看准壶口，等手稳了再投。")},
+            {TEXT("SpringKite"),TEXT("燕尾坡"),TEXT("芦湾　·　放纸鸢"),TEXT("从候潮台出发，顺东岸一直往南。"),TEXT("绕到青麻田尽头，往东看。"),TEXT("高竿上挂着两只沙燕。")}
         };
         static_assert(28+UE_ARRAY_COUNT(Tales)==ARiverRunner::ChartPages);
         E.bActive=false;
@@ -468,8 +491,31 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         if(!S)break;
         E.Destination=S->Mark*.01;
         E.bActive=true;
-        E.bComplete=Page==28?P.Eaves->bBench:Page==29?P.Eaves->bWillow:P.Eaves->Visited.Contains(L.Tag);
+        E.bComplete=Page==28?P.Eaves->bBench:Page==29?P.Eaves->bWillow:
+            Page==48?P.Eaves->bUpstream:Page==49?P.Eaves->bFisheries:P.Eaves->Visited.Contains(L.Tag);
         E.Lines={L.First,L.Second,L.Third,S->Call.Len()?FString(TEXT("按 E "))+S->Call+TEXT("。"):FString()};
+        const auto& Gear=P.Eaves->Harvest;
+        if(Page==50)E.bComplete=Gear.Watered;
+        if(Page==51)E.bComplete=Gear.Released;
+        if(Page==52)E.bComplete=Gear.Returned;
+        if(Page>=53 && Page<53+FRiverSpring::Count)
+        {
+            E.bComplete=P.Eaves->Spring.Won[Page-53];
+            if(E.bComplete)switch(Page-53)
+            {
+                case FRiverSpring::Reel:E.Lines={TEXT("三匝合成一股细丝。"),TEXT("到燕尾坡，给纸鸢添一对长穗。")};break;
+                case FRiverSpring::Pipes:E.Lines={TEXT("三声归林。"),TEXT("把竹哨系在燕背上，听风替你吹。")};break;
+                case FRiverSpring::Pitch:E.Lines={TEXT("铜壶一响，矢已入腹。"),TEXT("把赢来的金箔贴在纸鸢上。")};break;
+                case FRiverSpring::Kite:E.Lines={TEXT("燕子上青云。"),TEXT("得了新物件，随时回来再试。")};break;
+            }
+        }
+        if(Page==50 && Gear.Watered)E.Lines={TEXT("水过短桥，麦根已润。"),TEXT("田边的农人还在等你。")};
+        if(Page==51 && Gear.Released && Gear.Report<2)
+            E.Lines={TEXT("小鱼回了汴河。"),TEXT("下次记得看看网眼里，"),TEXT("还有没有一尾竹鱼。")};
+        if((Page==51 || Page==52) && Gear.Report==2)
+            E.Lines={TEXT("竹鱼藏着一枚小哨。"),TEXT("循东岸往北，到晒网棚。"),TEXT("按 E 把它还给阿沅。")};
+        if((Page==51 || Page==52) && Gear.Returned)
+            E.Lines={TEXT("三声清哨，渔舟认岸。"),TEXT("竹鱼回到了阿沅手里。")};
         break;
     }
     }

@@ -6,7 +6,7 @@
 #include "GameFramework/PlayerController.h"
 
 // Isolate legacy errand tests from the discovery flow. Never used in the
-// fresh-session, persisted-album or actual eight-lookout tests.
+// fresh-session, persisted-album or actual lookout tests.
 void ARiverProbe::SurveyFixture(int32 Page)
 {
     if(!P->bMap)return;

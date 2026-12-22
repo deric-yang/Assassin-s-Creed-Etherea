@@ -5,6 +5,8 @@
 #include "RiverRobe.h"
 #include "RiverPassage.h"
 #include "RiverCrowd.h"
+#include "RiverSteel.h"
+#include "ProceduralMeshComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/BoxComponent.h"
@@ -77,6 +79,7 @@ void ARiverProbe::SampleBody(USkeletalMeshComponent* Mesh,float Dt,int32 Id)
     if(bSampleSeams && !Id)SampleSeams(Dt);
 #endif
     const bool bStreet=P->bHeron || FParse::Param(FCommandLine::Get(),TEXT("StreetBones"));
+    const bool bKite=Name.StartsWith(TEXT("paperKite"));
     const bool bBarge=P->Passage && P->Passage->bReady && Name.StartsWith(TEXT("ferry"));
     if(BodyCSV.IsEmpty())
     {
@@ -86,6 +89,7 @@ void ARiverProbe::SampleBody(USkeletalMeshComponent* Mesh,float Dt,int32 Id)
             for(const auto* Col:{TEXT("x"),TEXT("y"),TEXT("z"),TEXT("i"),TEXT("j"),TEXT("k"),TEXT("w")})
                 BodyCSV+=TEXT(",")+B.ToString()+TEXT(".")+Col;
         if(bStreet)BodyCSV+=TEXT(",outfit,lane,baseX,baseY,baseZ,angle,width,stature,slopeX,slopeY");
+        if(bKite)BodyCSV+=TEXT(",wing.x,wing.y,wing.z,wing.i,wing.j,wing.k,wing.w,jian.x,jian.y,jian.z,jian.i,jian.j,jian.k,jian.w,RelaxL,CloseL,RelaxR,CloseR");
         if(bBarge)BodyCSV+=TEXT(",tide,phase,dock,hx,hy,hz,hyaw,hpitch,hroll,px,py,pz,pyaw,ppitch,proll,span");
         BodyCSV+=TEXT("\n");
     }
@@ -131,6 +135,22 @@ void ARiverProbe::SampleBody(USkeletalMeshComponent* Mesh,float Dt,int32 Id)
         BodyCSV+=FString::Printf(TEXT(",%s,%d,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%.6f,%.6f"),
             *Mesh->GetSkeletalMeshAsset()->GetName(),int32(M->bLane),O.X,O.Y,O.Z,Basis.Rotator().Yaw,
             S.X,S.Z,M->WalkPlane.X,M->WalkPlane.Y);
+    }
+    if(bKite)
+    {
+        // Record both props in world space after the final attachment update.
+        // Authored animation time alone misses the carry and handoff frames.
+        auto Prop=[&](const USceneComponent* Item)
+        {
+            if(!Item){BodyCSV+=TEXT(",nan,nan,nan,nan,nan,nan,nan");return;}
+            const auto L=Item->GetComponentLocation();
+            const auto Q=Item->GetComponentQuat();
+            BodyCSV+=FString::Printf(TEXT(",%.5f,%.5f,%.5f,%.8f,%.8f,%.8f,%.8f"),L.X,L.Y,L.Z,Q.X,Q.Y,Q.Z,Q.W);
+        };
+        Prop(P->Kite.Get());
+        Prop(P->Steel.IsValid()?P->Steel->Sword.Get():nullptr);
+        for(auto Tag:{TEXT("RelaxL"),TEXT("CloseL"),TEXT("RelaxR"),TEXT("CloseR")})
+            BodyCSV+=FString::Printf(TEXT(",%.6f"),Mesh->GetMorphTarget(Tag));
     }
     if(bBarge)
     {

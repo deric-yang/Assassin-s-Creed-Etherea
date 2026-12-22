@@ -24,7 +24,8 @@ void ARiverProbe::SpireShow(float Dt)
         auto Once=[&](float T){return Time>=T && Time-Dt<T;};
         if(Time<=Dt)
         {
-            Stand(C.World(502.,54.,GalleryZ),C.Yaw-28.);
+            constexpr double Alternate[]={19.,84.,-135.,177.};
+            Stand(C.World(502.,54.,GalleryZ),C.Yaw+(Name.Contains(TEXT("Oblique"))?Alternate[N]:-28.));
             if(!GUsingNullRHI)UE_LOG(LogTemp,Display,TEXT("BIAN entering terrace %d"),N);
         }
         const bool Escape=N==0;
@@ -40,6 +41,15 @@ void ARiverProbe::SpireShow(float Dt)
         {
             const auto& Live=PC->PlayerCameraManager->GetCameraCacheView();
             const auto Ahead=Live.Rotation.Vector();
+            if(T>-.16 && T<30.11)
+            {
+                const auto& Eye=Live.Location;
+                const auto& Dir=Live.Rotation;
+                if(WindowCSV.IsEmpty())WindowCSV=TEXT("index,clock,fov,pitch,yaw,roll,x,y,z,active\n");
+                WindowCSV+=FString::Printf(TEXT("%d,%.6f,%.4f,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%d\n"),
+                    N,T,double(Live.FOV),Dir.Pitch,Dir.Yaw,Dir.Roll,Eye.X*.01,Eye.Y*.01,Eye.Z*.01,
+                    int32(P->Mode==ERunnerMove::Votive));
+            }
             if(T>.11 && Dt>0.)
             {
                 const double Angular=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Ahead.Dot(PrevShoe),-1.,1.)))/Dt;
@@ -86,7 +96,7 @@ void ARiverProbe::SpireShow(float Dt)
         return;
     }
     const int32 Only=Name.Contains(TEXT("Moon"))?0:(Name.Contains(TEXT("Reed"))?1:
-        (Name.Contains(TEXT("Cloud"))?2:INDEX_NONE));
+        (Name.Contains(TEXT("Cloud"))?2:(Name.Contains(TEXT("Pinnacle"))?3:INDEX_NONE)));
     if(Frame==1)TestCount=FMath::Max(0,Only);
     const auto& Court=Courts[TestCount];
     TArray<FVector,TInlineAllocator<88>> Points;
@@ -100,8 +110,20 @@ void ARiverProbe::SpireShow(float Dt)
         const auto Entry=FAtlasEntry::Find(*P,SutraPage+TestCount);
         if(Entry.Trail.Num()<4 || !Entry.Trail[0].Equals({-31.,-1.5},.001))
         {Finish(false,TEXT("Missing route from home"));return;}
+        if(!Entry.Heights.IsEmpty() && Entry.Heights.Num()!=Entry.Trail.Num())
+        {Finish(false,TEXT("Mountain route is missing heights"));return;}
         for(int I=0;I<Entry.Trail.Num()-2;I++)
-            Points.Add(Court.Local(FVector(Entry.Trail[I]*100.,0.)));
+        {
+            const double Z=Entry.Heights.IsEmpty()?0.:Entry.Heights[I];
+            Points.Add(Court.Local(FVector(Entry.Trail[I],Z)*100.));
+        }
+    }
+    else if(TestCount==3)
+    {
+        // Start on the sutra library terrace and use the timber bridge.
+        Add(3140.,0.,-610.);
+        Add(2700.,0.,-610.);
+        Add(Court.Length,Offset);
     }
     else
     {
@@ -158,6 +180,7 @@ void ARiverProbe::SpireShow(float Dt)
         Trait(TEXT("indoors"),Dt);
     }
     Peak(TEXT("gallery_height_cm"),Here.Z);
+    Peak(TEXT("height_above_street_cm"),At.Z);
     auto Picture=[&](int I)
     {
         if(GUsingNullRHI)return;
@@ -178,7 +201,7 @@ void ARiverProbe::SpireShow(float Dt)
     if(Up && Phase==Crown+3 && Rem<166.)Picture(12);
     if(Up && Phase==View-1 && Rem<166.)Picture(13);
     if(!Up && Phase==Gate+2 && Rem<100.)Picture(17);
-    if(MarkSeconds>FMath::Max(5.,(Points[K]-Points[K-1]).Size2D()/205.+2.5) || Here.Z<-68.)
+    if(MarkSeconds>FMath::Max(5.,(Points[K]-Points[K-1]).Size2D()/205.+2.5) || At.Z<-68.)
     {
         Picture(99);
         UE_LOG(LogTemp,Error,TEXT("BIAN court %d blocked on %d/%d at %s toward %s"),TestCount,K,

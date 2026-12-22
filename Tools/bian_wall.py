@@ -130,8 +130,28 @@ def rise():
     for i in range(53):
         h=(i+.59)*.2
         m.box('Stone',((i+.5)*t,0,h-.151),(t+.014,4.243,.302))
-        m.box('Brick',((i+.5)*t,0,h/2-.216),(t+.043,4.116,h+.155))
+        # Match the continuous walk ramp rather than filling in the
+        # postern below it. Both flights rise alongside the wall (+Y).
+        if i==0:
+            m.beam('Brick',(-.012,0,-.244),(19.617,0,10.369),4.116,.351)
         for side in [-1,1]:m.box('Grey',(i*t+.024,side*2.036,h+.006),(.065,.189,.068))
+
+    # Inclined edge stringers and stone corbels. Keep every low bay
+    # entirely clear for the animal, load and seated driver at the turn.
+    slope=10.6/19.6
+    for y in (-1.923,1.923):
+        m.beam('Stone',(0,y,-.364),(19.6,y,10.236),.31,.241)
+        m.beam('Grey',(0,y,-.48),(19.6,y,10.12),.34,.069)
+    for x in (4.57,8.09,11.65,15.21,18.77):
+        z=x*slope
+        m.beam('Timber',(x,-2.17,z-.527),(x,2.19,z-.527),.272,.284)
+        m.box('Grey',(x,-2.174,z-.527),(.20,.033,.19))
+        if x<6:continue
+        m.box('Stone',(x,1.896,z-1.149),(.428,.665,1.41))
+        for i in range(3):
+            m.box('Stone' if i<2 else 'Grey',(x,1.61-i*.275,z-1.55+i*.26),(.49-.044*i,1.156+i*.531,.283))
+        for y in (.55,-.91):
+            m.beam('Timber',(x,1.662,z-1.634),(x,y,z-.637),.227,.237)
     for side in [-1,1]:
         y=side*2.112
         for j,h in enumerate([.116,.808,.98]):

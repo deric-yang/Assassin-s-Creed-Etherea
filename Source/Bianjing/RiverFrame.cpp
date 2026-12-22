@@ -99,6 +99,7 @@ void ARiverRunner::FramingStep(float Dt)
 
 void ARiverRunner::SaveView()
 {
+    if(bMap){if(!Scroll.bBare)Scroll.FlipRoof(*this);return;}
     if(bTitle || bHelp || bMap || bQuitConfirm || GUsingNullRHI ||
         bWaitingForPrint || FScreenshotRequest::IsScreenshotRequested())return;
     FString Folder=FPaths::ProjectSavedDir()/TEXT("Photographs");

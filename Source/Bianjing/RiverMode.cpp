@@ -1,4 +1,5 @@
 #include "RiverMode.h"
+#include "RiverTimber.h"
 #include "RiverVotive.h"
 #include "RiverSpire.h"
 #include "RiverSteel.h"
@@ -41,6 +42,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Engine/World.h"
+#include "Engine/StaticMeshActor.h"
+#include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -49,6 +52,15 @@
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
 #endif
+
+namespace
+{
+    constexpr float GateFlight=11.73f;
+    float GateTurn(const FRotator& Aim)
+    {
+        return FMath::Clamp(float(.043*FMath::Abs(FMath::UnwindDegrees(180.-Aim.Yaw))),1.48f,7.72f);
+    }
+}
 
 ARiverMode::ARiverMode()
 {
@@ -62,6 +74,19 @@ void ARiverMode::StartPlay()
     Super::StartPlay();
     UWorld* World=GetWorld();
     ARiverRunner* P=Cast<ARiverRunner>(UGameplayStatics::GetPlayerPawn(World,0));
+    // Only the hidden ceramic contact skin. Its last 33 cm go over the
+    // convex coping at up to 57.4 degrees. The eave skirts remain vertical.
+    for(TActorIterator<AStaticMeshActor> It(World);It;++It)
+    {
+        auto* Roof=It->GetStaticMeshComponent();
+        if(Roof && Roof->GetStaticMesh() && Roof->GetStaticMesh()->GetFName()==TEXT("SM_SlopeContact"))
+            Roof->SetWalkableSlopeOverride(FWalkableSlopeOverride(WalkableSlope_Increase,59.f));
+        if(P && Roof && Roof->GetStaticMesh())
+        {
+            const auto Key=Roof->GetStaticMesh()->GetFName();
+            if(Key==TEXT("SM_CottonLoft") || Key==TEXT("SM_SundryLoft"))P->Skylight.Register(*Roof);
+        }
+    }
     if (!P) return;
     if(P->bHeron && !FParse::Param(FCommandLine::Get(),TEXT("NoJian")))
     {
@@ -151,12 +176,16 @@ ARiverRunner::ARiverRunner()
     GetCapsuleComponent()->InitCapsuleSize(33,90);
     GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera,ECR_Ignore);
     GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-90),FRotator(0,-90,0));
+    // ACharacter restores this class-default translation on uncrouch.
+    // Match the height used by the fitted boots, including floor hover.
+    GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-92.2),FRotator(0,-90,0));
     bUseControllerRotationYaw=false;
     UCharacterMovementComponent* C=GetCharacterMovement();
     C->bOrientRotationToMovement=true;
     C->RotationRate=FRotator(0,635,0);
     C->MaxWalkSpeed=333;
+    C->GetNavAgentPropertiesRef().bCanCrouch=true;
+    C->SetCrouchedHalfHeight(56.f);
     C->MaxAcceleration=2300;
     C->BrakingDecelerationWalking=1900;
     C->GroundFriction=7.0;
@@ -278,8 +307,13 @@ void ARiverRunner::SetupPlayerInputComponent(UInputComponent* I)
     I->BindAxis("Tilt",this,&ARiverRunner::LookUp);
     I->BindAction("Stride",IE_Pressed,this,&ARiverRunner::StrideOn);
     I->BindAction("Stride",IE_Released,this,&ARiverRunner::StrideOff);
-    I->BindAction("Linger",IE_Pressed,this,&ARiverRunner::StrollOn);
-    I->BindAction("Linger",IE_Released,this,&ARiverRunner::StrollOff);
+    I->BindAction("Linger",IE_Pressed,this,&ARiverRunner::StrollOn).bConsumeInput=false;
+    I->BindAction("Linger",IE_Released,this,&ARiverRunner::StrollOff).bConsumeInput=false;
+    for(auto Key:{EKeys::Z,EKeys::Gamepad_LeftShoulder})
+    {
+        I->BindKey(Key,IE_Pressed,this,&ARiverRunner::TakeCover).bConsumeInput=false;
+        I->BindKey(Key,IE_Released,this,&ARiverRunner::LeaveCover).bConsumeInput=false;
+    }
     I->BindAction("Spring",IE_Pressed,this,&ARiverRunner::Spring);
     I->BindAction("Spring",IE_Released,this,&ARiverRunner::Unpress);
     I->BindAction("Use",IE_Pressed,this,&ARiverRunner::Use);
@@ -339,18 +373,58 @@ void ARiverRunner::ResponseThree(){if(Eaves && Mode==ERunnerMove::Courtyard)Eave
 void ARiverRunner::ResponsePick(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Pick();}
 void ARiverRunner::ResponsePrev(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(-1);}
 void ARiverRunner::ResponseNext(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(1);}
+void ARiverRunner::TakeCover()
+{
+    const auto* Move=GetCharacterMovement();
+    if(!bWanderer || Mode!=ERunnerMove::Free || bTitle || bHelp || bMap || bFraming ||
+       (Steel.IsValid() && (Steel->IsBusy() || Steel->IsDrawn())) || (Veil && Veil->bOut) ||
+       !Move->IsMovingOnGround() || !River::IsPantile(Cast<UStaticMeshComponent>(Move->CurrentFloor.HitResult.GetComponent())))return;
+    bAtCover=true;
+}
+void ARiverRunner::LeaveCover()
+{
+    if(!bAtCover && !bIsCrouched)return;
+    bAtCover=false;
+    UnCrouch();
+    // Spring, the line grab and the river all use the standing capsule.
+    // Restore it before they measure the player in the same input tick.
+    if(bIsCrouched)
+    {
+        GetCharacterMovement()->UnCrouch(false);
+        // This synchronous exit happens outside CharacterMovement's
+        // deferred update. OnEndCrouch edits relative Z in place. A draw
+        // or mantle can then freeze movement for the next dozen frames.
+        // Push the new transform now so the rig never inherits the 34 cm
+        // rise of the capsule centre.
+        GetMesh()->UpdateComponentToWorld();
+    }
+}
+void ARiverRunner::CoverStep(float Dt)
+{
+    if(!bAtCover && !bIsCrouched && LowPose<=0.f)return;
+    auto* Move=GetCharacterMovement();
+    if(bAtCover && (bHelp || bMap || bFraming || Mode!=ERunnerMove::Free ||
+       !Move->IsMovingOnGround() || !River::IsPantile(Cast<UStaticMeshComponent>(Move->CurrentFloor.HitResult.GetComponent()))))
+        LeaveCover();
+    const bool Duck=bAtCover && !bLeaning && Move->Velocity.SizeSquared2D()<14.*14.;
+    if(Duck)Crouch();else UnCrouch();
+    LowPose=FMath::FInterpConstantTo(LowPose,bIsCrouched?1.f:0.f,Dt,Duck?2.68f:3.48f);
+}
 void ARiverRunner::PointAt()
 {
+    LeaveCover();
     if(Mode==ERunnerMove::Courtyard){ResponsePick();return;}
     if(bMap){Scroll.Touch(*this,true);return;}
     if(Steel.IsValid())Steel->Attack();
 }
 void ARiverRunner::ReturnBlade()
 {
+    LeaveCover();
     if(Steel.IsValid())Steel->Toggle();
 }
 void ARiverRunner::MoveFront(float V)
 {
+    if(bAtCover && FMath::Abs(V)>.12f)LeaveCover();
     if(Traverse)Traverse->Stick.X=V;
     if(bFraming){FrameDrive.X=V;return;}
     if(Steel.IsValid() && !Steel->CanMove())return;
@@ -359,6 +433,7 @@ void ARiverRunner::MoveFront(float V)
 }
 void ARiverRunner::MoveSide(float V)
 {
+    if(bAtCover && FMath::Abs(V)>.12f)LeaveCover();
     if(Traverse)Traverse->Stick.Y=V;
     if(bFraming){FrameDrive.Y=V;return;}
     if(Steel.IsValid() && !Steel->CanMove())return;
@@ -381,14 +456,25 @@ void ARiverRunner::PadX(float V){ LookRight(V*172.f*GetWorld()->GetDeltaSeconds(
 void ARiverRunner::PadY(float V){ LookUp(V*115.f*GetWorld()->GetDeltaSeconds()); }
 void ARiverRunner::Leave()
 {
-    if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
+    if(Mode==ERunnerMove::Courtyard && Eaves)
+    {
+        if(!Eaves->TurnNote(0))Eaves->Depart();
+        return;
+    }
     if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
     if(Mode==ERunnerMove::Market && Fair){Fair->Leave(*this);return;}
     if(Mode==ERunnerMove::Watchtower || Mode==ERunnerMove::Lantern || Mode==ERunnerMove::Grain || Mode==ERunnerMove::Halcyon || Mode==ERunnerMove::Votive){EndMove();return;}
     if(Mode==ERunnerMove::Watch || (Mode==ERunnerMove::Offer && RiverLights && RiverLights->Watching())){EndMove();return;}
     if(bFraming){FrameView();return;}
     if(bTitle){ bTitle=false; return; }
-    if(bMap){if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this);else Scroll.Close(*this);return;}
+    if(bMap)
+    {
+        if(Scroll.bBare)Scroll.ViewPainting(false);
+        else if(Scroll.bRoofPage)Scroll.FlipRoof(*this);
+        else if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this);
+        else Scroll.Close(*this);
+        return;
+    }
     if(bHelp){bHelp=false;return;}
     if(Crowd && Crowd->Breeze.Active()){Crowd->Breeze.Exit(*Crowd);return;}
     if(Traverse && Traverse->Wish.LetPass(false))return;
@@ -400,6 +486,8 @@ void ARiverRunner::Leave()
 void ARiverRunner::SetNote(const FString& Line,float Duration){Note=Line;NoteTime=Duration;}
 void ARiverRunner::ResetToQuay()
 {
+    LeaveCover();
+    LowPose=0.f;
     if(Steel.IsValid())Steel->Cancel();
     if(bMap)Scroll.Close(*this);
     if(bFraming)FrameView();
@@ -451,6 +539,8 @@ bool ARiverRunner::AtOutlook() const
 }
 void ARiverRunner::Use()
 {
+    LeaveCover();
+    if(Mode==ERunnerMove::Vista){if(MoveTime>.65f)EndMove();return;}
     if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
     if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
@@ -460,6 +550,8 @@ void ARiverRunner::Use()
     if(bFraming)return;
     if(bMap)
     {
+        if(Scroll.bBare)return;
+        if(Scroll.bRoofPage){Scroll.MarkRoof(*this);return;}
         if(!Scroll.CanShow(ChartPage)){Scroll.Turn(*this,0);return;}
         const int32 Leaf=Scroll.Leaf-FRiverWish::FirstLeaf;
         if(Traverse && Traverse->Wish.HasRead(Leaf) && Crowd && Crowd->Breeze.Toys[Leaf].bReady)
@@ -471,6 +563,7 @@ void ARiverRunner::Use()
                 return;
             }
             Traverse->Wish.Follow=Leaf;
+            Scroll.RoofPin=INDEX_NONE;
             ChartPage=Bookmark=FRiverWish::Chart;
             Scroll.Close(*this);
             SetNote(FString::Printf(TEXT("循路引，去找%s。"),FRiverWish::Author(Leaf)),1.666f);
@@ -479,6 +572,7 @@ void ARiverRunner::Use()
         if(Scroll.Leaf!=INDEX_NONE){Scroll.Prints(*this);return;}
         const bool Return=Traverse && ChartPage==FRiverWish::Chart && Traverse->Wish.Follow!=INDEX_NONE;
         if(Traverse)Traverse->Wish.Follow=INDEX_NONE;
+        Scroll.RoofPin=INDEX_NONE;
         Bookmark=(!Return && Bookmark==ChartPage?0:ChartPage);
         return;
     }
@@ -486,7 +580,14 @@ void ARiverRunner::Use()
     if(!bHelp && !bTitle && Traverse && Traverse->Use())return;
     if(Mode==ERunnerMove::Passage && Passage){Passage->Use(*this);return;}
     if(Mode==ERunnerMove::Tea){if(MoveTime<4.96f)bStandEarly=true;return;}
-    if (bTitle || bHelp || bMap || Mode!=ERunnerMove::Free || !GetCharacterMovement()->IsMovingOnGround()) return;
+    if (bTitle || bHelp || bMap || Mode!=ERunnerMove::Free) return;
+    // Only an unclaimed press reaches here. A ledge release, dive or
+    // conversation must never also trigger the wrist spring.
+    if(!GetCharacterMovement()->IsMovingOnGround())
+    {
+        if(Veil && GetCharacterMovement()->IsFalling())Veil->Flick();
+        return;
+    }
     if(Votive && Votive->Tie())return;
     if(Eaves && Eaves->Visit())return;
     if(auto* H=FRiverHalcyon::Find(*this);H && H->Use(*this))return;
@@ -495,8 +596,8 @@ void ARiverRunner::Use()
     if(Lookout && Lookout->Survey(*this))return;
     if(AtOutlook())
     {
-        SetActorRotation(FRotator(0,180,0));
-        BeginMove(ERunnerMove::Vista,6.8f,GetActorLocation());
+        const FRotator Aim=Controller?Controller->GetControlRotation():GetActorRotation();
+        BeginMove(ERunnerMove::Vista,GateTurn(Aim)+GateFlight,GetActorLocation());
         NoteTime=0; bHelp=bMap=false;
         return;
     }
@@ -514,6 +615,13 @@ void ARiverRunner::Use()
 }
 FString ARiverRunner::Hint() const
 {
+    if(bAtCover && Mode==ERunnerMove::Free)
+    {
+        const auto* PC=Cast<APlayerController>(Controller);
+        if(PC && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder))
+            return bLeaning?TEXT("松开左扳机　重新伏低"):TEXT("按住左扳机　探看　　　松开左肩　起身");
+        return bLeaning?TEXT("松开右键　重新伏低"):TEXT("按住右键　探看　　　松开 Z　起身");
+    }
     if(Crowd)
     {
         if(Crowd->Breeze.Active())return FString();
@@ -569,17 +677,29 @@ FString ARiverRunner::Hint() const
            Crowd->Locals[Crowd->Nearby].Key==TEXT("B120"))return TEXT("E　将纸燕交还安宁");
         return Crowd->Prompt;
     }
+    const auto* Move=GetCharacterMovement();
+    if(bWanderer && Move->IsMovingOnGround() && Move->Velocity.SizeSquared2D()<30.*30. &&
+       River::IsPantile(Cast<UStaticMeshComponent>(Move->CurrentFloor.HitResult.GetComponent())) &&
+       (!Steel.IsValid() || (!Steel->IsBusy() && !Steel->IsDrawn())) && (!Veil || !Veil->bOut))
+    {
+        const auto Mid=GetActorLocation();
+        FHitResult Hit;
+        if(GetWorld()->LineTraceSingleByChannel(Hit,Mid,Mid+GetActorForwardVector()*175.,ECC_Visibility,
+                FCollisionQueryParams(SCENE_QUERY_STAT(StockPrompt),false,this)) && River::IsTimberScreen(Hit.GetActor()))
+            return TEXT("按住 Z　伏在木垛后");
+    }
     return FString();
 }
 void ARiverRunner::BeginMove(ERunnerMove Next,float Time,FVector End)
 {
+    LeaveCover();
     if(Sound)
     {
         if(Next==ERunnerMove::Vista)Sound->Cue("Survey");
         if(Next==ERunnerMove::Dive)Sound->Cue("Plunge");
         if(Next==ERunnerMove::Recover)Sound->Cue("Straw");
     }
-    if(Veil && Veil->bOut)Veil->Sheathe();
+    if(Veil)Veil->Sheathe();
     Mode=Next;
     MoveTime=0;
     Origin=GetActorLocation();
@@ -691,7 +811,8 @@ bool ARiverRunner::SeekLedge()
     if(!ClearAt(End)) return false;
     SetActorRotation(Fwd.Rotation());
     MoveLift=Height+12;
-    BeginMove(bCross?ERunnerMove::Vault:ERunnerMove::Climb,bCross?.76f:.58f+Height*.001f,End);
+    ClimbFromLow=bCross?0.f:CoverDepth();
+    BeginMove(bCross?ERunnerMove::Vault:ERunnerMove::Climb,bCross?.76f:.58f+Height*.001f+.286f*ClimbFromLow,End);
     return true;
 }
 void ARiverRunner::Unpress()
@@ -701,6 +822,8 @@ void ARiverRunner::Unpress()
 }
 void ARiverRunner::Spring()
 {
+    LeaveCover();
+    if(Mode==ERunnerMove::Vista){if(MoveTime>.65f)EndMove();return;}
     if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
     if(Mode==ERunnerMove::Halcyon)
@@ -765,11 +888,28 @@ void ARiverRunner::Tick(float Dt)
         bCrossedGallery=true;
     NoteTime-=Dt; LandingTime-=Dt; ConfirmTime-=Dt;
     if(ConfirmTime<=0)bQuitConfirm=false;
+    CoverStep(Dt);
     if(Traverse)Traverse->Advance(Dt);
     if(Steel.IsValid())Steel->Advance(Dt);
     if(GetActorLocation().Z<-650 && !UsingHands()){ResetToQuay();return;}
     UCharacterMovementComponent* C=GetCharacterMovement();
     C->MaxWalkSpeed=bSlow?153:(bStride?626:327);
+    // Approaching a raised ridge, the capsule touches the side before its
+    // axis reaches the highest tiles. Account for the run under the front
+    // of the capsule on a tile slope. Flat roofs and streets retain 39 cm.
+    C->MaxStepHeight=39.f;
+    if(Mode==ERunnerMove::Free && C->IsMovingOnGround() && C->CurrentFloor.IsWalkableFloor())
+    {
+        const auto& Ground=C->CurrentFloor.HitResult;
+        const double Z=Ground.ImpactNormal.Z;
+        const auto* Slope=Cast<UStaticMeshComponent>(Ground.GetComponent());
+        if(Z>.60 && Z<.969 && River::IsPantile(Slope) && Slope->GetStaticMesh()->GetFName()!=TEXT("SM_SlopeContact"))
+        {
+            const double Grade=Ground.ImpactNormal.Size2D()/Z;
+            const double Radius=GetCapsuleComponent()->GetScaledCapsuleRadius();
+            C->MaxStepHeight+=float(FMath::Clamp(Radius*(Grade-.25),0.,16.));
+        }
+    }
     const bool OnStreet=Mode==ERunnerMove::Free && C->IsMovingOnGround() && FMath::Abs(Here.Z-92.15)<5.2;
     const float Clay=OnStreet?River::Soil(Here):0.f;
     const float Sink=Clay*(.78f+.22f*River::Saturation(Here));
@@ -809,13 +949,37 @@ void ARiverRunner::Tick(float Dt)
     if(Mode==ERunnerMove::Swim){Arm=267;Field=bStride?76:69;}
     if(Mode==ERunnerMove::Wall){Arm=334;Field=74;}
     if(Steel.IsValid()){Arm+=13.f*Steel->Lens-8.f*Steel->Kick;Field+=1.85f*Steel->Lens-1.2f*Steel->Kick;}
-    Boom->TargetArmLength=FMath::FInterpTo(Boom->TargetArmLength,FMath::Lerp(Arm,172.f,LeanWeight),Dt,7);
-    Boom->TargetOffset.Z=FMath::FInterpTo(float(Boom->TargetOffset.Z),Mode==ERunnerMove::Swim?46.f:(Mode==ERunnerMove::Wall || Mode==ERunnerMove::Crest)?13.f:FMath::Lerp(bGroundView?36.f:65.f,63.f,LeanWeight),Dt,8.5f);
-    Boom->SocketOffset.Y=42.+5.7*LeanWeight;
-    Lens->FieldOfView=FMath::FInterpTo(Lens->FieldOfView,FMath::Lerp(Field,58.f,LeanWeight),Dt,6);
+    // Framing a face at a stall calls for a much tighter lens than
+    // looking over the crest of a roof. Keep the sightline over the
+    // stack at the normal -12 degree trailing camera pitch.
+    Boom->TargetArmLength=FMath::FInterpTo(Boom->TargetArmLength,FMath::Lerp(Arm,bAtCover?231.f:172.f,LeanWeight),Dt,7);
+    // Rebase the boom as the capsule changes height. Only the physical
+    // bend is eased, so a peek has no one-frame jump in either direction.
+    const double Bias=90.-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+    const float Look=Mode==ERunnerMove::Swim?46.f:(Mode==ERunnerMove::Wall || Mode==ERunnerMove::Crest)?13.f:
+        FMath::Lerp(bGroundView?36.f:65.f,bAtCover?130.f:63.f,LeanWeight);
+    BoomHeight=FMath::FInterpTo(BoomHeight,Look,Dt,8.5f);
+    Boom->TargetOffset.Z=BoomHeight+Bias-44.*CoverDepth();
+    Boom->SocketOffset.Y=FMath::FInterpTo(Boom->SocketOffset.Y,42.+(bAtCover?22.:5.7)*LeanWeight,Dt,13.);
+    Lens->FieldOfView=FMath::FInterpTo(Lens->FieldOfView,FMath::Lerp(Field,bAtCover?65.f:58.f,LeanWeight),Dt,6);
     if(Mode!=ERunnerMove::Free && !UsingHands())
     {
-        MoveTime+=Dt;
+        // Give the arm time to fold behind the shoulder. Use the same
+        // action clock for the prop, the receiver's hands and the camera.
+        float Pace=1.f;
+        if(bHeron && Mode==ERunnerMove::Retrieve)
+        {
+            const float Sec=MoveTime-.487f;
+            Pace-=.29f*FMath::SmoothStep(3.06f,3.24f,Sec)*(1.f-FMath::SmoothStep(4.079f,4.26f,Sec));
+            Pace-=.49f*FMath::SmoothStep(4.258f,4.418f,Sec)*(1.f-FMath::SmoothStep(4.54f,4.645f,Sec));
+        }
+        else if(bHeron && Mode==ERunnerMove::ReturnKite)
+        {
+            const float Sec=MoveTime-.684f;
+            Pace-=.44f*FMath::SmoothStep(-.025f,.077f,Sec)*(1.f-FMath::SmoothStep(.241f,.362f,Sec));
+            Pace-=.29f*FMath::SmoothStep(.611f,.799f,Sec)*(1.f-FMath::SmoothStep(1.033f,1.19f,Sec));
+        }
+        MoveTime+=Dt*Pace;
         const float T=FMath::Clamp(MoveTime/MoveDuration,0.f,1.f);
         if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->ActStep(Dt);
         if(Mode==ERunnerMove::Votive && Votive)Votive->Play(Dt);
@@ -825,8 +989,15 @@ void ARiverRunner::Tick(float Dt)
         if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Travel(*this,Dt);
         if(Mode==ERunnerMove::Sluice && Mill)Mill->Pull(*this);
         if(Lookout && Lookout->InUse(*this))Lookout->Step(*this);
-        if(Mode==ERunnerMove::Vista && T>.35f && Controller)
-            Controller->SetControlRotation(FRotator(-16,180,0));
+        if(Mode==ERunnerMove::Vista)
+        {
+            // Turn with the shoulder camera before opening up the view.
+            const double Pan=FMath::SmoothStep(0.,double(GateTurn(InitialAim)),double(MoveTime));
+            const double Turn=FMath::UnwindDegrees(180.-InitialAim.Yaw);
+            SetActorRotation(FRotator(0.,FMath::FixedTurn(GetActorRotation().Yaw,180.,174.*Dt),0.));
+            if(Controller)Controller->SetControlRotation(FRotator(FMath::Lerp(InitialAim.Pitch,-16.,Pan),
+                InitialAim.Yaw+Turn*Pan,0.).GetNormalized());
+        }
         if(Mode==ERunnerMove::Climb || Mode==ERunnerMove::Vault || Mode==ERunnerMove::Dive)
         {
             FVector Next=FMath::Lerp(Origin,Destination,T);
@@ -836,11 +1007,14 @@ void ARiverRunner::Tick(float Dt)
             }
             else
             {
-                const float Horiz=FMath::SmoothStep(.31f,.94f,T);
+                // When pushing out of a deep crouch, extend the legs first.
+                // Keep the capsule downhill until it has cleared the edge.
+                const float Load=Mode==ERunnerMove::Climb?ClimbFromLow:0.f;
+                const float Horiz=FMath::SmoothStep(.31f+.172f*Load,.94f,T);
                 Next=FMath::Lerp(Origin,Destination,Horiz);
                 const float Peak=Origin.Z+MoveLift;
-                Next.Z=FMath::Lerp(Origin.Z,Peak,FMath::SmoothStep(.0f,.34f,T))
-                       +(Destination.Z-Peak)*FMath::SmoothStep(.91f,1.f,T);
+                Next.Z=FMath::Lerp(Origin.Z,Peak,FMath::SmoothStep(.085f*Load,.34f+.191f*Load,T))
+                       +(Destination.Z-Peak)*FMath::SmoothStep(.91f-.119f*Load,1.f,T);
             }
             FHitResult Hit;
             SetActorLocation(Next,true,&Hit);
@@ -855,9 +1029,10 @@ void ARiverRunner::Tick(float Dt)
         const FVector Eye=PC && PC->PlayerCameraManager?PC->PlayerCameraManager->GetCameraLocation():Here;
         Crowd->Court->Step(*this,Eye,Dt);
     }
+    // Both hands solve against the moving bamboo loops in this frame.
+    KiteMotion(Dt);
     UpdatePose(Dt);
     MoveTies(Dt);
-    KiteMotion(Dt);
     if(Sound)Sound->Mix(Dt);
 }
 void ARiverRunner::ClearRail(float Dt,FMinimalViewInfo& Out)
@@ -930,6 +1105,8 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
 {
     Super::CalcCamera(Dt,Out);
     ClearRail(Dt,Out);
+    if(!bFraming && Mode==ERunnerMove::Free)Skylight.Guide(*this,Dt,Out);
+    else Skylight.Leave();
     if(FParse::Param(FCommandLine::Get(),TEXT("ShoulderTrace")) && Boom && !bFraming &&
        (Mode==ERunnerMove::Free || Mode==ERunnerMove::Climb || Mode==ERunnerMove::Vault))
     {
@@ -983,19 +1160,18 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
     else if(Mode==ERunnerMove::Passage && Passage)Passage->Frame(*this,Out);
     else if(Mode==ERunnerMove::Vista)
     {
-        const double T=FMath::Clamp(double(MoveTime/MoveDuration),0.,1.);
-        const double U=FMath::SmoothStep(0.,1.,T);
-        const float Weight=FMath::SmoothStep(0.,.17,T)*(1-FMath::SmoothStep(.83,1.,T));
-        const double A=FMath::DegreesToRadians(111.+138.*U);
-        const FVector Center=GetActorLocation();
-        // Open the horizon as we crest the gate. Leave the river at the foot of
-        // frame, with room above the western hall for the second ridge.
-        const double Crest=FMath::Sin(T*PI);
-        const FVector Shot=Center+FVector(935*FMath::Cos(A),2990*FMath::Sin(A),845+308*Crest);
-        const FVector Focus=FVector(-1550-1380*U,1040*FMath::Sin((.5-U)*PI),934+272*Crest);
+        // First pass under the eaves, clear the beam, then rise above
+        // the water. Lower the lens before returning under the tiled lip.
+        const double Sec=MoveTime-GateTurn(InitialAim);
+        const double Weight=FMath::SmoothStep(-.16,2.48,Sec)*(1.-FMath::SmoothStep(9.25,double(GateFlight),Sec));
+        const double Lift=FMath::SmoothStep(1.94,5.54,Sec)*(1.-FMath::SmoothStep(6.19,9.79,Sec));
+        const double Across=FMath::SmoothStep(.0,double(GateFlight),Sec);
+        const double Drift=FMath::Sin(2.*UE_PI*Across);
+        const FVector Shot=GetActorLocation()+FVector(-333.-206.*Lift,60.+384.*Drift,155.+827.*Lift);
+        const FRotator Look(-12.6-5.1*Lift,180.+16.1*Drift,0.);
         Out.Location=FMath::Lerp(Out.Location,Shot,Weight);
-        Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(Focus-Shot).Rotation().Quaternion(),Weight).Rotator();
-        Out.FOV=FMath::Lerp(Out.FOV,static_cast<float>(71.+7.8*Crest),Weight);
+        Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),Look.Quaternion(),Weight).Rotator();
+        Out.FOV=FMath::Lerp(Out.FOV,float(71.+7.8*Lift),float(Weight));
     }
     else if(Mode==ERunnerMove::Dive)
     {
@@ -1020,6 +1196,11 @@ void ARiverRunner::UpdatePose(float Dt)
     bGroundSample=(Mode==ERunnerMove::Free && GetCharacterMovement()->IsMovingOnGround());
     LastGroundSample=Current;
     M->Hands[0].Weight=M->Hands[1].Weight=0.f;
+    if(Veil && Mode!=ERunnerMove::Free && Veil->bOut)Veil->Sheathe();
+    // A second flick can arrive while the wrist is relaxing. Preserve
+    // the extension until the new catch has taken the load.
+    if(Veil && Veil->bOut)M->WristGuard=FMath::Max(M->WristGuard,Veil->Clearance());
+    else M->WristGuard=Veil?Veil->Clearance():0.f;
     if(Mode!=ERunnerMove::Market)M->Look(Current,0.f,Dt);
     const bool Armed=Steel.IsValid() && Steel->Pose(*M,Dt);
     if(!Armed)switch(Mode)
@@ -1030,7 +1211,7 @@ void ARiverRunner::UpdatePose(float Dt)
             if(Traverse)Traverse->Pose(*M,Dt);
             break;
         case ERunnerMove::Climb:
-        case ERunnerMove::Vault: M->Pose("Climb",Dt,1,.11f,T);break;
+        case ERunnerMove::Vault: M->Pose("Climb",Dt,1,.11f+.129f*ClimbFromLow,T);break;
         case ERunnerMove::Passage:
             if(Passage)
             {
@@ -1136,7 +1317,7 @@ void ARiverRunner::UpdatePose(float Dt)
                     const float Hold=bDropped?.451f:.736f;
                     Phase=FMath::Lerp(FMath::Min(Phase,Hold),.999f,Lower*FMath::SmoothStep(.015f,.132f,AirTime));
                 }
-                M->Pose(Next,Dt,0,.174f,Phase);
+                M->Pose(Next,Dt,0,.174f+.091f*CoverDepth(),Phase);
             }
             else if(AirTime>.109f || (AirTime>0 && FMath::Abs(GetVelocity().Z)>133)) M->Pose("Sail",Dt,.88f,.14f);
             else if(LandingTime>0 && Speed<190) M->Pose("Land",Dt,1,.106f,.70f*(1-LandingTime/.22f));
@@ -1147,7 +1328,11 @@ void ARiverRunner::UpdatePose(float Dt)
             else M->Pose("Rest",Dt,1,.24f);
             break;
     }
-    if(Veil && !Armed && Mode==ERunnerMove::Free)Veil->Gesture(*M,Speed);
+    if(Veil)
+    {
+        if(Armed || Mode!=ERunnerMove::Free || !GetCharacterMovement()->IsMovingOnGround())Veil->Lower();
+        else Veil->Gesture(*M);
+    }
     if(bWanderer)
     {
         const float Sprint=M->bTravelling?FMath::SmoothStep(144.f,534.f,Speed):0.f;
@@ -1157,8 +1342,11 @@ void ARiverRunner::UpdatePose(float Dt)
         const bool Pour=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Bait && Fair->Pool;
         const float Pinch=Pour?Fair->Pool->Curl:0.f;
         const float Leaf=Pour?float(Fair->Pool->Fold):0.f;
-        const bool Percussion=Mode==ERunnerMove::Courtyard && Eaves && Eaves->Current()==ERiverVisit::Music;
-        const float Clutch=Percussion?FMath::SmoothStep(.52f,.95f,M->Hands[0].Weight):Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):0.f;
+        const bool Percussion=Mode==ERunnerMove::Courtyard && Eaves && (Eaves->Current()==ERiverVisit::Music ||
+            Eaves->Current()==ERiverVisit::Fishery || Eaves->Current()==ERiverVisit::Irrigate);
+        const auto Station=Mode==ERunnerMove::Courtyard && Eaves?
+            Eaves->Spring.Grip(*M,Eaves->Act):FRiverSpring::Fingers();
+        const float Clutch=Percussion?FMath::SmoothStep(.52f,.95f,M->Hands[0].Weight):Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):Station.Left;
         const auto* Printer=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Print ? Fair->Prints.Get() : nullptr;
         const float Work=Printer?FMath::SmoothStep(.0f,.48f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):.0f;
         const float Corner=Printer?Work*Printer->Pinch:Mode==ERunnerMove::Votive && Votive?Votive->Grip:0.f;
@@ -1171,21 +1359,24 @@ void ARiverRunner::UpdatePose(float Dt)
         const float Relax=Pour || Baton || M->State=="TurnVane"?0.f:Mode==ERunnerMove::Free?.537f-.413f*Sprint:.184f;
         M->HandTension=FMath::FInterpTo(M->HandTension,Tension,Dt,9.2f);
         M->HandRest=FMath::FInterpTo(M->HandRest,Relax,Dt,10.6f);
-        GetMesh()->SetMorphTarget("RelaxL",Printer?FMath::Lerp(M->HandRest,.237f,Work)*(1.f-Corner):Pour?.56f*Leaf:M->HandRest*(1.f-Clutch)*(1.f-Corner));
+        const float LeftRest=Printer?FMath::Lerp(M->HandRest,.237f,Work)*(1.f-Corner):Pour?.56f*Leaf:M->HandRest*(1.f-Clutch)*(1.f-Corner-Station.Thread);
+        GetMesh()->SetMorphTarget("RelaxL",FMath::Lerp(LeftRest,.217f,M->WristGuard));
         const float Loose=Printer?.216f*(1.f-FMath::SmoothStep(1.f,34.f,float(Printer->Play))):0.f;
-        const float Clasp=Traverse?FMath::Max(Clutch,Traverse->Wish.Fingers()):Clutch;
+        const float HoldRight=Ritual==ERiverVisit::Outing?Station.Right:Clutch;
+        const float Clasp=Traverse?FMath::Max(HoldRight,Traverse->Wish.Fingers()):HoldRight;
         const float OpenPalm=Traverse?1.f-Traverse->Wish.Reach():1.f;
         const float Hold=Steel.IsValid()?Steel->Clasp():0.f;
         if(bHeron)GetMesh()->SetMorphTarget("JianR",Hold);
-        GetMesh()->SetMorphTarget("RelaxR",Printer?FMath::Lerp(M->HandRest,Loose,Work):Pour?.38f*(1.f-Pinch)*Leaf:M->HandRest*.975f*(1.f-Clasp)*OpenPalm*(1.f-Hold)*(1.f-Corner));
+        GetMesh()->SetMorphTarget("RelaxR",Printer?FMath::Lerp(M->HandRest,Loose,Work):Pour?.38f*(1.f-Pinch)*Leaf:M->HandRest*.975f*(1.f-Clasp)*OpenPalm*(1.f-Hold)*(1.f-Corner-Station.Arrow));
         GetMesh()->SetMorphTarget("BlockR",Block);
-        GetMesh()->SetMorphTarget("CornerR",Corner);
-        GetMesh()->SetMorphTarget("CornerL",Corner);
+        GetMesh()->SetMorphTarget("CornerR",Corner+Station.Arrow);
+        GetMesh()->SetMorphTarget("CornerL",Corner+Station.Thread);
         const float Cup=Mode==ERunnerMove::Offer?.453f:Ritual==ERiverVisit::Bell?.817f:
             Ritual==ERiverVisit::Prayer?.56f:Ritual==ERiverVisit::Incense?.52f:.31f;
         const float Contact=FMath::SmoothStep(1.31f,1.48f,MoveTime)*(1.f-FMath::SmoothStep(2.13f,2.37f,MoveTime));
         const float Curl=Mode==ERunnerMove::Offer?Cup*Contact:Cup;
-        GetMesh()->SetMorphTarget("CloseL",Carry?Curl*M->Hands[0].Weight:Pour?0.f:M->HandTension*(1.f-Clutch));
+        const float LeftCurl=Carry?Curl*M->Hands[0].Weight:Pour?0.f:M->HandTension*(1.f-Clutch);
+        GetMesh()->SetMorphTarget("CloseL",FMath::Lerp(LeftCurl,.267f,M->WristGuard));
         GetMesh()->SetMorphTarget("CloseR",Carry?Curl*M->Hands[1].Weight:Pour?0.f:M->HandTension*1.04f*(1.f-Clasp)*OpenPalm*(1.f-Hold));
         GetMesh()->SetMorphTarget("MalletL",Clutch);
         GetMesh()->SetMorphTarget("MalletR",Clasp);

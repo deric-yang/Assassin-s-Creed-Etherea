@@ -11,7 +11,10 @@ namespace
     constexpr double RestGap=43.;
     bool Palm(const FHitResult& H)
     {
-        return H.bBlockingHit && !H.bStartPenetrating && FMath::Abs(H.ImpactNormal.Z)<.5;
+        // The distant water and hedges continue beyond the last playable
+        // field. Never climb the invisible safety plane above those banks.
+        return H.bBlockingHit && !H.bStartPenetrating && FMath::Abs(H.ImpactNormal.Z)<.5 &&
+            !(H.GetActor() && H.GetActor()->ActorHasTag(TEXT("RiverBoundary")));
     }
 }
 

@@ -12,14 +12,16 @@ class URiverVeil final : public UProceduralMeshComponent
 public:
     URiverVeil(const FObjectInitializer& Init);
     void Cut();
-    void Gesture(class URiverMotion& Motion,double Speed) const;
+    void Gesture(class URiverMotion& Motion) const;
     void Flick();
     void Sheathe();
+    void Lower(){Lift=Present=0.;}
     void Paint(int32 Style);
     virtual void TickComponent(float Dt,ELevelTick Ty,FActorComponentTickFunction* Fn) override;
     int32 Changes=0,StyleId=0,Sounds=0,Steps=0;
     double Travel=0.,Flutter=0.,Strain=0.;
     bool bOut=false;
+    float Clearance() const;
     FVector Nose() const;
     FVector Point() const;
     FVector Hilt() const;
@@ -35,8 +37,9 @@ private:
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Edge;
     FTransform Prior=FTransform::Identity;
     double Phase=0.,LastStep=1./120.,Switched=-9.,Start=0.;
-    bool bSet=false;
+    double Windup=0.,Lift=0.,Present=0.;
+    bool bSet=false,bShowing=false,bPending=false;
     void Simulate(const FTransform& Face,double H,bool Reset,double Wet);
-    void Worn(class USkeletalMeshComponent* Body);
+    void Worn(class USkeletalMeshComponent* Body,double Dt);
     FTransform HeadInv,ArmInv;
 };

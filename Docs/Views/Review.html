@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>檐上春游 · 汴水听澜实机选段</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#eff0dd;--muted:#a6afa6;--brass:#e3bf83;--line:#394541;--paper:#171e1c;--wash:#26332e;--cinnabar:#bc5037;--small:14px}
+body{min-height:100vh;margin:0;background:radial-gradient(ellipse at 40% 1%,#263831 0,transparent 65%),#101715;color:var(--ink);font:16px/1.5 "Microsoft Yahei UI","PingFang SC",sans-serif}
+body,aside,.tools{scrollbar-color:#5b6c60 transparent;scrollbar-width:thin}
+main{width:min(1820px,95%);margin:auto;padding:clamp(12px,2vh,28px) 0}
+header,.trim,.controls,.shelf,.nav,.foot,.pace,.pick,.stamp{display:flex;align-items:center;gap:14px}
+header,.trim,.controls,.foot{justify-content:space-between}
+header{margin-bottom:clamp(11px,2vh,21px);color:var(--muted)}
+h1,h2,.stamp,.chapter .entry{font-family:"STKaiti","KaiTi","STSong","SimSun",serif}
+.stamp{color:#e7ddc7;letter-spacing:4px;font-size:17px}
+.stamp i{font:normal 20px 'KaiTi',serif;letter-spacing:0;color:#ffe4c1;background:#a74132;border:2px solid #82382d;outline:1px solid #bb6553;box-shadow:inset 0 0 0 1px #e8ad90;border-radius:4px;padding:4px;transform:rotate(-3deg)}
+h1{font-size:clamp(24px,1.8vw,34px);font-weight:500;margin:0;color:var(--ink);letter-spacing:3px;padding-left:17px;border-left:1px solid #526159;line-height:1.08}
+h2{font-weight:500;font-size:clamp(18px,1.5vw,26px);letter-spacing:1px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small,.meta,.foot,summary{font-size:var(--small);color:var(--muted)}
+.meta{letter-spacing:1px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,21vw,368px);gap:clamp(16px,2vw,38px);align-items:stretch}
+article{min-width:0}
+.frame{position:relative;display:grid;place-items:center;background:#080e0c;border:1px solid #546159;box-shadow:0 10px 25px #0003;overflow:hidden}
+video{width:100%;height:auto;max-height:calc(100svh - 303px);min-height:215px;aspect-ratio:16/9;display:block;object-fit:contain;cursor:pointer;background:black}
+.trim{margin-top:16px;min-width:0}
+.trim>div{display:flex;gap:13px;align-items:baseline;min-width:0}
+.count{color:var(--brass);font:17px ui-monospace,Consolas,monospace;letter-spacing:1px}
+code,output,.chapter time{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+output{white-space:nowrap;font-size:var(--small);color:var(--muted)}
+output b{color:#e9e8dc;font-weight:normal}
+input,button{font:inherit;color:inherit}
+input[type=range]{width:100%;height:18px;cursor:pointer;margin:10px 0 9px;accent-color:var(--brass);background:none}
+button{border:none;cursor:pointer;background:none;padding:0;white-space:nowrap}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.play{position:absolute;padding:20px;bottom:7%;left:4%;font-size:var(--small);background:#17211ee5;box-shadow:0 4px 12px #0004;padding:11px 20px;border:1px solid #dbc298c9;color:#f6efdb;display:flex;align-items:center;gap:10px}
+.play:hover{background:#75392e}
+[hidden]{display:none !important}
+.tri{width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid currentColor}
+.controls{flex-wrap:wrap;gap:10px}
+.tools{display:flex;align-items:center;gap:6px}
+.controls button,.pick button{height:37px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:36px;padding:5px 10px;border:1px solid var(--line);color:#dedfce;font-size:var(--small)}
+.controls button:hover,.pick button:hover,.chapter:hover,.tabs button:hover{background-color:#2d3b35;color:#fff}
+.controls #toggle{color:#151c1a;border-color:transparent;background:#e4cc9d;min-width:81px;font-weight:600}
+#toggle:hover{background:#f9dea8}
+.paused{width:10px;height:14px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+button[aria-pressed=true],.pace button[aria-pressed=true]{border-color:#bc9662;color:var(--brass);background:#43392880}
+.pace{gap:0}
+.pace button{padding:4px 8px;border-left-width:0;font:14px ui-monospace,Consolas,monospace}
+.pace button:first-child,.pace button[aria-pressed=true]{border-left-width:1px}
+div.pick{padding:15px 0 5px;gap:7px;flex-wrap:wrap}
+.pick span{color:var(--muted);font-size:var(--small);margin-right:8px}
+.pick button{border-radius:14px;height:29px;padding:3px 11px;font-size:13px}
+.foot{margin-top:13px;align-items:baseline;flex-wrap:wrap;gap:4px 9px}
+aside{background:#121a18bf;border-top:1px solid #7b8267;position:relative;min-height:360px}
+.book{position:absolute;inset:0;display:flex;flex-direction:column}
+.shelf{justify-content:space-between;padding:13px 15px 7px;font-size:16px;letter-spacing:2px}
+.tabs{display:flex;justify-content:space-between;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.tabs button{color:#c5cec6;font-size:14px;padding:5px 8px;border:0}
+.tabs button[aria-pressed=true]{background:none;color:var(--brass);box-shadow:0 1px var(--brass)}
+nav{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:auto;padding:0 0 3px}
+.chapter{display:flex;align-items:center;gap:12px;width:100%;min-height:43px;text-align:left;padding:10px 15px;border-bottom:1px solid #39454166;position:relative}
+.chapter:focus-visible{outline-offset:-3px}
+.chapter[aria-current]{background:linear-gradient(90deg,#59422eba,#27352e);color:#f4cf96}
+.chapter[aria-current]:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:#c56846}
+.chapter .entry{font-size:17px;letter-spacing:.4px;white-space:normal}
+.chapter time{color:#a4afa4;font-size:13px}
+.chapter[aria-current] time{color:#f4cf96}
+#find{font-size:13px;color:#d4bb90}
+#failure{background:#44241b;padding:12px 18px}
+summary{cursor:pointer}
+details p{margin:6px 0}
+@media(max-height:790px) and (min-width:980px){main{width:94%;padding:12px 0}header{margin-bottom:12px}.foot{margin-top:7px}.trim{margin-top:10px}video{max-height:calc(100svh - 258px)}.chapter{padding-block:7px}.pick{padding-top:9px!important}}
+@media(max-width:1100px){.meta{font-size:12px}.grid{gap:15px}.controls,.tools{gap:5px}.controls button{padding:4px 8px}}
+@media(max-width:979px){.grid{display:flex;flex-direction:column}aside{min-height:340px;height:48svh}.meta{display:none}video{min-height:0;max-height:none}.stamp{gap:9px}.chapter .entry{font-size:16px}.tabs{justify-content:flex-start;gap:12px}.trim{margin-top:10px}.foot{margin-top:5px}}
+@media(max-width:628px){:root{--small:13px}.stamp{letter-spacing:2px;font-size:15px}h1{font-size:21px;padding-left:10px}.stamp i{font-size:15px;padding:3px}.count,#total{display:none}.trim{gap:6px}.shelf{padding:8px 15px}.controls{justify-content:flex-start;row-gap:8px}.pick span{display:none}.pick button{padding:3px 9px}.pace button{font-size:13px}.tabs{justify-content:space-between;gap:1px}.play{bottom:5%;padding:7px 12px}#toggle{min-width:64px!important}h2{font-size:17px}.pace{margin-right:auto}.controls button{min-width:30px;padding:4px 7px}.tools button{height:33px}div.pick{padding-top:10px}.chapter{min-height:40px;padding-block:8px}}
+</style>
+<main>
+<header><div class="stamp"><i>汴</i>汴水听澜<h1>檐上春游</h1></div><span class="meta">实机选段　·　原声　·　每秒 60 帧</span></header>
+<div class="grid">
+<article>
+<div class="frame">
+<video id="film" playsinline preload="metadata" poster="Eaves.jpg" src="Across.mp4" aria-label="汴水听澜实机录像"></video>
+<button class="play" id="open"><span class="tri"></span>从头看起</button>
+</div>
+<div id="failure" role="alert" hidden>未能读取录像。请把本页、题画和视频放在同一文件夹，用支持本地视频播放的浏览器打开。</div>
+<div class="trim">
+<div><span class="count" id="ord"></span><h2 id="name">汴水听澜</h2></div>
+<output><b id="clock">00:00</b><span id="total"> / 03:46.65</span>　<span id="nr">第 1 帧</span></output>
+</div>
+<input id="seek" type="range" aria-label="逐帧定位" min="0" max="13598" step="1" value="0">
+<div class="controls">
+<div class="tools">
+<button id="toggle" aria-keyshortcuts="Space"><span class="tri" id="mark"></span><span id="verb">播放</span></button>
+<button id="back" title="向前一帧（左箭头）">上帧</button>
+<button id="step" title="向后一帧（右箭头）">下帧</button>
+<button id="loop" title="反复播放所选片段" aria-pressed="false">循环本段</button>
+</div>
+<div class="tools">
+<div class="pace" aria-label="播放速度"><button>0.25×</button><button>0.5×</button><button aria-pressed="true">1×</button><button>1.5×</button></div>
+<button id="audio">静音</button>
+<button id="full">全屏</button>
+</div>
+</div>
+<div class="pick" id="picks"><span>慢看动作</span></div>
+<div class="foot">
+<span>空格播放或暂停　← → 逐帧　↑ ↓ 换段</span>
+<details><summary>录制说明</summary>
+<p>画面取自 Windows 试玩版，保留游戏原声。部分片段用近景机位检查动作。动作按每秒 60 步、舆图按每秒 30 步录制，导出影片时统一为每秒 60 帧。逐帧查看舆图时，部分相邻帧相同。</p>
+<p>夫子片段使用书札。选“慢看动作”会从相关动作开始半速循环。移到其他段落后恢复原速。章节清单可滚动。</p>
+</details>
+</div>
+</article>
+<aside>
+<div class="book">
+<div class="shelf">选段 <button id="find" title="滚回当前片段">定位当前段</button></div>
+<div class="tabs" id="tabs" aria-label="按类别筛选"></div>
+<nav id="list" aria-label="实机录像章节"></nav>
+</div>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const scenes=[[0,"汴水听澜"],[316,"春雾初笼"],[446,"袖剑"],[692,"空中收刃"],[948,"铜镜试妆"],[1158,"周卜者解卦"],[1365,"染坊马车"],[1591,"运盐的小驴车"],[1892,"出西城门"],[2285,"车夫让行"],[2805,"剑下碎瓷"],[2992,"护住孩儿"],[3126,"东水门卫"],[3369,"瓦舍舞绸"],[3728,"挑檐攀援"],[3985,"拾回纸燕"],[4354,"交还安宁"],[4710,"飞檐图"],[4929,"伏身檐下"],[5106,"木垛探身"],[5310,"木桥、步索与屋洞"],[6285,"望火楼敲钟与滑索落岸"],[7634,"入水"],[7945,"北郭引水"],[8272,"芦湾起网"],[8572,"访书院"],[8828,"夫子和《明伦问札》"],[9163,"天王殿前"],[9410,"持国天王"],[9593,"拾级入大雄宝殿"],[9892,"莲座下的旧匣"],[10078,"古木系绡"],[10309,"闻钟阁"],[10508,"桑坞缫丝"],[10749,"听竹辨鸟"],[11007,"草市投壶"],[11213,"青瓯击乐"],[11541,"转影走马灯"],[11771,"燕尾坡放鸢"],[12039,"放河灯"],[12312,"月轮塔系绸与回望"],[12927,"含章塔下开雾"],[13039,"观澜阁外"],[13151,"云开汴京"]];
+const categories={
+  '全篇':scenes.map((_,i)=>i),
+  '身法':[2,3,10,13,14,15,16,18,19,20,21,22,31,39,40],
+  '街巷':[4,5,6,7,8,9,10,11,12,13,15,16,36,37,39],
+  '城郊':[23,24,25,26,27,28,29,30,31,32,33,34,35,38],
+  '登临':[1,17,18,19,20,21,32,40,41,42,43]
+};
+const sections=[
+  ['左腕',2],['舞绸',13],['攀檐',14],['拾纸燕',15],['滑索落地',21,7486],['系红绳',31],['放河灯',39],['系檐铃',40]
+];
+const $=key=>document.getElementById(key);
+const v=$('film'), rail=$('seek'), list=$('list'), frameCount=Number(rail.max)+1, fps=60;
+let index=-1, frame=0, category='全篇', looping=false, slow=-1, cycleStart=0, auto=true, state=0;
+const clamp=n=>Math.max(0,Math.min(frameCount-1,Math.round(n)));
+const pad=n=>String(n).padStart(2,'0');
+const atClock=f=>pad(Math.floor(f/3600))+':'+pad(Math.floor(f/60)%60);
+const end=i=>scenes[i+1]?.[0]??frameCount;
+function centre(el){
+ if(el && !el.hidden){
+  if(el.offsetTop<list.scrollTop||el.offsetTop+el.clientHeight>list.scrollTop+list.clientHeight)
+   list.scrollTop=el.offsetTop-(list.clientHeight-el.clientHeight)/2;
+ }
+}
+function button(holder,text,fn){
+ const b=document.createElement('button'); b.textContent=text;
+ b.addEventListener('click',fn); holder.append(b);return b;
+}
+function on(b,active){b.setAttribute('aria-pressed',String(active))}
+function filter(name){
+ category=name;
+ for(const tab of $('tabs').children)on(tab,tab.textContent===name);
+ cells.forEach((cell,i)=>{cell.hidden=!categories[name].includes(i)});
+ list.scrollTop=0;centre(cells[index]);auto=true;
+}
+function sync(f){
+ frame=clamp(f);rail.value=frame;
+ $('clock').textContent=atClock(frame)+'.'+pad(Math.floor(frame%60*100/60));
+ $('nr').textContent='第 '+(frame+1)+' 帧';
+ if(index!==-1 && frame>=scenes[index][0] && frame<end(index))return;
+ cells[index]?.removeAttribute('aria-current');
+ index=scenes.findLastIndex(a=>a[0]<=frame);
+ $('ord').textContent=pad(index+1);
+ $('name').textContent=scenes[index][1];
+ cells[index].setAttribute('aria-current','true');
+ if(auto) centre(cells[index]);
+}
+function pace(rate){
+ v.playbackRate=rate;
+ for(const b of document.querySelectorAll('.pace button'))on(b,parseFloat(b.textContent)===rate);
+}
+function mode(value,id=-1){
+ if(slow!==-1 && id===-1)pace(1);
+ looping=value;slow=id;
+ cycleStart=slow!==-1?sections[id][2]??scenes[index][0]:scenes[index][0];
+ on($('loop'),value);
+ pins.forEach((p,n)=>on(p,n===id));
+}
+function clearButtons(){
+ $('open').hidden=true;
+}
+function showControl(){
+ const paused=v.paused||v.ended;
+ $('mark').className=paused?'tri':'paused';
+ $('verb').textContent=paused?'播放':'暂停';
+}
+function run(){
+ clearButtons();
+ const ticket=++state;
+ v.play().catch(e=>{if(ticket===state && e.name!=='AbortError')$('failure').hidden=false});
+}
+function jump(f,play=false){
+ clearButtons();state++;
+ if(!play)v.pause();
+ const n=clamp(f);
+ if(looping&&(n<cycleStart||n>=end(index)))mode(false);
+ sync(n);
+ v.currentTime=(n+.28)/fps;
+ if(play)run();
+}
+function watch(i,mark=-1){
+ const keep=slow===-1 && looping;
+ mode(false);auto=true;
+ if(!categories[category].includes(i))filter('全篇');
+ jump(mark<0?scenes[i][0]:sections[mark][2]??scenes[i][0],true);
+ if(mark!==-1){pace(.5);mode(true,mark)}
+ else mode(keep);
+ centre(cells[index]);
+}
+function tick(){
+ if(!v.paused&&!v.seeking){
+  const n=clamp(Math.floor(v.currentTime*fps+0.001));
+  if(looping&&v.currentTime*fps>=end(index)-.25)jump(cycleStart,true);
+  else if(n!==frame)sync(n);
+ }
+ requestAnimationFrame(tick);
+}
+function toggle(){
+ if(!v.paused){state++;v.pause()}
+ else if(frame===frameCount-1||v.ended)jump(looping?cycleStart:0,true);
+ else run();
+}
+function adjacent(d){
+ const a=categories[category];
+ const next=d>0?a.find(i=>i>index)??a[0]:a.findLast(i=>i<index)??a.at(-1);
+ watch(next);
+}
+function full(){
+ if(document.fullscreenElement)document.exitFullscreen();
+ else if($('film').requestFullscreen)$('film').requestFullscreen().catch(()=>{});
+}
+const cells=scenes.map(([start,title],i)=>{
+ const b=button(list,'',()=>watch(i));
+ const time=document.createElement('time');time.textContent=atClock(start);
+ const name=document.createElement('span');name.textContent=title;name.className='entry';
+ b.append(time,name);b.className='chapter';return b;
+});
+for(const title of Object.keys(categories))button($('tabs'),title,()=>filter(title));
+const pins=sections.map(([title,i],id)=>button($('picks'),title,()=>watch(i,id)));
+for (const b of document.querySelectorAll('.pace button'))b.onclick=()=>pace(parseFloat(b.textContent));
+$('find').onclick=()=>{if(cells[index].hidden)filter('全篇');centre(cells[index]);auto=true};
+list.addEventListener('wheel',()=>{auto=false},{passive:true});
+list.addEventListener('touchmove',()=>{auto=false},{passive:true});
+rail.addEventListener('input',()=>jump(Number(rail.value)));
+v.onplay=showControl;v.onpause=showControl;
+v.onended=()=>{if(looping)jump(cycleStart,true);else{sync(frameCount-1);showControl()}};
+v.onerror=()=>{$('failure').hidden=false};
+v.onloadedmetadata=()=>{
+ if(Math.abs(v.duration*fps-frameCount)>2)$('failure').hidden=false;
+};
+v.onclick=toggle;
+$('open').onclick=()=>jump(0,true);
+$('toggle').onclick=toggle;
+$('back').onclick=()=>jump(frame-1);
+$('step').onclick=()=>jump(frame+1);
+$('loop').onclick=()=>mode(!looping);
+$('audio').onclick=()=>{v.muted=!v.muted;$('audio').textContent=v.muted?'开声音':'静音'};
+$('full').onclick=full;
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ const key=e.key;
+ if(key===' '){if(!e.repeat)toggle()}
+ else if(key==='ArrowLeft'||key==='ArrowRight')jump(frame+(key==='ArrowRight'?1:-1)*(e.shiftKey?60:1));
+ else if(key==='ArrowUp'||key==='ArrowDown'){if(!e.repeat)adjacent(key==='ArrowDown'?1:-1)}
+ else if(key.toLowerCase()==='f'){if(!e.repeat)full()}
+ else return;
+ e.preventDefault();
+});
+sync(0);filter('全篇');mode(false);tick();
+</script>
+</html>

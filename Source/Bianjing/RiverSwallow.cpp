@@ -6,6 +6,7 @@
 #include "Camera/CameraTypes.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/Controller.h"
+#include "Engine/SkeletalMesh.h"
 
 namespace
 {
@@ -42,6 +43,18 @@ void ARiverRunner::HangKite()
         !ReadSwallow(Data->GetArrayField(TEXT("offer")),PassTrack) ||
         !ReadSwallow(Data->GetArrayField(TEXT("anchor")),Anchor) || PickTrack.Num()<3 || PassTrack.Num()<3)return;
     KiteAnchor=Anchor[0];
+    if(bHeron)
+    {
+        // Keep the same bamboo stay in the right hand throughout the turn.
+        // Seat the kite beside the diagonal sword, following the spine.
+        const FVector Shift(0.,24.8,0.);
+        const FVector InWing=KiteAnchor.InverseTransformVectorNoScale(Shift);
+        KiteAnchor.AddToTranslation(Shift);
+        for(int32 I=0;I<PickTrack.Num();++I)
+            PickTrack[I].AddToTranslation(PickTrack[I].TransformVectorNoScale(InWing)*FMath::SmoothStep(3.817,4.196,I/30.));
+        for(int32 I=0;I<PassTrack.Num();++I)
+            PassTrack[I].AddToTranslation(PassTrack[I].TransformVectorNoScale(InWing)*(1.-FMath::SmoothStep(.41,.918,I/30.)));
+    }
     Rack=River::Item(this,RootComponent,TEXT("KiteRest"));
     Kite=River::Item(this,RootComponent,TEXT("Swallow"));
     if(!Rack || !Kite)return;
@@ -117,10 +130,21 @@ void ARiverRunner::KiteMotion(float Dt)
     {
         if(Kite->GetAttachParent()==GetMesh())
         {
+            KiteDeparture=Kite->GetComponentTransform();
             Kite->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
             Kite->SetAbsolute(true,true,true);
         }
-        Kite->SetWorldTransform(SampleKite(PassTrack,ExchangeTime())*Court);
+        // The last stride is still settling when we unhook the frame.
+        // Match that pose before the fixed hand-off to the shopkeeper.
+        const float T=ExchangeTime();
+        FTransform Offering=SampleKite(PassTrack,T)*Court;
+        if(T<.241f)
+        {
+            FTransform Release;
+            Release.Blend(KiteDeparture,Offering,FMath::SmoothStep(0.f,.241f,T));
+            Offering=Release;
+        }
+        Kite->SetWorldTransform(Offering);
         if(ExchangeTime()>4.354f && Swallow==ESwallow::Carried)
         {
             Swallow=ESwallow::Safe;
@@ -165,10 +189,26 @@ void ARiverRunner::KitePose(URiverMotion* Motion,float Dt)
     {
         const double D=I?-1.:1.;
         const double Engage=Pick?FMath::SmoothStep(.338+I*.073,.914+I*.167,PassTime):
-                                  FMath::SmoothStep(I?.83:1.226,I?1.435:1.984,PassTime);
+                                  FMath::SmoothStep(I?(bHeron?1.082:.83):1.226,I?1.435:1.984,PassTime);
         const double Draw=Pick?FMath::SmoothStep(I?3.029:2.926,I?3.486:3.315,PassTime):
                                 FMath::SmoothStep(I?2.78:2.657,I?3.274:3.178,PassTime);
         const auto Pin=KiteLocal.TransformPosition(FVector(13.8,D*12.4,6.7));
+        if(I && bHeron && (Pick?PassTime>=3.486:PassTime<=1.082))
+        {
+            const auto& Rig=GetMesh()->GetSkeletalMeshAsset()->GetRefSkeleton();
+            const int32 Tip=Rig.FindBoneIndex(TEXT("hand_r"));
+            if(Tip!=INDEX_NONE)
+            {
+                const FVector Pad=Rig.GetBoneAbsoluteTransform(Tip).GetRotation().UnrotateVector(FRiverContact::BowlPad(1));
+                // Grip applies its own easing. Doubling it would snap the
+                // wrist as the elbow unfolds at the end of the reach.
+                auto Mix=[&](double A,double B){return FMath::Clamp((PassTime-A)/(B-A),0.,1.);};
+                const double Reach=Pick?Mix(3.486,3.812)*(1.-Mix(4.262,4.652)):
+                                        Mix(0.,.357)*(1.-Mix(.807,1.082));
+                Motion->Hands[I].Grip(Pin,Pad,float(Reach));
+                continue;
+            }
+        }
         const auto Ax=KiteLocal.GetUnitAxis(EAxis::X);
         const double Yaw=FMath::Atan2(Ax.X,-Ax.Y);
         const double Cant=FMath::SmoothStep(66.,110.,Pin.Z);

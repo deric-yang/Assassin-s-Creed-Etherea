@@ -9,6 +9,8 @@ struct FAtlasEntry
     FString Title,Kind,Beacon;
     TArray<FString> Lines;
     TArray<FVector2D> Trail;
+    // Optional surveyed elevations along a mountain approach, in metres.
+    TArray<double> Heights;
     FVector Destination=FVector::ZeroVector;
     bool bComplete=false;
     bool bActive=true;

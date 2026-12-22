@@ -134,7 +134,7 @@ def bake(wide=False):
     # The former high-detail city sheet is still used by the pavement shaders.
     # An independent, taller sheet supplies airborne rain and the listener.
     global LEFT,NORTH,EXTENT,HEIGHT
-    if wide:LEFT,NORTH,EXTENT,HEIGHT=-192.,-160.,352.,72.
+    if wide:LEFT,NORTH,EXTENT,HEIGHT=-256.,-256.,512.,72.
     ctx=gl.create_standalone_context(require=330)
     vertex=VERTEX.replace('vec2(-96,-128))/256.',f'vec2({LEFT},{NORTH}))/{EXTENT}').replace('/32.;',f'/{HEIGHT};')
     prog=ctx.program(vertex_shader=vertex,fragment_shader=FRAGMENT)
@@ -155,7 +155,7 @@ def bake(wide=False):
     for o in world.things:
         key=o['mesh']
         if key in ('CornWheel','Sill','GateTies','Hoist','Toll'):continue
-        if key in EFFECTS or catalog[key]['category'] in IGNORE:continue
+        if key in EFFECTS or catalog[key]['category'] in IGNORE or o['folder'].startswith('Fen/'):continue
         shapes[key].append(pose(**o))
     total=0
     for key,places in shapes.items():
@@ -180,7 +180,14 @@ def bake(wide=False):
             for i,j in [(0,0),(1,1),(1,-1),(-1,1),(-1,-1)]:
                 v=tap(result,x+i*.26*w,y+j*.26*d,z+1.62)
                 samples[k+'_%d_%d'%(i,j)]=dict(height=round(v,2),ok=bool(v>=z+h-.8))
-        for k,x,y,z,lo,hi in [('stupa',-163,-133,24.,56.,68.),('third court',-163,-90.,16.7,21.,31.),
+        from cornlands import HUTS
+        for n,(x,y,_) in enumerate(HUTS):
+            for i in (-1,0,1):
+                v=tap(result,x+i*2.77,y+1.65,1.71)
+                samples['farm_%02d_%d'%(n,i)]=dict(height=round(v,2),ok=bool(3.09<=v<=5.52))
+        for k,x,y,z,lo,hi in [('north walk',-16.38,-190.,1.62,.135,.221),
+            ('lower pier',10.13,170.8,-.3,-1.7,-.59),('watch',28.73,180.5,9.,7.397,7.61),
+            ('stupa',-163,-133,24.,56.,68.),('third court',-163,-90.,16.7,21.,31.),
             ('high link',-143.,-92.,13.62,15.,23.),('garden',-80.,-101.,2.,-4.,1.07),
             ('sky above quay',-31.,-1.5,1.7,-.21,.21),('ferry',0.,0.,4.55,4.34,5.13)]:
             h=tap(result,x,y,z)

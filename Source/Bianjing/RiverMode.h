@@ -7,6 +7,7 @@
 #include "GameFramework/HUD.h"
 #include "RiverMien.h"
 #include "RiverScroll.h"
+#include "RiverSkylight.h"
 #include "RiverMode.generated.h"
 
 class UCameraComponent;
@@ -81,7 +82,7 @@ public:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Kite;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Rack;
     TArray<FTransform> PickTrack,PassTrack;
-    FTransform KiteAnchor;
+    FTransform KiteAnchor,KiteDeparture;
     FRotator SwallowFacing=FRotator::ZeroRotator;
     void KitePose(URiverMotion* Motion,float Dt);
     float ExchangeTime() const{return FMath::Max(MoveTime-.684f,0.f);}
@@ -109,7 +110,14 @@ public:
     void StrideOff(){ bStride=false; }
     void StrollOn(){ bSlow=true; }
     void StrollOff(){ bSlow=false; }
-    static constexpr int32 ChartPages=48;
+    void TakeCover();
+    void LeaveCover();
+    void CoverStep(float Dt);
+    float CoverDepth() const { return FMath::SmoothStep(0.f,1.f,LowPose); }
+    bool bAtCover=false;
+    float LowPose=0.f,ClimbFromLow=0.f;
+    float BoomHeight=36.f;
+    static constexpr int32 ChartPages=57;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);
@@ -141,6 +149,7 @@ public:
     FVector FrameOrigin=FVector::ZeroVector, FramePoint=FVector::ZeroVector, FrameDrive=FVector::ZeroVector;
     FRotator FrameAngle=FRotator::ZeroRotator;
     float FrameFOV=65, GoalFOV=65, FrameBias=0, FrameDial=0, PrintTime=0;
+    FRiverSkylight Skylight;
     float RailYaw=0, PrevRailAim=0;
     void ClearRail(float Dt,FMinimalViewInfo& Out);
     float LeanWeight=0, BaseExposure=-.863f, PrintWait=0;
@@ -157,8 +166,12 @@ public:
     void Zoom(float Factor);
     void Crane(float V){FrameDrive.Z=V;}
     void Exposure(float V){FrameDial=V;}
-    void LeanIn(){if(!bFraming && !bHelp && !bMap && Mode==ERunnerMove::Free)bLeaning=true;}
-    void LeanBack(){bLeaning=false;}
+    void LeanIn()
+    {
+        if(bMap){Scroll.ViewPainting(true);return;}
+        if(!bFraming && !bHelp && Mode==ERunnerMove::Free)bLeaning=true;
+    }
+    void LeanBack(){bLeaning=false;Scroll.ViewPainting(false);}
     void MoveFront(float V);
     void MoveSide(float V);
     void LookRight(float V);

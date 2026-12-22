@@ -193,6 +193,10 @@ def routes():
         spiral.append(at(a,b,sp.PLINTH+sp.LIFT*i/4))
     spiral.extend([at(-4.22,-2.57,sp.LOFT),at(-4.85,-1.2,sp.LOFT),at(-4.85,1.45,sp.LOFT),at(-1.71,4.68,sp.LOFT),at(1.64,4.68,sp.LOFT),at(4.79,1.58,sp.LOFT),at(5.02,0,sp.LOFT)])
     add('Pinnacle',*spiral)
+    from cornlands import paths
+    result.update(paths())
+    from yardwork import walks
+    result.update(walks())
     return result
 
 def export():

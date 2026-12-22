@@ -135,6 +135,8 @@ def mountains():
     args=dict(P=g.get('WorldPosition'),N=g.get('VertexNormalWS'))
     args.update(binds(g,'rock_pitted_mossy','Rock'))
     args.update(binds(g,'mud_forest','Leaf'))
+    from river_fields import road_distance
+    args['Lane']=road_distance(g)
     g.result('BASE_COLOR',3,"""
 float3 p=P*.01;
 float3 w=pow(abs(N),4.);
@@ -153,10 +155,42 @@ float3 face=lerp(float3(.026,.034,.031),float3(.246,.273,.263),stone);
 float3 leaf=lerp(float3(.016,.033,.022),float3(.109,.123,.052),saturate(.95*cloud+1.3*wind));
 float slope=abs(N.z)*.829+.253*cloud+1.33*wind;
 float woods=smoothstep(.502,.917,slope)*(1.-smoothstep(51.,123.,p.z));
-return lerp(face,leaf,woods)*(.72+.279*stone+.632*wind);
+float2 warmUV=p.xy*float2(.285,-.313);
+float2 splitXZ=float2(p.x+.08*p.y,-p.z)*.388;
+float2 splitYZ=float2(p.y-.063*p.x,-p.z)*.342;
+float3 hand=Texture2DSample(Rock,RockSampler,warmUV).rgb*w.z+
+            Texture2DSample(Rock,RockSampler,splitXZ).rgb*w.y+
+            Texture2DSample(Rock,RockSampler,splitYZ).rgb*w.x;
+float3 soil=Texture2DSample(Leaf,LeafSampler,warmUV*.791).rgb;
+float seam=smoothstep(.186,.591,.394*hand.r+.872*cloud+.736*wind+.041*cos(p.y*2.91+p.z));
+float terrace=smoothstep(.526,.922,abs(N.z)+.142*seam);
+float3 cut=lerp(float3(.028,.023,.021),hand*float3(.868,.802,.747),.71)+.112*rake;
+float3 meadow=soil*lerp(float3(.77,.61,.427),float3(.494,.736,.349),seam)+float3(.012,.021,.012);
+float3 exposed=lerp(cut,meadow,terrace);
+exposed=lerp(exposed,face,.129*(1.-seam));
+float path=1.-smoothstep(1.05,2.21,Lane+.136*cos(p.y*2.5)+.523*(wind-.143)+.362*soil.r);
+float tracks=exp(-102.*pow(abs(Lane-.71),2.));
+float3 pebble=soil*float3(1.489,1.166,.853)+float3(.021,.011,.007);
+float FarLine=smoothstep(178.,284.,abs(p.y));
+float nearTrail=(1.-smoothstep(245.,285.,abs(p.y)))*smoothstep(159.,172.,abs(p.y));
+exposed=lerp(exposed,pebble*(1.-.189*tracks),path*nearTrail);
+float3 distanceColour=lerp(face,leaf,woods)*(.72+.279*stone+.632*wind);
+return lerp(distanceColour,exposed,min(1.,.837+FarLine*.173)*(1.-smoothstep(22.,44.,p.z)));
+
 """,'Mist behind the western peaks',**args)
     g.output('SPECULAR',.11)
-    g.output('ROUGHNESS',.91)
+    g.result('NORMAL',3,"""
+float3 p=P*.01;
+float3 w=pow(abs(N),3.2);w/=max(.002,w.x+w.y+w.z);
+float2 a=Texture2DSample(R,RSampler,p.xy*float2(.285,-.313)).rg*2.-1.;
+float2 b=Texture2DSample(R,RSampler,float2(p.x+.08*p.y,-p.z)*.388).rg*2.-1.;
+float2 c=Texture2DSample(R,RSampler,float2(p.y-.063*p.x,-p.z)*.342).rg*2.-1.;
+float2 g=Texture2DSample(M,MSampler,p.xy*.488).rg*2.-1.;
+float3 ridge=float3(a.x*w.z+b.x*w.y,-a.y*w.z+c.x*w.x,-b.y*w.y-c.y*w.x);
+float3 detail=lerp(ridge,float3(g.x,-g.y,0.),.65*smoothstep(.64,.886,abs(N.z)));
+return normalize(N+.45*detail*(1.-smoothstep(22000.,39000.,distance(P,Eye))));
+""",'Eroded hillside stone and softened mud',P=args['P'],N=args['N'],Eye=g.get('CameraPositionWS'),R=args['RockN'],M=args['LeafN'])
+    g.result('ROUGHNESS',1,'return lerp(.521,.881,smoothstep(.47,2.4,Lane));','Damp by the forest paths',Lane=args['Lane'])
     g.finish()
 
 

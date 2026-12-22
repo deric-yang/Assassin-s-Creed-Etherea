@@ -4,7 +4,7 @@ param(
     [int]$Width=1920,[int]$Height=1080,[string]$Options='',
     [ValidateRange(0,255)][double]$Start=0,
     [ValidateRange(0.1,258)][double]$Span=200,
-    [switch]$HUD,[switch]$CheckOnly
+    [switch]$HUD,[switch]$CheckOnly,[string]$Python=''
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -12,6 +12,13 @@ $target=Join-Path $root "Saved/Checks/$Probe"
 if(Test-Path -LiteralPath (Join-Path $target Picture.bgra)){
     throw 'This take name is already in use. Supply a new name.'
 }
+# Check the encoder before allocating the large uncompressed capture.
+if(!$Python){
+    $Python=Join-Path $root 'Local/py/Scripts/python.exe'
+    if(!(Test-Path -LiteralPath $Python -PathType Leaf)){$Python='python'}
+}
+& $Python -c 'import numpy, imageio_ffmpeg; imageio_ffmpeg.get_ffmpeg_exe()'
+if($LASTEXITCODE -ne 0){throw 'Capture requires NumPy, imageio-ffmpeg and FFmpeg. Select a Python interpreter with -Python.'}
 $flags=@(
     '-CoreLimit=7','-UseFixedTimeStep',"-fps=$Rate",
     '-ini:Engine:[ConsoleVariables]:au.nrt.RenderEveryTick=0',
@@ -28,5 +35,5 @@ if(!$check.pictureWritten -or !$check.mixWritten -or $check.pictureWidth -ne $Wi
 }
 $checks=@()
 if($CheckOnly){$checks+='--check-only'}
-& (Join-Path $root 'Local/py/Scripts/python.exe') (Join-Path $PSScriptRoot 'encode_take.py') $Probe @checks
+& $Python (Join-Path $PSScriptRoot 'encode_take.py') $Probe @checks
 if($LASTEXITCODE -ne 0){throw 'Failed take validation or encode'}

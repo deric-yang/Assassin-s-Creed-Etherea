@@ -8,9 +8,18 @@
 #include "Misc/FileHelper.h"
 #include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInterface.h"
 
 namespace River
 {
+    inline bool IsPantile(const UStaticMeshComponent* Piece)
+    {
+        if(!Piece || !Piece->GetStaticMesh())return false;
+        if(Piece->GetStaticMesh()->GetFName()==TEXT("SM_SlopeContact"))return true;
+        const auto* Finish=Piece->GetMaterial(0);
+        return Finish && Finish->GetFName()==TEXT("M_Tile");
+    }
+
     template<class T>
     T* Asset(const FString& Subpath)
     {

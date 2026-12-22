@@ -48,33 +48,58 @@ namespace
 }
 void FMarketCart::Load(const TSharedPtr<FJsonObject>& Routes,const FString& Name)
 {
-    if(!Routes || !Routes->HasField(Name))return;
-    const auto& Route=Routes->GetObjectField(Name);
-    for(const auto& Stop:Route->GetArrayField(TEXT("stops")))Berths.Add(Stop->AsNumber());
-    for(const auto& Raw:Route->GetArrayField(TEXT("rows")))
+    auto Read=[&](const FString& Key,TArray<FUSpur>& Path,TArray<double>& Stops)
     {
-        const auto& R=Raw->AsArray();
-        if(R.Num()!=11)return;
-        auto F=[&](int I){return R[I]->AsNumber();};
-        FUSpur S;
-        S.Axle={F(0),F(1)}; S.Yaw=F(2);S.Bend=F(3);
-        S.Roll=F(4);S.Distance=F(5);S.Median={F(6),F(7)};S.Tangent={F(8),F(9)};S.Width=F(10);
-        if(!Road.IsEmpty() && Road.Last().Distance>=S.Distance)return;
-        Road.Add(S);
-    }
-    if(Road.Num()<3 || Berths.Num()<2)return;
+        if(!Routes || !Routes->HasField(Key))return false;
+        const auto& Route=Routes->GetObjectField(Key);
+        for(const auto& Stop:Route->GetArrayField(TEXT("stops")))
+        {
+            const double D=Stop->AsNumber();
+            if(D<=0. || (!Stops.IsEmpty() && D<=Stops.Last()))return false;
+            Stops.Add(D);
+        }
+        const auto& Rows=Route->GetArrayField(TEXT("rows"));
+        Path.Reserve(Rows.Num());
+        for(const auto& Raw:Rows)
+        {
+            const auto& R=Raw->AsArray();
+            if(R.Num()!=11)return false;
+            auto F=[&](int I){return R[I]->AsNumber();};
+            FUSpur S;
+            S.Axle={F(0),F(1)}; S.Yaw=F(2);S.Bend=F(3);
+            S.Roll=F(4);S.Distance=F(5);S.Median={F(6),F(7)};S.Tangent={F(8),F(9)};S.Width=F(10);
+            if(!Path.IsEmpty() && Path.Last().Distance>=S.Distance)return false;
+            Path.Add(S);
+        }
+        if(Path.Num()<3 || Stops.Num()<2 || Stops.Last()>=Path.Last().Distance)return false;
+        const auto& Begin=Path[0];const auto& Last=Path.Last();
+        return Begin.Axle.Equals(Last.Axle,.01) && FMath::Abs(Begin.Bend-Last.Bend)<.0001 &&
+            FMath::Abs(Last.Yaw-Begin.Yaw-2.*UE_DOUBLE_PI)<.0001 && Begin.Distance==0.;
+    };
+    if(!Read(Name,Road,Berths))return;
     Start=FVector(Road[0].Median,0.);
     End=FVector(Road[Road.Num()/2].Median,0.);
     Total=Road.Last().Distance;
+    if(!Read(Name+TEXT("Back"),OtherRoad,OtherBerths) || !OtherRoad[0].Axle.Equals(Road[0].Axle,.01) ||
+        FMath::Abs(Road[0].Yaw-OtherRoad[0].Yaw)>.0001 || FMath::Abs(Road[0].Bend-OtherRoad[0].Bend)>.0001)
+    {
+        OtherRoad.Empty();OtherBerths.Empty();
+    }
+}
+void FMarketCart::ChangeRoad()
+{
+    if(OtherRoad.IsEmpty())return;
+    Swap(Road,OtherRoad);
+    Swap(Berths,OtherBerths);
+    Total=Road.Last().Distance;
+    bBack=!bBack;
 }
 void FMarketCart::SelectBerth(ARiverTraffic& Traffic,double Lead)
 {
-    // Skip one or two vendors after unloading. Store distance over all journeys
-    // so a slow vehicle cannot lose its appointment across the return bend.
-    const double Here=Arc+Laps*Total;
-    int32 Index=Algo::LowerBound(Berths,FMath::Fmod(Here+Lead,Total));
-    Index+=Traffic.RoadSeed.RandRange(0,2);
-    Delivery=Berths[Index%Berths.Num()]+(FMath::FloorToDouble((Here+Lead)/Total)+Index/Berths.Num())*Total;
+    // Different shops on each outing, followed by a mandatory depot stop.
+    // A booking never spans two delivery lists of unequal length.
+    const int32 Index=Algo::LowerBound(Berths,Arc+Lead)+Traffic.RoadSeed.RandRange(0,2);
+    Delivery=Berths.IsValidIndex(Index)?Berths[Index]:Total;
 }
 FUSpur FMarketCart::Get(double At)const
 {
@@ -88,6 +113,7 @@ FUSpur FMarketCart::Get(double At)const
     S.Roll=FMath::Lerp(A.Roll,B.Roll,T0);
     S.Bend=FMath::Lerp(A.Bend,B.Bend,T0);
     S.Distance=T;
+    S.Width=B.Width;
     return S;
 }
 void FMarketCart::Mount(ARiverTraffic& Owner)
@@ -101,9 +127,8 @@ void FMarketCart::Mount(ARiverTraffic& Owner)
     Pace=Cruise;
     RadiusY=Big?85.:61.;
     Height=Big?121.4:91.;
-    if(Big)
     {
-        const FString Clerk=Start.X<0.?TEXT("Hauler"):TEXT("Fisher");
+        const FString Clerk=!Big?TEXT("Woodworker"):Start.X<0.?TEXT("Hauler"):TEXT("Fisher");
         auto* Skin=River::Asset<USkeletalMesh>(TEXT("People/")+Clerk+TEXT("/MienToolGrip/SK_")+Clerk+TEXT("MienToolGrip"));
         if(Skin)
         {
@@ -111,7 +136,7 @@ void FMarketCart::Mount(ARiverTraffic& Owner)
             Driver->AddTickPrerequisiteActor(&Owner);
             Driver->SetSkeletalMeshAsset(Skin);
             Driver->SetLightingChannels(true,false,true);
-            Driver->SetRelativeLocationAndRotation({145.,0.,73.65},FRotator(0.,-90.,0.));
+            Driver->SetRelativeLocationAndRotation(Big?FVector(145.,0.,73.65):FVector(106.,0.,75.1),FRotator(0.,-90.,0.));
             Driver->SetAnimInstanceClass(URiverMotion::StaticClass());
             Driver->bEnableUpdateRateOptimizations=false;
             Driver->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
@@ -119,13 +144,14 @@ void FMarketCart::Mount(ARiverTraffic& Owner)
             if(Motion)
             {
                 Motion->LoadLibrary(Clerk,{"Stalls"});
-                Motion->StartPhase=Rng.FRand();
+                // Do not move the next cart to a different delivery by drawing for a seat.
+                Motion->StartPhase=Big?Rng.FRand():FMath::Frac(Phase*.1171f);
                 Motion->Pose("Stalls",0.f);
             }
         }
     }
-    Cab=RoadBlock(&Owner,Bed,Big?FVector(122.,89.,104.):FVector(79.,62.,67.));
-    Cab->SetRelativeLocation({0.,0.,Big?123.:76.});
+    Cab=RoadBlock(&Owner,Bed,Big?FVector(122.,89.,104.):FVector(79.,62.,109.));
+    Cab->SetRelativeLocation({0.,0.,Big?123.:118.});
     Tongue=RoadBlock(&Owner,Bed,{Offset*.372,Big?49.:38.,18.});
     Tongue->SetRelativeLocation({Offset*.609,0.,Big?89.:72.});
     Animal=RoadBlock(&Owner,Beast,Big?FVector(36.,88.,69.):FVector(28.,74.,51.));
@@ -262,6 +288,33 @@ void FMarketCart::Step(ARiverTraffic& Owner,ARiverRunner* Hero,double Seconds,fl
             if(Gap<57. && Gap<Now-.06){Halt=true;break;}
         }
     }
+    // Pedestrians with the right of way include a child still catching
+    // up with an adult. Brake for an occupied crossing, not for someone
+    // walking away from the rear wheels. Contacts use the real hitch yaw.
+    if(!Halt && Hero && Hero->Crowd)
+    {
+        for(const FResident& N:Hero->Crowd->Locals)
+        {
+            if(!N.bLoaded || N.Boat>=0 || N.Ground.Z>114. || N.Ground.Z<-50. ||
+                FVector::DistSquared2D(Seat,N.Ground)>FMath::Square(641.))continue;
+            const FVector2D Foot=FVector2D(N.Ground)+N.Sidestep;
+            const double Gap=Clearance(Foot,Next,Offset,Big);
+            // The narrow salt road passes a stationary merchant. Moving
+            // people need more space, especially a child beside an adult.
+            const double Buffer=N.bFamily?54.:(N.Stops.Num()>1?34.:24.);
+            for(double Lead:{6.,35.,62.,85.,105.})
+            {
+                const double D=Clearance(Foot,Get(Arc+Lead),Offset,Big);
+                if(D<Buffer && D<Gap-.1)
+                {
+                    Halt=true;
+                    PedestrianWait+=Dt;
+                    break;
+                }
+            }
+            if(Halt)break;
+        }
+    }
     if(Halt)Pause=.367;
     else Pause=FMath::Max(0.,Pause-Dt);
     const bool Stop=Halt || Pause>0.;
@@ -281,7 +334,7 @@ void FMarketCart::Step(ARiverTraffic& Owner,ARiverRunner* Hero,double Seconds,fl
         Cruise=Owner.RoadSeed.FRandRange(.929f,1.168f)*Speed;
     }
     bWait=Turn;
-    const double Remain=Delivery-(Arc+Laps*Total);
+    const double Remain=Delivery-Arc;
     double Target=Cruise*(1.-.334*FMath::SmoothStep(.03,.98,Bend));
     if(Remain<205.)Target=FMath::Min(Target,FMath::Sqrt(2.*54.*FMath::Max(0.,Remain)));
     if(Stop || Hang>0.)Target=0.;
@@ -295,24 +348,35 @@ void FMarketCart::Step(ARiverTraffic& Owner,ARiverRunner* Hero,double Seconds,fl
         const double Forecast=Clearance(Feet,Get(Arc+Distance),Offset,Big);
         if(Forecast<51. && Forecast<Gap){V=0.;Distance=0.;}
     }
-    if(!Stop && Hang<=0. && Remain<=Distance+.05)
+    const bool Arrived=!Stop && Hang<=0. && Remain<=Distance+.05;
+    if(Arrived)
     {
         Distance=FMath::Max(0.,Remain);
         V=0.;
         Hang=Owner.RoadSeed.FRandRange(6.95f,16.49f);
         ++Calls;
         if(Listen)Hero->Sound->Theatre("Rein",Front+FVector(0,0,Height),.438f);
-        SelectBerth(Owner,1131.);
     }
     Pace=V;Travel+=Distance;Arc+=Distance;
-    if(Arc>=Total){++Laps;Arc=FMath::Fmod(Arc,Total);}
+    if(bBack && Next.Width<.1)BackLane+=Distance;
+    if(Arrived)
+    {
+        if(Delivery==Total)
+        {
+            ++Laps;
+            AxleBase+=Road.Last().Roll;
+            Arc=0.;
+            ChangeRoad();
+        }
+        SelectBerth(Owner,1131.);
+    }
     Next=Get(Arc);
     Deflection=Next.Bend;
     Direction=FMath::RadiansToDegrees(Next.Yaw);
     Seat=FVector(Next.Axle,.5);
     Front=FVector(Hitch(Next,Offset),.5);
     Bed->SetWorldLocationAndRotation(Seat,FRotator(0,Direction,0));
-    const double Roll=Next.Roll+Laps*Road.Last().Roll;
+    const double Roll=Next.Roll+AxleBase;
     const double Delta=RadiusY*(Next.Yaw+Laps*2.*UE_DOUBLE_PI);
     auto Spin=[](double Cm){return FRotator(-FMath::Fmod(FMath::RadiansToDegrees(Cm/55.),360.),0,0);};
     if(Left)Left->SetRelativeRotation(Spin(Roll+Delta));
@@ -347,13 +411,14 @@ void FMarketCart::Step(ARiverTraffic& Owner,ARiverRunner* Hero,double Seconds,fl
     if(Motion)
     {
         const double Strength=FMath::Clamp(Pace/Speed,0.,1.);
-        const double Drum=UE_DOUBLE_PI*Travel/100.;
+        const double Drum=UE_DOUBLE_PI*Travel/(Big?100.:83.33);
         const double Bob=FMath::Sin(Drum*2.)*1.16*Strength;
         for(int32 I=0;I<2;++I)
         {
             const double S=I?1.:-1.;
-            const FVector Pull(Big?149.2+.94*FMath::Cos(Seconds*1.18)-4.*S*Deflection:67.,
-            S*(Big?14.8:41.),Big?159.+.9*FMath::Sin(Seconds*2.319+S)+Bob*.625:118.);
+            const double Give=.94*FMath::Cos(Seconds*1.18)-4.*S*Deflection;
+            const double Lift=.9*FMath::Sin(Seconds*2.319+S)+Bob*.625;
+            const FVector Pull((Big?149.2:110.2)+Give,S*(Big?14.8:15.4),(Big?159.:160.45)+Lift);
             const FVector Pad=I?FVector(-9.8,-1.2,.9):FVector(9.8,-1.2,.5);
             const FVector Pin=Driver->GetRelativeTransform().InverseTransformPosition(Pull);
             const FQuat Hold=FRotationMatrix::MakeFromYX(FVector::UpVector,{-.21,-S,0.}).ToQuat();
@@ -361,34 +426,64 @@ void FMarketCart::Step(ARiverTraffic& Owner,ARiverRunner* Hero,double Seconds,fl
         }
     }
 }
-FVector2D FMarketCart::Avoidance(FVector Feet)const
+bool FMarketCart::HoldAtCurb(const FVector2D* Here,const FVector2D* Next)const
+{
+    if(!Total || (FVector2D::DistSquared(FVector2D(Seat),Here[0])>FMath::Square(1560.) &&
+                  FVector2D::DistSquared(FVector2D(Seat),Here[1])>FMath::Square(1560.)))return false;
+    // The adult and child share one clock. Let them finish crossing if
+    // either is already in the lane. In that case the driver gives way.
+    double Now=DBL_MAX,Later=DBL_MAX;
+    for(double Lead=0.;Lead<=1140.;Lead+=30.)
+    {
+        const FUSpur Mark=Get(Arc+Lead);
+        for(int32 J=0;J<2;++J)
+        {
+            Now=FMath::Min(Now,Clearance(Here[J],Mark,Offset,Offset>250.));
+            if(Now<67.)return false;
+            Later=FMath::Min(Later,Clearance(Next[J],Mark,Offset,Offset>250.));
+        }
+    }
+    return Later<96. && Later<Now-.4;
+}
+FVector2D FMarketCart::Avoidance(FVector Feet,FVector2D Previous)const
 {
     if(!Total || Feet.Z>92. || Feet.Z<-36.)return FVector2D::ZeroVector;
     const double Range=FVector::Dist2D(Feet,Seat);
     if(Range>1140.)return FVector2D::ZeroVector;
     const FVector2D At(Feet);
-    const auto& Here=Road[FMath::Min(Algo::LowerBoundBy(Road,Arc,&FUSpur::Distance),Road.Num()-1)];
+    // Use the same local axle path on both delivery lists, even at the
+    // shared depot. Switching to a street centreline there can reverse a
+    // walker's apparent side and steer them across a stationary wheel.
     const bool Big=Offset>250.;
-    // Use the foot of the perpendicular on the street, not the current
-    // heading of the wagon. On a hairpin the horse faces the other way.
-    int32 Near=0;
-    double Gap=DBL_MAX;
-    for(int32 I=0;I<=Road.Num()/2;I+=5)
+    const double Ahead=1473.;
+    const double Behind=1192.;
+    int32 Nearest=INDEX_NONE;
+    double Gap2=DBL_MAX;
+    auto Examine=[&](double A,double B)
     {
-        const double G=FVector2D::DistSquared(At,Road[I].Median);
-        if(G<Gap){Gap=G;Near=I;}
-    }
-    const auto& Snap=Road[Near];
-    const FVector2D Normal=Across(Snap.Tangent);
-    const double Y=(At-Snap.Median)|Normal;
-    const double Fan=FMath::Max(((At-FVector2D(End))|FVector2D(1.,0.)),((FVector2D(Start)-At)|FVector2D(1.,0.)));
-    const double Curve=FMath::SmoothStep(-379.,-90.,Fan)*(1.-FMath::SmoothStep(347.,651.,Fan));
-    const double Edge=Snap.Width+(Big?151.:123.)+(Big?132.:109.)*Curve;
-    const double Lateral=FMath::Max(Edge-FMath::Abs(Y),0.);
-    const double Gain=1.-FMath::SmoothStep(565.,1140.,Range);
-    const double Verge=1.-FMath::SmoothStep(525.,775.,Fan);
-    if(FVector2D::DistSquared(Here.Median,Snap.Median)>FMath::Square(1490.))return FVector2D::ZeroVector;
-    return Normal*((Y<0.?-1.:1.)*Lateral*Gain*Verge);
+        const int32 First=Algo::LowerBoundBy(Road,A,&FUSpur::Distance);
+        for(int32 I=First;I<Road.Num() && Road[I].Distance<=B;I+=3)
+        {
+            const auto D2=FVector2D::DistSquared(At,Road[I].Axle);
+            if(D2<Gap2){Gap2=D2;Nearest=I;}
+        }
+    };
+    Examine(Arc-Behind,Arc+Ahead);
+    if(Arc<Behind)Examine(Arc-Behind+Total,Total);
+    if(Arc+Ahead>Total)Examine(0.,Arc+Ahead-Total);
+    if(Nearest==INDEX_NONE)return FVector2D::ZeroVector;
+    const auto& Station=Road[Nearest];
+    const auto Lateral=Across(Bearing(Station.Yaw));
+    const double D=(At-Station.Axle)|Lateral;
+    const double Space=(Big?157.:125.)+(Big?132.:103.)*FMath::Abs(Station.Bend);
+    const double Gain=1.-FMath::SmoothStep(575.,1092.,Range);
+    // Do not swap sides when the spline curves across a walker's
+    // authored line. Finish on the verge they have already taken.
+    const double Prior=(Previous-Station.Axle)|Lateral;
+    const bool Keep=FMath::Abs(Prior)>27. && FMath::Abs(D)<Space &&
+        FVector2D::DistSquared(Previous,At)<FMath::Square(465.);
+    const double Side=(Keep?Prior:D)<0.?-1.:1.;
+    return Lateral*(Side*FMath::Max(0.,Space-Side*D)*Gain);
 }
 
 URiverBridle::URiverBridle(const FObjectInitializer& Init):Super(Init)

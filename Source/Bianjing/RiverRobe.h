@@ -25,6 +25,8 @@ private:
     {
         FTransform Waist,Upper[2];
         FVector Elbow[2];
+        FVector Hilt=FVector::ZeroVector,Tip=FVector::ZeroVector;
+        double WristGuard=0.;
         FVector Hip[2],Knee[2],Shin[2],Toe[2];
         void Read(const class USkeletalMeshComponent* Mesh);
         void Interpolate(const FFit& A,const FFit& B,double T);
@@ -48,8 +50,8 @@ private:
     TArray<FVector2D> Tex;
     TArray<FLinearColor> Colors;
     TArray<FProcMeshTangent> Tangents;
-    double Time=0.,LastStep=0.,Tuck=0.,Climbing=0.,Immersion=0.,Ground=0.;
+    double Time=0.,LastStep=0.,Tuck=0.,Climbing=0.,Immersion=0.;
     bool bPlaced=false,bDrawn=false;
-    void Integrate(const FFit& Pose,double Dt,bool bReset);
+    void Integrate(const FFit& Pose,double Dt,bool bReset,const struct FRiverHemFloor& SurfaceFloor);
     void Drape(const FFit& Pose);
 };

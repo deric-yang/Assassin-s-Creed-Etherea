@@ -16,6 +16,7 @@ def paving():
     depth=g.tex(texture_name('rock_tile_floor','disp'),'MASKS')
     cover=rain_cover.tex(g)
     import river_fields
+    routes=river_fields.road_distance(g)
     earthwork=g.custom(4,"""
 float2 xy=P.xy*.01;
 float2 tile=xy*float2(.3981,-.4673);
@@ -32,10 +33,18 @@ float run=abs(side)-.747-.017*cos(xy.y*2.781)+.091*(h-.52)+.057*(grit-.43);
 float cover=smoothstep(.156,.788,noise+.286*cos(.637*xy.y)+.207*sin(xy.y*1.273));
 float wheel=exp(-83.*run*run)*(.214+.786*cover);
 float d=sign(xy.x*side)*run*wheel*3.9;
+// The 4 outer paths cross the main rut, then turn across broken ground.
+// Both kinds of trail are soft loam. Their width, compacted centre and
+// vegetation setback all follow the same sampled centre line.
+float offRoad=smoothstep(153.,174.,abs(xy.y))*smoothstep(17.41,19.7,abs(xy.x));
+float dip=abs(RoadGap-.695+.112*(grit-.44)+.081*(h-.536)+.031*sin(xy.x*3.14+xy.y*.673));
+float outside=exp(-84.*dip*dip)*offRoad*(.187+.637*cover);
+wheel=max(wheel,outside);
+
 float churn=.64*h+.29*noise+.07*grit;
 float pool=smoothstep(.018,.115,.559-churn+.117*wheel+.055*sin(.914*xy.y+xy.x)+.043*cos(xy.x*1.87-xy.y*1.387));
 return float4(lane,wheel,d,pool);
-""",'Clay, worn cart tracks and standing water',Bed=river_fields.clay(g),P=pos,N=norm,
+""",'Clay, worn cart tracks and standing water',Bed=river_fields.clay(g),RoadGap=routes,P=pos,N=norm,
         Mud=g.tex(texture_name('mud_forest','disp'),'MASKS'))
     # Compute the stone contact and water coverage once. Reuse in the colour,
     # roughness and normal branches to keep mortar and pools registered.
@@ -136,8 +145,40 @@ float packed=smoothstep(.335,.728,scale+.11*sin(1.291*plain.y+plain.x*.841));
 brown=lerp(brown,float3(.103,.066,.04),.17+.17*track+.33*packed);
 brown*=float3(1.158,1.003,.93);
 brown*=(1.-wet*.314)*(1.-track*.236);
+// Frayed grassy shoulders beyond the two tow gates. The road between
+// them remains compacted and light. The wet alluvial soil, headlands and
+// tracks into each yard catch rain differently, even when leaf height is 0.
+float approach=smoothstep(84.,94.,abs(plain.y))*(1.-smoothstep(40.,67.,abs(plain.x)));
+float2 warp=plain+float2(.512*sin(plain.y*.475)+.225*sin(plain.y*1.062+plain.x*.713),
+                         .192*sin(plain.x*.712+plain.y*.42));
+float meadow=dot(Texture2DSample(Soil,SoilSampler,warp*.0634).rgb,float3(2.6,4.57,2.16));
+float loose=smoothstep(.071,.83,.91*meadow+.54*scale-.24+.244*sin(warp.y*1.114-warp.x*.84));
+float head=smoothstep(1.27,3.4,abs(abs(warp.x)-16.681)+loose*.84-.32*track+.25*cos(plain.y*1.629));
+float seam=1.-smoothstep(17.75,24.,abs(plain.x));
+float path=(head*seam+.64*(1.-seam)*loose)*(1.-.69*track);
+float3 growth=lerp(float3(.59,.667,.392),float3(.974,1.126,.714),loose);
+float3 aged=lerp(brown, brown*growth+float3(.003,.01,.001),.85*path);
+float drift=.5+.283*sin(plain.y*.293+plain.x*.814)+.217*cos(plain.y*1.667+meadow*1.7);
+float earthShade=lerp(.653,1.09,smoothstep(.124,.542,drift+.321*scale-.179*head));
+aged*=earthShade;
+aged=lerp(aged,sub*float3(1.46,1.74,1.06),approach*head*loose*.27);
+brown=lerp(brown,aged,approach);
+// The tilled margins are green and wet, the cart lane brightens where
+// feet and wheels have broken the crust. Modulate the width with real grit.
+float border=smoothstep(158.,173.,abs(plain.y))*smoothstep(17.61,23.,abs(plain.x));
+float cut=Lane+.193*sin(plain.x*1.42+plain.y*.428)+.226*(meadow-.48)+.658*(scale-.52);
+float lawn=smoothstep(.947,1.978,cut);
+float wheelpath=(1.-lawn)*(.83-.473*track);
+float3 brass=brown*float3(1.178,1.071,.927)+float3(.019,.009,.004);
+float3 dampGrass=lerp(brown*float3(.692,.796,.474),sub*float3(.8,1.294,.584),loose*.531);
+float sward=smoothstep(.988,6.16,cut)*smoothstep(.93,2.,Lane);
+dampGrass*=.791+.218*scale+.216*drift;
+float3 outer=lerp(brown,dampGrass,.507*lawn+.431*sward);
+outer=lerp(outer,brass,wheelpath)*(.94+.159*scale);
+brown=lerp(brown,outer,border);
+
 return max(.0029,lerp(ans,brown,Clay.x));
-""",'Stone, soil and dark joints',Clay=earthwork,Hit=hit,P=pos,Stone=stone[0],Soil=leaves[0],Depth=depth)
+""",'Stone, soil and dark joints',Lane=routes,Clay=earthwork,Hit=hit,P=pos,Stone=stone[0],Soil=leaves[0],Depth=depth)
     g.result('ROUGHNESS',1,common+"""
 float r=Texture2DSample(StoneR,StoneRSampler,uv).r;
 float leaf=Texture2DSample(LitterR,LitterRSampler,over).r;
@@ -307,23 +348,63 @@ float water=saturate(.297*damp+.952*sheet+.116*cap-.193*patina);
 float bloom=smoothstep(.149,.242,e+.27*speckle);
 float stain=saturate(plant.r*4.581+e*.691);
 """
+    if key in ('Tile','Glaze'):
+        # A second scale of growth follows the joints and damp sides.
+        # The silhouettes use the project's existing Poly Haven rock scan.
+        args['Crust']=g.tex(texture_name('lichen_rock','diff'),'COLOR')
+        common+="""
+float2 face=p.xy+float2(.16,-.094)*p.z;
+float2 bank=float2(.926*face.x+.38*face.y,-.38*face.x+.926*face.y);
+float3 colony=Texture2DSample(Crust,CrustSampler,bank*.281+float2(.058,.345)).rgb;
+float reach=sin(.67*bank.x+.34*sin(bank.y*2.26)+.538*p.z)
+    +.67*cos(bank.y*1.42-bank.x*.42-.61*p.z)+.4*sin(3.688*bank.x+2.371*bank.y);
+float wall=smoothstep(.288,.579,abs(N.z))*smoothstep(1.67,3.51,p.z);
+float speck=saturate((colony.g-.011)*6.591);
+float nodule=saturate((plant.r-.011)*7.34+.824*d+.697*e);
+float silt=saturate(2.48*speckle+.64*nodule+1.63*glaze);
+float gap=1.-smoothstep(.0,.85,ridge);
+float scatter=sin(bank.x*7.972+sin(bank.y*16.319)+.944*speck)+.39*sin(bank.x*29.6-bank.y*14.878);
+float jostle=cos(12.726*bank.y-5.439*bank.x+.315*scatter);
+float growth=reach*.213+.547*speck+.242*silt+.137*gap+.138*scatter+.107*jostle;
+float pale=smoothstep(.661,.961,growth)*wall;
+float cushion=smoothstep(.811,1.167,growth)*wall;
+float3 leaf=lerp(float3(.025,.038,.014),float3(.089,.102,.034),saturate(nodule*.628+.321*speck+.11*outer));
+leaf*=.54+.53*silt+2.1*speckle+.36*speck;
+float3 dust=lerp(float3(.063,.078,.049),float3(.147,.142,.081),speck);
+float veil=saturate(pale*.431+.793*cushion);
+water*=1.-.874*veil;
+// Pan tiles use metre-long spans; isolated half-rounds have short UVs.
+// Keep courses legible on simplified gables when the covers thin out.
+float2 blocks=float2(U.x/.206,(1.-U.y)/.317);
+float2 fragment=frac(blocks);
+float2 dd=fwidth(blocks);
+float tray=wall*smoothstep(.174,.265,abs(U.x))*(1.-smoothstep(.36,.683,max(dd.x,dd.y)));
+float bevel=1.-smoothstep(.052,.153+.36*dd.x,abs(fragment.x-.5));
+float overlap=1.-smoothstep(.013,.071+.46*dd.y,abs(fragment.y-.239));
+float channel=cos(6.283*blocks.x);
+float rows=1.-(.262*bevel+.347*overlap-.089*channel)*tray;
+"""
+    else:
+        common+="float3 leaf=0., dust=0.;float pale=0.,cushion=0.,veil=0.,rows=1.;"
     g.result('BASE_COLOR',3,common+"""
 float3 grey=Tone*(.175+4.39*d+1.92*e+.753*bloom)*(.676+.527*stain);
 grey*=lerp(float3(.692,.753,.86),float3(1.316,1.141,1.058),smoothstep(.053,.19,kiln));
 grey=lerp(grey,dot(grey,float3(.299,.587,.114))*float3(.981,1.,1.062),.394);
 float3 lichen=float3(.046,.052,.03)*(.268+e*1.582+5.11*plant.g);
 float wear=lerp(.48,1.,smoothstep(.002,.029,abs(strip)));
-return lerp(grey,lichen,patina*.447)*(1.-water*.39)*wear;
+float3 ground=lerp(grey,lichen,patina*.447);
+float3 blanket=lerp(ground,dust,pale*.44);
+return lerp(blanket,leaf,cushion*.923)*(1.-water*.39)*wear*rows;
 """,'Oxidised grey tile',**args)
     g.result('NORMAL',3,common+"""
 float2 n=Texture2DSample(StoneN,StoneNSampler,fine).rg*2.-1.;
 float2 b=Texture2DSample(LichenN,LichenNSampler,uv*1.81).rg*2.-1.;
 float2 detail=Texture2DSample(StoneN,StoneNSampler,uv*6.31).rg*2.-1.;
-float2 grain=n*(.526-.412*water)+b*(.047+.538*patina)+detail*(.147-.132*water);
+float2 grain=n*(.526-.412*water)+b*(.047+.538*patina)+detail*(.147-.132*water+.359*veil)+.379*b*cushion;
 return normalize(float3(grain,1.));
 """,'Chips and colonies',**args)
     g.result('ROUGHNESS',1,common+"""
-return clamp(.334+.214*patina+.068*bloom+.033*outer-.302*water-.027*stain,.062,.686);
+return clamp(.334+.214*patina+.068*bloom+.033*outer-.302*water-.027*stain+.444*veil,.062,.686+.21*veil);
 """,'Roof runoff',**args)
     # Analytic reflection of the open silver strip of sky. This fills in
     # the grazing sky missed by short screen traces on individual curved tiles.

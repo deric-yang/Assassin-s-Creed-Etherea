@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "RiverTutor.h"
 #include "RiverChimes.h"
+#include "RiverHarvest.h"
+#include "RiverSpring.h"
 #include "RiverEaves.generated.h"
 
 class ARiverRunner;
@@ -20,7 +22,8 @@ enum class ERiverVisit : uint8
 {
     None, Mirror, Tutor, Divination, Incense, Lot, Prayer, Secret, Bell,
     Overlook, Scribe, August, Prodigal, Talk, Scriptorium, Bowl, Wander, Ink,
-    Crane, Harp, Medic, Seal, Spinner, Spice, Valley, Kiln, Music, Lantern
+    Crane, Harp, Medic, Seal, Spinner, Spice, Valley, Kiln, Music, Lantern,
+    Irrigate, Fishery, Towpath, Outing
 };
 
 struct FMeeting
@@ -55,12 +58,14 @@ public:
     UPROPERTY() TObjectPtr<ARiverRunner> Player;
     FRiverTutor Tutor;
     FRiverChimes Chimes;
+    FRiverHarvest Harvest;
+    FRiverSpring Spring;
     TArray<FVisitor> People;
     TArray<FMeeting> Sites;
     int32 Selected=INDEX_NONE;
     int32 Highlight=0,Costume=0,Visits=0,Clicks=0,Incense=0,Portents=0,Secrets=0;
     int32 Aid=0,Inkstone=0,Loaded=0;
-    bool bBench=false,bWillow=false;
+    bool bBench=false,bWillow=false,bUpstream=false,bFisheries=false;
     TSet<FString> Visited;
     float Chime=0.f,Act=0.f;
     FString Headline,Speech,Aside;
@@ -74,6 +79,7 @@ public:
     void Release();
     void Select(int32 Which);
     void Pick();
+    bool TurnNote(int32 Direction);
     void Step(int32 Delta);
     void ActStep(float Dt);
     void Hands(URiverMotion& Motion,float Dt);
@@ -109,6 +115,8 @@ public:
     UPROPERTY() TMap<FString,TObjectPtr<USkeletalMesh>> Wardrobe;
 private:
     friend struct FRiverChimes;
+    friend struct FRiverHarvest;
+    friend struct FRiverSpring;
     float Age=0.f,Start=0.f,Growth=0.f,Exit=-1.f,CaptureAt=0.f;
     int32 LastTutor=-1,Lot=INDEX_NONE;
     FRotator Approach=FRotator::ZeroRotator;

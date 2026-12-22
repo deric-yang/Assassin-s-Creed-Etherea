@@ -32,8 +32,11 @@ def chart(rec):
     E.save_loaded_asset(img,False)
     return path
 
-def doublet(d):
-    normal,colour,orm=[chart(info) for info in d['textures']]
+def doublet(d,installed=False):
+    if installed:
+        normal,colour,orm=[DIR+'/T_Heron'+suffix for suffix in ('Normal','Colour','ORM')]
+    else:
+        normal,colour,orm=[chart(info) for info in d['textures']]
     g=Graph('NightHeron',folder=DIR,skinned=True)
     g.m.set_editor_property('used_with_morph_targets',True)
     relief=g.tex(normal,'NORMAL',False)
@@ -71,8 +74,20 @@ albedo=lerp(albedo,float3(.278,.165,.09),Mend.b);
 float3 loess=lerp(float3(.081,.043,.020),float3(.231,.153,.086),Earth.y);
 return lerp(max(.00005,lerp(albedo*(1.-.18*Wear.x),loess,Earth.x*.92)),float3(.002,.0028,.0033)+.011*C,Locks);
 """,'Thread and raven silk',Locks=locks,Exposed=exposed,Zone=zone,Metal=spec,Wear=wear,Mend=darn,Earth=earth)
-    g.result('NORMAL',3,"""float damp=Zone.x>1.5?1.:saturate(-Zone.x*.79+Eye.w*.22);
-return normalize(lerp(Relief,float3(0,0,1),damp));""",'Surface relief',Zone=zone,Relief=relief,Eye=eye)
+    g.result('NORMAL',3,r"""
+float damp=Zone.x>1.5?1.:saturate(-Zone.x*.79+Eye.w*.22);
+float3 base=normalize(lerp(Relief,float3(0,0,1),damp));
+// Recover the surface gradient in world centimetres. The sculpt and
+// eyebrows use a fitted face chart independent of the original UV seams.
+float3 surf=GetTranslatedWorldPosition(Parameters);
+float3 sx=ddx(surf),sy=ddy(surf);
+float3 N=Parameters.TangentToWorld[2];
+float3 rx=cross(sy,N),ry=cross(N,sx);
+float det=dot(sx,rx);
+float3 slope=sign(det)*(ddx(Exposed.w)*rx+ddy(Exposed.w)*ry)/max(1.e-7,abs(det));
+slope*=saturate(-Zone.x)*(1.-saturate(Eye.w*2.1));
+float3 bump=TransformWorldVectorToTangent(Parameters.TangentToWorld,slope);
+return normalize(base-float3(clamp(bump.xy,-.26,.26),0.));""",'Skin and cloth relief',Zone=zone,Relief=relief,Eye=eye,Exposed=exposed)
     g.result('METALLIC',1,'return Zone.x>1.5?0.:(1.-Locks)*saturate(1.+Zone.x)*saturate(ORM.b*.86+Wear.y*.23-Wear.z*.61)*(1.-Earth.x);','Iron and gold',Locks=locks,ORM=spec,Zone=zone,Wear=wear,Earth=earth)
     g.result('SPECULAR',1,'return lerp(lerp(.376,.478,Eye.w),.13,Locks);','Cornea',Locks=locks,Eye=eye)
     g.result('ROUGHNESS',1,"""if(Zone.x>1.5)return .38;

@@ -159,11 +159,10 @@ void ARiverTraffic::BeginPlay()
     FString Case;
     const bool Checking=FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Case);
     if(!Checking)RoadSeed.GenerateNewSeed();
-    auto Phase=[&](double Fixed,double Span){return Checking?float(Fixed):RoadSeed.FRandRange(0.f,float(Span));};
     const auto Routes=River::Read("Harness");
-    Caravan(Routes,TEXT("Silk"),true,103.3f,Phase(31,168));
-    Caravan(Routes,TEXT("Salt"),false,88.7f,Phase(69,236));
-    Caravan(Routes,TEXT("Dyers"),true,99.8f,Phase(30.95,106));
+    Caravan(Routes,TEXT("Silk"),true,103.3f,31.f);
+    Caravan(Routes,TEXT("Salt"),false,88.7f,69.f);
+    Caravan(Routes,TEXT("Dyers"),true,99.8f,30.95f);
     // Over-sample rain only for paired, fixed-rate occlusion checks.
     int32 SprayCount=1;
 #if !UE_BUILD_SHIPPING
@@ -179,7 +178,11 @@ void ARiverTraffic::Caravan(const TSharedPtr<FJsonObject>& Routes,const FString&
     FMarketCart Cart;
     Cart.Load(Routes,Route);
     if(!Cart.Total)return;
-    Cart.Speed=Speed;Cart.Phase=Phase;
+    FString Probe;
+    const bool Fixed=FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Probe);
+    if(Fixed?Probe.Contains(TEXT("CoachByway")):RoadSeed.RandRange(0,1)!=0)Cart.ChangeRoad();
+    Cart.Speed=Speed;
+    Cart.Phase=Fixed?Phase:RoadSeed.FRandRange(0.f,float(Cart.Total/Speed));
     Cart.Offset=bPack?303.1f:229.8f;
     Cart.Bed=River::Item(this,RootComponent,bPack?"SilkCoach":"SaltCart");
     if(Cart.Bed)

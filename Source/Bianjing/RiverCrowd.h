@@ -42,7 +42,7 @@ struct FResident
     int32 Dye=0,Pair=-1,Boat=-1,Serial=0;
     float Seat=0.f;
     bool bWatch=false, bWalking=false, bLoaded=false;
-    bool bListeningIn=false;
+    bool bListeningIn=false,bLeavingRoad=false;
     FName Gesture;
     FVector Ground=FVector::ZeroVector;
     FVector Initial=FVector::ZeroVector;

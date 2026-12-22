@@ -6,6 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'Tools'))
 from town import START, Layout
 town=Layout()
+import precincts
+precincts.export()
 OPTIONS=u.SystemLibrary.get_command_line()
 TRIAL='-Trial' in OPTIONS
 ART='-Dressed' in OPTIONS
@@ -56,6 +58,11 @@ def shape(name,p,size,material,yaw=0,pitch=0,roll=0,mesh=None,block=True,folder=
     if not block:
         c.set_collision_profile_name('NoCollision')
         c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+    if name=='Farm_Brink':
+        a.set_editor_property('tags',['RiverBoundary'])
+        c.set_collision_profile_name('RiverBoundary')
+        assert str(c.get_collision_profile_name())=='RiverBoundary'
+        hidden=True
     if hidden:
         a.set_actor_hidden_in_game(True)
         c.set_cast_shadow(False)
@@ -69,6 +76,11 @@ for row in town.boxes:
     if hide and not row['block']:continue
     shape(row['name'],row['p'],row['size'],MATS[row['mat']],row['yaw'],row['pitch'],block=row['block'],
           folder='Physics' if hide else 'Footprint/'+row['name'].split('_')[0],hidden=hide)
+if TRIAL:
+    # New paths can run directly on a bare slope. Use exactly the same
+    # registered triangulation for the greybox and the dressed game.
+    ground=load('/Game/River/Kit/SM_FenContact')
+    shape('FenWalks',(0,0,0),(1,1,1),None,mesh=ground,block=True,folder='Physics',hidden=True)
 actor(u.PlayerStart,START,rot(2),'Arrival','Story')
 sun=actor(u.DirectionalLight,(0,0,80),rot(-48,-35),'Cloud break','Light')
 sun.light_component.set_mobility(u.ComponentMobility.MOVABLE)

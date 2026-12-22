@@ -88,8 +88,8 @@ private:
     void Printshop(float Dt);
     void Stringshow(float Dt);
     FVector LastBoot[10]{};
+    double TileBend[2]={-1.,-1.};
     double LastCue=0.;
-    void FamilyNotes(FJsonObject& Report) const;
     TMap<FString,double> Traits;
     FString PairCSV;
     void Plate(float T,const FString& Label);
@@ -113,16 +113,26 @@ private:
     void StartRunway();
     void HeronShow(float Dt);
     void LoftShow(float Dt);
+    void WindowCheck(float Dt);
+    void MeasureWindow(float Dt,int32 Plot,int32 Side,bool Start);
+    FString WindowCSV;
+    FVector PrevEye=FVector::ZeroVector;
+    double PrevTilt=0.;
+    void ShelterCheck(float Dt);
+    TArray<TWeakObjectPtr<AActor>> Screens;
     void EavesShow(float Dt);
+    void HarvestShow(float Dt);
+    void SpringShow(float Dt);
     void BladeShow(float Dt);
     void ShatterShow(float Dt);
     void WardShow(float Dt);
+    TMap<int32,FVector> LastWalker;
     void CoachShow(float Dt);
     void RiverbankShow(float Dt);
     void SpireShow(float Dt);
     void Runway(float Dt);
     void SampleBody(class USkeletalMeshComponent* Mesh, float Dt, int32 Id=0);
-    FString BodyCSV;
+    FString BodyCSV,WristCSV;
 #if !UE_BUILD_SHIPPING
     bool bSampleSeams=false;
     int32 SeamRows=0;
@@ -175,6 +185,8 @@ private:
     FString PaceCSV, RecentPlate;
     bool bObservePace=false;
     int32 PaceRow=0, ActiveFrom=0, PlateRow=-1;
+    // Taking wall-clock samples must not advance a waypoint or a choice.
+    int32 RouteStep=0, RouteAction=0;
     double PaceEpoch=0., PriorTick=0.;
     void SamplePace(float Dt);
     FDelegateHandle ShotHook;

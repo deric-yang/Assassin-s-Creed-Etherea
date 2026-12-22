@@ -153,6 +153,46 @@ void ARiverEaves::Populate()
     Guest(TEXT("Matron"),TEXT("Prayer"),101.24,91.85,0.,44.,.94);
     Guest(TEXT("Fisher"),TEXT("Host"),107.77,93.01,0.,-156.,1.043);
     Guest(TEXT("Merchant"),TEXT("Relay"),109.18,85.86,0.,87.,1.,{0.,3.75,0.});
+
+    Site(V::Overlook,TEXT("Windpost"),TEXT("望禾台"),TEXT("俯看北郭的麦畦"),-28.73,-180.5,7.44,33.,
+        TEXT("风从田埂扫过，麦浪一层赶着一层。"),INDEX_NONE,263.);
+    Site(V::Overlook,TEXT("Heronpost"),TEXT("候潮台"),TEXT("远眺芦湾的渔火"),28.73,180.5,7.44,-147.,
+        TEXT("水边有人在等第一网鱼。"),INDEX_NONE,263.);
+
+    // The dyke mouths are deliberately left clear for the spring carts.
+    // Marks at the two windlasses sit on the measured 18 cm deck surface.
+    Site(V::Irrigate,TEXT("Turnspit"),TEXT("北郭水车"),TEXT("引水入麦畦"),-15.5,-190.,.18,0.);
+    Site(V::Fishery,TEXT("Castnet"),TEXT("芦湾渔罾"),TEXT("提罾看鱼"),15.5,190.,.18,180.);
+    Id=Guest(TEXT("Matron"),TEXT("Listen"),14.33,188.21,.18,8.,.962);
+    Site(V::Towpath,TEXT("Mender"),TEXT("补网婆婆"),TEXT("问婆婆在找什么"),15.57,188.23,.18,180.,
+        TEXT("孙女儿弄丢了尾竹鱼。方才篙头一碰，好像落到罾里了。"),Id,126.);
+    Id=Guest(TEXT("ReedGirl"),TEXT("Listen"),25.67,157.34,.137,180.,.809);
+    Site(V::Towpath,TEXT("Minnow"),TEXT("阿沅"),TEXT("和晒网棚边的阿沅说话"),24.12,157.32,0.,0.,
+        TEXT("没有竹哨，我怎么叫爷爷靠岸呢？婆婆说要去渔罾那儿看看。"),Id);
+    Id=Guest(TEXT("Hauler"),TEXT("Listen"),-18.26,-181.62,0.,4.,1.02);
+    Site(V::Towpath,TEXT("Reaper"),TEXT("种麦人"),TEXT("问问麦田的收成"),-16.92,-181.61,0.,180.,
+        TEXT("这些天的雨，浸湿了泥皮，底下还是干的。"),Id);
+    Guest(TEXT("Woodworker"),TEXT("Sweep"),-14.88,-192.11,.18,-134.,.963);
+    Guest(TEXT("ReedGirl"),TEXT("Listen"),-21.46,-162.06,0.,8.,.901);
+    Guest(TEXT("Fisher"),TEXT("Listen"),-12.4,-172.83,-.248,4.,1.02);
+    Guest(TEXT("Hostess"),TEXT("Relay"),-17.86,-158.95,0.,90.,.957,{.22,35.1,0.});
+    Guest(TEXT("Herbalist"),TEXT("Sweep"),-19.61,-109.41,0.,-2.,.98);
+    Guest(TEXT("Merchant"),TEXT("Relay"),17.04,-95.81,0.,-90.,1.01,{.435,-38.48,0.});
+    Guest(TEXT("GateClerk"),TEXT("Study"),24.24,-121.,.137,167.,.964);
+    Guest(TEXT("Embroiderer"),TEXT("Listen"),25.52,-195.6,.137,-24.,.91);
+    Guest(TEXT("Merchant"),TEXT("Relay"),16.93,-200.14,0.,-90.,1.,{.0,-36.,0.});
+    Guest(TEXT("SilkDyer"),TEXT("Relay"),-16.11,-231.47,0.,91.,.951,{-.2,30.16,0.});
+    Guest(TEXT("Fisher"),TEXT("Listen"),12.41,173.28,-.248,-149.,.96);
+    Guest(TEXT("Woodworker"),TEXT("Sweep"),23.25,212.87,4.26,-38.,.99);
+    Guest(TEXT("Hauler"),TEXT("Relay"),17.63,197.53,0.,89.,.965,{.27,36.42,0.});
+    Guest(TEXT("Baker"),TEXT("Relay"),17.5,143.78,0.,-90.,.97,{.31,-32.14,0.});
+    Guest(TEXT("Merchant"),TEXT("Listen"),23.99,113.95,.137,169.,1.);
+    Guest(TEXT("Fisher"),TEXT("Listen"),-12.36,168.02,-.248,-10.,.964);
+    Guest(TEXT("Traveller"),TEXT("Relay"),-16.94,90.4,0.,88.,1.037,{-.21,54.26,0.});
+    Guest(TEXT("Hostess"),TEXT("Relay"),-16.8,163.86,0.,86.,.98,{-.36,18.7,0.});
+    Guest(TEXT("ReedGirl"),TEXT("Listen"),-22.21,195.87,.137,12.,.867);
+    Guest(TEXT("Matron"),TEXT("Sweep"),-26.44,193.05,.137,18.,.928);
+    Guest(TEXT("Woodworker"),TEXT("Relay"),-16.89,199.31,0.,90.,1.02,{.19,32.9,0.});
 }
 
 namespace

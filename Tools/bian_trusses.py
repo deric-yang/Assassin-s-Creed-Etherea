@@ -231,6 +231,7 @@ def walks(t):
     m=Kit('StreetCrossings')
     for j,rope,nodes in tr.walks(t):
         m.part='Path'+str(j)
+        half=tr.width(j)*.5
         axis=(V(nodes[-1])-V(nodes[0])).normalized()
         side=Z.cross(axis).normalized()
         for a,b in each(nodes):
@@ -244,28 +245,31 @@ def walks(t):
                 m.rod('Sealed',w-d*.056-Z*.064,w-d*.023-Z*.064,.114,10)
             else:
                 for s in (-1,1):
-                    e=side*.51*s-Z*.142
+                    e=side*(half-.163)*s-Z*.142
                     m.beam('Timber',w+e,v+e,.125,.159)
                 for l,r in each(lin(0,1,max(2,round((v-w).length/.201)))):
                     along=(v-w)
                     u=w+along*(l+.01)
                     tip=w+along*(r-.01)
-                    m.beam(m.rng.choice(['Oak','Deck','Timber','Deck']),u-Z*.043,tip-Z*.043,m.rng.uniform(1.32,1.411),.086)
+                    m.beam(m.rng.choice(['Oak','Deck','Timber','Deck']),u-Z*.043,tip-Z*.043,tr.width(j)+m.rng.uniform(-.026,.065),.086)
                     for s in (-1,1):
-                        dot=.5*(tip+u)+side*.51*s
+                        dot=.5*(tip+u)+side*(half-.163)*s
                         m.rod('Iron',dot-X*.014,dot+X*.014,.012,5)
                 if j%2==0:
                     for s in (-1,1):
-                        e=side*.66*s
+                        e=side*(half-.013)*s
                         m.rod('Oak',w+e-.15*Z,w+e+.53*Z,.056,7)
                         m.beam('Timber',w+e+.451*Z,v+e+.451*Z,.076,.075)
         for end,p in enumerate([V(nodes[0]),V(nodes[-1])]):
             for k in [-1,1]:
-                peg=p+side*(.341 if rope else .633)*k
+                peg=p+side*(.341 if rope else half-.04)*k
                 m.rod('Bark',peg-.73*Z,peg+.283*Z,.071,8)
                 for h in range(4):m.ring('Hemp',peg+Z*(h*.037+.051),.085,.021,9)
                 m.rod('Sealed',peg+Z*.22,peg+Z*.29,.075,9)
                 if rope:m.rod('Straw',peg,p-Z*.061,.048,7)
+                elif j in tr.SEATS:
+                    m.beam('Timber',peg-Z*.281,p+side*.135*k-Z*.122,.152,.134)
+                    m.ring('Hemp',peg-Z*.092,.083,.017,9)
     return m
 def deposits(t,west):
     m=Kit('WestLichen' if west else 'EastLichen')

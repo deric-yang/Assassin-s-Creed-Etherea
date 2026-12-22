@@ -193,7 +193,7 @@ Tools/heron_bind.py 校正 T 姿势、指向、膝踝位置，配合 heron_shape
 
 水面方案参考 [Evan Wallace 的 WebGL Water](https://github.com/evanw/webgl-water) 的局部扰动和高度场思路，以及 Mark Finch 的 [Effective Water Simulation from Physical Models](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) 所述的大、小尺度波浪分层。工程自行实现近场差分、岸界、移动窗口、泡沫、入水水冠、落滴回波与 UE 材质。河水以浑浊为基调。液面是一张高度场，不求解水下体积。
 
-钢刃、陶片、木屑、砖石、断枝、马蹄、车挽和风铃由 Tools/steel_foley.py、eave_notes.py 等合成。地面覆盖图同时驱动着色、移速、接地、鞋印与声音。土路、湿泥两组落脚声各混入 4 条 ElevenLabs 音效。守卫、行人共 10 条普通话警告与惊呼由 ElevenLabs 生成，台本见 Design/alarm.tsv。Tools/audio.py 导入，RiverSound.cpp 控制重复间隔与响度范围。三座七层塔、塔名、悬铃系绸和沿街事件为本作虚构。
+钢刃、陶片、木屑、砖石、断枝、马蹄、车挽和风铃由 Tools/steel_foley.py、eave_notes.py 等合成。地面覆盖图同时驱动着色、移速、接地、鞋印与声音。土路、湿泥两组落脚声各混入 4 条 ElevenLabs 音效。守卫、行人共 10 条普通话警告与惊呼由 ElevenLabs 生成，台本见 Design/alarm.tsv。Tools/audio.py 导入，RiverSound.cpp 控制重复间隔与响度范围。本版四座七层塔、塔名、悬铃系绸和沿街事件为本作虚构。
 
 ## 书院、西山和瓦上街巷
 
@@ -203,4 +203,8 @@ Tools/heron_bind.py 校正 T 姿势、指向、膝踝位置，配合 heron_shape
 - **东城旧窑**　竹箸、瓷瓯、试音木槌、马灯与釉马的模型由 [RiverChimes.cpp](../Source/Bianjing/RiverChimes.cpp) 构建。四句四声小调和窑师家的故事为本作虚构。[cup_music.py](../Tools/cup_music.py) 按瓷器的振动模式叠加微失谐的分音，生成宫、商、徵各四条短音。无外部采样。由 [audio.py](../Tools/audio.py) 导入。采用现代定音，未考证宋代音律。
 - **动作和衣饰**　舞绸以两支手柄的位置和姿态约束表演者双臂。河灯、纸鸢、红绡、钟槌等分别指定持物位置与掌面。沿用上文列出的动作资料，增加滑行时的重心变化与落地时的屈膝。暗色面巾、袖内短刃、脸部旧伤和妆饰根据本作既有侠客重新制作。手腕机械声、沉脚、签筹、钟声、布料声由 [eaves_audio.py](../Tools/eaves_audio.py) 合成。
 - **画卷和开场**　先从场景中取得轴测底图，再用 OpenAI 图像工具重新绘成淡设色画卷、绘制云层和题图。取材自本作场景与主角，另参考用户提供的构图与服装示例。图印、文字和揭雾范围由游戏绘制。原始图片在 [Handscroll](../SourceAssets/Handscroll) 下，更新步骤见[舆图制作说明](Handscroll.md)。
+- **行车**　[车架、坐板和踏板](../Tools/bian_traffic.py)为本作制作。车夫沿用本作已绑定的三个人物，手和缰绳的约束随驾座运动。[送货路线](../Tools/eaves_carts.py)依据街道和铺面位置编排，以车轴、挽具和牲口位置复查转角。[车夫姿态复核](../Tools/cart_pose.py)使用游戏运行时的骨骼记录，配合原始蒙皮网格测量。
+- **北郭、芦湾和山口**　水轮、渔罾、木槽、作物与山间棚架由本作在 Blender 与引擎中制作，见 [bian_harvest.py](../Tools/bian_harvest.py)、[bian_fenland.py](../Tools/bian_fenland.py)、[bian_yards.py](../Tools/bian_yards.py)。村民沿用本作的 Tripo 基型与动作库。水车压柄、提网、转缫车、按哨、投壶和收放纸鸢的双手按器具位置另行解算。竹鱼哨用 [fish_song.py](../Tools/fish_song.py) 合成。[yard_sound.py](../Tools/yard_sound.py) 生成三种拟鸟声与五种操作声，每种四条。曲调、谜面、三件纸鸢饰物与操作步骤均为本作虚构，鸟声不作物种识别。
+- **瓦上脚步与檐雨**　[roof_sound.py](../Tools/roof_sound.py) 原创合成瓦、板、绳三组各四条落脚声。脚下的碰撞命中位置、接触面材质和实测跨桥线决定响哪一组。[rain_sound.py](../Tools/rain_sound.py) 用原有细雨素材的疏密起伏驱动落滴，近处的檐雨另加木上飞溅与微弱铃响。船索声随距离衰减。
+- **瓦面与面容**　瓦缝的地衣取自本工程已导入的 Poly Haven [Lichen Rock](https://polyhaven.com/a/lichen_rock) 漫反射图（CC0）。[spring.py](../Tools/spring.py) 将岩面纹理和瓦片局部坐标结合，控制苔斑、湿痕、瓦垄和粗糙度。眼部以侠客模型的原始几何为依据，按深度区分鬓发、眼皮、眼白与旧伤。保留面部磨痕和铜镜试妆在同一材质中，见 [heron_age.py](../Tools/heron_age.py) 和 [eaves_sun.py](../Tools/eaves_sun.py)。
 - **书院问答**　作者编写了首轮三问和断网时可读的书札。动态对话使用[硅基流动](https://api-docs.siliconflow.cn/docs/userguide/introduction)，也支持由 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b8602) 运行 [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) 的 [Unsloth 量化文件](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9)。选装包的程序、权重和 OpenMP 运行库的许可见 [Licenses](Licenses)。详见[问答设置与数据范围](Academy.md)。

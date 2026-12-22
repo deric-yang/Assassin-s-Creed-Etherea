@@ -56,8 +56,12 @@ struct FMarketCart
     FVector Start=FVector::ZeroVector;
     FVector End=FVector::ZeroVector;
     float Speed=0,Phase=0,Offset=0;
-    TArray<FUSpur> Road;
-    TArray<double> Berths;
+    TArray<FUSpur> Road,OtherRoad;
+    TArray<double> Berths,OtherBerths;
+    // Wheel revolutions follow axle travel. Hooves follow hitch travel.
+    double AxleBase=0.,BackLane=0.;
+    bool bBack=false;
+    void ChangeRoad();
     double Delivery=0.,Waited=0.;
     int32 Calls=0;
     void Load(const TSharedPtr<FJsonObject>& Routes,const FString& Name);
@@ -72,7 +76,9 @@ struct FMarketCart
     void Bridle(ARiverTraffic& Owner,double Seconds,float Dt);
     void Step(ARiverTraffic& Traffic,ARiverRunner* Runner,double Seconds,float Dt);
     void Mount(ARiverTraffic& Owner);
-    FVector2D Avoidance(FVector Feet)const;
+    FVector2D Avoidance(FVector Feet,FVector2D Previous)const;
+    bool HoldAtCurb(const FVector2D* Here,const FVector2D* Next)const;
+    double PedestrianWait=0.;
 };
 UCLASS()
 class ARiverTraffic : public AActor

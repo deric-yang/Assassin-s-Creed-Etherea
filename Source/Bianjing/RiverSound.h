@@ -27,6 +27,7 @@ public:
     float MaxStream=0.f;
     int32 Oars=0,Ramps=0,OarRepeats=0;
     int32 Steps=0, Repeats=0, Boards=0, Events=0;
+    int32 RoofSteps=0,BridgeSteps=0,CableSteps=0;
     int32 ClaySteps=0,ShoreSteps=0,StoneSteps=0;
     int32 Playing() const;
     int32 CoveredTicks=0, OpenTicks=0, EdgeTicks=0;

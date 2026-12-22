@@ -7,6 +7,7 @@
 #include "RiverVeil.h"
 #include "RiverSteel.h"
 #include "Camera/CameraTypes.h"
+#include "GameFramework/Controller.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -27,6 +28,8 @@ void ARiverEaves::Open(ARiverRunner& Hero)
     Bazaar();
     MakeMirror();
     Chimes.Open(*this);
+    Harvest.Open(*this);
+    Spring.Open(*this);
 }
 
 void ARiverEaves::Tick(float Dt)
@@ -51,6 +54,7 @@ void ARiverEaves::Tick(float Dt)
     if(Current()==ERiverVisit::Mirror)Reflect();
     PeopleStep(Dt);
     Chimes.Tick(*this,Dt);
+    Harvest.Tick(*this,Dt);
     Ritual();
 }
 
@@ -109,9 +113,15 @@ bool ARiverEaves::Visit()
     if(Player->Sound)Player->Sound->Cue(S->Work==ERiverVisit::Overlook?"Survey":"Rustle");
     return true;
 }
+bool ARiverEaves::TurnNote(int32 Direction)
+{
+    if(Exit>=0.f || Current()!=ERiverVisit::Tutor || !Tutor.Browse(Direction))return false;
+    if(Player->Sound)Player->Sound->Cue("Rustle");
+    return true;
+}
 void ARiverEaves::Step(int32 Delta)
 {
-    if(Exit<0.f && Choices.Num() && !bWaiting)
+    if(Exit<0.f && Choices.Num() && !bWaiting && !Tutor.Page())
         Highlight=(Highlight+Choices.Num()+Delta)%Choices.Num();
 }
 void ARiverEaves::Pick(){Select(Highlight);}
@@ -119,13 +129,19 @@ void ARiverEaves::Depart()
 {
     if(!Sites.IsValidIndex(Selected) || Exit>=0.f)return;
     Exit=Player->MoveTime;
-    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.3f:.84f);
+    // A high view of the kite can be more than 20 m from the shoulder.
+    // Give it time to return, without slowing a normal conversation.
+    const float Height=Spring.Kind==FRiverSpring::Kite?
+        FMath::SmoothStep(142.f,1488.f,Spring.FloatHeight):0.f;
+    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.86f:.84f+3.63f*Height);
 }
 void ARiverEaves::Release()
 {
     if(Tutor.IsOpen())Tutor.Leave();
     if(Current()==ERiverVisit::Mirror && Player->Veil)Player->Veil->Paint(Costume);
     Chimes.Close();
+    Harvest.Close(*this);
+    Spring.Close();
     CloseLens();
     Selected=Focal=INDEX_NONE;
     Speech.Reset();Choices.Reset();Headline.Reset();Aside.Reset();
@@ -162,18 +178,35 @@ void ARiverEaves::ActStep(float Dt)
             Player->EndMove(true);Player->SetNote(TEXT("绕到跟前再试。"),2.f);return;
         }
     }
+    // Sample the devices once, before the actor solves its hands this
+    // frame. Contact sockets and render meshes must see the same phase.
+    if(Spot.Work==ERiverVisit::Outing)Spring.Tick(*this,Dt);
     if(Exit<0.f && Act>.94f)Visited.Add(Spot.Tag);
     if(Spot.Work==ERiverVisit::Mirror && Player->Veil && Start>=0.f && Act-Start>.51f)
         Player->Veil->Paint(Costume);
     if(Spot.Work==ERiverVisit::Overlook)
     {
+        // While the vista has the full screen, bring the follow camera
+        // around as well. Backing out early keeps the turn already made.
+        if(Exit<0.f && Act>2.54f && Player->GetController())
+        {
+            const double U=FMath::SmoothStep(2.54,7.63,double(Act));
+            FRotator Return=Player->InitialAim;
+            Return.Yaw+=FMath::UnwindDegrees(Spot.Face-Return.Yaw)*U;
+            Return.Pitch=FMath::Lerp(Return.Pitch,-12.,U);
+            Player->GetController()->SetControlRotation(Return.GetNormalized());
+        }
         const bool School=Spot.Tag==TEXT("Reading");
-        bool& Seen=School?bBench:bWillow;
+        const bool North=Spot.Tag==TEXT("Windpost");
+        const bool South=Spot.Tag==TEXT("Heronpost");
+        bool& Seen=North?bUpstream:South?bFisheries:School?bBench:bWillow;
         if(Act>2.71f && Exit<0.f && !Seen)
         {
             Seen=true;
             if(Player->Sound)Player->Sound->Cue("ShrineBell");
-            Speech=School?TEXT("书院的楼阁、石阶与西廊，已收入图中。"):TEXT("西岸的柳阴、茶楼与纸马街，已收入图中。");
+            Speech=North?TEXT("北郭的水车、麦畦和草舍，已收入图中。"):
+                South?TEXT("芦湾的渔棚、晒场和汀洲，已收入图中。"):
+                School?TEXT("书院的楼阁、石阶与西廊，已收入图中。"):TEXT("西岸的柳阴、茶楼与纸马街，已收入图中。");
         }
         if(Act>8.74f)Depart();
     }
@@ -215,7 +248,16 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
     if(Work==V::Incense || IsLot || Work==V::Ink || Work==V::Scribe)Target.Z-=45.;
     if(Work==V::Music)Target=Place.Mark+Towards*54.+FVector(0,0,107.);
     if(Work==V::Lantern)Target=Place.Mark+Towards*120.+FVector(0,0,157.);
+    const bool Winch=Work==V::Irrigate || Work==V::Fishery;
+    if(Winch)Target=Place.Mark+Towards*123.+FVector(0.,0.,69.);
+    if(Work==V::Outing)
+    {
+        const double Aim=Spring.Kind==FRiverSpring::Kite?FMath::Min(376.,112.+Spring.FloatHeight*.26):109.;
+        M.Look(Place.Mark+Towards*153.+FVector(0.,0.,Aim),B*.781f,Dt);
+        Spring.Hands(*this,M,Reach);return;
+    }
     M.Look(Target,B*.78f,Dt);
+    if(Winch){Harvest.Hands(*this,M,Reach);return;}
     if(Work==V::Music){Chimes.Hands(*this,M,Reach);return;}
     if(Work==V::Mirror && T<1.43f)
     {

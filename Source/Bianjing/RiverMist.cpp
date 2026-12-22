@@ -12,7 +12,7 @@
 // metre positions on the same L_Bian survey, never artist-assigned pixels.
 namespace
 {
-    constexpr int32 Outlooks[]={5,13,24,25,26,27,28,29};
+    constexpr int32 Outlooks[]={5,13,24,25,26,27,28,29,48,49};
     static_assert(UE_ARRAY_COUNT(Outlooks)==FRiverScroll::Views);
     struct FSeed
     {
@@ -32,7 +32,11 @@ namespace
             {5,-155,-50,7},{5,-116,-50,3},{5,-163,-93,15},{5,-105,-46,3},{5,-101,-83.5,9.2},
             {6,-91,-112,8},{6,-72,-130,1.25},{6,-62,-112},{6,-87,-134},{6,-72,-96},
             {7,-28,21,9},{7,-31,1},{7,-43,-34,7},{7,-56,-30,5.4},{7,-53,28},{7,-17,-19},
-            {7,-16,35},{7,-37,56}
+            {7,-16,35},{7,-37,56},
+            {8,-28,-180,7.44},{8,-15,-190},{8,24,-148},{8,-83,-211},
+            {8,-158,-213},{8,94,-185},{8,161,-185},{8,-121,-235},{8,-11,-156},
+            {9,28,180,7.44},{9,15,190},{9,-26,143},{9,-144,179},
+            {9,-82,181},{9,115,190},{9,160,192},{9,30,143},{9,-18,119}
         };
         return Sites;
     }
@@ -87,6 +91,8 @@ int32 FRiverScroll::Unveiled(const ARiverRunner& R)
     if(R.Votive)for(int32 I=0;I<4;++I)if(R.Votive->Has(I))Bits|=4<<I;
     if(R.Eaves && R.Eaves->bBench)Bits|=64;
     if(R.Eaves && R.Eaves->bWillow)Bits|=128;
+    if(R.Eaves && R.Eaves->bUpstream)Bits|=256;
+    if(R.Eaves && R.Eaves->bFisheries)Bits|=512;
     return Bits;
 }
 int32 FRiverScroll::District(FVector2D Place)

@@ -40,6 +40,11 @@ if(!$handle.WaitForExit($Timeout*1000)){
     throw "Check timed out after $Timeout seconds. Game PID $($handle.Id), $log"
 }
 if(Test-Path -LiteralPath $log){
+    # The unattended engine may load the default map after rejecting a
+    # command-line token as a map name. A later pass would hide this.
+    if(Select-String -LiteralPath $log -Pattern 'LogLoad: Error: Failed to enter' -Quiet){
+        throw "Map selection failed. Check the launch arguments and $log"
+    }
     if(Select-String -Path $log -Pattern 'Failed to compile Material|Default Material will be used|LogMaterial: Error:' -Quiet){throw "Renderer used a fallback. See $log"}
     Select-String -Path $log -Pattern 'BIAN begin|BIAN residents|BIAN .* (FAIL|PASS)|Fatal error|Error: ' |Select-Object -Last 8|ForEach-Object {$_.Line}
 }

@@ -16,11 +16,65 @@ shape('WeatherSlope',(0,0,0),(1,1,1),None,mesh=pitch,block=True,folder='Physics'
 summit=model('RidgeContact')
 assert summit.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
 shape('RidgeWalks',(0,0,0),(1,1,1),None,mesh=summit,block=True,folder='Physics',hidden=True)
+fen=model('FenContact')
+assert fen.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+shape('FenWalks',(0,0,0),(1,1,1),None,mesh=fen,block=True,folder='Physics',hidden=True)
+def copse(group,key,rows,solid=False):
+    # Static draw batches only. Quest meshes, moving pieces, climbable
+    # triangles and breakable garden plots keep their original actors.
+    p=rows[0]['p']
+    a=actor(u.RiverCopse,p,rot(),key+' '+str(len(rows)),group)
+    c=a.get_component_by_class(u.InstancedStaticMeshComponent)
+    c.set_static_mesh(cube if solid else model(key))
+    if solid:
+        c.set_collision_profile_name('BlockAll')
+        c.set_collision_enabled(u.CollisionEnabled.QUERY_AND_PHYSICS)
+        a.set_actor_hidden_in_game(True)
+        setp(c,visible=False,affect_distance_field_lighting=False,visible_in_ray_tracing=False)
+        c.set_cast_shadow(False)
+    elif key in ('Shale','Limestone'):
+        assert c.get_editor_property('static_mesh').get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+        c.set_collision_profile_name('BlockAll')
+        c.set_collision_enabled(u.CollisionEnabled.QUERY_AND_PHYSICS)
+    else:
+        c.set_collision_profile_name('NoCollision')
+        c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+    transforms=[]
+    for item in rows:
+        q=u.Transform()
+        q.set_editor_property('translation',v(item['p']))
+        q.set_editor_property('rotation',rot(item['yaw'],item.get('pitch',0),item.get('roll',0)).quaternion())
+        q.set_editor_property('scale3d',u.Vector(*item['size' if solid else 'scale']))
+        transforms.append(q)
+    c.add_instances(transforms,False,True,False)
+    assert c.get_instance_count()==len(rows)
+    return a,c
+
+# Pre-group the new outer banks. The first row below assigns each group's
+# ordinary material overrides and bounds, so both code paths stay in step.
+batch={}
+hulls={}
+for row in plan.things:
+    if row['folder'].startswith(('Fen/Wood','Fen/Border','Fen/Lane','Fen/Fallow','Fen/Weeds','Fen/Rushes','Fen/Orchard','Fen/Ends','Fen/Rims')):
+        k=(row['folder'],row['mesh'],row['cull'],row['shadow'],row['p'][1]<0)
+        batch.setdefault(k,[]).append(row)
+for row in plan.solids:
+    if row['name'] in ('Copse_Trunk','Copse_Outcrop','Copse_Fence','Copse_Hedge','Copse_Hay'):
+        hulls.setdefault((row['name'],row['p'][1]<0),[]).append(row)
+u.log_warning('BIAN dykes %d in %d foliage groups and %d in %d barriers'%(sum(map(len,batch.values())),len(batch),sum(map(len,hulls.values())),len(hulls)))
 for i,obj in enumerate(plan.things):
     key=obj['mesh']
-    a=shape(key+' '+str(i+1),obj['p'],obj['scale'],None,obj['yaw'],obj['pitch'],obj['roll'],
-            mesh=model(key),block=False,folder='River/'+obj['folder'])
-    component=a.static_mesh_component
+    rows=batch.get((obj['folder'],key,obj['cull'],obj['shadow'],obj['p'][1]<0))
+    if rows:
+        if rows[0] is not obj:continue
+        a,component=copse('River/'+obj['folder'],key,rows)
+        if obj['cull']:
+            distance=int(100*obj['cull'])
+            component.set_cull_distances(int(.89*distance),distance)
+    else:
+        a=shape(key+' '+str(i+1),obj['p'],obj['scale'],None,obj['yaw'],obj['pitch'],obj['roll'],
+                mesh=model(key),block=key=='FenInlet',folder='River/'+obj['folder'])
+        component=a.static_mesh_component
     if obj['folder']=='Courtyard trees':
         a.set_editor_property('tags',['SharedBed'])
     elif obj['folder']=='Plantings/Shared':
@@ -51,8 +105,29 @@ for i,obj in enumerate(plan.things):
             tabs['M_'+mat]='WesternFlank'
     if key in ('Leat','LeatBridges','WheelFrame','DyeSlabs','DyeMill','SedgeBank'):
         tabs.update(M_Stone='WaterMark',M_Grey='WaterSalt',M_Brick='WaterShadow')
+    if key in ('BarleyWatch','HeronWatch','FenSteps','FenCottage','ReedBarn',
+                'SilkBower','HollowReed','FeatherPitch','LarkRest'):
+        tabs.update(M_Elm='WetElm',M_Timber='WetOak',M_Gritstone='PilgrimStone')
     if key in ('PeonyRill','FishBank','WheelFrame','CornWheel','Hoist','Sill','ClothBoat','WillowKnot'):
         tabs.update(M_Elm='WetElm',M_Timber='WetOak',M_Oak='WetElm')
+    if key in ('SilkBower','HollowReed','FeatherPitch','LarkRest'):
+        tabs.update(M_Oak='WetElm',M_Straw='RushMat')
+    if key in ('FenCottage','ReedBarn'):
+        tabs.update(M_Straw='RushMat',M_Bamboo='RushMat',M_Reed='RushMat')
+    if obj['folder'].startswith('Fen/'):
+        tabs['M_ClayField']='Furrow'
+        if key in ('ReedFence','Sheaves','PassBeacon'):
+            tabs.update(M_Elm='WetElm',M_Timber='WetOak',M_Oak='WetElm',M_Gritstone='PilgrimStone',M_Straw='RushMat')
+        if key in ('Limestone','Shale'):
+            tabs.update(M_Gritstone='WesternFlank',M_Stone='WesternFlank',M_KilnMoss='WesternFlank')
+        if key=='SownGrain':tabs.update(M_Bud='FenCorn',M_Straw='FenHeads')
+        if key=='ColeFlower':tabs.update(M_Green='FenOil',M_Kerria='FenFlower')
+        if key=='MarshFlax':tabs.update(M_Willow='FenDeep',M_Cloud='FenFlax')
+        if key=='FenGrass':
+            tabs.update(M_Bud='FenMoss',M_Green='FenMoss',M_Cloud='FenPollen',M_Kerria='FenPollen')
+        if key=='ReedPlumes':
+            tabs.update(M_Reed='FenRush',M_Green='FenRush',M_Straw='FenRush',M_Cream='FenFluff',M_Cloud='FenFluff')
+        if key=='ReedLip':tabs.update(M_Elm='WetElm',M_Timber='WetOak',M_Gritstone='PilgrimStone')
     if tabs:
         for slot in range(component.get_num_materials()):
             old=component.get_material(slot).get_name()
@@ -62,9 +137,13 @@ for i,obj in enumerate(plan.things):
     if key in EFFECTS or not obj['shadow']:
         component.set_cast_shadow(False)
         setp(component,affect_distance_field_lighting=False,visible_in_ray_tracing=False)
-    if obj['cull']>0:setp(component,ld_max_draw_distance=obj['cull']*100)
+    if obj['cull']>0 and not rows:setp(component,ld_max_draw_distance=obj['cull']*100)
     if key in ('LadleSpill','Cinders','Vapour','Drift','Ritual','Leaves') or key.startswith('Falls'):setp(component,bounds_scale=1.731)
 for q in plan.solids:
+    rows=hulls.get((q['name'],q['p'][1]<0))
+    if rows:
+        if q is rows[0]:copse('Physics/Outer trails',q['name'],rows,True)
+        continue
     shape(q['name'],q['p'],q['size'],None,q['yaw'],block=True,folder='Physics/Details',hidden=True)
 # A visible overcast dome is captured by the skylight. One source of cool, soft illumination.
 cloud=shape('Rain cloud ceiling',(0,0,0),(8000,8000,8000),surface('Monsoon'),mesh=load('/Engine/BasicShapes/Sphere.Sphere'),block=False,folder='Light')

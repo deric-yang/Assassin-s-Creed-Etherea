@@ -8,8 +8,11 @@
 #include "RiverSurvey.h"
 #include "RiverSpire.h"
 #include "Camera/CameraActor.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/GameViewportClient.h"
+#include "InputKeyEventArgs.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "RiverAssets.h"
@@ -18,6 +21,65 @@ void ARiverProbe::EavesShow(float Dt)
 {
     if(!P->Eaves){Finish(false,TEXT("Eaves unavailable"));return;}
     auto& Hall=*P->Eaves;
+    if(Name.Contains(TEXT("Balcony")))
+    {
+        // Sample what the player actually sees, including the return from
+        // an early dismissal. Chart starts facing east. A player arriving
+        // by the stairs can be looking in an entirely different direction.
+        struct FHeading{float Yaw,Pitch,Leave;};
+        constexpr FHeading Views[]={{0,-12,0},{43,-12,0},{104,-16,0},{-85,-10,0},
+            {-138,-9,0},{167,-13,.96f},{-44,-21,5.72f},{127,-12,7.89f}};
+        const bool Gate=Name.Contains(TEXT("GateTurn"));
+        const FMeeting* Spot=Hall.Sites.FindByPredicate([](const FMeeting& M){return M.Tag==TEXT("Reading");});
+        auto* PC=Cast<APlayerController>(P->GetController());
+        auto* View=PC?PC->PlayerCameraManager.Get():nullptr;
+        if(!Spot || !View){Finish(false,TEXT("Reading room camera unavailable"));return;}
+        if(Index>=UE_ARRAY_COUNT(Views))
+        {
+            Finish((Gate?P->bSurveyed:Hall.bBench && Hall.Visits==Index) && Traits.FindRef(TEXT("departures"))==3. &&
+                Traits.FindRef(TEXT("balcony_views"))>100.,Gate?TEXT("Gate lookout, turn and return"):TEXT("Reading room, eaves clearance and early return"));return;
+        }
+        const FHeading& H=Views[Index];
+        if(!RouteStep)
+        {
+            if(Gate)Stand(FVector(Index==2?5132.:Index==3?4835.:4900.,Index==3?65.:0.,1063.),H.Yaw);
+            else Stand(Spot->Mark,Spot->Face);
+            PC->SetControlRotation(FRotator(H.Pitch,H.Yaw,0.));
+            MarkSeconds=Seconds;RouteStep=1;return;
+        }
+        const float T=Seconds-MarkSeconds;
+        if(T>22.f){Finish(false,TEXT("Unable to leave balcony"));return;}
+        if(T>.35f)
+        {
+            const FVector Eye=View->GetCameraLocation();
+            const FRotator Dir=View->GetCameraRotation();
+            if(WindowCSV.IsEmpty())WindowCSV=TEXT("index,clock,fov,pitch,yaw,roll,x,y,z,active\n");
+            WindowCSV+=FString::Printf(TEXT("%d,%.6f,%.4f,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%d\n"),
+                Index,T,double(View->GetFOVAngle()),Dir.Pitch,Dir.Yaw,Dir.Roll,Eye.X*.01,Eye.Y*.01,Eye.Z*.01,
+                int32(P->Mode==(Gate?ERunnerMove::Vista:ERunnerMove::Courtyard)));
+            Trait(TEXT("balcony_views"));
+        }
+        if(RouteStep==1 && T>.69f)
+        {
+            P->Use();
+            if(Gate?P->Mode!=ERunnerMove::Vista:(Hall.Current()!=ERiverVisit::Overlook || &Hall.Sites[Hall.Selected]!=Spot))
+            {Finish(false,TEXT("Wrong lookout"));return;}
+            RouteStep=2;return;
+        }
+        if(RouteStep==2 && H.Leave>0.f && (Gate?P->MoveTime:Hall.Act)>=H.Leave)
+        {
+            if(Gate)
+            {
+                if(Index==6)P->Spring();else P->Use();
+            }
+            else Hall.Depart();
+            Trait(TEXT("departures"));RouteStep=3;
+        }
+        if(RouteStep>=2 && P->Mode==ERunnerMove::Free){++Index;RouteStep=0;}
+        return;
+    }
+    if(Name.Contains(TEXT("Meadow"))){SpringShow(Dt);return;}
+    if(Name.Contains(TEXT("Harvest"))){HarvestShow(Dt);return;}
     if(Name.Contains(TEXT("Chimes")))
     {
         // Start in the northern alley, then drive the player between the two
@@ -39,7 +101,7 @@ void ARiverProbe::EavesShow(float Dt)
             Peak(TEXT("closed"),Shop.Returned?1.:0.);
             const bool Cleared=Shop.Returned && Shop.Completed==1 && Shop.Strikes==6 &&
                 Shop.Missed==1 && Shop.Prompts>=8 && Shop.Error<1.1*Dt && !Traits.FindRef(TEXT("wrong_palm")) &&
-                Traits.FindRef(TEXT("paired_hands"))>60 && Traits.FindRef(TEXT("grip_cm"))<.3 &&
+                Traits.FindRef(TEXT("paired_hands"))>60 && Traits.FindRef(TEXT("chime_grip_cm"))<.3 &&
                 Traits.FindRef(TEXT("rod_angle"))<4.;
             Finish(Cleared && P->Resets==StartResets && !P->Blocked,TEXT("Four notes, a glazed horse and a moving lantern"));
             return;
@@ -48,18 +110,18 @@ void ARiverProbe::EavesShow(float Dt)
         const auto* Place=Leg.Tag?Hall.Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==Leg.Tag;}):nullptr;
         const FVector Stop=FVector(Leg.X,Leg.Y,0.)*100.;
         if(Leg.Tag && !Place){Finish(false,TEXT("Missing chime stall"));return;}
-        if(!PaceRow)
+        if(!RouteStep)
         {
             if(Close && !Place){++Index;return;}
             if(!Index || Close)Stand(Stop,Place->Face);
             MarkSeconds=Seconds;
             Last=P->GetActorLocation();
-            ActiveFrom=0;HaltTime=0.f;PaceRow=1;
+            RouteAction=0;HaltTime=0.f;RouteStep=1;
             return;
         }
         const double T=Seconds-MarkSeconds;
         const FVector Here=P->GetActorLocation();
-        if(PaceRow==1)
+        if(RouteStep==1)
         {
             const FVector Gap=Stop-Here;
             const double Left=Gap.Size2D();
@@ -80,16 +142,16 @@ void ARiverProbe::EavesShow(float Dt)
                 P->AddMovementInput(Dir,FMath::Clamp(Left/143.,.27,1.));
                 return;
             }
-            if(!Place){++Index;PaceRow=0;return;}
+            if(!Place){++Index;RouteStep=0;return;}
             if(T<.65 || P->GetVelocity().Size2D()>7.)return;
             P->Use();
             if(Hall.Current()!=Place->Work)
             {Finish(false,TEXT("Unable to start playing"));return;}
-            PaceRow=2;MarkSeconds=Seconds;return;
+            RouteStep=2;MarkSeconds=Seconds;return;
         }
-        if(PaceRow==3)
+        if(RouteStep==3)
         {
-            if(P->Mode==ERunnerMove::Free){++Index;PaceRow=0;}
+            if(P->Mode==ERunnerMove::Free){++Index;RouteStep=0;}
             else if(T>2.)Finish(false,TEXT("Unable to put down the mallets"));
             return;
         }
@@ -97,15 +159,15 @@ void ARiverProbe::EavesShow(float Dt)
         auto Tap=[&](int Which)
         {
             if(Which==0)P->ResponseOne();else if(Which==1)P->ResponseTwo();else P->ResponseThree();
-            ++ActiveFrom;
+            ++RouteAction;
         };
         const FString Cue=FString::Printf(TEXT("%s%d"),Leg.Tag,Index);
         if(T>1.34)Plate(0,Cue+TEXT("At"));
         if(Index==2)
         {
             // Deliberately miss one, complete a phrase, then improvise.
-            if(T>3.44+ActiveFrom*.586 && ActiveFrom<6)
-                Tap(ActiveFrom==0?(Shop.Note(0)+1)%3:ActiveFrom==5?2:Shop.Note(ActiveFrom-1));
+            if(T>3.44+RouteAction*.586 && RouteAction<6)
+                Tap(RouteAction==0?(Shop.Note(0)+1)%3:RouteAction==5?2:Shop.Note(RouteAction-1));
             if(T>4.19)Plate(0,TEXT("Tap"));
             if(T>6.36)Plate(0,TEXT("Air"));
             const auto* Skin=P->GetMesh();
@@ -127,7 +189,7 @@ void ARiverProbe::EavesShow(float Dt)
                     if(ActualAxis.ContainsNaN() || Desired.ContainsNaN()){Finish(false,TEXT("Invalid grip"));return;}
                     Peak(TEXT("rod_angle"),FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(ActualAxis.Dot(Desired),-1.,1.))));
                     if(In.X*(I?1.:-1.)<.39)Trait(TEXT("wrong_palm"));
-                    Peak(TEXT("grip_cm"),FVector::Dist(Actual,Aim.Target+Aim.Attitude.RotateVector(Aim.Pad)));
+                    Peak(TEXT("chime_grip_cm"),FVector::Dist(Actual,Aim.Target+Aim.Attitude.RotateVector(Aim.Pad)));
                     Trait(TEXT("paired_hands"));
                 }
             }
@@ -135,18 +197,18 @@ void ARiverProbe::EavesShow(float Dt)
         }
         else if(Index==7)
         {
-            if(!ActiveFrom && T>1.46)Tap(0);
-            if(ActiveFrom==1 && T>3.71)Tap(1);
+            if(!RouteAction && T>1.46)Tap(0);
+            if(RouteAction==1 && T>3.71)Tap(1);
             if(T>4.32)Plate(0,TEXT("Silhouette"));
             if(T<5.61)return;
         }
         else
         {
-            if(!ActiveFrom && T>1.35)Tap(0);
+            if(!RouteAction && T>1.35)Tap(0);
             if(T>2.31)Plate(0,Cue+TEXT("Kiln"));
             if(T<(Index?3.14:4.02))return;
         }
-        P->Use();PaceRow=3;MarkSeconds=Seconds;return;
+        P->Use();RouteStep=3;MarkSeconds=Seconds;return;
     }
     if(Name.Contains(TEXT("Guests")))
     {
@@ -199,23 +261,120 @@ void ARiverProbe::EavesShow(float Dt)
             if(P->TitleFade>.57f)Plate(0,TEXT("In"));
             return;
         }
-        if(!PaceRow){PaceRow=1;MarkSeconds=Seconds;}
+        if(!RouteStep){RouteStep=1;MarkSeconds=Seconds;}
         if(Seconds-MarkSeconds>1.1f)Plate(0,TEXT("Street"));
         if(Seconds-MarkSeconds>1.3f)Finish(P->TitleTime>=3.31f && !P->bClear && !GUsingNullRHI,
             TEXT("Ink and river title, dissolve to real street"));return;
     }
+    if(Name.Contains(TEXT("Slate")))
+    {
+        // A fast, isolated layout and input check. The continuous Chart
+        // journey below additionally verifies real discovery progression.
+        auto& S=P->Scroll;
+        auto Reject=[&](const TCHAR* Why)
+        {
+            UE_LOG(LogTemp,Warning,TEXT("BIAN roof chart fault %d %d %d"),RouteStep,S.FocusRoof,S.RoofPin);
+            Finish(false,Why);
+        };
+        auto Choose=[&](int32 I)
+        {
+            S.bOnPaper=true;
+            const auto& Row=S.Walks()[I];
+            S.Pointer=S.Now.Paper(Row.Ink[Row.Ink.Num()/2]);
+            P->PointAt();
+            P->PickUp();
+        };
+        if(Frame==1)
+        {
+            Stand({-3400.,-900.,505.},90.);
+            P->ShowMap();
+            if(!P->bMap || S.Clear){Reject(TEXT("Unexpected old discovery"));return;}
+            P->SaveView();
+            if(!S.bRoofPage || !S.Reachable.IsEmpty()){Reject(TEXT("Roofs showed through fog"));return;}
+        }
+        if(RouteStep==0 && Seconds>=1.24f)
+        {
+            Plate(0,TEXT("Veiled"));RouteStep=1;return;
+        }
+        if(RouteStep==1 && Seconds>=1.56f)
+        {
+            P->SaveView();
+            if(S.bRoofPage){Reject(TEXT("Lost underlying map"));return;}
+            S.Arrange(*P,S.All);S.Arrange(*P,S.All);
+            P->SaveView();
+            if(S.Reachable.Num()!=37 || S.RoofPin!=INDEX_NONE){Reject(TEXT("Crossing inventory"));return;}
+            S.FocusOnRoof(13);RouteStep=2;
+        }
+        if(RouteStep==2 && Seconds>=2.91f)
+        {
+            Plate(0,TEXT("Beam"));
+            RouteStep=3;return;
+        }
+        if(RouteStep==3 && Seconds>=3.18f)
+        {
+            P->NextPlace();if(S.FocusRoof!=14){Reject(TEXT("Forward"));return;}
+            Choose(14);
+            if(S.RoofPin!=14 || !S.HighMark().bActive || P->Bookmark){Reject(TEXT("Rope pin"));return;}
+            Trait(TEXT("high_pin"));RouteStep=4;
+        }
+        if(RouteStep==4 && Seconds>=4.46f)
+        {
+            Plate(0,TEXT("Rope"));RouteStep=5;return;
+        }
+        if(RouteStep==5 && Seconds>=4.91f)
+        {
+            P->Use();
+            if(S.RoofPin!=INDEX_NONE){Reject(TEXT("Clear pin"));return;}
+            Choose(29);
+            if(S.FocusRoof!=29){Reject(TEXT("Roof opening hit test"));return;}
+            S.ZoomBy(2.,S.Goal.Paper(S.Site(S.Walks()[29].A)));
+            P->Use();RouteStep=6;
+        }
+        if(RouteStep==6 && Seconds>=6.36f)
+        {
+            Plate(0,TEXT("Aperture"));RouteStep=7;return;
+        }
+        if(RouteStep==7 && Seconds>=6.61f)
+        {
+            P->ClearUI();
+            RouteStep=8;
+        }
+        if(RouteStep==8 && Seconds>=7.45f)
+        {
+            Plate(0,TEXT("Full"));RouteStep=9;return;
+        }
+        if(RouteStep==9 && Seconds>=7.76f)
+        {
+            P->PreviousPlace();
+            if(S.FocusRoof!=28){Reject(TEXT("Reverse"));return;}
+            P->Recenter();
+            if(S.FocusRoof!=S.NearestRoof(*P)){Reject(TEXT("Nearest"));return;}
+            P->Leave();
+            if(!P->bMap || S.bRoofPage || S.Goal.Zoom!=1.){Reject(TEXT("Restore previous view"));return;}
+            P->ShowMap();RouteStep=10;
+        }
+        if(RouteStep==10 && Seconds>=8.86f)
+        {
+            Plate(0,TEXT("Beacon"));RouteStep=11;return;
+        }
+        if(RouteStep==11 && Seconds>=9.22f)
+            Finish(!P->bMap && S.RoofPin==29 && S.HighMark().bActive && S.RoofArrival==S.Walks()[29].A,
+                TEXT("Street chart, bilaterally surveyed roofs and skylight beacon"));
+        return;
+    }
     if(Name.Contains(TEXT("Chart")))
     {
         auto& Paper=P->Scroll;
+        const bool BareTest=Name.Contains(TEXT("Bare")) || FParse::Param(FCommandLine::Get(),TEXT("HoldSilk"));
         const float T=Seconds-MarkSeconds;
-        const auto Next=[&](int N){PaceRow=N;MarkSeconds=Seconds;};
+        const auto Next=[&](int N){RouteStep=N;MarkSeconds=Seconds;};
         auto Fail=[&](const TCHAR* Detail)
         {
             UE_LOG(LogTemp,Warning,TEXT("BIAN map row %d pass %d mask %d mode %d at %s"),
-                PaceRow,Index,Paper.Clear,int(P->Mode),*P->GetActorLocation().ToCompactString());
+                RouteStep,Index,Paper.Clear,int(P->Mode),*P->GetActorLocation().ToCompactString());
             Finish(false,Detail);
         };
-        if(Seconds>224.){Fail(TEXT("No return from map or lookout"));return;}
+        if(Seconds>32.*Paper.Views){Fail(TEXT("No return from map or lookout"));return;}
         auto Tap=[&](int I){
             Paper.bOnPaper=true;
             Paper.Pointer=Paper.Now.Paper(Paper.Landmark(*P,I));
@@ -224,6 +383,12 @@ void ARiverProbe::EavesShow(float Dt)
         auto Inspect=[&]()
         {
             if(!P->bMap || Paper.Entries.Num()!=P->ChartPages || Paper.Clear!=Paper.Unveiled(*P))return false;
+            const FVector Feet=P->GetActorLocation()*.01;
+            const auto Nearby=Paper.Suggest(Feet,0);
+            if(!Nearby || !Paper.CanShow(Nearby) || Paper.Aside(*P).IsEmpty())return false;
+            if(!Index && Paper.ViewIndex(Nearby)<0)return false;
+            if(Index==Paper.Views && Nearby!=50)return false;
+            Trait(TEXT("local_hints"));
             int32 Shown=0;
             for(int32 I=1;I<P->ChartPages;++I)
             {
@@ -233,7 +398,12 @@ void ARiverProbe::EavesShow(float Dt)
                 const int32 Owner=Paper.District(Pin);
                 if(Index==0)UE_LOG(LogTemp,Display,TEXT("BIAN index %d region %d at %.0f %.0f expected %d"),I,Owner,Pin.X,Pin.Y,View);
                 if(View>=0 && Owner!=View)Trait(TEXT("wrong_region"));
+                if(I>=53 && I<=56 && Owner!=(I%2?8:9))Trait(TEXT("wrong_outskirts"));
                 if(Paper.Visible[I]!=(View>=0 || Paper.Known(Pin)))return false;
+                const int32 Suggested=Paper.Suggest(Feet,I);
+                if(!Paper.CanShow(Suggested) || (Paper.CanShow(I) && Paper.Entries[I].bActive && Suggested!=I))return false;
+                if(!Paper.CanShow(I) && Nearby!=Suggested)return false;
+                Trait(TEXT("checked_hints"));
                 if(Paper.Visible[I])++Shown;
                 Paper.bOnPaper=true;
                 Paper.Pointer=Paper.Now.Paper(A);
@@ -251,8 +421,8 @@ void ARiverProbe::EavesShow(float Dt)
                     Trait(TEXT("hidden_turns"));
                 }
             }
-            if(Index==0 && Shown!=8)return false;
-            if(Index==8 && Shown!=P->ChartPages-1)return false;
+            if(Index==0 && Shown!=Paper.Views)return false;
+            if(Index==Paper.Views && Shown!=P->ChartPages-1)return false;
             int32 Old=0;
             for(int32 J=0;J<=Shown;++J)
             {
@@ -269,42 +439,124 @@ void ARiverProbe::EavesShow(float Dt)
                 for(const auto& Node:Paper.Clouds)Covered+=Paper.Fog(Node);
                 const double F=Covered/Paper.Clouds.Num();
                 Trait(*FString::Printf(TEXT("covered%d"),Index),F);
-                if(Index<8 && (F>.998 || F<.01))return false;
-                if(Index==8 && F>.002)return false;
+                if(Index<Paper.Views && (F>.998 || F<.01))return false;
+                if(Index==Paper.Views && F>.002)return false;
             }
+            // Toggle the live layer at every step, including the untouched
+            // map. Check the independent areas, both ends and the fibres
+            // in between. A hidden link cannot be turned to or pinned.
+            const auto Street=Paper.Goal;
+            P->SaveView();
+            if(!Paper.bRoofPage || !Paper.Walks().Num())return false;
+            int32 Links=0;
+            for(int32 I=0;I<Paper.Walks().Num();++I)
+            {
+                const auto& Road=Paper.Walks()[I];
+                bool Known=Paper.Known(Paper.Site(Road.A)) && Paper.Known(Paper.Site(Road.B));
+                for(const auto& Dot:Road.Ink)Known&=Paper.Known(Dot);
+                const bool Offered=Paper.Reachable.Contains(I);
+                if(!Known && Offered)return false;
+                if(!Offered)
+                {
+                    const int32 OldFocus=Paper.FocusRoof;
+                    Paper.FocusOnRoof(I);
+                    if(OldFocus!=Paper.FocusRoof)return false;
+                    Trait(TEXT("hidden_roads"));
+                }
+                else ++Links;
+                Trait(TEXT("trace_checks"));
+            }
+            if(!Index && Links)return false;
+            if(Index==Paper.Views && Links!=37)return false;
+            Peak(TEXT("roof_routes"),Links);
+            const int32 Selected=Paper.FocusRoof;
+            for(int32 Step=0;Step<Links;++Step)
+            {
+                if(!Paper.CanTrace(Paper.FocusRoof))return false;
+                P->NextPlace();
+                if(Paper.FocusRoof==Selected && Step<Links-1)return false;
+            }
+            if(Paper.FocusRoof!=Selected)return false;
+            for(int32 Step=0;Step<Links;++Step)P->PreviousPlace();
+            if(Paper.FocusRoof!=Selected)return false;
+            P->SaveView();
+            if(!P->bMap || Paper.bRoofPage || Paper.Goal.Zoom!=Street.Zoom ||
+                !Paper.Goal.Centre.Equals(Street.Centre,.01))return false;
             Peak(TEXT("pages"),Shown);
             return true;
         };
         // Walk the normal input paths in an order which opens disjoint pieces
         // first. The test never writes the discovery bits.
-        constexpr int32 Places[]={0,5,7,3,6,1,4,2};
-        if(!PaceRow)
+        constexpr int32 Places[]={0,5,7,3,6,1,4,2,9,8};
+        static_assert(UE_ARRAY_COUNT(Places)==FRiverScroll::Views);
+        if(!RouteStep)
         {
             if(Seconds<1.61f)return;
             if(Paper.Unveiled(*P)){Fail(TEXT("Not veiled at launch"));return;}
             P->ShowMap();Next(1);return;
         }
-        if(PaceRow==1)
+        if(RouteStep==1)
         {
             if(T<1.85f)return;
             if(!Inspect()){Fail(TEXT("Hidden page leak or navigation fault"));return;}
             Plate(0,FString::Printf(TEXT("Atlas%d"),Index));
             Next(2);return;
         }
-        if(PaceRow==2)
+        if(RouteStep==2)
         {
+            if(BareTest && (!Index || Index==5 || Index==Paper.Views))
+            {
+                const float End=Index==Paper.Views?5.68f:1.914f;
+                const auto Once=[&](float At){return T>=At && T-Dt<At;};
+                const auto Hold=[&](bool Down)
+                {
+                    auto* PC=CastChecked<APlayerController>(P->GetController());
+                    auto* GC=GetWorld()->GetGameViewport();
+                    PC->InputKey(FInputKeyEventArgs(GC?GC->Viewport:nullptr,FInputDeviceId::CreateFromInternalId(0),
+                        Index==5?EKeys::Gamepad_LeftTrigger:EKeys::RightMouseButton,
+                        Down?IE_Pressed:IE_Released,Down?1.f:0.f,false,FPlatformTime::Cycles64()));
+                };
+                if(Once(.32f))Hold(true);
+                if(Once(.59f))
+                {
+                    const int32 K=Index==Paper.Views?30:Paper.Vista(Places[Index]);
+                    Tap(K);P->NextPlace();P->Use();P->SaveView();
+                    if(!Paper.bBare || Paper.bRoofPage || P->bLeaning || !P->bMap || P->Bookmark || P->ChartPage ||
+                       Paper.Leaf!=INDEX_NONE || Paper.Clear!=Paper.Unveiled(*P) || Paper.Hit(*P))
+                    {
+                        UE_LOG(LogTemp,Warning,TEXT("BIAN hold input bare=%d roof=%d lean=%d map=%d pin=%d page=%d leaf=%d visible=%d hit=%d"),
+                            int(Paper.bBare),int(Paper.bRoofPage),int(P->bLeaning),int(P->bMap),int(P->Bookmark),
+                            int(P->ChartPage),int(Paper.Leaf),int(Paper.Unveiled(*P)),int(Paper.Hit(*P)));
+                        Fail(TEXT("Input leaked while holding the painting open"));return;
+                    }
+                    Trait(TEXT("bare_checks"));
+                    Plate(0,FString::Printf(TEXT("Bare%d"),Index));
+                }
+                if(Index==5)
+                {
+                    if(Once(.82f))Paper.ZoomBy(1.4,Paper.Now.Size*.5);
+                    if(Once(1.27f))
+                    {
+                        if(Paper.Now.Zoom<1.22){Fail(TEXT("Unable to zoom with seals hidden"));return;}
+                        P->Recenter();
+                    }
+                }
+                if(Once(End))Hold(false);
+                if(T<End+.29f)return;
+                if(Paper.bBare || P->bLeaning){Fail(TEXT("Missing index after release"));return;}
+            }
             if(T<.24f)return;
-            const auto Pick=Index==8?int32(30):Paper.Vista(Places[Index]);
+            const auto Pick=Index==Paper.Views?int32(30):Paper.Vista(Places[Index]);
             Tap(Pick);
             if(P->ChartPage!=Pick){Fail(TEXT("Lookout stamp click"));return;}
             Next(3);return;
         }
-        if(PaceRow==3)
+        if(RouteStep==3)
         {
             if(T<1.05f)return;
-            if(!Index || Index==8 || Index==3 || Index==5)Plate(0,FString::Printf(TEXT("Close%d"),Index));
+            if(!Index || Index>=8 || Index==3 || Index==5)Plate(0,FString::Printf(TEXT("Close%d"),Index));
             if(T<1.28f)return;
-            if(Index==8){Next(8);return;}
+            if(Index==Paper.Views){Next(8);return;}
             const int32 Pick=Paper.Vista(Places[Index]);
             Tap(Pick);
             if(P->Bookmark!=Pick){Fail(TEXT("Bookmark failed"));return;}
@@ -321,12 +573,12 @@ void ARiverProbe::EavesShow(float Dt)
             else Stand(Entry.Destination*100.,0.);
             Next(4);return;
         }
-        if(PaceRow==4)
+        if(RouteStep==4)
         {
             if(T<.54f)return;
             P->Use();Next(5);return;
         }
-        if(PaceRow==5)
+        if(RouteStep==5)
         {
             if(T<1.18f)return;
             if(P->Mode!=ERunnerMove::Free)return;
@@ -335,14 +587,14 @@ void ARiverProbe::EavesShow(float Dt)
             ++Index;
             P->ShowMap();Next(6);return;
         }
-        if(PaceRow==6)
+        if(RouteStep==6)
         {
             if(T<.61f)return;
-            if(Index==1 || Index==2 || Index==7)Plate(0,FString::Printf(TEXT("Unfurl%d"),Index));
-            if(T>=1.76f){PaceRow=1;}
+            if(Index==1 || Index==2 || Index==7 || Index==9)Plate(0,FString::Printf(TEXT("Unfurl%d"),Index));
+            if(T>=1.76f){RouteStep=1;}
             return;
         }
-        if(PaceRow==8)
+        if(RouteStep==8)
         {
             if(T<.22f)return;
             Paper.ZoomBy(1.53,Paper.Now.Paper(Paper.Marks[30]));Next(9);return;
@@ -353,8 +605,9 @@ void ARiverProbe::EavesShow(float Dt)
         P->Recenter();P->ShowMap();P->ShowMap();
         const bool Saved=Paper.Prior==Paper.All && Paper.Clear==Paper.All;
         P->ShowMap();
-        Finish(Saved && !P->bMap && !Traits.FindRef(TEXT("wrong_region")) && !Traits.FindRef(TEXT("covered")),
-            TEXT("Eight real overlooks, two-way page filtering and chart registration"));return;
+        const bool Ink=!BareTest || Traits.FindRef(TEXT("bare_checks"))==3.;
+        Finish(Saved && Ink && !P->bMap && !Traits.FindRef(TEXT("wrong_region")) && !Traits.FindRef(TEXT("covered")),
+            TEXT("Ten real overlooks, two-way page filtering and chart registration"));return;
     }
     if(Name.Contains(TEXT("Front")))
     {
@@ -425,18 +678,38 @@ void ARiverProbe::EavesShow(float Dt)
         {
             auto* PC=CastChecked<APlayerController>(P->GetController());
             int32 W=0,H=0;PC->GetViewportSize(W,H);
-            for(const auto V:{FVector(0.,0.,4.2),FVector(-37.,-121.,33.88),FVector(-72.,-128.,1.25),
-                FVector(-163.,-133.,55.98),FVector(-153.,-9.,33.88),FVector(104.,103.,33.88),FVector(49.,0.,10.6)})
+            // Project every atlas entry plus the bridge and the two
+            // elevations of all four perimeter corners. Check the visible
+            // paper independently from the accuracy of the transform.
+            TArray<FVector> Points;
+            Points.Add(FVector(0.,0.,4.2));
+            for(double X:{-185.,185.})for(double Y:{-250.,250.})
+                for(double Z:{0.,37.})Points.Add(FVector(X,Y,Z));
+            for(int32 I=1;I<P->ChartPages;++I)
+            {
+                const FVector At=FAtlasEntry::Find(*P,I).Destination;
+                if(At.ContainsNaN()){Finish(false,TEXT("Invalid atlas entry"));return;}
+                Points.Add(At);
+                const FVector2D UV=Paper(At);
+                UE_LOG(LogTemp,Display,TEXT("BIAN chart %d world %.2f %.2f %.2f at %.2f %.2f"),I,At.X,At.Y,At.Z,UV.X*100.,UV.Y*100.);
+                if(UV.X<.04 || UV.X>.96 || UV.Y<.087 || UV.Y>.913)Trait(TEXT("gutter"));
+            }
+            for(const auto& V:Points)
             {
                 FVector2D Viewport;
                 if(!PC->ProjectWorldLocationToScreen(V*100.,Viewport)){Finish(false,TEXT("No viewport"));return;}
-                const FVector2D Predicted=Paper(V)*FVector2D(W,H);
+                const FVector2D UV=Paper(V);
+                if(UV.X<.02 || UV.X>.98 || UV.Y<.02 || UV.Y>.98)Trait(TEXT("off_page"));
+                Peak(TEXT("edge"),2.*FMath::Max(FMath::Abs(UV.X-.5),FMath::Abs(UV.Y-.5)));
+                const FVector2D Predicted=UV*FVector2D(W,H);
                 Peak(TEXT("registration_px"),FVector2D::Distance(Predicted,Viewport));
                 Trait(TEXT("projected"));
             }
         }
         Plate(11.4f,TEXT("Survey"));
-        if(Seconds>11.9f)Finish(Traits.FindRef(TEXT("projected"))==7 && Traits.FindRef(TEXT("registration_px"))<1. && Traits.FindRef(TEXT("error_cm"))<.01,TEXT("Axonometric map of L_Bian"));
+        if(Seconds>11.9f)Finish(Traits.FindRef(TEXT("projected"))==P->ChartPages+8 &&
+            !Traits.FindRef(TEXT("off_page")) && !Traits.FindRef(TEXT("gutter")) &&
+            Traits.FindRef(TEXT("registration_px"))<1. && Traits.FindRef(TEXT("error_cm"))<.01,TEXT("Axonometric map of L_Bian"));
         return;
     }
     if(Name.Contains(TEXT("Views")) && !Name.Contains(TEXT("Paths")))
@@ -509,7 +782,9 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Copy"),1},{TEXT("Poem"),0},{TEXT("Tea"),0},{TEXT("Reading"),-1},
             {TEXT("Herbs"),0},{TEXT("Porter"),0},{TEXT("Herbs"),0},{TEXT("Glider"),0},
             {TEXT("Willow"),-1},{TEXT("Reading"),-1},{TEXT("Wheel"),0},{TEXT("Tablet"),0},{TEXT("Pines"),0},{TEXT("Pilgrim"),1},
-            {TEXT("Glaze"),0},{TEXT("Cups"),0},{TEXT("Carousel"),0}
+            {TEXT("Glaze"),0},{TEXT("Cups"),0},{TEXT("Carousel"),0},
+            {TEXT("Turnspit"),0},{TEXT("Castnet"),0},{TEXT("Mender"),0},{TEXT("Reaper"),1},{TEXT("Minnow"),-1},
+            {TEXT("Silkworm"),0},{TEXT("Bamboo"),1},{TEXT("Pitchpot"),0},{TEXT("SpringKite"),0}
         };
         const int32 Count=Full?Hall.Sites.Num():(Mirror?1:int32(UE_ARRAY_COUNT(Tour)));
         if(Index>=Count)
@@ -522,7 +797,7 @@ void ARiverProbe::EavesShow(float Dt)
             Trait(TEXT("missing"),Missing);
             const bool Journeys=Hall.Aid==3 && Hall.Seal==3 && Hall.InkPage==3 && Hall.Petition==3;
             Finish(Hall.Visits>0 && !Missing && (Mirror||Solo||Machine||Full||Journeys) &&
-               (!Mirror || (Hall.Reflections>12 && Hall.Costume==2)) && !Traits.FindRef(TEXT("blocked")) &&
+               (!Mirror || (Hall.Reflections>12 && Hall.Costume==2)) && !Traits.FindRef(TEXT("visit_blocked")) &&
                (!Machine || Hall.Tutor.Generated>0),TEXT("Approach, listen, respond, release and resume"));return;
         }
         const auto* S=Full?&Hall.Sites[Index]:Hall.Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==Tour[Index].Key;});
@@ -532,26 +807,26 @@ void ARiverProbe::EavesShow(float Dt)
         auto Stuck=[&](const TCHAR* Why){
             UE_LOG(LogTemp,Display,TEXT("BIAN inaccessible %s %s %s mode=%d at=%s"),*S->Tag,Why,*P->Note,
                   int32(P->Mode),*P->GetActorLocation().ToCompactString());
-            Trait(TEXT("blocked"));Trait(*(TEXT("fault_")+S->Tag));++Index;PaceRow=0;
+            Trait(TEXT("visit_blocked"));Trait(*(TEXT("fault_")+S->Tag));++Index;RouteStep=0;
             if(P->Mode!=ERunnerMove::Free)P->EndMove();
         };
-        if(!PaceRow)
+        if(!RouteStep)
         {
             Stand(S->Mark-FRotator(0.,S->Face,0.).Vector()*47.,S->Face);
-            MarkSeconds=Seconds;PaceRow=1;return;
+            MarkSeconds=Seconds;RouteStep=1;return;
         }
         const float T=Seconds-MarkSeconds;
-        if(PaceRow==1)
+        if(RouteStep==1)
         {
             if(T<.67f)return;
             P->Use();
             if(Hall.Current()!=S->Work || !Hall.Sites.IsValidIndex(Hall.Selected) || Hall.Sites[Hall.Selected].Tag!=S->Tag)
             {Stuck(TEXT("unable to enter"));return;}
-            PaceRow=2;return;
+            RouteStep=2;return;
         }
-        if(PaceRow==5)
+        if(RouteStep==5)
         {
-            if(P->Mode==ERunnerMove::Free){PaceRow=0;++Index;return;}
+            if(P->Mode==ERunnerMove::Free){RouteStep=0;++Index;return;}
             if(T>4.)Stuck(TEXT("unable to leave"));return;
         }
         if(P->Mode!=ERunnerMove::Courtyard){Stuck(TEXT("early return"));return;}
@@ -571,7 +846,7 @@ void ARiverProbe::EavesShow(float Dt)
                 const FVector Expected=M.Target+M.Attitude.RotateVector(M.Pad);
                 const auto Error=FVector::Dist(Actual,Expected);
                 const FVector In=Hand.TransformVectorNoScale(Bind.RotateVector(-FVector::UpVector));
-                const double Dot=In.X*(I?1.:-1.);
+                const double Dot=Hall.Spring.Kind==FRiverSpring::Kite?-In.Z:In.X*(I?1.:-1.);
                 Peak(*(S->Tag+TEXT("_cm")),Error);
                 Trait(*(S->Tag+TEXT("_pairs")));
                 if(S->Work!=ERiverVisit::Secret && S->Work!=ERiverVisit::Harp &&
@@ -587,7 +862,7 @@ void ARiverProbe::EavesShow(float Dt)
             if(S->Work==ERiverVisit::Bell && Hall.Striker && Hall.Act>1.475f && Hall.Act<2.44f)
                 Peak(TEXT("striker_cm"),Hall.Striker->GetComponentLocation().X+16308.);
         }
-        if(PaceRow==2)
+        if(RouteStep==2)
         {
             if(Hall.Act<1.47f || (Machine && !Hall.Tutor.Ready()))return;
             if(!Full)Plate(Seconds-Dt*.1f,Title+TEXT("Open"));
@@ -599,7 +874,7 @@ void ARiverProbe::EavesShow(float Dt)
                 if(Which==2)P->ResponseThree();else if(Which==1)P->ResponseTwo();else P->ResponseOne();
                 if(Clicked==Hall.Clicks){Stuck(TEXT("response ignored"));return;}
             }
-            PaceRow=3;return;
+            RouteStep=3;return;
         }
         if(Machine && !Hall.Tutor.Ready())
         {
@@ -618,7 +893,7 @@ void ARiverProbe::EavesShow(float Dt)
             if(Hall.Act>2.872f)Plate(0,Title+TEXT("Rest"));
         }
         if(Hall.Act<2.21f)return;
-        if(PaceRow==3)
+        if(RouteStep==3)
         {
             if(Machine)
             {
@@ -628,7 +903,35 @@ void ARiverProbe::EavesShow(float Dt)
                 Peak(TEXT("service_status"),Hall.Tutor.Read().Service);
             }
             if(!Full)Plate(Seconds-Dt*.1f,Title+TEXT("Act"));
-            PaceRow=4;MarkSeconds=Seconds;return;
+            RouteStep=4;MarkSeconds=Seconds;return;
+        }
+        if(S->Work==ERiverVisit::Tutor && (Name.Contains(TEXT("Folio")) || Machine))
+        {
+            auto& Book=Hall.Tutor;
+            if(RouteStep==4)
+            {
+                if(T<.49f)return;
+                const int32 Clicked=Hall.Clicks;
+                const int32 Before=Hall.Highlight;
+                P->PreviousPlace();P->ResponseNext();P->ResponseTwo();P->ResponsePick();
+                if(!Book.Page() || Book.Page()->Master!=Hall.Speech || Hall.Clicks!=Clicked || Hall.Highlight!=Before || !Book.Ready())
+                {Stuck(TEXT("Turning a note asked a question"));return;}
+                Trait(TEXT("folio_seen"));
+                RouteStep=6;return;
+            }
+            if(RouteStep==6)
+            {
+                Plate(MarkSeconds+.89f,TEXT("Folio"));
+                if(T<2.04f)return;
+                P->NextPlace();
+                if(Book.Page() || Hall.Choices.Num()!=3){Stuck(TEXT("Unable to put note aside"));return;}
+                P->PreviousPlace();
+                P->Leave();
+                if(Book.Page() || P->MoveDuration<100.f || !Book.Ready()){Stuck(TEXT("Left chair with open note"));return;}
+                Trait(TEXT("folio_closed"));
+                RouteStep=7;return;
+            }
+            if(T<2.91f)return;
         }
         if(Mirror)
         {
@@ -640,7 +943,7 @@ void ARiverProbe::EavesShow(float Dt)
         if(S->Work==ERiverVisit::Overlook && T<4.14f)return;
         if(T<(Full?.14f:1.29f))return;
         if(!Full)Plate(Seconds-Dt*.1f,Title+TEXT("After"));
-        P->Use();PaceRow=5;MarkSeconds=Seconds;
+        P->Use();RouteStep=5;MarkSeconds=Seconds;
         return;
     }
     if(Name.Contains(TEXT("Paths")))
@@ -670,32 +973,32 @@ void ARiverProbe::EavesShow(float Dt)
         {
             const auto A=At(0);
             Stand(A,(At(1)-A).Rotation().Yaw);P->StrideOn();
-            MarkSeconds=Seconds;HaltTime=0.f;Last=A;PaceRow=1;
+            MarkSeconds=Seconds;HaltTime=0.f;Last=A;RouteStep=1;
             return;
         }
         const auto Foot=P->GetActorLocation()-FVector(0,0,92.);
-        const auto Go=At(PaceRow);
+        const auto Go=At(RouteStep);
         const auto Gap=Go-Foot;
         if(Name.Contains(TEXT("Follow")) && P->GetController())
         {
             // Let the real spring arm and camera collision handle the eaves
             // while the route runner turns its gaze around each bend.
-            const FVector Lead=At(FMath::Min(PaceRow+1,Marks.Num()-1))-Go;
+            const FVector Lead=At(FMath::Min(RouteStep+1,Marks.Num()-1))-Go;
             const float Early=1.f-FMath::SmoothStep(38.f,195.f,float(Gap.Size2D()));
-            FVector Heading=(Go-At(PaceRow-1)).GetSafeNormal2D();
+            FVector Heading=(Go-At(RouteStep-1)).GetSafeNormal2D();
             if(!Lead.IsNearlyZero())Heading=FMath::Lerp(Heading,Lead.GetSafeNormal2D(),.57f*Early);
-            const double Slope=(Go-At(PaceRow-1)).GetSafeNormal().Z;
+            const double Slope=(Go-At(RouteStep-1)).GetSafeNormal().Z;
             FRotator Target(-9.+FMath::Clamp(Slope*18.,-9.,9.),Heading.Rotation().Yaw,0.);
             P->GetController()->SetControlRotation(FMath::RInterpTo(P->GetController()->GetControlRotation(),Target,Dt,4.7f));
         }
         if(Name.Contains(TEXT("Views")))
         {
-            auto Eye=Foot-(At(PaceRow)-At(PaceRow-1)).GetSafeNormal2D()*310.+FVector(0,0,255.);
+            auto Eye=Foot-(At(RouteStep)-At(RouteStep-1)).GetSafeNormal2D()*310.+FVector(0,0,255.);
             Scope(Eye,Foot+FVector(0,0,95.),79.f);
-            if(!Reverse && FVector::Dist2D(Foot,At(PaceRow-1))>126. && !Traits.Contains(Which+FString::FromInt(PaceRow)))
+            if(!Reverse && FVector::Dist2D(Foot,At(RouteStep-1))>126. && !Traits.Contains(Which+FString::FromInt(RouteStep)))
             {
-                Plate(Seconds-Dt*.32f,Which+FString::FromInt(PaceRow));
-                Trait(*(Which+FString::FromInt(PaceRow)));
+                Plate(Seconds-Dt*.32f,Which+FString::FromInt(RouteStep));
+                Trait(*(Which+FString::FromInt(RouteStep)));
             }
         }
         if(FVector::Dist2D(Foot,Last)>11.){HaltTime=0;Last=Foot;}
@@ -703,7 +1006,7 @@ void ARiverProbe::EavesShow(float Dt)
         if(HaltTime>1.53f || Seconds-MarkSeconds>93.f || (Gap.Size2D()<37. && FMath::Abs(Gap.Z)>126.))
         {
             UE_LOG(LogTemp,Display,TEXT("BIAN route blocked %s %d leg %d foot %s goal %s"),
-                *Which,int(Reverse),PaceRow,*Foot.ToCompactString(),*Go.ToCompactString());
+                *Which,int(Reverse),RouteStep,*Foot.ToCompactString(),*Go.ToCompactString());
             Trait(TEXT("route_stops"));
             Trait(*(TEXT("stop_")+Which+FString::FromInt(Index)));
             P->StrideOff();
@@ -713,14 +1016,14 @@ void ARiverProbe::EavesShow(float Dt)
         {
             // Feather the throttle before the next landing. Movement remains
             // player-driven including all corner turns and descent.
-            Trait(TEXT("waypoints"));Trait(TEXT("route_metres"),.01*FVector::Dist(At(PaceRow-1),Go));
-            if(++PaceRow>=Marks.Num())
+            Trait(TEXT("waypoints"));Trait(TEXT("route_metres"),.01*FVector::Dist(At(RouteStep-1),Go));
+            if(++RouteStep>=Marks.Num())
             {
                 MarkSeconds=0.f;++Index;Trait(TEXT("walks"));P->StrideOff();
                 return;
             }
         }
-        const FVector Delta=At(PaceRow)-Foot;
+        const FVector Delta=At(RouteStep)-Foot;
         Peak(TEXT("elevation_m"),Foot.Z*.01);
         const double Strength=FMath::Clamp(Delta.Size2D()/173.,.258,1.);
         const FVector Aim=(Delta-Move->Velocity*.105).GetSafeNormal2D();
@@ -756,8 +1059,38 @@ void ARiverProbe::EavesShow(float Dt)
         Peak(TEXT("service_status"),R.Service);Peak(TEXT("turns"),T.Turns);
         if(Published && T.Turns)UE_LOG(LogTemp,Display,TEXT("BIAN fictional exam %s %s / %s / %s / %s"),
             *R.Voice,*R.Answer,*R.Choices[0],*R.Choices[1],*R.Choices[2]);
+        if(T.Turns)
+        {
+            // Keep the oldest exchange open while the pending answer arrives.
+            // A rollover may evict that exchange, never the one after it.
+            if(T.Turns>=2)
+            {
+                if(T.Folio()!=T.Turns-T.Kept()+1 || !T.Page()){Finish(false,TEXT("Folio slipped during an answer"));return;}
+                Trait(TEXT("open_while_waiting"));
+                T.Browse(0);
+            }
+            for(int32 I=0;I<T.Kept();++I)
+            {
+                if(!T.Browse(-1) || !T.Page() || T.Folio()!=T.Turns-I || T.Page()->Student.IsEmpty() || T.Page()->Master.IsEmpty() ||
+                   (!I && (T.Page()->Master!=R.Answer || T.Page()->Student!=T.Question())) || T.Select(1))
+                {Finish(false,TEXT("Folio order or unintended submission"));return;}
+                Trait(TEXT("folio_back"));
+            }
+            if(T.Browse(-1)){Finish(false,TEXT("An expired exchange is visible"));return;}
+            for(int32 I=0;I<T.Kept();++I)
+            {
+                if(!T.Browse(1)){Finish(false,TEXT("Folio did not advance"));return;}
+                Trait(TEXT("folio_forward"));
+            }
+            if(T.Page() || T.Browse(1)){Finish(false,TEXT("Folio end"));return;}
+        }
         if(T.Turns>=Limit)
         {
+            T.Browse(-1);T.Leave();
+            if(T.Page() || T.Browse(-1) || T.Folio()){Finish(false,TEXT("Folio did not close"));return;}
+            T.Enter();
+            if(!T.Ready() || !T.Browse(-1) || !T.Page() || T.Page()->Master!=R.Answer)
+            {Finish(false,TEXT("Could not resume conversation"));return;}
             T.Leave();
             Finish(!Machine || T.Generated==Limit,TEXT("A bounded conversation with three replies per step"));return;
         }
@@ -765,7 +1098,8 @@ void ARiverProbe::EavesShow(float Dt)
         // cycling slots so later checks cover the full input path.
         const int32 Opening=Name.Contains(TEXT("OldBridge"))?1:Name.Contains(TEXT("Fate"))?2:0;
         const int32 Choice=(T.Turns*2+Opening)%3;
-        if(!T.Select(Choice) || T.Select(0))Finish(false,TEXT("Input accepted twice"));
+        if(!T.Select(Choice) || T.Select(0)){Finish(false,TEXT("Input accepted twice"));return;}
+        for(int32 I=0;I<T.Kept();++I)T.Browse(-1);
         return;
     }
     Finish(false,TEXT("Unknown courtyard visit"));

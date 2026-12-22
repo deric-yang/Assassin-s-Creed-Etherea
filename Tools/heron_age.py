@@ -14,6 +14,7 @@ def textile_data(key):
         T.import_asset_tasks([image])
     a=u.load_asset(path)
     assert a
+    if '-Complexion' in u.SystemLibrary.get_command_line():return path
     a.set_editor_property('srgb',False)
     a.set_editor_property('compression_settings',u.TextureCompressionSettings.TC_MASKS)
     a.set_editor_property('lod_group',u.TextureGroup.TEXTUREGROUP_CHARACTER)

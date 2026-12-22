@@ -38,12 +38,18 @@ public:
     const FRiverDiscourse& Read() const {return Lines;}
     const FString& Question() const {return Asked;}
     int32 Kept() const {return Logbook.Num();}
+    // The folio is a cursor into the same rolling buffer as inference.
+    // Zero means the conversation. Positive numbers name completed turns.
+    bool Browse(int32 Direction);
+    const FRiverDispute* Page() const;
+    int32 Folio() const {return Reviewing;}
     int32 Turns=0;
     int32 Generated=0;
     double Start=0.,FirstSeconds=0.;
     const FString& FirstAnswer() const {return Preview;}
 private:
     TArray<FRiverDispute> Logbook;
+    int32 Reviewing=0;
     TSharedPtr<FRiverTutorServer,ESPMode::ThreadSafe> Server;
     TFuture<FRiverDiscourse> Flight;
     FRiverDiscourse Lines;

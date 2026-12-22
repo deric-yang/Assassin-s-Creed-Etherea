@@ -181,7 +181,7 @@ void URiverVeil::Simulate(const FTransform& Face,double HStep,bool Reset,double 
     LastStep=HStep;
     ++Steps;
 }
-void URiverVeil::Worn(USkeletalMeshComponent* Body)
+void URiverVeil::Worn(USkeletalMeshComponent* Body,double Dt)
 {
     const FTransform Lower=ArmInv*Body->GetSocketTransform("lowerarm_l");
     const FVector Wrist=Body->GetSocketLocation("hand_l");
@@ -190,7 +190,28 @@ void URiverVeil::Worn(USkeletalMeshComponent* Body)
     const FTransform Socket(Bearing,Wrist);
     Rails->SetWorldTransform(FTransform(Bearing,Wrist,FVector(1.,1.,.847)));
     const double Time=Phase-Switched;
-    const double Progress=FMath::SmoothStep(.008,bOut?.101:.146,Time);
+    // The hand must first clear the skirts. The spring starts at the same
+    // detent as the sound. Reverse the reach continuously on a rapid tap.
+    // Choose a display at the instant of the press. A moving hand stays
+    // in the gait even if the traveller brakes while the catch is closing.
+    // Starting a stride gently lowers a raised arm and never lifts it again.
+    const double Speed=GetOwner()->GetVelocity().Size2D();
+    Present=FMath::Min(Present,1.-FMath::SmoothStep(52.,210.,Speed));
+    const double Want=Time<.923 && bShowing?Present:0.;
+    const double Span=Want>Lift?.226:(Speed>52.?.316:.474);
+    Lift=FMath::FInterpConstantTo(Lift,Want,Dt,1./Span);
+    const double Click=Time-Windup;
+    if(bPending && Click>=.008)
+    {
+        bPending=false;
+        auto* Guest=CastChecked<ARiverRunner>(GetOwner());
+        if(Guest->Sound)
+        {
+            Guest->Sound->Theatre(bOut?"SpringBlade":"FoldBlade",Wrist,.799f);
+            ++Sounds;
+        }
+    }
+    const double Progress=FMath::SmoothStep(.008,bOut?.101:.146,Click);
     Travel=FMath::Lerp(Start,bOut?1.:0.,Progress);
     Edge->SetVisibility(Travel>.008 && IsVisible());
     // Keep the hidden blade and its sound/camera anchor on the wrist.
@@ -208,7 +229,7 @@ void URiverVeil::TickComponent(float Dt,ELevelTick Ty,FActorComponentTickFunctio
     if(Visible!=IsVisible())SetVisibility(Visible);
     Rails->SetVisibility(Visible);
     Phase+=Dt;
-    Worn(Body);
+    Worn(Body,Dt);
     if(!Visible){bSet=false;return;}
     const FTransform Face=HeadInv*Body->GetSocketTransform("head");
     const bool Reset=!bSet || Dt>.152f || FVector::DistSquared(Prior.GetLocation(),Face.GetLocation())>180.*180.;
@@ -250,38 +271,42 @@ FVector URiverVeil::Hilt() const
 {
     return Edge?Edge->GetComponentLocation():FVector::ZeroVector;
 }
-void URiverVeil::Gesture(URiverMotion& Motion,double Speed) const
+float URiverVeil::Clearance() const
 {
     const double T=Phase-Switched;
-    if(T>=1.37 || Speed>210.)return;
-    const double Load=FMath::SmoothStep(0.,.227,T)*(1.-FMath::SmoothStep(.82,1.37,T));
-    const double Show=Load*(1.-FMath::SmoothStep(52.,210.,Speed));
-    const FQuat Q=FRotationMatrix::MakeFromXZ(FVector(.33,1.,-.11),FVector(-.86,.12,-.32)).ToQuat();
+    if(bOut)return float(FMath::SmoothStep(0.,.104,T));
+    if(!bShowing && Start<=.008)return 0.f;
+    return float(1.-FMath::SmoothStep(Windup+.164,Windup+.342,T));
+}
+void URiverVeil::Gesture(URiverMotion& Motion) const
+{
+    if(!bShowing || Lift<=0.)return;
+    const double Show=FMath::SmoothStep(0.,1.,Lift);
+    const FQuat Q=FRotationMatrix::MakeFromXZ(FVector(.045,1.,.06),FVector(-.335,.13,.94)).ToQuat();
     Motion.Hands[0].Lead({29.2,41.5,118.4},{.56,-.36,-1.},Q,float(Show),true);
 }
 void URiverVeil::Flick()
 {
-    if(Phase-Switched<.175)return;
+    if(Phase-Switched<Windup+.17)return;
     auto* Guest=CastChecked<ARiverRunner>(GetOwner());
     bOut=!bOut;
     Switched=Phase;
     Start=Travel;
+    Present=1.-FMath::SmoothStep(52.,210.,Guest->GetVelocity().Size2D());
+    Windup=FMath::Max(.124,.198*(1.-Lift)*Present);
+    bShowing=bPending=true;
     ++Changes;
-    if(Guest->Sound)
-    {
-        Guest->Sound->Theatre(bOut?"SpringBlade":"FoldBlade",Guest->GetMesh()->GetSocketLocation("hand_l"),.799f);
-        ++Sounds;
-    }
     Guest->SetNote(bOut?TEXT("袖剑出鞘"):TEXT("袖剑归鞘"),1.08f);
 }
 void URiverVeil::Sheathe()
 {
-    if(!bOut)return;
-    bOut=false;
-    Start=Travel;
+    if(!bOut && !bPending)return;
+    bOut=bPending=bShowing=false;
+    Lift=Windup=Present=0.;
     Switched=Phase;
+    Start=Travel;
     auto* Guest=CastChecked<ARiverRunner>(GetOwner());
-    if(Guest->Sound)Guest->Sound->Theatre("FoldBlade",Guest->GetMesh()->GetSocketLocation("hand_l"),.38f);
+    if(Travel>.008 && Guest->Sound)Guest->Sound->Theatre("FoldBlade",Guest->GetMesh()->GetSocketLocation("hand_l"),.38f);
 }
 void URiverVeil::Paint(int32 Style)
 {

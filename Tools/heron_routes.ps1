@@ -1,7 +1,7 @@
 # Start each route in an isolated Development game profile. Numeric suffixes
 # cannot accidentally switch between modes such as Run, Kin, Silk or Rinse.
 param(
-    [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='NightHeron',
+    [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='InkEaves',
     [ValidatePattern('^[0-9]{1,14}$')][string]$Tag=(Get-Date -Format 'yyyyMMddHHmmss'),
     [string[]]$Include=@(),
     [switch]$Render,
@@ -54,6 +54,9 @@ foreach($key in $cases.Keys){
     if($flags -match '-RiverSeams' -and $result.seam_samples -le 0){throw "No seam trace in $file"}
     if($key -eq 'heronBankRinse' -and ($result.both_panels -lt .48 -or $result.both_boots -lt .48 -or
         $result.swam -lt 2 -or $result.after -gt .02)){throw "Failed silt and rinse cycle in $file"}
+    if($key -eq 'watchGalleryLineReady' -and ($result.outlook_frames -lt 655 -or $result.outlook_cut -or
+       $result.bell_pan -gt 43 -or $result.bell_metres -gt 10 -or
+       $result.cable_metres -lt 4 -or $result.grip_pan -gt 119)){throw "Inspect the watchtower camera in $file"}
     if($key -eq 'watchGalleryLineReady' -and $result.cable_sounds -lt 2){throw "Lost bell or cable sound in $file"}
     if($Render -and $key -eq 'brushAtlas' -and !(Test-Path -LiteralPath (Join-Path $save "$probe/Overview.png"))){
         throw "No atlas overview in $save/$probe"

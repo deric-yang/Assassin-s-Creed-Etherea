@@ -10,6 +10,8 @@
 #include "Engine/SkeletalMesh.h"
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 
 namespace
 {
@@ -107,6 +109,11 @@ bool ARiverVotive::Tie()
     bSecond=Has(I);
     bRung=false;
     StartFacing=Player->GetActorRotation();
+    // The walking camera can retract by a metre as the player passes
+    // a balcony post. Start the approach at the actual last view.
+    const auto* PC=Cast<APlayerController>(Player->GetController());
+    EntryEye=PC && PC->PlayerCameraManager?PC->PlayerCameraManager->GetCameraLocation():
+        Player->GetActorLocation()-StartFacing.Vector()*301.+FVector(0.,0.,94.);
     const FVector End=Courts[I].World(Stand,0.,Player->GetActorLocation().Z-Courts[I].Foot.Z);
     Begin=FMath::Max(.57,FVector::Distance(End,Player->GetActorLocation())/154.);
     Player->BeginMove(ERunnerMove::Votive,Begin+(bSecond?11.86:15.39),End);
@@ -139,7 +146,7 @@ void ARiverVotive::Play(float Dt)
     }
     // Align the spring arm under the fully obscuring detail shot, long
     // before blending back. Moving it on Release caused a one-frame jump.
-    if(T>1.37 && Player->Controller)
+    if(T>3.35 && Player->Controller)
         Player->Controller->SetControlRotation(FRotator(-13.,Courts[Court].Yaw,0.));
     Grip=bSecond?0.f:float(S(.276,.861,T)*(1.-S(3.59,4.081,T)));
     if(!bRung && T>(bSecond?.321:3.58))
@@ -208,10 +215,16 @@ void ARiverVotive::Lens(FMinimalViewInfo& Out)const
     const double Up=S(.79,2.067,Phase);
     const double Thread=Up*(1.-S(2.82,4.07,Phase));
     const double Panorama=S(bSecond?4.82:4.096,10.135,Phase);
-    const double Enter=S(-Begin,1.316,T);
+    // Approach from the side already visible to the player. Returning
+    // to a tied bell used to swing through nearly 100 degrees in two
+    // seconds. Let the larger turns settle while the ribbon is threaded.
+    const double Heading=FMath::UnwindDegrees(Player->InitialAim.Yaw-C.Yaw);
+    const double Side=Heading>.001?-1.:1.;
+    const double Swing=FMath::Abs(FMath::Abs(Heading)-97.);
+    const double Enter=S(-Begin,FMath::Lerp(2.174,3.266,S(51.,92.,Swing)),T);
     const double Exit=S(0.,3.607,double(Player->MoveDuration-Player->MoveTime));
     const double Ease=FMath::Min(Enter,Exit);
-    const FVector Detail=C.World(604.4-16.*Up,197.-65.*Thread,GalleryZ+161.+15.*Up);
+    const FVector Detail=C.World(604.4-16.*Up,Side*(197.-65.*Thread),GalleryZ+161.+15.*Up);
     const FVector Point=C.World(572.+15.*Up+4.*Thread,0.,GalleryZ+136.+16.*Up-4.*Thread);
     // Pass the bell on the outside, then float out over the tile ridge.
     // Leave room for a held panorama between the turn and the return arc.
@@ -222,7 +235,13 @@ void ARiverVotive::Lens(FMinimalViewInfo& Out)const
     const FVector Place=FMath::Lerp(Detail,Balcony,Panorama);
     const auto Look=FQuat::Slerp((Point-Detail).Rotation().Quaternion(),Angle.Quaternion(),Panorama);
     const double Lift=4.*Exit*(1.-Exit);
-    Out.Location=FMath::Lerp(Out.Location,Place,Ease)+Bearing(Court).RotateVector(FVector(0.,84.*Lift,53.*Lift));
+    // In a side-on approach the moving spring arm can retract behind the
+    // next post. Round it on its aisle side, then draw up to the bell.
+    const FVector Start=C.Local(EntryEye);
+    const double Aisle=S(124.,284.,Side*Start.Y)*(1.-S(498.,592.,Start.X));
+    const double Clear=Side*92.*Aisle*4.*Enter*(1.-Enter);
+    Out.Location=FMath::Lerp(Enter<1.?EntryEye:Out.Location,Place,Ease)
+        +Bearing(Court).RotateVector(FVector(0.,84.*Lift-Clear,53.*Lift));
     Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),Look,Ease).Rotator();
     Out.FOV=FMath::Lerp(Out.FOV,float(FMath::Lerp(54.-10.*Thread,70.,Panorama)),float(Ease));
 }

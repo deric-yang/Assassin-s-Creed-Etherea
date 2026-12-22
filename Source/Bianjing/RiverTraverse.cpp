@@ -22,6 +22,16 @@ namespace
 {
     const FVector Up=FVector::UpVector;
     float Ease(float A,float B,float X){return FMath::SmoothStep(A,B,X);}
+    FVector WadingStep(const FVector& From,const FVector& To,float Phase)
+    {
+        // Rise before the shins clear the submerged edge. Let the last
+        // heel find the actual slope as the Wade clip straightens.
+        const double Across=Ease(.184f,.967f,Phase);
+        const double Stand=Ease(.013f,.789f,Phase);
+        auto Spot=FMath::Lerp(From,To,Across);
+        Spot.Z=FMath::Lerp(From.Z,To.Z,Stand)+7.6*FMath::Sin(PI*Stand)-1.45*Ease(.91f,1.f,Phase);
+        return Spot;
+    }
 }
 void URiverTraverse::Open(ARiverRunner* Player)
 {
@@ -63,7 +73,7 @@ void URiverTraverse::Reset()
     bGrip=bKicking=false;
     TurnAge=-1.f;
     BoatPitch=DriftYaw=0;EyeRetreat=1.f;
-    bSill=bBank=bHeld=bFromWater=bClose=bEddy=bPress=bShoreward=bFending=false;
+    bSill=bBank=bHeld=bWading=bFromWater=bClose=bEddy=bPress=bShoreward=bFending=false;
     StepReach=0.;
     Arc=Reach=SideStep=UnderPhase=UnderWeight=WallEye=0;
     bUnder=false;BeamHeight=0.;
@@ -140,7 +150,7 @@ void URiverTraverse::Enter()
     SwimSpeed=Velocity.Size2D();
     Stroke=.519f;
     WaterTime=Scull=ShoreTime=0;
-    bBank=bEddy=bClose=bWet=bQuick=bGap=bShoreward=bFending=false;
+    bBank=bEddy=bWading=bClose=bWet=bQuick=bGap=bShoreward=bFending=false;
     P->StopJumping();
     P->AirTime=P->LandingTime=0;
     P->BeginMove(ERunnerMove::Swim,1.e8f,At);
@@ -240,7 +250,7 @@ FVector URiverTraverse::AvoidHulls(const FVector& From,FVector To,float Dt)
 bool URiverTraverse::FindBank(FVector Fwd)
 {
     const bool Carry=bGap;
-    bGap=bShoreward=false;
+    bGap=bShoreward=bWading=false;
     // Sample overhangs, treads and the vertical retaining wall. Reject a
     // footbridge overhead when there is no clear upward sweep to its top.
     const FVector Root=P->GetActorLocation();
@@ -248,6 +258,50 @@ bool URiverTraverse::FindBank(FVector Fwd)
     Fwd.Normalize();
     FHitResult H;
     if(Trace(H,Root,Root+Up*239.) && H.ImpactNormal.Z<-.35)return false;
+    // The stone quays have a vertical face. A beach has no such handhold.
+    // Look for a submerged toe and a walkable landing on the SAME incline,
+    // then sweep the capsule along the actual wading motion. No coordinate
+    // or mesh-name dependency, and no snapping through a jetty or over gaps.
+    const FVector Water(Root.X,Root.Y,Surface);
+    const FVector Toe=Water+Fwd*58.;
+    if(Trace(H,Toe+Up*26.,Toe-Up*76.) && !H.bStartPenetrating &&
+       H.ImpactPoint.Z<=Surface+13. && H.ImpactNormal.Z>.198 &&
+       H.ImpactNormal.Z<.998 && FVector::DotProduct(H.ImpactNormal,Fwd)<-.14)
+    {
+        const auto* Slope=H.GetComponent();
+        const int32 Instance=H.Item;
+        const auto Bottom=H.ImpactPoint;
+        bShoreward=true;
+        FCollisionQueryParams Test(SCENE_QUERY_STAT(RiverShoalStep),false,P);
+        const FCollisionShape Body=P->GetCapsuleComponent()->GetCollisionShape();
+        for(double D:{89.,104.,121.,136.,151.})
+        {
+            const FVector Line=Water+Fwd*D;
+            if(!Trace(H,Line+Up*87.,Line-Up*12.) || H.bStartPenetrating || Slope!=H.GetComponent() || Instance!=H.Item)continue;
+            const FVector Ground=H.ImpactPoint;
+            if(Ground.Z<Surface+2. || Ground.Z>Surface+39. || Ground.Z<Bottom.Z+4. ||
+               H.ImpactNormal.Z<.675 || FVector::DotProduct(H.ImpactNormal,Fwd)>-.12)continue;
+            const auto Mid=(Bottom+Ground)*.5;
+            if(!Trace(H,Mid+Up*44.,Mid-Up*37.) || Slope!=H.GetComponent() || Instance!=H.Item ||
+               H.ImpactPoint.Z<Bottom.Z-2. || H.ImpactPoint.Z>Ground.Z+2.)continue;
+            // On a slant the round sole sits above a line-traced floor.
+            if(!P->GetWorld()->SweepSingleByChannel(H,Line+Up*191.,Line+Up*67.,FQuat::Identity,ECC_Pawn,Body,Test) ||
+               H.bStartPenetrating || H.GetComponent()!=Slope || !P->GetCharacterMovement()->IsWalkable(H))continue;
+            const FVector Target=H.Location+Up*3.45;
+            if(!CanStand(Target) || Target.Z>Surface+144.)continue;
+            bool Path=true;
+            auto Last=Root;
+            for(int I=1;I<=8;++I)
+            {
+                const FVector Sample=WadingStep(Root,Target,I/8.f);
+                if(P->GetWorld()->SweepTestByChannel(Last,Sample,FQuat::Identity,ECC_Pawn,Body,Test)){Path=false;break;}
+                Last=Sample;
+            }
+            if(!Path)continue;
+            Face=Fwd;Bank=Target;Shore=Toe;ExtraRise=0.;bWading=true;
+            return true;
+        }
+    }
     // Step around a mooring post or tree blocking a straight pull-up.
     // Stay in the water and approach the new handhold continuously.
     bool bAtLip=false;
@@ -390,7 +444,7 @@ void URiverTraverse::Emerge()
     const FVector At=P->GetActorLocation();
     P->SetActorRotation(Face.Rotation());
     const float Depth=FMath::Clamp(float((Bank.Z-93.6-Surface)/188.),0.f,1.f);
-    bClose=Depth<.293f;
+    bClose=bWading || Depth<.293f;
     const float Draw=FMath::Lerp(.748f,.90f,Depth);
     Contact=bClose?0.f:Draw/(1.092f+Draw);
     P->BeginMove(ERunnerMove::Crest,bClose?.841f:1.092f/(1.f-Contact),Bank);
@@ -566,7 +620,7 @@ void URiverTraverse::StepOver(float Dt)
     const float Plant=Pre>0?Ease(0.f,.415f*Pre,T):0.f;
     const FVector Seat=FMath::Lerp(FMath::Lerp(A,Shore-Face*43.,Plant),Bank,Across);
     FHitResult Hit;
-    const FVector Target(Seat.X,Seat.Y,Height);
+    const FVector Target=bFromWater && bWading?WadingStep(A,Bank,T):FVector(Seat.X,Seat.Y,Height);
     P->SetActorLocation(Target,true,&Hit);
     if(Hit.bBlockingHit && FVector::Dist(P->GetActorLocation(),Target)>3.7)
     {

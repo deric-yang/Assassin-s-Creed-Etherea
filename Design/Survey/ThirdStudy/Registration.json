@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "plate": {
+    "probe": "heronEavesSurvey20261222112922",
+    "size": [
+      3072,
+      1728
+    ],
+    "points": 65,
+    "projection_error_px": 0.00028773231933612386,
+    "capture": "12386c8ce325960dbaf749dc368150ad12a31051084d933fa81d82b40cf5cdc3",
+    "basis": {
+      "Source/Bianjing/RiverSurvey.h": "6d1481e2e3ce3bf8e582b62367001eb2118f060d2c3bbcf42b04b129bcc2c418",
+      "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
+      "Design/city.json": "16142c0b2f03d12906fd227333d9b7cfa6c8adbb00bd0883d1248ff3094a2a1e",
+      "Content/River/Maps/L_Bian.umap": "ee93de11290473cb7c2cfff2e14f65a87b9aab65dc6a66b0e3f0a4b5f5c73f5d",
+      "Content/River/Data/Precincts.json": "33d8ce54aa13f97001163fddefe434ee940f126cc3b55980a2936b306d89ac04",
+      "Content/River/Data/Lofts.json": "59be38a0d62272fb85a103d7f5aedabc20c892526d00e1c730e9fe8a0642a095",
+      "Source/Bianjing/RiverHarvestGear.cpp": "0b158e1e51e315b35b48d27fc07bdeeaef1601ed9bd40764feba42932e4024ad",
+      "Source/Bianjing/RiverSpring.cpp": "3c9aca988c8e9588ac0d86e20eb9620eaf82441ca5722ee8d6f86e2209733ead",
+      "Source/Bianjing/RiverSpringGear.cpp": "9dc21fc3888a27b4e02502fbd44322a22f627d06424afcf4245e07928d35fd7e"
+    }
+  },
+  "pins": {
+    "files": {
+      "Source/Bianjing/RiverAtlas.cpp": "924e413e39209b44e4482e4943e5fa40d8923869e7c8650e02d2b4ed72c660f8",
+      "Source/Bianjing/RiverMist.cpp": "707e3c5d6c5d28b48547cf2f20335750be57daf3563f0fb30350e6f502759012",
+      "Source/Bianjing/RiverPilgrims.cpp": "276a650edc9a34ab43cd10e0f33b2d4660f49e53641b312ae740174cba62deef"
+    },
+    "locations": 56
+  },
+  "paint_size": [
+    1672,
+    941
+  ],
+  "chart": {
+    "probe": "heronEavesChartHUD20261222115158",
+    "revealed": 56,
+    "covered": [
+      0.9436624609475887,
+      0.869930801482164,
+      0.845170581991831,
+      0.797958183557049,
+      0.7870362281200538,
+      0.7331499921664406,
+      0.6389129222512431,
+      0.6249414369605388,
+      0.28363886306984126,
+      0
+    ],
+    "hidden_turns": 203
+  },
+  "files": {
+    "Source/Bianjing/RiverSurvey.h": "6d1481e2e3ce3bf8e582b62367001eb2118f060d2c3bbcf42b04b129bcc2c418",
+    "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
+    "Design/city.json": "16142c0b2f03d12906fd227333d9b7cfa6c8adbb00bd0883d1248ff3094a2a1e",
+    "Content/River/Maps/L_Bian.umap": "ee93de11290473cb7c2cfff2e14f65a87b9aab65dc6a66b0e3f0a4b5f5c73f5d",
+    "Content/River/Data/Precincts.json": "33d8ce54aa13f97001163fddefe434ee940f126cc3b55980a2936b306d89ac04",
+    "Content/River/Data/Lofts.json": "59be38a0d62272fb85a103d7f5aedabc20c892526d00e1c730e9fe8a0642a095",
+    "Source/Bianjing/RiverHarvestGear.cpp": "0b158e1e51e315b35b48d27fc07bdeeaef1601ed9bd40764feba42932e4024ad",
+    "Source/Bianjing/RiverSpring.cpp": "3c9aca988c8e9588ac0d86e20eb9620eaf82441ca5722ee8d6f86e2209733ead",
+    "Source/Bianjing/RiverSpringGear.cpp": "9dc21fc3888a27b4e02502fbd44322a22f627d06424afcf4245e07928d35fd7e",
+    "SourceAssets/Handscroll/City.png": "e0fd668b5cfb732798a6c28390b5f4d3f270c5f7549a9ec50d6b069dc0cdc2da",
+    "SourceAssets/Handscroll/Clouds.png": "ada29c57022cdb10220eef0b93d52bf5ffcb22f191e9d4e5415e77d5c46820e1",
+    "SourceAssets/Handscroll/Locations.png": "7f653c1690bab068c9a0244e020ba57b7144fb08a604b8db8eb8ff0db8e5b067",
+    "SourceAssets/Handscroll/SwordDance.png": "a2dc10f749a74ea8fe4d139196d654b7451600a76b0f966532b717627d61ba97",
+    "SourceAssets/Handscroll/Survey.png": "12386c8ce325960dbaf749dc368150ad12a31051084d933fa81d82b40cf5cdc3",
+    "Content/River/Scroll/T_City.uasset": "1871dbc63a6df9f9159d1e3d97ae2962219a611f87e91012d781de6fc9124cae",
+    "Content/River/Scroll/T_Clouds.uasset": "8fa429129ace55582b564c9edb4112e52eb27a4682623695bb086d86da504dc3",
+    "Content/River/Scroll/T_Locations.uasset": "8a378d46a604a151aa07a51eba95ad404b946e947e7454268a69de5a5528616d",
+    "Content/River/Scroll/T_SwordDance.uasset": "7f13741dbfc9521cc37dcd10db964275c09882f86df20c0c1f3128ac07f7c4c3"
+  }
+}

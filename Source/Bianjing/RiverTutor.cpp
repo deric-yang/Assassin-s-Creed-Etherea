@@ -210,9 +210,11 @@ struct FRiverTutorServer
             if(FParse::Param(FCommandLine::Get(),TEXT("ScholarTiming")))
                 UE_LOG(LogTemp,Display,TEXT("BIAN reading room %llu MiB layer cap %d"),MiB,LayerLimit);
         }
-        FString Cmd=FString::Printf(TEXT("\"%s\" -m \"%s\" --host 127.0.0.1 --port %d --api-key %s ")
+        // CreateProcessW passes Room as the working directory. A full model
+        // path in narrow argv loses non-ASCII directory names on Windows.
+        FString Cmd=FString::Printf(TEXT("\"%s\" -m qwen.gguf --host 127.0.0.1 --port %d --api-key %s ")
             TEXT("--no-webui --no-slots --log-disable --no-warmup %s -b 128 -ub 128 -t 5 -tb 5 -c 4096 -np 1 --reasoning-budget 0"),
-            *Binary,*Model,Port,*Ticket,*Layers);
+            *Binary,Port,*Ticket,*Layers);
         Group=::CreateJobObjectW(nullptr,nullptr);
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION Limits{};
         Limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
@@ -559,12 +561,27 @@ void FRiverTutor::Enter()
 }
 void FRiverTutor::Leave()
 {
+    Reviewing=0;
     bOpen=false;
     LastSeen=FPlatformTime::Seconds();
 }
+const FRiverDispute* FRiverTutor::Page() const
+{
+    const int32 Index=Reviewing-(Turns-Kept()+1);
+    return bOpen && Reviewing>0 && Logbook.IsValidIndex(Index)?&Logbook[Index]:nullptr;
+}
+bool FRiverTutor::Browse(int32 Direction)
+{
+    if(!bOpen || !Kept())return false;
+    const int32 Before=Reviewing;
+    if(Direction<0)Reviewing=Reviewing?FMath::Max(Turns-Kept()+1,Reviewing-1):Turns;
+    else if(Direction>0 && Reviewing && Reviewing<Turns)++Reviewing;
+    else Reviewing=0;
+    return Before!=Reviewing;
+}
 bool FRiverTutor::Select(int32 Index)
 {
-    if(!Ready() || !Lines.Choices.IsValidIndex(Index))return false;
+    if(Page() || !Ready() || !Lines.Choices.IsValidIndex(Index))return false;
     if(!Server)
     {
         Server=MakeShared<FRiverTutorServer,ESPMode::ThreadSafe>();
@@ -613,6 +630,9 @@ void FRiverTutor::Tick()
         if(Logbook.Num()>=10)Logbook.RemoveAt(0,1,EAllowShrinking::No);
         Logbook.Add({Asked,Lines.Answer});
         ++Turns;
+        // A new answer may arrive while the oldest page is open. Keep the
+        // selected exchange until it is evicted, then show the oldest left.
+        if(Reviewing)Reviewing=FMath::Max(Reviewing,Turns-Kept()+1);
         if(Lines.bFresh)++Generated;
     }
     if(Server && !bOpen && FPlatformTime::Seconds()-LastSeen>65.)Server->Close();

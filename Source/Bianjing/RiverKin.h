@@ -37,6 +37,7 @@ struct FHandInHand
     float Waiting=0.f;
     int32 Stops=0,Laps=0,Joined=0;
     bool bBlocked=false;
+    double TrafficWait=0.;
     FSample At(double Cursor) const;
 };
 struct FRiverKin

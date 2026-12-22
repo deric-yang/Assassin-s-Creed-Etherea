@@ -33,4 +33,9 @@ def prepare(name,linear_gray=False):
 def clay(g):
     kind=next(x for x in dir(u.MaterialSamplerType) if x.replace('_','')=='SAMPLERTYPELINEARGRAYSCALE')
     return g.tex(BASE+'/Textures/T_Loam',kind[len('SAMPLERTYPE_'):])
+def road_distance(g):
+    kind=next(x for x in dir(u.MaterialSamplerType) if x.replace('_','')=='SAMPLERTYPELINEARGRAYSCALE')
+    tex=g.tex(BASE+'/Textures/T_LaneWidth',kind[len('SAMPLERTYPE_'):])
+    return g.custom(1,'return 8.*Texture2DSampleLevel(Map,MapSampler,P.xy/float2(38400.,51200.)+.5,0.).r;',
+                    'Metres to nearest cart track',Map=tex,P=g.get('WorldPosition'))
 def air(g):return g.tex(BASE+'/Textures/T_WaterAir','MASKS')

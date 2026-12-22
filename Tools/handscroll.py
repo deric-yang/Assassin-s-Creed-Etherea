@@ -34,9 +34,20 @@ def load(stem, src):
     w,h = t.blueprint_get_size_x(), t.blueprint_get_size_y()
     u.log(f'BIAN SCROLL {key} {w} x {h} {signature}')
     return w,h
+def locations():
+    # Validate against the exact grid used by the cooked HUD. Adding a row
+    # for a new place must not require changing two different importers.
+    import re
+    ink=(root/'Source/Bianjing/RiverInk.inl').read_text('utf-8')
+    m=re.search(r'InkColumns=(\d+),InkRows=(\d+)',ink)
+    assert m,'Run Tools/ink_names.py to build the glyph grid'
+    expected=tuple(int(n)*288 for n in m.groups())
+    actual=load('T_Locations',root/'SourceAssets/Handscroll/Locations.png')
+    assert actual==expected,(actual,expected)
+
 def atlas():
     assert load('T_Bian',root/'SourceAssets'/'Handscroll'/'Bian.png') == (1672,941)
-    assert load('T_Locations',root/'SourceAssets'/'Handscroll'/'Locations.png') == (2880,3456)
+    locations()
 
 if __name__=='__main__':
     atlas()

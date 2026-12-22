@@ -54,6 +54,26 @@ namespace
         const double Roll=FMath::Lerp(Radians(RollA),Radians(RollB),T);
         return (FQuat::Slerp(BendA,BendB,T)*FQuat(Axis,Roll)).GetNormalized();
     }
+    // Extend the hand around its existing joint. Construct the same
+    // rail frame as Worn in the forearm bind space so that pronating the
+    // forearm cannot swing the thumb across the deployed edge.
+    void ClearBracer(FCompactPose& Pose,float Blend)
+    {
+        if(Blend<=.0001f)return;
+        FRiverLimb Arm;
+        if(!Arm.Read(Pose,"hand_l"))return;
+        // Keep the exposed rail to the outside of the hip and the split
+        // skirt. Sweep the whole arm, leaving elbow flexion undisturbed.
+        const FVector Axis=Arm.Root.GetRotation().UnrotateVector(FVector::RightVector);
+        const FQuat Sweep(Axis,FMath::DegreesToRadians(-13.15*Blend));
+        Pose[Arm.Upper].SetRotation((Sweep*Pose[Arm.Upper].GetRotation()).GetNormalized());
+        const auto Along=(Arm.RefTip.GetTranslation()-Arm.RefB.GetTranslation()).GetSafeNormal();
+        const auto Base=FRotationMatrix::MakeFromXZ(Along,FVector::UpVector).ToQuat();
+        const FQuat Back(FVector::RightVector,-FMath::DegreesToRadians(10.5));
+        const auto Local=Arm.RefB.GetRotation().Inverse()*Base*Back*Arm.RefTip.GetRotation();
+        Pose[Arm.Tip].SetRotation(FQuat::Slerp(Pose[Arm.Tip].GetRotation(),Local,Blend).GetNormalized());
+    }
+
     void ReachHand(FCompactPose& Pose,int32 Index,const FRiverContact& Mark)
     {
         if(Mark.Weight<=.0001f)return;
@@ -297,6 +317,7 @@ namespace
         double ArmPart=1.;
         float CanopyTime=0,LineTime=-1.f;
         FRiverContact Hands[2];
+        float WristGuard=0.f;
         FVector2D Attention=FVector2D::ZeroVector;
         bool bCanopy=false;
         virtual void PreUpdate(UAnimInstance* Instance,float Dt) override
@@ -328,7 +349,7 @@ namespace
                 Stone[1][1]=M->Library.FindRef("RushAbove");
             }
             if(Mate)TM=M->NormalizedStep*Mate->GetPlayLength();
-            Hands[0]=M->Hands[0];Hands[1]=M->Hands[1];
+            Hands[0]=M->Hands[0];Hands[1]=M->Hands[1];WristGuard=M->WristGuard;
             Attention=M->Attention;
             bCanopy=M->bCanopy;
             CanopyTime=M->CanopyTime;
@@ -427,6 +448,9 @@ namespace
                     Planted.SetNumUninitialized(Output.Pose.GetNumBones());
                     for(FCompactPoseBoneIndex J:Output.Pose.ForEachBoneIndex())Planted[J.GetInt()]=Output.Pose[J];
                 }
+                // The sweep is relative to the current pose. Never store it
+                // in the source of a transition or a stop will apply it twice.
+                ClearBracer(Output.Pose,WristGuard);
             }
             return true;
         }

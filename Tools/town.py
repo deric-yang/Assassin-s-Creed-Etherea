@@ -68,6 +68,8 @@ class Layout:
         trusses.blockout(self)
         import precincts
         precincts.blockout(self)
+        import cornlands
+        cornlands.blockout(self)
     def box(self,name,p,size,material='Street',yaw=0,pitch=0,block=True,dress=True):
         assert min(size)>0
         self.boxes.append(dict(name=name,p=p,size=size,mat=material,yaw=yaw,pitch=pitch,block=block,dress=dress))
@@ -274,12 +276,17 @@ class Layout:
                 self.box('Tiler_Drip',(x,y+s*(a+.02),h-.074),(b*2,.196,.273),'Timber',dress=False)
             w=b-hip*R
             self.slab('Tiler_Coping',x-w,x+w,y-.146,y+.146,z(1.)+.153,.286,'Tile',dress=False)
-            # A verge is solid from both sides. Close the triangular ends below the tread.
-            for j in range(9):
-                u=(j+.5)/9
-                width=2*min(house['w']/2-.08,w-.10)
-                self.box('Tiler_Gable',(x,y+2*(u-.5)*a,(h-.227+z(1.-abs(2*u-1.))-.197)/2),
-                         (width,2*a/9,z(1.-abs(2*u-1.))-.197-(h-.227)),'Lime',dress=False)
+            # Sample the low edge, never the centre, so the top of the
+            # backing wall cannot protrude through a sloping tile. Split the
+            # ridge and keep the wall within the depth of the roof boards.
+            count=32
+            width=2*min(house['w']/2-.08,w-.10)
+            for j in range(count):
+                u=(j+.5)/count
+                top=z(max(0.,1.-abs(2*u-1.)-1./count))-.044
+                bottom=h-.227
+                self.box('Tiler_Gable',(x,y+2*(u-.5)*a,(top+bottom)/2),
+                         (width,2*a/count,top-bottom),'Lime',dress=False)
     def write(self):
         (ROOT/'Design/layout.json').write_text(json.dumps(vars(self),indent=1),encoding='utf-8')
 if __name__=='__main__':

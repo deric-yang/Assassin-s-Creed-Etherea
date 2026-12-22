@@ -31,6 +31,7 @@ public:
     FString ShoeName;
     bool bLane=false,bLaneMove=false;
     FRiverContact Hands[2];
+    float WristGuard=0.f;
     // Component yaw/pitch offsets in degrees. The eye material resolves
     // the remaining gaze against the animated head, not the capsule.
     FVector2D Attention=FVector2D::ZeroVector;

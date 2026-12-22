@@ -2,11 +2,11 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from handscroll import load, root
+from handscroll import load, root, locations
 
 source = root/'SourceAssets'/'Handscroll'
 if (source/'Locations.png').exists():
-    assert load('T_Locations',source/'Locations.png') == (2880,3456)
+    locations()
 for name in ('City','Clouds','SwordDance'):
     if name == 'SwordDance' and not (source/'SwordDance.png').exists():
         continue
