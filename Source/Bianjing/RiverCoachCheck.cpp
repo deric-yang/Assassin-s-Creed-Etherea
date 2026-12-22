@@ -8,6 +8,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/BoxComponent.h"
+#include "Engine/OverlapResult.h"
 #include "ProceduralMeshComponent.h"
 
 void ARiverProbe::CoachShow(float Dt)
@@ -59,13 +60,23 @@ void ARiverProbe::CoachShow(float Dt)
                 {
                     FCollisionQueryParams Queries(SCENE_QUERY_STAT(CarriageCheck),false,Traffic);
                     Queries.AddIgnoredActor(P);
-                    if(GetWorld()->OverlapBlockingTestByChannel(Box->GetComponentLocation(),Box->GetComponentQuat(),ECC_Pawn,
+                    TArray<FOverlapResult> Blocks;
+                    if(GetWorld()->OverlapMultiByChannel(Blocks,Box->GetComponentLocation(),Box->GetComponentQuat(),ECC_Pawn,
                         FCollisionShape::MakeBox(Box->GetUnscaledBoxExtent()-FVector(0.,0.,2.)),Queries))
+                    {
                         Trait(TEXT("blocked_by_static"));
+                        for(const auto& B:Blocks)if(B.bBlockingHit && B.GetActor())
+                        {
+                            const FString Hit=TEXT("block_")+B.GetActor()->GetActorNameOrLabel();
+                            if(!Traits.Contains(Hit))UE_LOG(LogTemp,Display,TEXT("BIAN cart obstruction %s at %s axle %s"),*Hit,*Box->GetComponentLocation().ToString(),*C.Seat.ToString());
+                            Trait(*Hit);
+                        }
+                    }
                 }
             }
         }
-        Peak(TEXT("bend"),C.Deflection);
+        Peak(TEXT("bend"),FMath::Abs(C.Deflection));
+        if(C.Hang>0. && C.Pace>.001)Trait(TEXT("sliding_berth"));
         Peak(TEXT("outside"),FMath::Abs(C.Front.Y-C.Start.Y));
         Peak(TEXT("pace"),C.Pace);
         Peak(TEXT("reach"),FMath::Abs(FVector::Distance(C.Front,C.Seat)-C.Offset));
@@ -135,11 +146,13 @@ void ARiverProbe::CoachShow(float Dt)
         13.57f,14.67f,15.67f,16.67f,17.67f,18.67f,19.67f,20.67f,21.57f,22.8f,24.65f,26.78f};
     for(int J=0;J<UE_ARRAY_COUNT(Views);J++)Plate(Views[J],FString::Printf(TEXT("Coach%02d"),J));
     if(Circuit && Once(27.73))Stand({-3108.,0.,.5},0.f);
-    if(T>(Circuit?194.:27.68))
+    if(T>(Circuit?387.:27.68))
     {
         int32 Laps=100;
         for(const auto& C:Traffic->Carts)
         {
+            Trait(TEXT("berths"),C.Calls);
+            Trait(TEXT("unloading_seconds"),C.Waited);
             Trait(TEXT("laps"),C.Laps);
             Trait(TEXT("turns"),C.Turnouts);
             Trait(TEXT("hoofs"),C.Hoves);
@@ -150,7 +163,7 @@ void ARiverProbe::CoachShow(float Dt)
         Finish(West.Stops>0 && West.Restarts>0 && Traits.FindRef(TEXT("waited"))>.53 &&
             Traits.FindRef(TEXT("nose"))<354. && Traits.FindRef(TEXT("bend"))>.79 &&
             Traits.FindRef(TEXT("seam"))<.1 && Traits.FindRef(TEXT("reach"))<.01 &&
-            Traits.FindRef(TEXT("rein_error"))<.4 && Traits.FindRef(TEXT("blocked_by_static"))==0. && Traits.FindRef(TEXT("depth"))<.02 && (!Circuit || Laps>0),
-            TEXT("Three road teams, driver grips, stopping distance, turns and return"));
+            Traits.FindRef(TEXT("rein_error"))<.4 && Traits.FindRef(TEXT("blocked_by_static"))==0. && Traits.FindRef(TEXT("depth"))<.02 && (!Circuit || (Laps>0 && West.Calls>=2 && East.Calls>=2 && Pack.Calls>=2 && !Traits.FindRef(TEXT("sliding_berth")))),
+            TEXT("Deliveries through two gates and the dyers lane, hands, stops and clearance"));
     }
 }

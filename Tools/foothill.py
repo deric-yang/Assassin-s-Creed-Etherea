@@ -56,7 +56,9 @@ def earth(x,y):
         if r<5.07:h+=(c-h)*(1.-advance(.36,5.07,r))
     # Keep a clear terrace below the west pagoda. Blend outside its garden wall.
     radius=max(abs(x+153.36)-18.,abs(y+8.966)-14.7)
-    return h+(min(h,-.42)-h)*(1.-advance(0.,7.,radius))
+    h=h+(min(h,-.42)-h)*(1.-advance(0.,7.,radius))
+    from precincts import surround
+    return surround(x,y,h)
 def arrange(s):
     rng=random.Random(322104)
     s.put('OrchardRidge',(0,0,0),folder='Horizon/Ridge',shadow=False)

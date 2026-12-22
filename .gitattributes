@@ -4,6 +4,7 @@
 *.ubulk binary
 *.uexp binary
 *.png binary
+*.bmp binary
 *.wav binary
 *.ttf binary
 *.otf binary

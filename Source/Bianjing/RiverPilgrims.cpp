@@ -1,0 +1,340 @@
+#include "RiverEaves.h"
+#include "RiverMode.h"
+#include "RiverAssets.h"
+#include "RiverMotion.h"
+#include "RiverJoinery.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "ProceduralMeshComponent.h"
+
+int32 ARiverEaves::Guest(const FString& Type,const FString& Job,double X,double Y,double Z,double Face,
+    double Scale,FVector Path)
+{
+    auto& P=People.AddDefaulted_GetRef();
+    P.At=FVector(X,Y,Z)*100.;P.Angle=Face;P.Type=Type;P.Job=Job;P.Size=Scale;
+    P.Phase=Chance.FRandRange(0.f,18.f);
+    P.Path=Path*100.;
+    return People.Num()-1;
+}
+
+void ARiverEaves::Populate()
+{
+    using V=ERiverVisit;
+    // Old kilns behind Oil Street. The three stops can be visited in
+    // any order. Leave the middle of the narrow lane open for porters.
+    const int32 Potter=Guest(TEXT("Potter"),TEXT("Listen"),108.41,-63.28,0.,-82.,.973);
+    Site(V::Kiln,TEXT("Glaze"),TEXT("杨窑师"),TEXT("看窑师的青釉小马"),108.55,-64.44,0.,90.,
+        TEXT("碗里装水，竹箸一敲，也是好曲子。我的《归马》只有四声。"),Potter);
+    Site(V::Music,TEXT("Cups"),TEXT("三瓯　·　归马"),TEXT("借竹箸敲瓯"),91.54,-68.53,0.,-90.);
+    Site(V::Lantern,TEXT("Carousel"),TEXT("走马灯"),TEXT("拨动走马灯"),127.53,-68.08,0.,0.,
+        TEXT("灯纸后有六匹小马。灯座上还空着一处，像是缺了什么。"));
+    Guest(TEXT("Woodworker"),TEXT("Relay"),86.3,-65.97,0.,.0,1.,{12.63,0.,0.});
+    Guest(TEXT("Matron"),TEXT("Listen"),126.48,-66.68,0.,-42.,.979);
+    Guest(TEXT("ReedGirl"),TEXT("Listen"),127.48,-66.71,0.,-55.,.809);
+    Guest(TEXT("SilkDyer"),TEXT("Listen"),89.76,-68.26,0.,-31.,.936);
+    Guest(TEXT("Hauler"),TEXT("Sweep"),115.8,-69.4,0.,70.,.966);
+    Guest(TEXT("Merchant"),TEXT("Listen"),106.72,-64.18,0.,24.,1.01);
+    const int32 Master=Guest(TEXT("Lecturer"),TEXT("Tutor"),-72.,-131.37,1.25,90);
+    Site(V::Tutor,TEXT("Lecturer"),TEXT("夫子"),TEXT("与夫子论辩"),-72.,-128.46,1.25,-90,TEXT(""),Master,182.);
+    Site(V::Overlook,TEXT("Willow"),TEXT("听风脊"),TEXT("登高望西市"),-27.52,21.30,8.918,-36.,
+        TEXT("柳荫藏着茶院，往北便是纸马街。"),INDEX_NONE,239.);
+    Site(V::Overlook,TEXT("Reading"),TEXT("观澜阁"),TEXT("凭栏望汴京"),-90.75,-111.78,7.93,43.,
+        TEXT("近处是读书声，远处是橹声。"),INDEX_NONE,328.);
+    int J=0;
+    for(double Y:{-125.62,-128.04})for(double X:{-78.1,-75.21,-68.79,-65.9})
+    {
+        const TCHAR* K[]={TEXT("Traveller"),TEXT("SilkDyer"),TEXT("Woodworker"),TEXT("Hauler"),
+           TEXT("Potter"),TEXT("Baker"),TEXT("Embroiderer"),TEXT("Traveller")};
+        const double H[]={.93,.98,.96,.91,.967,.951,1.,.895};
+        const auto Id=Guest(K[J],J==2 || J==7?TEXT("Listen"):TEXT("Study"),X,Y+.804,1.25,-90.+(-72.-X)*1.7,H[J]);
+        if(J==0)Site(V::Scribe,TEXT("Poem"),TEXT("陆简"),TEXT("借阅诗笺"),X,Y+2.14,1.25,-90.,
+            TEXT("糟了！先生让我们抄一联诗。我才抄完上联，墨便洒了。"),Id,129.);
+        if(J==3)Site(V::Talk,TEXT("Page"),TEXT("季真"),TEXT("问学子在读什么"),X,Y+2.14,1.25,-90.,
+            TEXT("先生问，舟行时岸上的树往哪边走？我拿笔在盘里划了半日。"),Id,127.);
+        ++J;
+    }
+    Guest(TEXT("Embroiderer"),TEXT("Study"),-58.91,-133.94,.015,90.,.969);
+    Guest(TEXT("Merchant"),TEXT("Study"),-53.84,-125.27,.015,0.,.926);
+    Guest(TEXT("InkMaster"),TEXT("Teacher"),-56.22,-121.87,.015,-90.,.973);
+    Site(V::Ink,TEXT("Copy"),TEXT("芸窗"),TEXT("研墨翻笺"),-57.82,-131.79,.015,-90.,
+        TEXT("几页散纸压在端砚底下，窗外一阵风，把纸边吹了起来。"));
+    const auto Don=Guest(TEXT("InkMaster"),TEXT("Teacher"),-89.45,-132.13,1.25,59.,1.022);
+    Site(V::Talk,TEXT("Reader"),TEXT("程博士"),TEXT("请教程博士"),-88.63,-130.86,1.25,-122.,
+        TEXT("记得住章句，未必解其意。明伦堂的夫子最爱听人当面驳他，去试试。"),Don);
+    Guest(TEXT("Herbalist"),TEXT("Study"),-86.73,-133.59,1.25,-90.,.94);
+    Guest(TEXT("GateClerk"),TEXT("Relay"),-83.93,-117.16,.015,0.,.96,{5.7,0.,0.});
+    Guest(TEXT("Woodworker"),TEXT("Sweep"),-76.67,-111.05,.015,127.,.971);
+    Guest(TEXT("Potter"),TEXT("Study"),-64.38,-106.71,.015,110.,.891);
+    Guest(TEXT("SilkDyer"),TEXT("Listen"),-65.37,-105.6,.015,-52.,1.);
+    Guest(TEXT("Traveller"),TEXT("Relay"),-57.93,-112.39,.015,90.,.941,{-1.,8.,0.});
+    Guest(TEXT("Matron"),TEXT("Sweep"),-88.57,-110.32,2.45,133.);
+    auto Id=Guest(TEXT("Hostess"),TEXT("Host"),-67.14,-98.31,.015,90.,.99);
+    Site(V::Bowl,TEXT("Tea"),TEXT("试泉亭"),TEXT("试一盏新茶"),-67.,-95.72,.015,-90.,
+        TEXT("这泉是从山上挑下来的。喝完再进学堂，莫让茶凉在壶里。"),Id);
+    Guest(TEXT("Baker"),TEXT("Study"),-71.71,-96.52,.015,-8.,.992);
+
+    // Four guardians, the bell, the Buddhist library, and pilgrims who can
+    // be met independently of the order in which terraces are discovered.
+    Id=Guest(TEXT("Cantor"),TEXT("Beads"),-121.31,-45.17,3.,18.,1.);
+    Site(V::Lot,TEXT("Oracle"),TEXT("知客僧"),TEXT("摇签问事"),-119.74,-44.85,3.,-168.,
+        TEXT("一支签只管一桩事。你是替自己来，还是替旁人？"),Id);
+    Site(V::Harp,TEXT("Lute"),TEXT("持国天王"),TEXT("细看天王的琵琶"),-123.13,-47.41,3.,162.,
+        TEXT("琵琶上，最细的弦断在了半腰。"),INDEX_NONE,169.);
+    Guest(TEXT("Hauler"),TEXT("Sweep"),-113.51,-44.96,3.,-140.,.957);
+    Id=Guest(TEXT("Fisher"),TEXT("Prayer"),-109.63,-52.49,3.,-6.,1.012);
+    Site(V::Talk,TEXT("Fisherman"),TEXT("渔户"),TEXT("听渔户许愿"),-109.78,-50.85,3.,-80.,
+        TEXT("不求网网都满，只求起雾的时候，岸上有人敲那口钟。"),Id);
+    Guest(TEXT("ReedGirl"),TEXT("Prayer"),-110.49,-52.72,3.,-28.,.973);
+    Guest(TEXT("Merchant"),TEXT("Relay"),-131.,-52.64,3.,90.,.969,{0,7.,0.});
+    Id=Guest(TEXT("Matron"),TEXT("Pilgrim"),-112.87,-42.71,3.,55.,.964);
+    Site(V::Prodigal,TEXT("Mother"),TEXT("渡口阿婆"),TEXT("搀住阿婆"),-111.97,-41.46,3.,-125.,
+        TEXT("小郎君，我的腿上不去大殿了。可否替我把这根红绡系到上头那棵老树上？"),Id);
+    Id=Guest(TEXT("RiverElder"),TEXT("Prayer"),-124.17,-61.62,3.,170.);
+    Site(V::Talk,TEXT("Bride"),TEXT("送亲人"),TEXT("问老人所愿"),-123.01,-60.58,3.,-143.,
+        TEXT("闺女明日出阁。求她在婆家敢开口，也敢回家来。"),Id);
+    Site(V::Prayer,TEXT("Votive"),TEXT("结愿树"),TEXT("往枝头系红绡"),-100.49,-83.68,9.2,90.,
+        TEXT("树上有深浅不同的红。最旧的几根，已经褪成了白色。"));
+    Guest(TEXT("Embroiderer"),TEXT("Prayer"),-116.61,-89.29,9.2,-86.,1.);
+    Id=Guest(TEXT("SilkDyer"),TEXT("Prayer"),-117.83,-89.45,9.2,-78.,1.04);
+    Site(V::Talk,TEXT("Sister"),TEXT("绣娘"),TEXT("听绣娘祈愿"),-118.82,-88.42,9.2,-46.,
+        TEXT("愿我妹妹今年看得清针眼。她说，等眼睛好了，也来绣这座莲台。"),Id);
+    Guest(TEXT("Cantor"),TEXT("Sutra"),-123.9,-90.98,9.2,56.,1.046);
+    Guest(TEXT("Cantor"),TEXT("Beads"),-109.88,-90.98,9.2,118.,.917);
+    Guest(TEXT("Traveller"),TEXT("Relay"),-104.98,-96.06,9.2,90.,.981,{0.,8.27,0.});
+    Site(V::Secret,TEXT("Casket"),TEXT("莲座背面"),TEXT("查探莲座"),-116.,-99.17,9.2,90.,
+        TEXT("满座莲纹之间，独有一瓣的铜色发亮。"));
+    Guest(TEXT("Potter"),TEXT("Sweep"),-121.02,-97.94,9.2,39.,.988);
+    Guest(TEXT("Baker"),TEXT("Relay"),-161.11,-52.64,6.8,90.,.972,{0.,5.65,0.});
+    Id=Guest(TEXT("Cantor"),TEXT("Host"),-156.85,-55.36,6.8,90.,.948);
+    Site(V::Spice,TEXT("Pilgrim"),TEXT("云水寮　·　典座"),TEXT("分辨香料"),-156.37,-52.95,6.8,-102.,
+        TEXT("这炉香是远路来的施主合的，添了几味家乡的草木。"),Id);
+    Guest(TEXT("Potter"),TEXT("Pilgrim"),-153.66,-53.06,6.8,-112.);
+    Guest(TEXT("Cantor"),TEXT("Sutra"),-150.,-47.9,6.8,-158.,.938);
+    Guest(TEXT("InkMaster"),TEXT("Study"),-150.13,-51.32,6.8,121.,.945);
+    Site(V::Bell,TEXT("Bronze"),TEXT("闻钟阁"),TEXT("试叩山钟"),-163.14,-93.14,15.2,-90.,
+        TEXT("蒲牢衔梁，撞木上还残着一层松脂。"),INDEX_NONE,168.);
+    Guest(TEXT("Cantor"),TEXT("Sweep"),-158.28,-89.31,15.2,-115.,1.04);
+    Guest(TEXT("Woodworker"),TEXT("Relay"),-171.7,-98.6,15.2,0.,.953,{8.,0.,0.});
+    Site(V::Scriptorium,TEXT("Register"),TEXT("藏经楼"),TEXT("翻看山寺旧录"),-118.,-136.33,16.,-90.,
+        TEXT("廊下漏雨，最旧的一册功德簿上还有一圈水印。"));
+    Guest(TEXT("Cantor"),TEXT("Sutra"),-123.,-135.76,16.,34.,1.063);
+    Guest(TEXT("InkMaster"),TEXT("Study"),-121.12,-136.61,16.,-78.,.98);
+    Guest(TEXT("Hostess"),TEXT("Relay"),-114.78,-132.2,16.,90.,.927,{4.,1.04,0.});
+    Guest(TEXT("Matron"),TEXT("Prayer"),-127.27,-123.84,16.,-14.,.989);
+    Site(V::Valley,TEXT("Pines"),TEXT("松间石径"),TEXT("听谷中回声"),-153.83,-124.23,22.1,-176.,
+        TEXT("风过含章塔，一阵松涛往山下滚去。"));
+    Guest(TEXT("Cantor"),TEXT("Beads"),-154.44,-127.23,22.1,36.,.976);
+    Guest(TEXT("Herbalist"),TEXT("Pilgrim"),-154.74,-126.53,22.1,-41.,1.048);
+    for(int32 I=0;I<Braziers.Num();++I)
+    {
+        const auto P=Braziers[I]*.01;
+        Site(V::Incense,FString::Printf(TEXT("Ember%d"),I),TEXT("香炉"),TEXT("上香祈愿"),
+             P.X,P.Y+(I==0 || I==3?-1.41:1.34),P.Z,I==0 || I==3?90.:-90.,TEXT("掌心合拢，迎着山风护住一点火星。"));
+    }
+
+    // Along the old approach roads, off the stair and the zip line.
+    Id=Guest(TEXT("Herbalist"),TEXT("Host"),-94.,-12.92,0.,90.,.979);
+    Site(V::Medic,TEXT("Herbs"),TEXT("晒药人"),TEXT("问路旁的药农"),-94.,-11.44,0.,-90.,
+        TEXT("一早摊开的药叶，总算干透了。可惜约好的脚夫没来。"),Id);
+    Id=Guest(TEXT("Hauler"),TEXT("Pilgrim"),-136.17,-12.61,0.,81.,1.04);
+    Site(V::Wander,TEXT("Porter"),TEXT("西塔脚夫"),TEXT("与脚夫说话"),-135.92,-11.23,0.,-99.,
+        TEXT("一早一晚挑两趟货，中间的工夫，正好在这儿歇脚。"),Id);
+    Guest(TEXT("Herbalist"),TEXT("Sweep"),-123.68,-6.45,.0,-70.,.979);
+    Guest(TEXT("ReedGirl"),TEXT("Listen"),-108.88,-11.41,0.,91.,.844);
+    Site(V::Spinner,TEXT("Wheel"),TEXT("竹哨风轮"),TEXT("拨动风轮"),-109.81,-10.06,0.,-90.,
+        TEXT("风轮上别着一枚短竹哨，竹节被小手磨得发亮。"));
+    Id=Guest(TEXT("SilkDyer"),TEXT("Listen"),-35.41,-104.,0.,154.,.94);
+    Site(V::Crane,TEXT("Glider"),TEXT("折纸姑娘"),TEXT("捎一只纸鹤"),-36.73,-103.49,0.,-21.,
+        TEXT("昨夜算了又折，折到这一只，终于能在风里站住。"),Id);
+    Guest(TEXT("Embroiderer"),TEXT("Study"),-40.01,-97.41,0.,30.,.947);
+    Guest(TEXT("Woodworker"),TEXT("Sweep"),-33.19,-110.18,0.,137.,1.);
+    Id=Guest(TEXT("GateClerk"),TEXT("Listen"),106.32,87.42,.0,151.,.957);
+    Site(V::Seal,TEXT("Tablet"),TEXT("守塔人"),TEXT("拓印窑铭"),105.01,87.99,0.,-23.,
+        TEXT("垒塔的人在砖侧留了手记。覆上薄纸，少蘸几滴墨。"),Id);
+    Guest(TEXT("Matron"),TEXT("Prayer"),101.24,91.85,0.,44.,.94);
+    Guest(TEXT("Fisher"),TEXT("Host"),107.77,93.01,0.,-156.,1.043);
+    Guest(TEXT("Merchant"),TEXT("Relay"),109.18,85.86,0.,87.,1.,{0.,3.75,0.});
+}
+
+namespace
+{
+    using River::FHandwork;
+    UProceduralMeshComponent* HandTool(AActor* In,USkeletalMeshComponent* Body,const FString& Job)
+    {
+        FHandwork H;
+        const River::FFinish Brass(0xba8746,.56f,.43f),Cedar(0x72402b),Fibre(0xd3b072),Paper(0xe9d6a0),Ink(0x463328);
+        if(Job==TEXT("Study") || Job==TEXT("Sutra"))
+        {
+            for(double D:{-1.,1.})
+            {
+                const FQuat Tilt(FVector::RightVector,-D*.12);
+                const FVector Page(D*8.,0.,.95);
+                H.Box(Page+FVector(0.,0.,-.88),{8.15,10.4,.13},Job==TEXT("Sutra")?0x913229:0x25475a,Tilt);
+                H.Box(Page,{7.99,10.1,.79},Paper,Tilt);
+                for(int32 I=0;I<7;++I)for(int32 K=0;K<12;++K)
+                {
+                    if((I*3+K)%13==1 || (I*I+K*9)%19==3)continue;
+                    const FVector V((I-3)*1.96,K*1.37-7.83,.823);
+                    H.Box(Page+Tilt.RotateVector(V),{.25+.1*((K+I)%3),.407,.014},K==0?0x93251a:0x403327,Tilt);
+                }
+            }
+        }
+        else if(Job==TEXT("Beads") || Job==TEXT("Prayer"))
+        {
+            for(int32 J=0;J<36;++J)
+            {
+                const double A=J*2.*UE_DOUBLE_PI/36.;
+                const FVector Knot(3.4*FMath::Sin(A),.77*FMath::Cos(A*3.),9.*(FMath::Cos(A)-1.));
+                H.Oval(Knot,FVector(.712),J%9?Ink:Brass,7,5);
+            }
+            H.Rod({0.,0.,-18.},{0.,0.,-25.},.51,1.34,0x983c24);
+        }
+        else if(Job==TEXT("Sweep"))
+        {
+            H.Rod({0,0,16},{0,0,136},1.54,1.24,0x86613a);
+            for(int I=0;I<29;++I)
+                H.Rod({(I-14)*.955,1.18*FMath::Sin(I+.23),0.},{(I-14)*.147,0.,35.},.593,.41,I%3?Fibre:Cedar,5);
+            H.Box({0,0,23.},{5.1,1.56,1.11},0x643828);
+            H.Box({0,0,27.},{3.87,1.42,1.11},0x643828);
+        }
+        else if(Job==TEXT("Relay"))
+        {
+            H.Turn({0,0,0},{{0,0,-14},{9,9,-14},{13,13,-2},{12,12,6},{6,6,11},{6,6,15},{0,0,15}},0x635041,20);
+            H.Hoop({0.,0.,6.},11.86,.58,Fibre);
+            H.Turn({0,0,0},{{8,8,12},{8,8,15},{2,2,17},{0,0,17}},0x923320);
+        }
+        else return nullptr;
+        auto* Part=H.Make(In,Body);
+        Part->SetLightingChannels(true,false,true);
+        return Part;
+    }
+}
+
+void ARiverEaves::Alarm()
+{
+    for(auto& N:People)
+    {
+        if(!N.Body || !N.Body->IsVisible() ||
+           FVector::Dist(N.Body->GetComponentLocation()+FVector(0,0,88),Player->GetActorLocation())>792.)continue;
+        N.Flinch=Chance.FRandRange(1.6f,2.37f);
+    }
+}
+
+void ARiverEaves::PeopleStep(float Dt)
+{
+    const FVector Here=Player->GetActorLocation();
+    int32 Spun=0;
+    for(int32 I=0;I<People.Num();++I)
+    {
+        auto& N=People[I];
+        if(N.Missing)continue;
+        const double Range=FVector::Dist(N.At+.5*N.Path,Here);
+        const bool Focus=I==Focal;
+        const bool Near=Range<4130.+N.Path.Size()*.5 || Focus;
+        if(!Near)
+        {
+            if(N.Body && N.Body->IsVisible())
+            {
+                N.Body->SetVisibility(false,true);
+                N.Body->SetComponentTickEnabled(false);
+            }
+            continue;
+        }
+        if(!N.Body && (Spun<3 || Focus))
+        {
+            ++Spun;
+            auto& Skin=Wardrobe.FindOrAdd(N.Type);
+            if(!Skin)Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/SK_")+N.Type);
+            if(!Skin){N.Missing=true;continue;}
+            N.Body=River::Movable<USkeletalMeshComponent>(this,RootComponent);
+            N.Body->AddTickPrerequisiteActor(this);
+            N.Body->SetSkeletalMeshAsset(Skin);
+            N.Body->SetWorldScale3D(FVector(N.Size));
+            N.Body->SetLightingChannels(true,false,true);
+            N.Body->bEnableUpdateRateOptimizations=false;
+            N.Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+            N.Body->SetAnimInstanceClass(URiverMotion::StaticClass());
+            N.Motion=Cast<URiverMotion>(N.Body->GetAnimInstance());
+            if(!N.Motion){N.Missing=true;continue;}
+            N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Talk","Nod","Carry","Pick","Point","Pause","Call"});
+            N.Motion->StartPhase=FMath::Frac(N.Phase);
+            N.Tool=HandTool(this,N.Body,N.Job);
+            ++Loaded;
+        }
+        if(!N.Body || !N.Motion)continue;
+        if(!N.Body->IsVisible())
+        {
+            N.Body->SetComponentTickEnabled(true);N.Body->SetVisibility(true,true);
+        }
+        auto& M=*N.Motion;
+        M.Hands[0]={};M.Hands[1]={};
+        const double T=Age+N.Phase;
+        const double Sine=FMath::Sin(T*1.47);
+        FVector At=N.At;
+        FRotator Look(0.,N.Angle,0.);
+        const bool Courier=!N.Path.IsNearlyZero();
+        const bool Chant=N.Job==TEXT("Study") || N.Job==TEXT("Sutra");
+        const bool Broom=N.Job==TEXT("Sweep"),Beads=N.Job==TEXT("Beads") || N.Job==TEXT("Prayer");
+        const bool Lecturer=N.Job==TEXT("Tutor");
+        FName Pose="Rest";float Rate=.85f;
+        if(Courier)
+        {
+            const double Leg=N.Path.Size()/104.;
+            const double P=FMath::Fmod(T,2.*(Leg+2.14));
+            const double R=FMath::Fmod(P,Leg+2.14);
+            const bool Back=P>=Leg+2.14;
+            const double U=FMath::Min(R/Leg,1.);
+            At+=(Back?1.-U:U)*N.Path;
+            Look.Yaw=N.Path.Rotation().Yaw+(Back?180.:0.)+180.*FMath::SmoothStep(Leg+.61,Leg+1.94,R);
+            if(R<Leg){Pose="Walk";Rate=104.f/FMath::Max(M.Nominal(Pose)*float(N.Size),42.f);}
+            else Pose="Pause";
+        }
+        else if(Focus || Lecturer || N.Job==TEXT("Teacher"))
+        {
+            const double Cycle=FMath::Fmod(Focus?double(Act):T,8.81);
+            if(Focus && bWaiting && Tutor.FirstAnswer().IsEmpty())Pose=Cycle<1.7?"Nod":"Pause";
+            else if(Cycle<4.75)Pose="Talk";
+            else if(Cycle<6.57)Pose=Focus?"Nod":"Point";
+            Rate=Lecturer?.89f:.91f;
+        }
+        else if(Chant || Beads)Pose=Sine>.65?"Pause":"Rest";
+        else if(FMath::Sin(T*.527)>.43)Pose=N.Job==TEXT("Listen")?"Nod":"Talk";
+        if(N.Flinch>0)
+        {
+            N.Flinch-=Dt;
+            Pose="Call";Rate=.84f;
+        }
+        if(Lecturer && Focus)Look.Yaw-=22.*Blend();
+        N.Body->SetWorldLocationAndRotation(At,Look-FRotator(0.,90.,0.));
+        N.Body->SetCastShadow(Range<1410.);
+        M.Pose(Pose,Dt,Rate,.23f);
+        const bool Respond=Focus || N.Flinch>0 || (Range<253. && !Broom && !Courier && !Chant);
+        const FVector WatchAt=At+Look.Vector()*49.+FVector(0,0,N.Size*(Chant?113.:Beads?102.:65.));
+        FVector Listener=Here+FVector(0,0,63);
+        if(Lecturer && Focus)Listener=FMath::Lerp(Listener,At+FVector(121.,166.,161.),double(Blend()));
+        M.Look(Respond?Listener:WatchAt,Respond?.9f:(Chant || Broom || Beads)?.84f:0.f,Dt);
+        if(N.Tool)
+        {
+            N.Tool->SetVisibility(N.Flinch<=0.);
+            if(N.Flinch>0.)continue;
+            FVector Palm(0.,30.,(Beads?123.:Chant?117.:104.)+1.86*Sine);
+            const double Width=Beads?2.8:Chant?14.2:13.2;
+            FVector Origin=Palm;
+            FQuat Rot=Chant?FQuat(FVector::ForwardVector,.48+.053*Sine):FQuat::Identity;
+            if(Broom)
+            {
+                const double Arc=FMath::Sin(T*3.54);
+                Origin=FVector(32.*Arc,67.+4.*Sine,.44+FMath::Abs(Arc)*4.);
+                Rot=FQuat::FindBetweenNormals(FVector::UpVector,(FVector(1.,24.,123.)-Origin).GetSafeNormal());
+            }
+            N.Tool->SetRelativeLocationAndRotation(Origin,Rot);
+            for(int K:{0,1})
+            {
+                const double D=K?-1.:1.;
+                FVector Pin=Palm+FVector(D*Width,0.,Chant?-1.9:0.);
+                if(Broom)Pin=Origin+Rot.RotateVector(FVector(D*1.85,0.,K?91.:126.));
+                M.Hands[K].Cradle(K,Pin,FRiverContact::BowlPad(K),1.f,Beads?.89:.12,
+                                        Chant?.29:.19,Chant?.69:.22);
+            }
+        }
+    }
+}

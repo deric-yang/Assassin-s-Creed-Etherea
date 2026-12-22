@@ -64,6 +64,10 @@ class Layout:
         mountain.blockout(self)
         import sutra_plan
         sutra_plan.blockout(self)
+        import trusses
+        trusses.blockout(self)
+        import precincts
+        precincts.blockout(self)
     def box(self,name,p,size,material='Street',yaw=0,pitch=0,block=True,dress=True):
         assert min(size)>0
         self.boxes.append(dict(name=name,p=p,size=size,mat=material,yaw=yaw,pitch=pitch,block=block,dress=dress))
@@ -86,6 +90,8 @@ class Layout:
         if tea_house.special(self.shops[-1]):
             tea_house.blockout(self)
             return
+        import trusses
+        if trusses.open_bay(self.shops[-1]):return
         self.box(label+'_Hull',(x-kx*.45,y-ky*.45,h/2),(d-.9,w-.16,h),'Lime',yaw,dress=False)
         if label in ('TeaRoad','BridgeStreet') and y<0:return
         self.box(label+'_Roof',(x,y,h+.65),(d+1.3,w+.55,1.3),'Tile',yaw,block=False,dress=False)

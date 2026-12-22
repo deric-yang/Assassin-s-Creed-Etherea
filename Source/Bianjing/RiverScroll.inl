@@ -131,21 +131,22 @@
                 Field(X+R*.709f,Y+R*.699f,3.16f,Parchment,4);
             }
         }
-        void Way(const FAtlasEntry& E,const FRiverScroll::FView& View,float Time,const FBox2D& Reserve)
+        void Way(const FAtlasEntry& E,const FRiverScroll::FView& View,float Time,const FBox2D& Reserve,const FRiverScroll& Scroll)
         {
             if(E.Trail.Num()<2)return;
             FVector2D Begin=View.Paper(FRiverScroll::Site(E.Trail[0]));
             float Next=FMath::Fmod(Time*13.f,14.f);
             for(int32 I=1;I<E.Trail.Num();++I)
             {
-                const FVector2D End=View.Paper(FRiverScroll::Site(E.Trail[I]));
+                const bool Last=I+1==E.Trail.Num() && FVector2D::Distance(E.Trail[I],FVector2D(E.Destination))<.25;
+                const FVector2D End=View.Paper(Last?FRiverScroll::Site(E.Destination):FRiverScroll::Site(E.Trail[I]));
                 const FVector2D D=End-Begin;
                 const double L=D.Size();
                 if(L<.1)continue;
                 for(;Next<L;Next+=14.f)
                 {
                     const auto S=Begin+D*(Next/L);
-                    if(Reserve.IsInside(S) || S.Y<91 || S.Y>H-91 || S.X<20 || S.X>W-20)continue;
+                    if(!Scroll.Known(View.Unroll(S)) || Reserve.IsInside(S) || S.Y<91 || S.Y>H-91 || S.X<20 || S.X>W-20)continue;
                     const auto A=S+D*(FMath::Min(7.6,L-Next)/L);
                     Line(S.X,S.Y,A.X,A.Y,Black,5.f);
                     Line(S.X,S.Y,A.X,A.Y,Parchment,2.7f);
@@ -215,7 +216,9 @@
                 Text(TEXT("回　音"),X+A+110,Y+D-113,17,Rust,1,0,148);
                 Text(Answer,X+A+110,Y+D-74,14,Ink,1,0,206);
             }
-            if(R.Crowd && R.Crowd->Breeze.Toys[I].bReady)
+            if(!R.Scroll.CanShow(FRiverWish::Chart))
+                Text(TEXT("先登高，待灯阶雾散再去寻人。"),Mid,38,19,Brass,1,.5f,427,true);
+            else if(R.Crowd && R.Crowd->Breeze.Toys[I].bReady)
                 Text(FString(Book.HasEcho(I)?TEXT("E　再访"):TEXT("E　寻访"))+FRiverWish::Author(I),Mid,38,20,
                      Brass,1,.5f,370,true,85);
             Seal(58,42,33);
@@ -232,7 +235,7 @@
             Text(FString::Printf(TEXT("%s　　%d ／ %d"),(Book.bStored && Book.bEchoStored)?TEXT("入册"):TEXT("仅本次"),Book.ReadCount(),FRiverWish::Count),
                  62,H-67,17,Brass,0,0,259,true);
             if(Book.ReadCount()>1)Text(TEXT("左右键　翻看"),W-452,H-67,16,Letter,0,0,196,true);
-            Text(TEXT("C ／ Esc　回到舆图"),W-61,H-67,16,Parchment,0,1,243,true);
+            Text(TEXT("L ／ Esc　回到舆图"),W-61,H-67,16,Parchment,0,1,243,true);
         }
         void Folio(const ARiverRunner& R,UTexture2D* Paper)
         {
@@ -323,35 +326,124 @@
             Band(X,true,false);Band(EndX,true,true);
             Band(Y,false,false);Band(EndY,false,true);
         }
-        void Chart(const ARiverRunner& R,const FString& Here,const FString& Hint,UTexture2D* Paper,UTexture2D* Silk)
+        // Both layers use the same visitor-space transform. Occlusion is a
+        // full-screen image on the first visit and a soft, sculpted edge
+        // over the survey afterwards. Corners cannot expose the city at zoom.
+        void MountainMist(const FRiverScroll& S,UTexture2D* T)
+        {
+            if(S.Clear==FRiverScroll::All && (S.Prior==S.Clear || S.OpenTime>1.71))return;
+            const auto& View=S.Now;
+            const auto Start=View.Paper(FVector2D::ZeroVector);
+            const auto Width=FRiverScroll::Width*View.InkScale(),Height=FRiverScroll::Height*View.InkScale();
+            const FLinearColor Silk(.763f,.821f,.85f,1.f);
+            if(!T || !T->GetResource())
+            {
+                Rect(Start.X,Start.Y,Width,Height,FLinearColor(.593f,.547f,.436f));
+                return;
+            }
+            if(!S.Clear)
+            {
+                Sheet(T,Start.X,Start.Y,Width,Height,Silk);
+                return;
+            }
+            constexpr int32 M=FRiverScroll::U,N=FRiverScroll::V,Row=M+1;
+            if(S.Clouds.Num()!=Row*(N+1))return;
+            struct FPoint{FVector2D P,UV;FLinearColor Ink;};
+            TArray<FPoint,TInlineAllocator<Row*2>> Work;
+            Work.SetNumUninitialized(Row*2);
+            TArray<FCanvasUVTri> Tris;
+            Tris.Reserve(M*N*2);
+            const int32 Tiny=FMath::Max(0,FMath::FloorToInt(-Start.X*M/Width)),
+                Big=FMath::Min(M,FMath::CeilToInt((W-Start.X)*M/Width)),
+                High=FMath::Max(0,FMath::FloorToInt(-Start.Y*N/Height)),
+                Low=FMath::Min(N,FMath::CeilToInt((H-Start.Y)*N/Height));
+            for(int32 Y=High;Y<=Low;++Y)
+            {
+                FPoint* Current=Work.GetData()+(Y%2)*Row;
+                FPoint* Above=Work.GetData()+((Y+1)%2)*Row;
+                for(int32 X=Tiny;X<=Big;++X)
+                {
+                    auto& V=Current[X];
+                    const float A=S.Fog(S.Clouds[Y*Row+X]);
+                    V.UV={double(X)/M,double(Y)/N};
+                    V.P=(Start+V.UV*FVector2D(Width,Height))*Scale;
+                    V.Ink=Silk;
+                    V.Ink.A=A;
+                    if(X==Tiny || Y==High)continue;
+                    const auto& NW=Above[X-1];
+                    const auto& SW=Current[X-1];
+                    const auto& NE=Above[X];
+                    if(V.Ink.A+NW.Ink.A+SW.Ink.A+NE.Ink.A<.003f)continue;
+                    FCanvasUVTri T0{};
+                    T0.V0_Pos=NW.P;T0.V0_UV=NW.UV;T0.V0_Color=NW.Ink;
+                    T0.V1_Pos=NE.P;T0.V1_UV=NE.UV;T0.V1_Color=NE.Ink;
+                    T0.V2_Pos=V.P;T0.V2_UV=V.UV;T0.V2_Color=V.Ink;
+                    Tris.Add(T0);
+                    T0.V1_Pos=V.P;T0.V1_UV=V.UV;T0.V1_Color=V.Ink;
+                    T0.V2_Pos=SW.P;T0.V2_UV=SW.UV;T0.V2_Color=SW.Ink;
+                    Tris.Add(T0);
+                }
+            }
+            if(Tris.Num())
+            {
+                FCanvasTriangleItem Veil(Tris,T->GetResource());
+                Veil.BlendMode=SE_BLEND_Translucent;C->DrawItem(Veil);
+            }
+        }
+        void LookoutSeal(float X,float Y,float T,bool Focus,bool Marked)
+        {
+            // A pale roof and a distant moon. Only these beacons rise above the fog.
+            const float R=Focus?22.f:17.f;
+            const float Haze=R+7.f+1.5f*FMath::Sin(2.7f*T+X*.025f);
+            const FLinearColor Ink(.045f,.054f,.054f),Ivory(.95f,.847f,.626f);
+            if(Focus || Marked)
+            {
+                Hollow(X,Y,Haze,Ink,3.2f,-1.68f,4.11f);
+                Hollow(X,Y,Haze-1.f,Ivory,1.8f,-1.81f,4.16f);
+            }
+            Field(X+.7,Y+1.,R+3.,Alpha(Ink,.74f),8,.3927f);
+            Field(X,Y,R+1.,Ivory,8,.3927f);
+            Field(X,Y,R-.6,Focus?Lacquer:Ink,8,.3927f);
+            auto Roof=[&](double Dy,double K)
+            {
+                for(int Sign:{-1,1})
+                {
+                    Line(X,Y+R*Dy,X+Sign*.45f*R*K,Y+R*(Dy+.26*K),Ivory,1.94f);
+                    Line(X+Sign*.45f*R*K,Y+R*(Dy+.26*K),X+Sign*.71*R*K,Y+R*(Dy+.21*K),Ivory,2.08f);
+                    Line(X+Sign*.29*R*K,Y+R*(Dy+.22*K),X+Sign*.29*R*K,Y+R*(Dy+.48*K),Ivory,1.64f);
+                }
+            };
+            Roof(-.442,.77);Roof(-.132,1.);
+            Line(X-.426*R,Y+.42*R,X+.426*R,Y+.42*R,Ivory,2.11f);
+            Field(X,Y-.586*R,R*.102,Brass,10);
+            if(Marked)Field(X,Y-R-9.f,5.f,Lacquer,4);
+        }
+        void Chart(const ARiverRunner& R,const FString& Here,const FString& Hint,UTexture2D* Paper,UTexture2D* Silk,UTexture2D* Mist)
         {
             const auto& Scroll=R.Scroll;
             const int32 Wish=Scroll.Leaf-FRiverWish::FirstLeaf;
             if(R.Traverse && R.Traverse->Wish.HasRead(Wish) && R.Traverse->Letters.IsValidIndex(Wish) && R.Traverse->Letters[Wish])
             {
-                LampFolio(R,Paper,Wish);return;
+                LampFolio(R,Mist,Wish);return;
             }
             if(Scroll.Leaf!=INDEX_NONE && Scroll.Leaf<FRiverWish::FirstLeaf && R.Fair && R.Fair->Prints && R.Fair->Prints->Has(Scroll.Leaf))
             {
-                Folio(R,Paper);return;
+                Folio(R,Mist);return;
             }
             const auto& View=Scroll.Now;
             const int32 Selected=R.ChartPage;
             const float Time=Scroll.OpenTime;
             const auto Start=View.Paper({0.,0.});
             const float Z=View.InkScale(),Mid=W*.5f;
-            const FVector2D Actor=View.Paper(FRiverScroll::Site(R.GetActorLocation()*.01));
+            const FVector2D Actor=View.Paper(FRiverScroll::Traveller(R));
             Rect(0,0,W,H,Black);
             Mounting(Silk,Start.X,Start.Y,Start.X+FRiverScroll::Width*Z,Start.Y+FRiverScroll::Height*Z);
-            Sheet(Paper,Start.X,Start.Y,FRiverScroll::Width*Z,FRiverScroll::Height*Z,
-                FLinearColor(.817f,.83f,.795f));
-            TArray<FAtlasEntry> Entries;
-            int32 Count=0;
-            for(int32 I=0;I<ARiverRunner::ChartPages;++I)
-            {
-                Entries.Add(FAtlasEntry::Find(R,I));
-                if(Entries.Last().bComplete)++Count;
-            }
+            if(Scroll.Clear)Sheet(Paper,Start.X,Start.Y,FRiverScroll::Width*Z,FRiverScroll::Height*Z,
+                FLinearColor(.831f,.878f,.945f));
+            MountainMist(Scroll,Mist);
+            const auto& Entries=Scroll.Entries;
+            if(!Entries.IsValidIndex(Selected))return;
+            const int32 Count=FPlatformMath::CountBits64(uint64(Scroll.Clear));
             const auto& Spot=Entries[Selected];
             const auto Name=[&](int32 I)->FString{return I==0?FString(TEXT("汴河全图")):Entries[I].Title;};
             const auto Resolve=[&](int32 I){return View.Paper(FRiverScroll::Landmark(R,I));};
@@ -359,20 +451,21 @@
             const auto Reserve=Dock.ExpandBy(22.);
             const bool bRight=Dock.Min.X>Mid;
             EdgeWash(Selected!=0,bRight,Dock.Min.Y<200.);
-            if(Selected)Way(Spot,View,Time,Reserve);
-            if(R.RiverLights && (Selected==3 || !Selected))
+            if(Selected && (Scroll.Prior==Scroll.Clear || Time>1.04f))Way(Spot,View,Time,Reserve,Scroll);
+            if(R.RiverLights && Scroll.CanShow(3) && (Selected==3 || !Selected) && (Scroll.Prior==Scroll.Clear || Time>.95f))
                 for(const auto& L:R.RiverLights->Landings)
                 {
                     const auto A=View.Paper(FRiverScroll::Site(L.Foot*.01));
-                    if(Reserve.IsInside(A) || A.Y<94 || A.Y>H-90 || FVector2D::Distance(A,Resolve(3))<13.)continue;
+                    if(!Scroll.Known(FRiverScroll::Site(L.Foot*.01)) || Reserve.IsInside(A) || A.Y<94 || A.Y>H-90 || FVector2D::Distance(A,Resolve(3))<13.)continue;
                     Field(A.X,A.Y,8,Black,4);Field(A.X,A.Y,6,L.bLaunched?Brass:Parchment,4);
                     if(!L.bLaunched)Field(A.X,A.Y,4,Black,4);
                 }
             auto Site=[&](int32 I)
             {
+                if(!Scroll.CanShow(I) || (I!=Selected && Scroll.Reveal(I)<.15f))return;
                 const auto A=Resolve(I);
                 if((I!=Selected && Reserve.IsInside(A)) || A.X<-24 || A.X>W+24 || A.Y<72 || A.Y>H-75)return;
-                if((I==6 || I==FRiverWish::Chart) && Entries[I].bActive)
+                if(Entries[I].bActive)
                 {
                     const auto Home=View.Paper(FRiverScroll::Site(Entries[I].Destination));
                     if(!Reserve.IsInside(Home) && FVector2D::Distance(A,Home)>30.)
@@ -381,7 +474,10 @@
                         Line(A.X,A.Y,Home.X,Home.Y,Parchment,1.36f);
                     }
                 }
-                Sign(A.X,A.Y,FRiverScroll::Stamp(I),I==Selected||I==Scroll.Hover,Entries[I].bComplete,I==R.Bookmark,Time);
+                const bool Focus=I==Selected||I==Scroll.Hover;
+                if(Scroll.ViewIndex(I)>=0 && !Entries[I].bComplete)
+                    LookoutSeal(A.X,A.Y,Time,Focus,I==R.Bookmark);
+                else Sign(A.X,A.Y,FRiverScroll::Stamp(I),Focus,Entries[I].bComplete,I==R.Bookmark,Time);
             };
             for(int I=1;I<Entries.Num();++I)if(I!=Selected && I!=Scroll.Hover)Site(I);
             if(Selected)Site(Selected);
@@ -389,7 +485,8 @@
             if(!Reserve.IsInside(Actor) && Actor.X>0 && Actor.X<W && Actor.Y>72 && Actor.Y<H-71)
             {
                 const float X=Actor.X,Y=Actor.Y;
-                const float Angle=FMath::DegreesToRadians(float(R.GetActorRotation().Yaw));
+                const auto Direction=FRiverScroll::Site(R.GetActorForwardVector())-FRiverScroll::Site(FVector::ZeroVector);
+                const float Angle=FMath::Atan2(Direction.Y,Direction.X);
                 const auto Needle=[&](float D,float A){return Actor+FVector2D(D*FMath::Cos(Angle+A),D*FMath::Sin(Angle+A));};
                 const float Radius=16.f+FMath::Sin(Time*2.85f)*2.f;
                 Field(X,Y,14,Alpha(Black,.91f));
@@ -423,7 +520,7 @@
                         const FBox2D Box(P0-FVector2D(0,24),P0+FVector2D(L,26));
                         if(Box.Min.X<13 || Box.Max.X>W-13 || Box.Min.Y<83 || Box.Max.Y>H-77 || Box.Intersect(Reserve))continue;
                         double Cost=Box.ExpandBy(26.).IsInside(Actor)?500.:0.;
-                        for(int32 J=1;J<Entries.Num();++J)if(J!=Label && Box.ExpandBy(21.).IsInside(Resolve(J)))Cost+=100.;
+                        for(int32 J=1;J<Entries.Num();++J)if(J!=Label && Scroll.CanShow(J) && Box.ExpandBy(21.).IsInside(Resolve(J)))Cost+=100.;
                         if(Cost<Score){Score=Cost;Best=P0;}
                         if(!Cost)break;
                     }
@@ -439,7 +536,7 @@
             Seal(58,42,33);
             Text(TEXT("上河图记"),110,32,30,Letter,1,0,280,true,127);
             Text(TEXT("汴 京"),W-61,42,19,Parchment,1,1,135,true,133);
-            const int Before=(Selected+Entries.Num()-1)%Entries.Num(),After=(Selected+1)%Entries.Num();
+            const int Before=Scroll.Adjacent(Selected,-1),After=Scroll.Adjacent(Selected,1);
             Text(Name(Before),Mid-171,43,16,Alpha(Letter,.765f),0,1,231,true,43);
             Text(Name(After),Mid+171,43,16,Alpha(Letter,.765f),0,0,231,true,43);
             Text(TEXT("〈"),Mid-132,35,24,Parchment,0,.5f,29,true);
@@ -450,7 +547,7 @@
             if(Selected)
             {
                 const float Y=Dock.Min.Y+4;
-                Text(Spot.Kind,X,Y,17,Parchment,0,0,335,true,123);
+                Text(Scroll.ViewIndex(Selected)>=0?(Spot.bComplete?TEXT("登高　·　云开雾散"):TEXT("鸟瞰　·　登高开图")):Spot.Kind,X,Y,17,Parchment,0,0,335,true,123);
                 Text(Spot.Title,X-2,Y+31,36,Letter,1,0,356,true,68);
                 Brushstrokes(X,Y+103,343,Letter);
                 for(int32 I=0;I<Spot.Lines.Num();++I)
@@ -465,8 +562,8 @@
             {
                 Text(Here,X,Dock.Min.Y+1,41,Letter,1,0,430,true,44);
                 Brushstrokes(X,Dock.Min.Y+73,360,Letter);
-                Text(Hint,X,Dock.Min.Y+91,16,Letter,0,0,372,true);
-                Text(FString::Printf(TEXT("游踪　%d ／ %d"),Count,Entries.Num()-1),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
+                Text(Count<8?TEXT("循楼阁印记登高，望远散雾。"):Hint,X,Dock.Min.Y+91,16,Letter,0,0,372,true);
+                Text(FString::Printf(TEXT("登高　%d ／ %d"),Count,FRiverScroll::Views),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
             }
             const auto Guide=[&](float X0,const TCHAR* Button,const TCHAR* Caption)
             {
@@ -479,11 +576,11 @@
             Guide(Mid-32,TEXT("Tab"),View.Zoom>1.13?TEXT("全图"):TEXT("详图"));
             Guide(Mid+149,TEXT("R"),TEXT("复位"));
             Guide(Mid+287,TEXT("E"),TEXT("路引"));
-            if(Selected==FRiverWish::Chart)
-            {
-                if(R.Traverse && R.Traverse->Wish.ReadCount())Guide(Mid+414,TEXT("C"),TEXT("灯笺"));
-            }
-            else if(R.Fair && R.Fair->Prints)Guide(Mid+414,TEXT("C"),TEXT("画匣"));
+            const bool bLetters=R.Traverse && R.Traverse->Wish.ReadCount();
+            if(bLetters)Guide(Mid+420,TEXT("L"),TEXT("灯笺"));
+            if(Selected!=FRiverWish::Chart && R.Fair && R.Fair->Prints &&
+                (R.Fair->Prints->Count() || Scroll.CanShow(21)))
+                Guide(Mid+(bLetters?509:420),TEXT("C"),TEXT("画匣"));
             Guide(W-222,TEXT("M ／ Esc"),TEXT("收卷"));
         }
         void Help(const ARiverRunner& R,UTexture2D* Paper)
@@ -499,7 +596,7 @@
                 {TEXT("Ctrl"),TEXT("左肩键"),TEXT("按住慢行")},
                 {TEXT("Shift"),TEXT("右肩键"),TEXT("按住疾跑或快速游水")},
                 {TEXT("空格"),TEXT("A"),TEXT("跳跃、攀墙或蹬离")},
-                {TEXT("E"),TEXT("X"),TEXT("交谈、动手或松手")},
+                {TEXT("E"),TEXT("X"),TEXT("互动，空处弹出或收回袖剑")},
                 {TEXT("鼠标右键"),TEXT("左扳机"),TEXT("按住近看")},
                 {TEXT("M"),TEXT("视图键"),TEXT("展开上河图记")},
                 {TEXT("Tab"),TEXT("十字键上"),TEXT("收起或显示界面")},
@@ -538,9 +635,9 @@
                 TEXT("上下攀援，左右绕角，爬到顶便可翻身。"),TEXT("按空格蹬离，或按 E 松手。"));
             Note(Top+283,TEXT("入水逐波"),TEXT("跳入汴河，松开方向键便可浮在水面。"),
                 TEXT("游到岸边继续向前，或按空格上岸。"),TEXT("沿着河岸走，留意石阶和渡船。"));
-            Note(Top+469,TEXT("循图寻人"),TEXT("按 M 打开长卷，左右键翻阅游记。"),
-                TEXT("点选印记可看详情，按 E 留下路引。"),TEXT("在长卷中按 C，可翻看印好的笺画。"));
+            Note(Top+469,TEXT("循图寻人"),TEXT("按 M 展卷。循楼阁印记登高，驱散云雾。"),
+                TEXT("点选印记可看详情，按 E 留下路引。"),TEXT("左键连击，按 Q 收剑。交谈时按一、二、三选答。"));
             Rect(Left,Top+671,1272,1.3f,Alpha(Parchment,.6f));
-            Text(TEXT("M　上河图记"),Left,Top+700,17,Parchment,0,0,350,true);
+            Text(TEXT("M　上河图记　　　卷中　L ／ Y 读灯笺　　C ／ 右扳机 翻画匣"),Left,Top+700,17,Parchment,0,0,785,true);
             Text(TEXT("H ／ 菜单键 ／ Esc　返回"),Mid+636,Top+700,17,Letter,0,1,460,true);
         }

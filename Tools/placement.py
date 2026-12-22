@@ -49,6 +49,10 @@ class Scheme:
         sutra_plan.place(self)
         import planting
         planting.around(self)
+        import trusses
+        trusses.place(self)
+        import precincts
+        precincts.place(self)
     def put(self,key,p,yaw=0,s=1,folder='Wharf',limit=0,pitch=0,roll=0,shadow=True):
         size=(s,s,s) if isinstance(s,(float,int)) else s
         self.things.append(dict(mesh=key,p=tuple(p),yaw=yaw,pitch=pitch,roll=roll,scale=size,folder=folder,cull=limit,shadow=shadow))
@@ -203,7 +207,9 @@ class Scheme:
             sx=d/8.4;sy=w/8.4
             from shared_walls import suffix
             side=suffix(row,self.town.shops)
-            self.put('Shop'+str(lv)+'_'+str(k)+side,base,a,(sx,sy,1),'Shops/'+row['name'])
+            from trusses import open_bay
+            module=('SundryLoft' if j%2 else 'CottonLoft') if open_bay(row) else 'Shop'+str(lv)+'_'+str(k)+side
+            self.put(module,base,a,(sx,sy,1),'Shops/'+row['name'])
             def q(u,v,h=0):return local(base,a,u*sx,v*sy,h)
             self.put('Kerb',q(4.42,0),a,(sx,sy,1),'Shop thresholds',36)
             if lv==2:

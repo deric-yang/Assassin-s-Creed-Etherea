@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "plate": {
+    "probe": "heronEavesSurvey20261222070420",
+    "size": [
+      3072,
+      1728
+    ],
+    "points": 7,
+    "projection_error_px": 0.0001119429421900138,
+    "capture": "2f4663a467084bf58645b580ca5b6ece651b624f68a2e84195c54dad6e50a61a",
+    "basis": {
+      "Source/Bianjing/RiverSurvey.h": "152836888bf75d7e3c36619872df221eecee280217ac7d3c7f8ee5f0965902bd",
+      "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
+      "Design/city.json": "d96d43e464570de8a066908e6ab116358e9ab1d30d8a9b0f3ac5ed73ca73b01e",
+      "Content/River/Maps/L_Bian.umap": "f8d0cb7b02bd5d876bea2dbab6bd0e87f0f1c324c1924dd105cd0a110c2786cd",
+      "Content/River/Data/Precincts.json": "a1636b6578cb9f1686cb9087824e117ccaf85429bfcc1a3ed3f4f66187f5a357",
+      "Content/River/Data/Lofts.json": "59be38a0d62272fb85a103d7f5aedabc20c892526d00e1c730e9fe8a0642a095"
+    }
+  },
+  "pins": {
+    "files": {
+      "Source/Bianjing/RiverAtlas.cpp": "269b777d4af2edfd21405a4b11b00dd50189a568a23c6250e44ec77cb5c0ed14",
+      "Source/Bianjing/RiverMist.cpp": "21edc258febf8a80fe6eb69630dc09e82016d14e12ab06a00f2b95842aa6cc3b",
+      "Source/Bianjing/RiverPilgrims.cpp": "57dac557003829f2414f1592e8c481ef5d33a7c69ad20b70ebfc039948117658"
+    },
+    "locations": 47
+  },
+  "paint_size": [
+    1672,
+    941
+  ],
+  "chart": {
+    "probe": "heronEavesChartHUDE30",
+    "revealed": 47,
+    "covered": [
+      0.9316124286357418,
+      0.722624726135602,
+      0.6451747970175378,
+      0.4239736934874838,
+      0.40892364655683855,
+      0.2593893481571694,
+      0.08177009320322874,
+      0
+    ],
+    "hidden_turns": 137
+  },
+  "files": {
+    "Source/Bianjing/RiverSurvey.h": "152836888bf75d7e3c36619872df221eecee280217ac7d3c7f8ee5f0965902bd",
+    "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
+    "Design/city.json": "d96d43e464570de8a066908e6ab116358e9ab1d30d8a9b0f3ac5ed73ca73b01e",
+    "Content/River/Maps/L_Bian.umap": "f8d0cb7b02bd5d876bea2dbab6bd0e87f0f1c324c1924dd105cd0a110c2786cd",
+    "Content/River/Data/Precincts.json": "a1636b6578cb9f1686cb9087824e117ccaf85429bfcc1a3ed3f4f66187f5a357",
+    "Content/River/Data/Lofts.json": "59be38a0d62272fb85a103d7f5aedabc20c892526d00e1c730e9fe8a0642a095",
+    "SourceAssets/Handscroll/City.png": "529bee925959bd42743456f196530674e3098298cf5e959f7472554dd2983635",
+    "SourceAssets/Handscroll/Clouds.png": "ada29c57022cdb10220eef0b93d52bf5ffcb22f191e9d4e5415e77d5c46820e1",
+    "SourceAssets/Handscroll/Locations.png": "018cf13651876c218f8755f9eedd050bdca0c7825fa67f4090b428b3e1fd6549",
+    "SourceAssets/Handscroll/SwordDance.png": "a2dc10f749a74ea8fe4d139196d654b7451600a76b0f966532b717627d61ba97",
+    "SourceAssets/Handscroll/Survey.png": "2f4663a467084bf58645b580ca5b6ece651b624f68a2e84195c54dad6e50a61a",
+    "Content/River/Scroll/T_City.uasset": "5767d8f858d773bee348e9150760538cab275e81d31d8f2d92ead66ccc4241a3",
+    "Content/River/Scroll/T_Clouds.uasset": "8fa429129ace55582b564c9edb4112e52eb27a4682623695bb086d86da504dc3",
+    "Content/River/Scroll/T_Locations.uasset": "0cc3346c3b9ed000edd5550cd57257af32d2b11f6d5759853521d7915fde8456",
+    "Content/River/Scroll/T_SwordDance.uasset": "7f13741dbfc9521cc37dcd10db964275c09882f86df20c0c1f3128ac07f7c4c3"
+  }
+}

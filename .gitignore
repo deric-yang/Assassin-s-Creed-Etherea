@@ -3,6 +3,16 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/AGENTS.md
+!/SourceAssets/
+/SourceAssets/*
+!/SourceAssets/Handscroll/
+/SourceAssets/Handscroll/*
+!/SourceAssets/Handscroll/Survey.png
+!/SourceAssets/Handscroll/City.png
+!/SourceAssets/Handscroll/Clouds.png
+!/SourceAssets/Handscroll/SwordDance.png
+!/SourceAssets/Handscroll/Locations.png
 !/Bianjing.uproject
 !/Config/
 !/Content/

@@ -130,9 +130,14 @@ def checks(mask):
         true=round(tap(mask,x,y,z),4)
         actual[name]=dict(xyz=[x,y,z],height=true,allowed=[low,high],ok=low<=true<=high)
     return actual
-def bake():
+def bake(wide=False):
+    # The former high-detail city sheet is still used by the pavement shaders.
+    # An independent, taller sheet supplies airborne rain and the listener.
+    global LEFT,NORTH,EXTENT,HEIGHT
+    if wide:LEFT,NORTH,EXTENT,HEIGHT=-192.,-160.,352.,72.
     ctx=gl.create_standalone_context(require=330)
-    prog=ctx.program(vertex_shader=VERTEX,fragment_shader=FRAGMENT)
+    vertex=VERTEX.replace('vec2(-96,-128))/256.',f'vec2({LEFT},{NORTH}))/{EXTENT}').replace('/32.;',f'/{HEIGHT};')
+    prog=ctx.program(vertex_shader=vertex,fragment_shader=FRAGMENT)
     prog['shear'].value=LEAN
     texture=ctx.texture((SIZE,SIZE),1,dtype='f4')
     depth=ctx.depth_renderbuffer((SIZE,SIZE))
@@ -166,9 +171,23 @@ def bake():
     result=np.round(pixels.clip(0,1)*65535).astype('<u2')
     print('Rasterized',total,'triangles',len(shapes),'modules',sum(map(len,shapes.values())),'instances')
     assert np.isfinite(pixels).all()
-    samples=checks(result)
+    if wide:
+        from precincts import HALLS
+        samples={}
+        for k,(x,y,z,w,d,h) in HALLS.items():
+            # Centre and four diagonal under-eave locations, well away from
+            # seam taps. A miss means an awning is absent from this bake.
+            for i,j in [(0,0),(1,1),(1,-1),(-1,1),(-1,-1)]:
+                v=tap(result,x+i*.26*w,y+j*.26*d,z+1.62)
+                samples[k+'_%d_%d'%(i,j)]=dict(height=round(v,2),ok=bool(v>=z+h-.8))
+        for k,x,y,z,lo,hi in [('stupa',-163,-133,24.,56.,68.),('third court',-163,-90.,16.7,21.,31.),
+            ('high link',-143.,-92.,13.62,15.,23.),('garden',-80.,-101.,2.,-4.,1.07),
+            ('sky above quay',-31.,-1.5,1.7,-.21,.21),('ferry',0.,0.,4.55,4.34,5.13)]:
+            h=tap(result,x,y,z)
+            samples[k]=dict(height=round(h,2),ok=lo<=h<=hi)
+    else:samples=checks(result)
     for k,v in samples.items():print(k,v['height'],v['ok'])
-    target=ROOT/'Design/T_RainCover.png'
+    target=ROOT/'Design'/('T_HighCover.png' if wide else 'T_RainCover.png')
     if all(v['ok'] for v in samples.values()):
         Image.fromarray(result).save(target)
         assert np.array_equal(np.array(Image.open(target)),result)
@@ -177,14 +196,16 @@ def bake():
         quadrant=result.reshape(1024,4,1024,4).transpose(0,2,1,3).reshape(1024,1024,16)
         median=np.median(quadrant,axis=2)
         audio=np.round(median/65535.*256.).clip(0,255).astype('u1')
-        out=ROOT/'Content/River/Data/RainHeight.bin'
+        out=ROOT/'Content/River/Data'/('HighRain.bin' if wide else 'RainHeight.bin')
         out.write_bytes(audio.tobytes())
     record=dict(backend=ctx.info['GL_RENDERER'],size=SIZE,extent=EXTENT,north=NORTH,left=LEFT,minz=MINZ,height=HEIGHT,
                 wind=LEAN,triangles=total,samples=samples,passAll=all(v['ok'] for v in samples.values()))
     if record['passAll']:
         record['sha256']=hashlib.sha256(target.read_bytes()).hexdigest()
         record['audio']=dict(size=1024,taps=16,sha256=hashlib.sha256(out.read_bytes()).hexdigest())
-    (ROOT/'QA/shelter.json').write_text(json.dumps(record,indent=2))
+    (ROOT/'QA'/('highcover.json' if wide else 'shelter.json')).write_text(json.dumps(record,indent=2))
     assert record['passAll'],'Revisit the failed height samples before committing the bake'
     print('Coverage check passed',record['sha256'][:18])
-if __name__=='__main__':bake()
+if __name__=='__main__':
+    import sys
+    bake('--high' in sys.argv)

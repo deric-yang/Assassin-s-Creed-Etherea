@@ -674,6 +674,8 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
     const bool Shadow=Distance<2050;
     if(N.Body->CastShadow!=Shadow)N.Body->SetCastShadow(Shadow);
     if(N.Headpiece && N.Headpiece->CastShadow!=Shadow)N.Headpiece->SetCastShadow(Shadow);
+    if(N.Serial==143)
+        for(auto& Hand:N.Motion->Hands)if(Hand.bStream)Hand=FRiverContact{};
     if(P->Fair && P->Fair->Perform(N,Dt))return;
     if(P->Ward.IsValid() && P->Ward->React(N,I,Dt))return;
     if(Kin.Place(N,Dt)){Breeze.Pose(N,I);return;}

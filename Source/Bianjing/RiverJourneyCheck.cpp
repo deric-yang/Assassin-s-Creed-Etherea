@@ -54,7 +54,7 @@ void ARiverProbe::StreetBook(float Dt)
     case 0:
         if(HaltTime>.84f)
         {
-            P->ShowMap();
+            P->ShowMap();SurveyFixture();
             for(int32 I=0;I<ARiverRunner::ChartPages-Page;++I)P->PreviousPlace();
             To(1);
         }
@@ -203,7 +203,7 @@ void ARiverProbe::StreetBook(float Dt)
     case 8:
         if(HaltTime>.61f)
         {
-            P->ShowMap();To(9);
+            P->ShowMap();SurveyFixture(Page);To(9);
         }
         return;
     case 9:

@@ -30,7 +30,8 @@ namespace FireWatch
     double Lift(double T)
     {
         return 84.8*FMath::SmoothStep(.855,1.382,T) - 34.*FMath::SmoothStep(1.416,2.51,T)
-              -50.8*FMath::SmoothStep(3.886,5.004,T);
+              -50.8*FMath::SmoothStep(3.886,5.004,T)
+              +12.6*FMath::SmoothStep(4.17,4.712,T)*FMath::Clamp((5.02-T)/.147,0.,1.);
     }
     FVector Base(double U)
     {
@@ -185,6 +186,7 @@ bool ARiverWatch::Ride(ARiverRunner& P)
 {
     using namespace FireWatch;
     if(!AtRail(P) || !bSignalled || ResetTime>=0.)return false;
+    FootContacts=0;
     P.BeginMove(ERunnerMove::Roller,6.f,Low+Hip);
     P.NoteTime=0.f;
     if(P.Sound)
@@ -220,6 +222,28 @@ void ARiverWatch::Step(ARiverRunner& P)
     if(bRide)
     {
         Drive(U,Rise);
+        if(P.Sound)
+        {
+            // Decouple the iron trolley from the two boot contacts. The
+            // wharf surface chooses its own wet earth or stone takes.
+            if(!FootContacts && T>=4.728 && IsValid(RunSound))
+            {
+                RunSound->FadeOut(.276f,0.f);
+                RunSound=nullptr;
+            }
+            if(!FootContacts && T>=5.017)
+            {
+                P.Sound->Footfall(Next,385.f,true);
+                P.Sound->Theatre("HeelSet",Next-Hip,.606f);
+                ++FootContacts;
+            }
+            else if(FootContacts==1 && T>=5.118)
+            {
+                P.Sound->Footfall(Next,243.f,false);
+                P.Sound->Theatre("Rustle",Next,.143f);
+                ++FootContacts;
+            }
+        }
         PeakSpeed=FMath::Max(PeakSpeed,FVector::Dist(Previous,P.GetActorLocation())/FMath::Max(.0001,double(GetWorld()->GetDeltaSeconds())));
         if(T>1.727 && T<3.75)
         {
@@ -290,7 +314,7 @@ void ARiverWatch::Release(ARiverRunner& P,bool bInterrupted)
         if(!bInterrupted && bLocked)
         {
             ++Surveys;
-            P.SetNote(TEXT("滑索已备，按空格滑向河埠。"),3.64f);
+            P.SetNote(TEXT("舆图已开，按空格沿滑索去河埠。"),3.64f);
         }
     }
 }
@@ -327,11 +351,19 @@ void ARiverWatch::Camera(const ARiverRunner& P,FMinimalViewInfo& View) const
         const double Flight=FMath::SmoothStep(.38,2.74,T)*(1.-FMath::SmoothStep(3.33,5.72,T));
         const double Change=FMath::SmoothStep(1.48,5.882,T);
         const double Fall=FMath::SmoothStep(1.28,4.15,T)*(1.-FMath::SmoothStep(4.28,5.38,T));
-        const double Side=FMath::Lerp(202.,-39.,Change)+Flight*121.;
-        Eye=Feet-Heading*(FMath::Lerp(101.,316.,Change)+Flight*81.)+Right*Side
-                  +FVector(0,0,172.+Flight*202.+Fall*91.);
-        Focus=Feet+Heading*(46.+Flight*117.)+FVector(0,0,102.-Flight*82.);
-        Fov=73.+Flight*5.+Change*1.;
+        const double Ease=FMath::SmoothStep(4.034,4.916,T)*(1.-FMath::SmoothStep(5.318,6.,T));
+        const double Dip=FMath::SmoothStep(5.034,5.214,T)*(1.-FMath::SmoothStep(5.214,5.763,T));
+        // Keep the player in profile as the trolley brakes. From directly
+        // behind, the hem hides the flex of both knees at first contact.
+        const double Coil=FMath::SmoothStep(2.467,4.753,T)*(1.-FMath::SmoothStep(5.26,6.,T));
+        const double Angle=.709*Coil;
+        const double Along=FMath::Lerp(101.,316.,Change)+Flight*81.;
+        const double Side=FMath::Lerp(202.,-39.,Change)+Flight*121.+Ease*84.;
+        Eye=Feet-Heading*(Along*FMath::Cos(Angle)-Side*FMath::Sin(Angle))
+                +Right*(Side*FMath::Cos(Angle)+Along*FMath::Sin(Angle))
+                +FVector(0,0,172.+Flight*202.+Fall*91.-Ease*61.-Dip*8.-Coil*13.);
+        Focus=Feet+Heading*(46.+Flight*117.-Coil*37.)+FVector(0,0,102.-Flight*82.-Ease*13.-Dip*9.);
+        Fov=73.+Flight*5.+Change*1.-Coil*11.;
         Roll=Flight*-3.6;
     }
     View.Location=Eye;

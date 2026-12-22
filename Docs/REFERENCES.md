@@ -194,3 +194,13 @@ Tools/heron_bind.py 校正 T 姿势、指向、膝踝位置，配合 heron_shape
 水面方案参考 [Evan Wallace 的 WebGL Water](https://github.com/evanw/webgl-water) 的局部扰动和高度场思路，以及 Mark Finch 的 [Effective Water Simulation from Physical Models](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) 所述的大、小尺度波浪分层。工程自行实现近场差分、岸界、移动窗口、泡沫、入水水冠、落滴回波与 UE 材质。河水以浑浊为基调。液面是一张高度场，不求解水下体积。
 
 钢刃、陶片、木屑、砖石、断枝、马蹄、车挽和风铃由 Tools/steel_foley.py、eave_notes.py 等合成。地面覆盖图同时驱动着色、移速、接地、鞋印与声音。土路、湿泥两组落脚声各混入 4 条 ElevenLabs 音效。守卫、行人共 10 条普通话警告与惊呼由 ElevenLabs 生成，台本见 Design/alarm.tsv。Tools/audio.py 导入，RiverSound.cpp 控制重复间隔与响度范围。三座七层塔、塔名、悬铃系绸和沿街事件为本作虚构。
+
+## 书院、西山和瓦上街巷
+
+《汴水听澜》中的汴水书院、西山寺院、含章塔、手腕短刃与各处签文均为游戏虚构。对话从救济饥邻、旧桥与天命谈起，不作为宋代人物言行或寺观制度的史料。各院建筑和连通方式按玩家的通行、视线和屋面路线设计。
+
+- **人物和造像**　夫子、僧侣和五尊像分别由 Tripo 生成。人物另做骨架与绑定，造像按建筑内部的台座大小重新安排。任务编号、模型摘要、生成与绑定记录见 [eaves_people.json](../Design/eaves_people.json)。本机制作资料保留原始 GLB 与返回记录。公开工程使用加工后的资源。
+- **东城旧窑**　竹箸、瓷瓯、试音木槌、马灯与釉马的模型由 [RiverChimes.cpp](../Source/Bianjing/RiverChimes.cpp) 构建。四句四声小调和窑师家的故事为本作虚构。[cup_music.py](../Tools/cup_music.py) 按瓷器的振动模式叠加微失谐的分音，生成宫、商、徵各四条短音。无外部采样。由 [audio.py](../Tools/audio.py) 导入。采用现代定音，未考证宋代音律。
+- **动作和衣饰**　舞绸以两支手柄的位置和姿态约束表演者双臂。河灯、纸鸢、红绡、钟槌等分别指定持物位置与掌面。沿用上文列出的动作资料，增加滑行时的重心变化与落地时的屈膝。暗色面巾、袖内短刃、脸部旧伤和妆饰根据本作既有侠客重新制作。手腕机械声、沉脚、签筹、钟声、布料声由 [eaves_audio.py](../Tools/eaves_audio.py) 合成。
+- **画卷和开场**　先从场景中取得轴测底图，再用 OpenAI 图像工具重新绘成淡设色画卷、绘制云层和题图。取材自本作场景与主角，另参考用户提供的构图与服装示例。图印、文字和揭雾范围由游戏绘制。原始图片在 [Handscroll](../SourceAssets/Handscroll) 下，更新步骤见[舆图制作说明](Handscroll.md)。
+- **书院问答**　作者编写了首轮三问和断网时可读的书札。动态对话使用[硅基流动](https://api-docs.siliconflow.cn/docs/userguide/introduction)，也支持由 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b8602) 运行 [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) 的 [Unsloth 量化文件](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9)。选装包的程序、权重和 OpenMP 运行库的许可见 [Licenses](Licenses)。详见[问答设置与数据范围](Academy.md)。

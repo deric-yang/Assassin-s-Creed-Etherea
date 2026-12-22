@@ -48,7 +48,7 @@ private:
     int32 Blade=-1,OldBlade=-1;
     float Span=0,Pace=0,Fade=0,Arrival=0;
     // Uppermost rain-catching surface over each 25 cm square.
-    TArray<uint8> Heights;
+    TArray<uint8> Heights,HighRain;
     float Enclosure=0.f;
     bool bFalling=false;
 };

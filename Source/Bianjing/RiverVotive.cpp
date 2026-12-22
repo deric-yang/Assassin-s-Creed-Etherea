@@ -22,7 +22,7 @@ namespace
     FVector Finger(int32 Side)
     {
         // Contact centres on the two pads measured on NightHeron/Flow.
-        return Side?FVector(-8.878151,-5.104595,3.373262):FVector(8.714495,-5.716847,3.729565);
+        return FRiverContact::PinchPad(Side);
     }
     FVector Latch(int32 I){return Courts[I].World(Post,0.,GalleryZ+Eyelet);}
     FQuat Bearing(int32 I){return FRotator(0.,Courts[I].Yaw,0.).Quaternion();}
@@ -68,7 +68,7 @@ void ARiverVotive::Prepare(ARiverRunner* OwnerRunner)
 {
     Player=OwnerRunner;
     AddTickPrerequisiteComponent(Player->GetMesh());
-    for(int32 I=0;I<3;++I)
+    for(int32 I=0;I<UE_ARRAY_COUNT(Courts);++I)
     {
         FHandwork H;
         Bell(H,I);
@@ -81,15 +81,15 @@ void ARiverVotive::Prepare(ARiverRunner* OwnerRunner)
 }
 bool ARiverVotive::Has(int32 I)const
 {
-    return I>=0 && I<3 && Stream[I].bLive;
+    return I>=0 && I<UE_ARRAY_COUNT(Courts) && Stream[I].bLive;
 }
 int32 ARiverVotive::Near()const
 {
-    if(!Player || FMath::Abs(Player->GetActorLocation().Z-GalleryZ-92.)>27.)return INDEX_NONE;
+    if(!Player)return INDEX_NONE;
     const int32 I=River::CourtAt(Player->GetActorLocation());
     if(I==INDEX_NONE)return INDEX_NONE;
     const FVector Here=Courts[I].Local(Player->GetActorLocation());
-    return Here.X>417. && Here.X<593. && FMath::Abs(Here.Y)<165.?I:INDEX_NONE;
+    return FMath::Abs(Here.Z-GalleryZ-92.)<=27. && Here.X>417. && Here.X<593. && FMath::Abs(Here.Y)<165.?I:INDEX_NONE;
 }
 FString ARiverVotive::Prompt()const
 {
@@ -107,9 +107,9 @@ bool ARiverVotive::Tie()
     bSecond=Has(I);
     bRung=false;
     StartFacing=Player->GetActorRotation();
-    const FVector End=Courts[I].World(Stand,0.,Player->GetActorLocation().Z);
+    const FVector End=Courts[I].World(Stand,0.,Player->GetActorLocation().Z-Courts[I].Foot.Z);
     Begin=FMath::Max(.57,FVector::Distance(End,Player->GetActorLocation())/154.);
-    Player->BeginMove(ERunnerMove::Votive,Begin+(bSecond?5.04:8.574),End);
+    Player->BeginMove(ERunnerMove::Votive,Begin+(bSecond?11.86:15.39),End);
     Player->NoteTime=0;
     return true;
 }
@@ -117,7 +117,8 @@ void ARiverVotive::Release()
 {
     if(Court==INDEX_NONE)return;
     if(!Has(Court) && Ties[Court])Ties[Court]->SetVisibility(false);
-    if(Player->Controller)Player->Controller->SetControlRotation(FRotator(-13.,Courts[Court].Yaw,0.));
+    if(bRung && !bSecond)Player->SetNote(TEXT("塔下云开，按 M 查看舆图。"),3.f);
+    if(Player->Controller && bRung)Player->Controller->SetControlRotation(FRotator(-13.,Courts[Court].Yaw,0.));
     Court=INDEX_NONE;
     Grip=0.f;
 }
@@ -136,6 +137,10 @@ void ARiverVotive::Play(float Dt)
     {
         Player->EndMove(true);return;
     }
+    // Align the spring arm under the fully obscuring detail shot, long
+    // before blending back. Moving it on Release caused a one-frame jump.
+    if(T>1.37 && Player->Controller)
+        Player->Controller->SetControlRotation(FRotator(-13.,Courts[Court].Yaw,0.));
     Grip=bSecond?0.f:float(S(.276,.861,T)*(1.-S(3.59,4.081,T)));
     if(!bRung && T>(bSecond?.321:3.58))
     {
@@ -151,7 +156,7 @@ void ARiverVotive::Play(float Dt)
 }
 void ARiverVotive::Chime(int32 I,float Volume)
 {
-    const FName Keys[]={"MoonChime","ReedChime","CloudChime"};
+    const FName Keys[]={"MoonChime","ReedChime","CloudChime","ShrineBell"};
     Stream[I].Speed=.763;
     if(Player->Sound)
     {
@@ -185,12 +190,10 @@ void ARiverVotive::Hands(URiverMotion& M,float Dt)
         const auto& Space=Player->GetMesh()->GetComponentTransform();
         for(int I=0;I<2;I++)
         {
-            const double D=I?-1.:1.;
             const double Turn=S(1.67,2.29,T)*(1.-S(2.57,3.27,T));
-            const auto Attitude=FRotationMatrix::MakeFromXZ(FVector(.134,D,.119*D),
-                FVector(D*(I?-.318:.346),-.179,1.)).ToQuat()*FQuat(FVector::XAxisVector,(I?-1.:.36)*Turn);
             const auto Pin=Space.InverseTransformPosition(Grasp(I,T));
-            M.Hands[I].Lead(Pin-Attitude.RotateVector(Finger(I)),{D*.811,-.368,-1.},Attitude,Grip,true,Finger(I));
+            M.Hands[I].Cradle(I,Pin,Finger(I),Grip,.15+(I?.16:-.07)*Turn,
+                              .212+(I?.184:.038)*Turn,.11+(I?-.35:.14)*Turn);
         }
     }
     const double Gaze=S(.08,.577,T)*(1.-S(3.853,4.6,T));
@@ -204,16 +207,22 @@ void ARiverVotive::Lens(FMinimalViewInfo& Out)const
     const double Phase=bSecond?T+3.53:T;
     const double Up=S(.79,2.067,Phase);
     const double Thread=Up*(1.-S(2.82,4.07,Phase));
-    const double Panorama=S(3.893,6.638,Phase);
-    const double Ease=FMath::Min(S(-.159,.892,T),S(0.,1.371,double(Player->MoveDuration-Player->MoveTime)));
+    const double Panorama=S(bSecond?4.82:4.096,10.135,Phase);
+    const double Enter=S(-Begin,1.316,T);
+    const double Exit=S(0.,3.607,double(Player->MoveDuration-Player->MoveTime));
+    const double Ease=FMath::Min(Enter,Exit);
     const FVector Detail=C.World(604.4-16.*Up,197.-65.*Thread,GalleryZ+161.+15.*Up);
     const FVector Point=C.World(572.+15.*Up+4.*Thread,0.,GalleryZ+136.+16.*Up-4.*Thread);
-    // A short orbit clears the lantern before looking out over the roofs.
-    const FVector Balcony=C.World(718.,135.+(Phase-6.5)*23.,GalleryZ+137.);
-    const auto Angle=FRotator(-17.8-4.3*Panorama,C.Yaw+(Court==1?-18.:Court==0?-22.:9.),0.);
+    // Pass the bell on the outside, then float out over the tile ridge.
+    // Leave room for a held panorama between the turn and the return arc.
+    const double Drift=S(6.,13.48,Phase);
+    const FVector Balcony=C.World(807.+68.*Drift,123.-82.*Drift,GalleryZ+196.+17.*Drift);
+    const double Turn[]={-22.,-18.,9.,19.};
+    const auto Angle=FRotator(-17.8-5.7*Panorama,C.Yaw+Turn[Court]-7.5*Drift,0.);
     const FVector Place=FMath::Lerp(Detail,Balcony,Panorama);
     const auto Look=FQuat::Slerp((Point-Detail).Rotation().Quaternion(),Angle.Quaternion(),Panorama);
-    Out.Location=FMath::Lerp(Out.Location,Place,Ease);
+    const double Lift=4.*Exit*(1.-Exit);
+    Out.Location=FMath::Lerp(Out.Location,Place,Ease)+Bearing(Court).RotateVector(FVector(0.,84.*Lift,53.*Lift));
     Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),Look,Ease).Rotator();
     Out.FOV=FMath::Lerp(Out.FOV,float(FMath::Lerp(54.-10.*Thread,70.,Panorama)),float(Ease));
 }
@@ -350,7 +359,7 @@ void ARiverVotive::Tick(float Dt)
     Super::Tick(Dt);
     if(!Player || !Player->GetMesh())return;
     Age+=Dt;
-    for(int32 I=0;I<3;++I)
+    for(int32 I=0;I<UE_ARRAY_COUNT(Courts);++I)
     {
         const FVector Origin=Latch(I);
         if(FVector::DistSquared(Player->GetActorLocation(),Origin)>FMath::Square(2571.))continue;

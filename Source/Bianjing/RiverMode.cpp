@@ -5,12 +5,14 @@
 #include "RiverGarden.h"
 #include "RiverLoam.h"
 #include "RiverWard.h"
+#include "RiverEaves.h"
 #include "RiverLights.h"
 #include "RiverPassage.h"
 #include "RiverTraffic.h"
 #include "RiverTraverse.h"
 #include "RiverTrain.h"
 #include "RiverRobe.h"
+#include "RiverVeil.h"
 #include "RiverProbe.h"
 #include "RiverSound.h"
 #include "RiverSeason.h"
@@ -84,6 +86,8 @@ void ARiverMode::StartPlay()
     if(P->Lookout)P->Lookout->AddTickPrerequisiteActor(P);
     P->Fair=World->SpawnActor<ARiverFair>();
     if(P->Fair)P->Fair->Open(*P);
+    P->Eaves=World->SpawnActor<ARiverEaves>();
+    if(P->Eaves)P->Eaves->Open(*P);
     P->Mountain=World->SpawnActor<ARiverMountain>();
     if(P->Mountain)
     {
@@ -282,6 +286,15 @@ void ARiverRunner::SetupPlayerInputComponent(UInputComponent* I)
     I->BindAction("Restart",IE_Pressed,this,&ARiverRunner::Recenter);
     I->BindKey(EKeys::LeftMouseButton,IE_Pressed,this,&ARiverRunner::PointAt);
     I->BindKey(EKeys::J,IE_Pressed,this,&ARiverRunner::PointAt);
+    I->BindKey(EKeys::One,IE_Pressed,this,&ARiverRunner::ResponseOne);
+    I->BindKey(EKeys::Two,IE_Pressed,this,&ARiverRunner::ResponseTwo);
+    I->BindKey(EKeys::Three,IE_Pressed,this,&ARiverRunner::ResponseThree);
+    I->BindKey(EKeys::Enter,IE_Pressed,this,&ARiverRunner::ResponsePick);
+    I->BindKey(EKeys::Gamepad_FaceButton_Top,IE_Pressed,this,&ARiverRunner::ResponsePick).bConsumeInput=false;
+    for(auto K:{EKeys::Up,EKeys::Gamepad_DPad_Up})
+        I->BindKey(K,IE_Pressed,this,&ARiverRunner::ResponsePrev).bConsumeInput=false;
+    for(auto K:{EKeys::Down,EKeys::Gamepad_DPad_Down})
+        I->BindKey(K,IE_Pressed,this,&ARiverRunner::ResponseNext).bConsumeInput=false;
     I->BindKey(EKeys::Q,IE_Pressed,this,&ARiverRunner::ReturnBlade);
     I->BindKey(EKeys::Gamepad_RightTrigger,IE_Pressed,this,&ARiverRunner::PadSword);
     I->BindKey(EKeys::LeftMouseButton,IE_Released,this,&ARiverRunner::PickUp);
@@ -294,6 +307,7 @@ void ARiverRunner::SetupPlayerInputComponent(UInputComponent* I)
     I->BindAction("Quit",IE_Pressed,this,&ARiverRunner::Leave);
     I->BindAction("Frame",IE_Pressed,this,&ARiverRunner::FrameView);
     I->BindAction("Shutter",IE_Pressed,this,&ARiverRunner::SaveView);
+    I->BindKey(EKeys::L,IE_Pressed,this,&ARiverRunner::ReadLetters);
     I->BindAction("ChangeCoat",IE_Pressed,this,&ARiverRunner::ChangeCoat);
     I->BindAction("KeepSubject",IE_Pressed,this,&ARiverRunner::Subject);
     I->BindAction("Thirds",IE_Pressed,this,&ARiverRunner::Thirds);
@@ -306,6 +320,7 @@ void ARiverRunner::SetupPlayerInputComponent(UInputComponent* I)
 }
 void ARiverRunner::ChangeHour()
 {
+    if(bMap){ReadLetters();return;}
     if (!Weather || bHelp || bMap || (Mode!=ERunnerMove::Free && Mode!=ERunnerMove::Passage)) return;
     Weather->ChangeHour();
     SetNote(Weather->bEvening?TEXT("汴河灯初上"):TEXT("春晓"),2.45f);
@@ -318,8 +333,15 @@ void ARiverRunner::PadSword()
     else if(PC && PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder))ReturnBlade();
     else PointAt();
 }
+void ARiverRunner::ResponseOne(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(0);}
+void ARiverRunner::ResponseTwo(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(1);}
+void ARiverRunner::ResponseThree(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(2);}
+void ARiverRunner::ResponsePick(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Pick();}
+void ARiverRunner::ResponsePrev(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(-1);}
+void ARiverRunner::ResponseNext(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(1);}
 void ARiverRunner::PointAt()
 {
+    if(Mode==ERunnerMove::Courtyard){ResponsePick();return;}
     if(bMap){Scroll.Touch(*this,true);return;}
     if(Steel.IsValid())Steel->Attack();
 }
@@ -359,6 +381,7 @@ void ARiverRunner::PadX(float V){ LookRight(V*172.f*GetWorld()->GetDeltaSeconds(
 void ARiverRunner::PadY(float V){ LookUp(V*115.f*GetWorld()->GetDeltaSeconds()); }
 void ARiverRunner::Leave()
 {
+    if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
     if(Mode==ERunnerMove::Market && Fair){Fair->Leave(*this);return;}
     if(Mode==ERunnerMove::Watchtower || Mode==ERunnerMove::Lantern || Mode==ERunnerMove::Grain || Mode==ERunnerMove::Halcyon || Mode==ERunnerMove::Votive){EndMove();return;}
@@ -382,6 +405,7 @@ void ARiverRunner::ResetToQuay()
     if(bFraming)FrameView();
     if(Mountain)Mountain->Reset();
     if(Mode==ERunnerMove::Market && Fair)Fair->Close(*this,true);
+    if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->Release();
     if(Mode==ERunnerMove::Votive && Votive)Votive->Release();
     if(Traverse)Traverse->Reset();
     if(Mode==ERunnerMove::Halcyon)if(auto* H=FRiverHalcyon::Find(*this))H->Release(*this);
@@ -427,6 +451,7 @@ bool ARiverRunner::AtOutlook() const
 }
 void ARiverRunner::Use()
 {
+    if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
     if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
     if(Mode==ERunnerMove::Market && Fair){Fair->Leave(*this);return;}
@@ -435,9 +460,16 @@ void ARiverRunner::Use()
     if(bFraming)return;
     if(bMap)
     {
+        if(!Scroll.CanShow(ChartPage)){Scroll.Turn(*this,0);return;}
         const int32 Leaf=Scroll.Leaf-FRiverWish::FirstLeaf;
         if(Traverse && Traverse->Wish.HasRead(Leaf) && Crowd && Crowd->Breeze.Toys[Leaf].bReady)
         {
+            if(!Scroll.CanShow(FRiverWish::Chart))
+            {
+                Scroll.Prints(*this);
+                SetNote(TEXT("先登高，待灯阶的雾散了再寻人。"),2.f);
+                return;
+            }
             Traverse->Wish.Follow=Leaf;
             ChartPage=Bookmark=FRiverWish::Chart;
             Scroll.Close(*this);
@@ -456,6 +488,7 @@ void ARiverRunner::Use()
     if(Mode==ERunnerMove::Tea){if(MoveTime<4.96f)bStandEarly=true;return;}
     if (bTitle || bHelp || bMap || Mode!=ERunnerMove::Free || !GetCharacterMovement()->IsMovingOnGround()) return;
     if(Votive && Votive->Tie())return;
+    if(Eaves && Eaves->Visit())return;
     if(auto* H=FRiverHalcyon::Find(*this);H && H->Use(*this))return;
     if(auto* G=FRiverGrain::Find(*this);G && G->Use(*this))return;
     if(Mountain && Mountain->Use(*this))return;
@@ -476,6 +509,7 @@ void ARiverRunner::Use()
     if(Watch())return;
     if(Crowd && Crowd->Court && Crowd->Court->Enter(*this))return;
     if(Crowd && Crowd->Talk(this))return;
+    if(Veil){Veil->Flick();return;}
     SetNote(TEXT("沿东水门旁的石阶登城。"),3);
 }
 FString ARiverRunner::Hint() const
@@ -495,6 +529,11 @@ FString ARiverRunner::Hint() const
     }
     if(Fair && Mode==ERunnerMove::Market)return Fair->Hint(*this);
     if(Mode!=ERunnerMove::Free)return FString();
+    if(Eaves)
+    {
+        const FString Nearby=Eaves->Prompt();
+        if(!Nearby.IsEmpty())return Nearby;
+    }
     if(Votive)
     {
         const auto Caption=Votive->Prompt();
@@ -540,6 +579,7 @@ void ARiverRunner::BeginMove(ERunnerMove Next,float Time,FVector End)
         if(Next==ERunnerMove::Dive)Sound->Cue("Plunge");
         if(Next==ERunnerMove::Recover)Sound->Cue("Straw");
     }
+    if(Veil && Veil->bOut)Veil->Sheathe();
     Mode=Next;
     MoveTime=0;
     Origin=GetActorLocation();
@@ -551,6 +591,7 @@ void ARiverRunner::BeginMove(ERunnerMove Next,float Time,FVector End)
 }
 void ARiverRunner::EndMove(bool bFailed)
 {
+    if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->Release();
     if(Mode==ERunnerMove::Votive && Votive)Votive->Release();
     if(Mode==ERunnerMove::Market && Fair)Fair->Close(*this,bFailed);
     if(Mode==ERunnerMove::Halcyon)if(auto* H=FRiverHalcyon::Find(*this))H->Release(*this);
@@ -571,7 +612,7 @@ void ARiverRunner::EndMove(bool bFailed)
         {
             bSurveyed=true;
             if(Controller) Controller->SetControlRotation(FRotator(-16,180,0));
-            SetNote(TEXT("城下尽收眼底，按空格跃入草车。"),4);
+            SetNote(TEXT("舆图上的雾散了。按空格跃入草车。"),4);
         }
         if(Mode==ERunnerMove::Dive)
         {
@@ -660,6 +701,7 @@ void ARiverRunner::Unpress()
 }
 void ARiverRunner::Spring()
 {
+    if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
     if(Mode==ERunnerMove::Halcyon)
     {
@@ -775,6 +817,7 @@ void ARiverRunner::Tick(float Dt)
     {
         MoveTime+=Dt;
         const float T=FMath::Clamp(MoveTime/MoveDuration,0.f,1.f);
+        if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->ActStep(Dt);
         if(Mode==ERunnerMove::Votive && Votive)Votive->Play(Dt);
         if(Mode==ERunnerMove::Offer && RiverLights)RiverLights->Animate(*this);
         if(Mode==ERunnerMove::Market && Fair)Fair->Advance(*this,Dt);
@@ -918,6 +961,7 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
     }
     if(Traverse && UsingHands())Traverse->View(Out,Dt);
     else if(Mode==ERunnerMove::Retrieve || Mode==ERunnerMove::ReturnKite)KiteView(Out);
+    else if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->Lens(Out);
     else if(Mode==ERunnerMove::Votive && Votive)Votive->Lens(Out);
     else if(Mode==ERunnerMove::Watch)ShowView(Out);
     else if(Mode==ERunnerMove::Halcyon){if(auto* H=FRiverHalcyon::Find(*this))H->View(*this,Out);}
@@ -1011,7 +1055,32 @@ void ARiverRunner::UpdatePose(float Dt)
         case ERunnerMove::Offer:
             if(MoveTime<.47f) M->Pose("Walk",Dt,.63f,.16f);
             else if(MoveTime>=5.97f || (RiverLights && RiverLights->bRepeat)) M->Pose("Rest",Dt,1,.24f);
-            else M->Pose("Release",Dt,1,.161f,FMath::Clamp((MoveTime-.47f)/5.5f,0.f,.999f));
+            else
+            {
+                M->Pose("Release",Dt,1,.161f,FMath::Clamp((MoveTime-.47f)/5.5f,0.f,.999f));
+                if(RiverLights && RiverLights->Landings.IsValidIndex(RiverLights->Active))
+                {
+                    const auto& L=RiverLights->Landings[RiverLights->Active];
+                    const double Age=MoveTime;
+                    const auto& Body=GetMesh()->GetComponentTransform();
+                    const double Release=FMath::SmoothStep(2.145,2.52,Age);
+                    const double Rise=FMath::SmoothStep(1.557,2.16,Age);
+                    const float Grasp=FMath::SmoothStep(.766f,1.159f,MoveTime)*(1.f-FMath::SmoothStep(2.38f,3.174f,MoveTime));
+                    const FVector Centre=Body.InverseTransformPosition(L.Position(0.));
+                    for(int I=0;I<2;I++)
+                    {
+                        // Carry only until the wick clears the tray. The hands
+                        // part at release and the lantern drifts on independently.
+                        const double D=I?-1.:1.;
+                        FVector Target=FVector(D*(20.2+6.3*Release),FMath::Min(Centre.Y,70.3)-6.7-13.2*Release,
+                                                FMath::Max(18.35,Centre.Z)+18.3+1.91*Release);
+                        M->Hands[I].Cradle(I,Target,FRiverContact::BowlPad(I),Grasp,-.94+.545*Rise,.067,.303);
+                    }
+                }
+            }
+            break;
+        case ERunnerMove::Courtyard:
+            if(Eaves)Eaves->Hands(*M,Dt);
             break;
         case ERunnerMove::Votive:
             if(Votive)Votive->Hands(*M,Dt);
@@ -1078,6 +1147,7 @@ void ARiverRunner::UpdatePose(float Dt)
             else M->Pose("Rest",Dt,1,.24f);
             break;
     }
+    if(Veil && !Armed && Mode==ERunnerMove::Free)Veil->Gesture(*M,Speed);
     if(bWanderer)
     {
         const float Sprint=M->bTravelling?FMath::SmoothStep(144.f,534.f,Speed):0.f;
@@ -1087,12 +1157,17 @@ void ARiverRunner::UpdatePose(float Dt)
         const bool Pour=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Bait && Fair->Pool;
         const float Pinch=Pour?Fair->Pool->Curl:0.f;
         const float Leaf=Pour?float(Fair->Pool->Fold):0.f;
-        const float Clutch=Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):0.f;
+        const bool Percussion=Mode==ERunnerMove::Courtyard && Eaves && Eaves->Current()==ERiverVisit::Music;
+        const float Clutch=Percussion?FMath::SmoothStep(.52f,.95f,M->Hands[0].Weight):Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):0.f;
         const auto* Printer=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Print ? Fair->Prints.Get() : nullptr;
         const float Work=Printer?FMath::SmoothStep(.0f,.48f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):.0f;
         const float Corner=Printer?Work*Printer->Pinch:Mode==ERunnerMove::Votive && Votive?Votive->Grip:0.f;
         const float Block=Printer?Work*Printer->Grip:0.f;
-        const float Tension=Baton || Pour || Printer?0.f:bHold?.445f:M->State=="Underbeam"?.313f:(.665f*Sprint);
+        const auto Ritual=Mode==ERunnerMove::Courtyard && Eaves?Eaves->Current():ERiverVisit::None;
+        const bool Carry=Mode==ERunnerMove::Offer || Mode==ERunnerMove::Retrieve || Mode==ERunnerMove::ReturnKite ||
+            Ritual==ERiverVisit::Prayer || Ritual==ERiverVisit::Incense || Ritual==ERiverVisit::Bowl ||
+            Ritual==ERiverVisit::Lot || Ritual==ERiverVisit::Divination || Ritual==ERiverVisit::Bell;
+        const float Tension=Carry || Baton || Pour || Printer?0.f:bHold?.445f:M->State=="Underbeam"?.313f:(.665f*Sprint);
         const float Relax=Pour || Baton || M->State=="TurnVane"?0.f:Mode==ERunnerMove::Free?.537f-.413f*Sprint:.184f;
         M->HandTension=FMath::FInterpTo(M->HandTension,Tension,Dt,9.2f);
         M->HandRest=FMath::FInterpTo(M->HandRest,Relax,Dt,10.6f);
@@ -1106,8 +1181,12 @@ void ARiverRunner::UpdatePose(float Dt)
         GetMesh()->SetMorphTarget("BlockR",Block);
         GetMesh()->SetMorphTarget("CornerR",Corner);
         GetMesh()->SetMorphTarget("CornerL",Corner);
-        GetMesh()->SetMorphTarget("CloseL",Pour?0.f:M->HandTension*(1.f-Clutch));
-        GetMesh()->SetMorphTarget("CloseR",Pour?0.f:M->HandTension*1.04f*(1.f-Clasp)*OpenPalm*(1.f-Hold));
+        const float Cup=Mode==ERunnerMove::Offer?.453f:Ritual==ERiverVisit::Bell?.817f:
+            Ritual==ERiverVisit::Prayer?.56f:Ritual==ERiverVisit::Incense?.52f:.31f;
+        const float Contact=FMath::SmoothStep(1.31f,1.48f,MoveTime)*(1.f-FMath::SmoothStep(2.13f,2.37f,MoveTime));
+        const float Curl=Mode==ERunnerMove::Offer?Cup*Contact:Cup;
+        GetMesh()->SetMorphTarget("CloseL",Carry?Curl*M->Hands[0].Weight:Pour?0.f:M->HandTension*(1.f-Clutch));
+        GetMesh()->SetMorphTarget("CloseR",Carry?Curl*M->Hands[1].Weight:Pour?0.f:M->HandTension*1.04f*(1.f-Clasp)*OpenPalm*(1.f-Hold));
         GetMesh()->SetMorphTarget("MalletL",Clutch);
         GetMesh()->SetMorphTarget("MalletR",Clasp);
         GetMesh()->SetMorphTarget("PinchR",Pinch);
@@ -1118,6 +1197,8 @@ void ARiverRunner::PostLivery()
 {
     if(bHeron)
     {
+        Veil=River::Movable<URiverVeil>(this,GetMesh());
+        Veil->Cut();
         bRegisterShown=false;
         if(!FParse::Param(FCommandLine::Get(),TEXT("NoTrain")))
         {
@@ -1308,8 +1389,8 @@ void ARiverRunner::AdvanceTitle(float Dt)
             WarmProgress=FMath::Max(WarmProgress,bReady?1.f:FMath::Min(.987f,RealProgress));
         // On a cold D3D driver cache, allow compilation to finish on the animated title.
         // The player may enter early once the first scene has settled in memory.
-        const float ExitAt=bEnterEarly?1.4f:20.f;
-        if((TitleTime<1.88f || TitleFrames<32 || Settled<.29f) && TitleTime<ExitAt) return;
+        const float Minimum=bEnterEarly?.68f:3.42f;
+        if((TitleTime<Minimum || TitleFrames<16 || Settled<.29f) && TitleTime<20.f)return;
         UE_LOG(LogTemp,Display,TEXT("BIAN title unlock t=%.2f frame=%d stable=%d"),TitleTime,TitleFrames,bReady);
     }
     TitleFade=FMath::Min(1.f,TitleFade+FMath::Min(Dt,.069f)/.824f);

@@ -2,6 +2,8 @@
 #include "RiverMode.h"
 #include "RiverMotion.h"
 #include "RiverRobe.h"
+#include "RiverVeil.h"
+#include "RiverSound.h"
 #include "Engine/SkeletalMesh.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -25,6 +27,8 @@ void ARiverProbe::HeronShow(float Dt)
         for(const FVector& V:R.Surface())if(V.ContainsNaN() || V.SizeSquared()>FMath::Square(145.))
         {Finish(false,TEXT("Unbounded cloth vertex"));return;}
     }
+    if(Name.Contains(TEXT("Loft"))){LoftShow(Dt);return;}
+    if(Name.Contains(TEXT("Eaves"))){EavesShow(Dt);return;}
     if(Name.Contains(TEXT("Bank"))){RiverbankShow(Dt);return;}
     if(Name.Contains(TEXT("Spire"))){SpireShow(Dt);return;}
     if(Name.Contains(TEXT("Coach"))){CoachShow(Dt);return;}
@@ -32,6 +36,51 @@ void ARiverProbe::HeronShow(float Dt)
     if(Name.Contains(TEXT("Shatter"))){ShatterShow(Dt);return;}
     if(Name.Contains(TEXT("Blade"))){BladeShow(Dt);return;}
     const double T=Seconds;
+    if(Name.Contains(TEXT("Cowl")))
+    {
+        URiverVeil* Cover=P->Veil;
+        if(!Cover || !P->Sound || Cover->GetNumSections()!=1)
+        {Finish(false,TEXT("Head or wrist missing"));return;}
+        if(Frame==1)Stand({-3711.,-9975.,.05},90.f);
+        if(T>=1.65 && !Cover->Changes)P->Use();
+        if(T>=3.73 && Cover->Changes==1)P->Use();
+        if(T>2.06 && T<3.34)
+        {
+            const double Length=FVector::Dist(Cover->Point(),Cover->Hilt());
+            const double Gap=FVector::Distance(Cover->Hilt(),P->GetMesh()->GetSocketLocation("hand_l"));
+            Peak(TEXT("wrist_edge_cm"),Length);Peak(TEXT("wrist_gap_cm"),Gap);
+            if(Length<21.93 || Length>22.36 || Gap>7.){Finish(false,TEXT("Blade grip moved"));return;}
+        }
+        const FVector Mask=Cover->Nose();
+        if(T<1.53 || T>4.6)
+        {
+            const FVector Eye=Mask+FVector(5.4,76.,3.);
+            Scope(Eye,Mask,41.f);
+        }
+        else if(T<2.92 || T>3.52)
+        {
+            const auto Aim=Cover->Hilt()*.68+Cover->Point()*.32;
+            Scope(Aim+FVector(53.,68.,13.),Aim,44.f);
+        }
+        else
+        {
+            const auto Here=P->GetActorLocation();
+            Scope(Here+FVector(142.,345.,27.),Here+FVector(0.,0.,-4.),55.f);
+        }
+        if(T>4.6)Cover->Paint(T<5.38?1:2);
+        Plate(1.17f,TEXT("Traveller"));Plate(1.472f,TEXT("Near"));Plate(2.18f,TEXT("Snap"));Plate(2.654f,TEXT("LeftHand"));
+        Plate(3.32f,TEXT("Open"));Plate(3.994f,TEXT("Closed"));Plate(5.12f,TEXT("Plum"));Plate(5.87f,TEXT("Kohl"));
+        if(T>6.12)
+        {
+            Peak(TEXT("veil_steps"),Cover->Steps);Peak(TEXT("veil_flutter_cm"),Cover->Flutter);
+            Peak(TEXT("blade_switches"),Cover->Changes);
+            Finish(Cover->Steps>450 && Cover->Flutter>.13 && Cover->Flutter<3.51 &&
+                Cover->Changes==2 && !Cover->bOut && Cover->Travel==0. && Cover->Sounds==2 &&
+                P->Sound->Samples.Contains("SpringBlade3") && P->Sound->Samples.Contains("FoldBlade4"),
+                TEXT("Cowl, wrist detents and pigments"));
+        }
+        return;
+    }
     // A clear sight line through a stepped court for comparing hems and faces.
     const bool Court=Name.Contains(TEXT("Court"));
     if(Frame==1 && Court)Stand({-3711.,-10062.,.05},90.f);

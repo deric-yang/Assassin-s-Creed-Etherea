@@ -160,9 +160,10 @@ void ARiverTraffic::BeginPlay()
     const bool Checking=FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Case);
     if(!Checking)RoadSeed.GenerateNewSeed();
     auto Phase=[&](double Fixed,double Span){return Checking?float(Fixed):RoadSeed.FRandRange(0.f,float(Span));};
-    Caravan(true,FVector(7220,0,0),FVector(11515,0,0),157.f,103.3f,Phase(14,116));
-    Caravan(false,FVector(7650,-3707,0),FVector(9770,-3707,0),97.f,82.7f,Phase(37,76));
-    Caravan(true,FVector(-5140,0,0),FVector(-3920,0,0),147.f,99.8f,Phase(3,53));
+    const auto Routes=River::Read("Harness");
+    Caravan(Routes,TEXT("Silk"),true,103.3f,Phase(31,168));
+    Caravan(Routes,TEXT("Salt"),false,88.7f,Phase(69,236));
+    Caravan(Routes,TEXT("Dyers"),true,99.8f,Phase(30.95,106));
     // Over-sample rain only for paired, fixed-rate occlusion checks.
     int32 SprayCount=1;
 #if !UE_BUILD_SHIPPING
@@ -173,10 +174,12 @@ void ARiverTraffic::BeginPlay()
     Halcyon.Init(*this);
     Weather();
 }
-void ARiverTraffic::Caravan(bool bPack,FVector Start,FVector End,float Radius,float Speed,float Phase)
+void ARiverTraffic::Caravan(const TSharedPtr<FJsonObject>& Routes,const FString& Route,bool bPack,float Speed,float Phase)
 {
     FMarketCart Cart;
-    Cart.Start=Start;Cart.End=End;Cart.Radius=Radius;Cart.Speed=Speed;Cart.Phase=Phase;
+    Cart.Load(Routes,Route);
+    if(!Cart.Total)return;
+    Cart.Speed=Speed;Cart.Phase=Phase;
     Cart.Offset=bPack?303.1f:229.8f;
     Cart.Bed=River::Item(this,RootComponent,bPack?"SilkCoach":"SaltCart");
     if(Cart.Bed)

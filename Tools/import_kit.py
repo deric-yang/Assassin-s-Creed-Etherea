@@ -40,7 +40,7 @@ def one(k,entry):
     old=past.get(k,{})
     from placement import EFFECTS
     # Silk has bounded WPO. The wood around it also uses Nanite.
-    dynamic=k in EFFECTS or entry['category']=='breeze'
+    dynamic=k in EFFECTS or entry['category']=='breeze' or k in ('SlopeContact','RidgeContact')
     cloth='FloatingSilk' in entry['slots']
     held=k in RESIDENT
     bound_slots=(not held or old.get('minimum_kb')==4096) and (not old.get('retired_slots') or old.get('inactive_remapped'))
@@ -118,6 +118,10 @@ def one(k,entry):
     assert sorted(live)==sorted(entry['slots']),(live,entry['slots'])
     error=max(abs(a*100-b) for a,b in zip(entry['min']+entry['max'],lo+hi))
     assert error<.4,(name,'oversize',error)
+    if k in ('SlopeContact','RidgeContact'):
+        body=mesh.get_editor_property('body_setup')
+        body.set_editor_property('collision_trace_flag',u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+        body.set_editor_property('double_sided_geometry',True)
     assert E.save_loaded_asset(mesh,False),name
     return dict(source=glb.relative_to(ROOT).as_posix(),sha256=source,asset=package,slots=live,retired_slots=retired,
                 mincm=lo,maxcm=hi,bounds_error_cm=error,applied=not RAW,inactive_remapped=not RAW,non_nanite=dynamic,silk_nanite=cloth,minimum_kb=4096 if held else 0,veiled=(k in FOLIAGE and not RAW))

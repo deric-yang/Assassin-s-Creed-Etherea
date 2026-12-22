@@ -28,9 +28,11 @@ class URiverMotion;
 class URiverTraverse;
 class URiverTrain;
 class URiverRobe;
+class URiverVeil;
 class ARiverSteel;
 class ARiverWard;
 class ARiverGarden;
+class ARiverEaves;
 
 UCLASS()
 class ARiverController : public APlayerController
@@ -54,7 +56,7 @@ public:
     virtual void StartPlay() override;
 };
 
-enum class ERunnerMove : uint8 { Free, Climb, Vault, Vista, Dive, Recover, Offer, Tea, Passage, Retrieve, ReturnKite, Sluice, Watch, Cuju, Watchtower, Roller, Lantern, Grain, Halcyon, Swim, Wall, Crest, Market, Votive };
+enum class ERunnerMove : uint8 { Free, Climb, Vault, Vista, Dive, Recover, Offer, Tea, Passage, Retrieve, ReturnKite, Sluice, Watch, Cuju, Watchtower, Roller, Lantern, Grain, Halcyon, Swim, Wall, Crest, Market, Votive, Courtyard };
 enum class ESwallow : uint8 { Loose, Missing, Carried, Safe };
 
 UCLASS()
@@ -107,7 +109,7 @@ public:
     void StrideOff(){ bStride=false; }
     void StrollOn(){ bSlow=true; }
     void StrollOff(){ bSlow=false; }
-    static constexpr int32 ChartPages=27;
+    static constexpr int32 ChartPages=48;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);
@@ -123,6 +125,12 @@ public:
     void ClearUI();
     void Recenter();
     void PointAt();
+    void ResponseOne();
+    void ResponseTwo();
+    void ResponseThree();
+    void ResponsePick();
+    void ResponsePrev();
+    void ResponseNext();
     void PadSword();
     void ReturnBlade();
     void PickUp(){Scroll.Touch(*this,false);}
@@ -165,6 +173,7 @@ public:
     void PostLivery();
     void WearPost(bool bWear);
     void ChangeCoat();
+    void ReadLetters();
     bool bNightPost=false, bRegisterShown=true;
     bool bWanderer=false, bHeron=false, bGroundSample=false;
     FVector LastGroundSample=FVector::ZeroVector;
@@ -176,6 +185,7 @@ public:
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> Mantle;
     UPROPERTY(Transient) TObjectPtr<URiverTrain> Train;
     UPROPERTY(Transient) TObjectPtr<URiverRobe> Robe;
+    UPROPERTY(Transient) TObjectPtr<URiverVeil> Veil;
     void MoveTies(float Dt);
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> PostTie;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RainGear;
@@ -197,6 +207,7 @@ public:
     UPROPERTY() TObjectPtr<ARiverWatch> Lookout;
     UPROPERTY() TObjectPtr<ARiverVotive> Votive;
     UPROPERTY() TObjectPtr<ARiverFair> Fair;
+    UPROPERTY() TObjectPtr<ARiverEaves> Eaves;
     UPROPERTY() TObjectPtr<ARiverMountain> Mountain;
     UPROPERTY() TObjectPtr<ARiverLights> RiverLights;
     UPROPERTY() TObjectPtr<ARiverPassage> Passage;
@@ -227,6 +238,8 @@ public:
     virtual void BeginPlay() override;
     virtual void DrawHUD() override;
     UPROPERTY() TObjectPtr<class UTexture2D> Painting;
+    UPROPERTY() TObjectPtr<class UTexture2D> Vapour;
+    UPROPERTY() TObjectPtr<class UTexture2D> SwordDance;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> MountSilk;
     UPROPERTY() TObjectPtr<class UTexture2D> Calligraphy;
     FString Glancing,Arrived;

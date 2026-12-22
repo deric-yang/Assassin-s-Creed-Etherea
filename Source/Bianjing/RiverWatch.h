@@ -45,6 +45,7 @@ private:
     double Last=0.,ResetTime=-1.,StartReturn=0.,Slack=0.,RingTime=999.;
     bool bSignalled=false,bLocked=false;
     void Drive(double U,double Rise);
+    int32 FootContacts=0;
     bool bManual=false;
     void Chime(double Age);
 };

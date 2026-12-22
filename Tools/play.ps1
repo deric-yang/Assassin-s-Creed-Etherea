@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Path (Join-Path $root 'QA') -Force | Out-Null
 $engine="$ueRoot/Binaries/Win64/UnrealEditor.exe"
 $level=if($Trial){'/Game/Blockout/L_Trial'}else{'/Game/River/Maps/L_Bian'}
 $arglist=@(('"{0}\Bianjing.uproject"' -f $root),$level,'-game','-windowed',"-ResX=$Width","-ResY=$Height",'-ForceRes','-NoSplash','-NoP4','-NoScreenMessages','-Unattended','-NoVSync','-NoLoadingScreen')
-if ($Probe -and $Probe -notmatch '^[A-Za-z0-9_-]+$') { throw "Invalid test name" }
+if ($Probe -and $Probe -notmatch '^[A-Za-z0-9_-]{1,63}$') { throw "Test names must be 1 to 63 letters, numbers, hyphens or underscores" }
 if ($Probe){ $arglist+="-RiverProbe=$Probe" }
 if ($NoHUD){ $arglist+='-RiverHide' }
 if ($Offscreen){ $arglist+='-RenderOffscreen' }

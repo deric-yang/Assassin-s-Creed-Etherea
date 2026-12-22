@@ -47,10 +47,12 @@ def doublet(d):
     darn=repairs(g,bind)
     wear=travel(g,bind,zone,relief,spec)
     earth=kicked_clay(g,bind)
-    # A narrow cool bias in the low-saturation silk. Keep the gilded cranes,
-    # silver hair and sash in the colours of the painted chart.
+    from eaves_sun import wayfarer,raven
+    locks=raven(g,bind,source,zone)
+    exposed=wayfarer(g,zone,bind,eye)
+    # Keep the embroidered cranes and darken the sun-exposed skin separately.
     g.result('BASE_COLOR',3,ARCH.replace('modulus','fmod')+"""
-float3 C=Eye.rgb;
+float3 C=Exposed.rgb;
 float l=dot(C,float3(.24,.65,.11));
 float dyed=(1.-smoothstep(.112,.237,l))*(1.-smoothstep(.015,.056,C.r-C.b))*saturate(1.+Zone.x);
 float3 indigo=C*float3(.677,.948,1.23)+float3(.0009,.0022,.0037);
@@ -67,19 +69,19 @@ albedo=lerp(albedo,gusset,Mend.r*.887);
 albedo*=1.-.74*Mend.g;
 albedo=lerp(albedo,float3(.278,.165,.09),Mend.b);
 float3 loess=lerp(float3(.081,.043,.020),float3(.231,.153,.086),Earth.y);
-return max(.00005,lerp(albedo*(1.-.18*Wear.x),loess,Earth.x*.92));
-""",'Thread and raven silk',Eye=eye,Zone=zone,Metal=spec,Wear=wear,Mend=darn,Earth=earth)
+return lerp(max(.00005,lerp(albedo*(1.-.18*Wear.x),loess,Earth.x*.92)),float3(.002,.0028,.0033)+.011*C,Locks);
+""",'Thread and raven silk',Locks=locks,Exposed=exposed,Zone=zone,Metal=spec,Wear=wear,Mend=darn,Earth=earth)
     g.result('NORMAL',3,"""float damp=Zone.x>1.5?1.:saturate(-Zone.x*.79+Eye.w*.22);
 return normalize(lerp(Relief,float3(0,0,1),damp));""",'Surface relief',Zone=zone,Relief=relief,Eye=eye)
-    g.result('METALLIC',1,'return Zone.x>1.5?0.:saturate(1.+Zone.x)*saturate(ORM.b*.86+Wear.y*.23-Wear.z*.61)*(1.-Earth.x);','Iron and gold',ORM=spec,Zone=zone,Wear=wear,Earth=earth)
-    g.result('SPECULAR',1,'return lerp(.376,.478,Eye.w);','Cornea',Eye=eye)
+    g.result('METALLIC',1,'return Zone.x>1.5?0.:(1.-Locks)*saturate(1.+Zone.x)*saturate(ORM.b*.86+Wear.y*.23-Wear.z*.61)*(1.-Earth.x);','Iron and gold',Locks=locks,ORM=spec,Zone=zone,Wear=wear,Earth=earth)
+    g.result('SPECULAR',1,'return lerp(lerp(.376,.478,Eye.w),.13,Locks);','Cornea',Locks=locks,Eye=eye)
     g.result('ROUGHNESS',1,"""if(Zone.x>1.5)return .38;
-float r=lerp(clamp(ORM.g*.91,.307,.835),.503,saturate(-Zone.x*.79));
+float r=lerp(clamp(ORM.g*.91,.307,.835),.596,saturate(-Zone.x*.79));
 float damp=Wet*(1.-smoothstep(23.,148.,Pos.z));
 r=clamp(r+Wear.x*.189-Wear.y*.242+Wear.z*.136,.246,.937);
 r=lerp(r,.89,Mend.r*.8+Mend.a*.18);
 r=lerp(r,.395+.508*Earth.y,Earth.x);
-return lerp(lerp(r,r*.63,damp),.263,Eye.w);""",'Damp hem',ORM=spec,Zone=zone,Eye=eye,Pos=bind,Wear=wear,Mend=darn,Earth=earth,
+return lerp(lerp(lerp(r,r*.63,damp),.263,Eye.w),.762,Locks);""",'Damp hem',Locks=locks,ORM=spec,Zone=zone,Eye=eye,Pos=bind,Wear=wear,Mend=darn,Earth=earth,
         Wet=g.make('ScalarParameter',parameter_name='Wet',default_value=0.,use_custom_primitive_data=True,primitive_data_index=4))
     return g.finish()
 

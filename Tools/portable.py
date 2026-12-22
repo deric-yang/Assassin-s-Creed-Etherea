@@ -22,6 +22,13 @@ def staged(folder):
     names.update([RUNTIME, 'Manifest_UFSFiles_Win64.txt', 'Walk.txt'])
     names.update('Credits/' + item + '.txt' for item in CREDITS)
     names.update('Bianjing/Content/Paks/' + item for item in COOKED)
+    relative = 'Bianjing/Local/Scholar/'
+    if (folder / relative / 'qwen.gguf').is_file():
+        from lecturer_runtime import NAMES, LICENSES, SOURCES, digest
+        if digest(folder / relative / 'qwen.gguf') != SOURCES['qwen.gguf'][1]:
+            raise ValueError('The staged on-device model is incomplete')
+        names.update(relative + key for key in [*NAMES, 'qwen.gguf'])
+        names.update(relative + item + '.txt' for item in LICENSES)
     if len(names) != len({item.casefold() for item in names}):
         raise ValueError('Case collision in stage')
     for name in sorted(names):

@@ -2,7 +2,8 @@ param(
     [ValidateSet('Development','Shipping')][string]$Config='Development',
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='Preview',
     [switch]$Compiled,
-    [switch]$Iterative
+    [switch]$Iterative,
+    [switch]$WithLecturer
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -11,6 +12,8 @@ $project=Join-Path $root 'Bianjing.uproject'
 $destination=Join-Path $root "Distribution/$Name"
 $log=Join-Path $root "QA/Cook_$Name.log"
 New-Item -ItemType Directory -Path (Join-Path $root 'QA') -Force |Out-Null
+try { & (Join-Path $PSScriptRoot 'survey.ps1') -Verify }
+catch { Write-Warning 'Review the map before distribution. See Docs/Handscroll.md.' }
 $plan=@('BuildCookRun',"-project=$project",'-noP4',"-clientconfig=$Config",'-platform=Win64','-cook','-stage','-pak','-iostore','-package','-archive',"-archivedirectory=$destination",'-unattended','-utf8output','-nocompileeditor','-installed','-NoDebugInfo','-unrealexe=UnrealEditor-Cmd.exe','-additionalcookeroptions=-CoreLimit=7')
 if(!$Compiled){$plan+='-build'}
 if($Iterative){$plan+='-iterate'}
@@ -23,4 +26,10 @@ if($exitCode -ne 0 -or !(Test-Path -LiteralPath "$destination/Windows/Bianjing.e
   throw "Packaging failed with exit code $exitCode. See $log"
 }
 & (Join-Path $PSScriptRoot 'guide_copy.ps1') -Name $Name
+if ($WithLecturer) {
+  $python = Join-Path $root 'Local/py/Scripts/python.exe'
+  if (!(Test-Path -LiteralPath $python)) { $python = 'python' }
+  & $python (Join-Path $PSScriptRoot 'lecturer_runtime.py') --stage $Name
+  if ($LASTEXITCODE -ne 0) { throw 'No verified on-device model. Run Tools/lecturer_runtime.py --download.' }
+}
 Write-Output "$destination/Windows/Bianjing.exe"

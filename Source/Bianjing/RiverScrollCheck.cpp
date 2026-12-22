@@ -5,6 +5,18 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 
+// Isolate legacy errand tests from the discovery flow. Never used in the
+// fresh-session, persisted-album or actual eight-lookout tests.
+void ARiverProbe::SurveyFixture(int32 Page)
+{
+    if(!P->bMap)return;
+    auto& S=P->Scroll;
+    S.Clear=FRiverScroll::All;
+    S.Arrange(*P,S.Clear);
+    S.Turn(*P,Page,false);
+    Trait(TEXT("survey_fixture"));
+}
+
 void ARiverProbe::ViewScroll(float Dt)
 {
     ++Frame;
@@ -56,18 +68,18 @@ void ARiverProbe::ViewScroll(float Dt)
         for(int I=1;I<ARiverRunner::ChartPages;++I)
         {
             S.bOnPaper=true;S.Pointer=Site(I);
-            if(S.Hit(*P)!=I)
+            if((S.Hit(*P)==I)!=S.CanShow(I))
             {
                 UE_LOG(LogTemp,Warning,TEXT("BIAN brush site %d hit %d"),I,S.Hit(*P)); Fail();return;
             }
         }
-        Sample(10);Next(0,TEXT(""));break;
-    case 6:if(!P->bMap || P->ChartPage!=10)Fail();else Next(.67f,TEXT("Shed"));break;
+        Sample(13);Next(0,TEXT(""));break;
+    case 6:if(!P->bMap || P->ChartPage!=13)Fail();else Next(.67f,TEXT("HighWatch"));break;
     case 7:
         if(!Next(.1f,TEXT("")))return;
-        Sample(10);
-        if(P->Bookmark!=10){Fail();return;}
-        S.bOnPaper=true;S.Pointer=Site(10);P->ZoomIn();P->ZoomIn();
+        Sample(13);
+        if(P->Bookmark!=13){Fail();return;}
+        S.bOnPaper=true;S.Pointer=Site(13);P->ZoomIn();P->ZoomIn();
         break;
     case 8:if(S.Goal.Zoom<2.12)Fail();else Next(.58f,TEXT("Near"));break;
     case 9:
@@ -77,10 +89,10 @@ void ARiverProbe::ViewScroll(float Dt)
     case 10:
         if(!Next(.67f,TEXT("")))return;
         if(!P->bMap || S.Now.Zoom>1.05 || P->bClear){Fail();return;}
-        P->Recenter();Sample(9);
-        if(P->ChartPage!=9)Fail();
+        P->Recenter();Sample(5);
+        if(P->ChartPage!=5)Fail();
         break;
-    case 11:Next(.72f,TEXT("Mill"));break;
+    case 11:Next(.72f,TEXT("Gate"));break;
     case 12:
         if(!Next(.1f,TEXT("")))return;
         P->ShowHelp();

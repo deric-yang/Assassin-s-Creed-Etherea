@@ -48,7 +48,7 @@ private:
     TArray<FVector2D> Tex;
     TArray<FLinearColor> Colors;
     TArray<FProcMeshTangent> Tangents;
-    double Time=0.,LastStep=0.,Tuck=0.,Immersion=0.,Ground=0.;
+    double Time=0.,LastStep=0.,Tuck=0.,Climbing=0.,Immersion=0.,Ground=0.;
     bool bPlaced=false,bDrawn=false;
     void Integrate(const FFit& Pose,double Dt,bool bReset);
     void Drape(const FFit& Pose);

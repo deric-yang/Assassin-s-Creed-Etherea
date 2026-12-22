@@ -66,14 +66,33 @@ namespace
         {
             const FVector Palm=Arm.End.TransformPosition(Mark.Pad);
             if(FVector::DistSquared(Palm,Mark.Target)>.003)
+            {
                 Arm.MovePalm(Pose,Wrist+(Mark.Target-Palm)*Mix);
+                if(Mix>.999)
+                {
+                    // Re-evaluate the actual pad after imposing the wrist
+                    // limit. The forearm can rotate under a stationary handle.
+                    for(int Iter=0;Iter<3;Iter++)
+                    {
+                        const FTransform Solved=Pose[Arm.Tip]*Pose[Arm.Lower]*Pose[Arm.Upper]*Arm.Root;
+                        const FVector Miss=Mark.Target-Solved.TransformPosition(Mark.Pad);
+                        if(Miss.SizeSquared()<.001)break;
+                        Arm.MovePalm(Pose,Solved.GetLocation()+Miss);
+                    }
+                }
+            }
             return;
         }
         const FQuat Shoulder=Pose[Arm.Upper].GetRotation();
         const FQuat Elbow=Pose[Arm.Lower].GetRotation();
         const FQuat Hand=Pose[Arm.Tip].GetRotation();
         const FVector Goal=FMath::Lerp(Wrist,Mark.Target,Mix);
-        const FVector Pole=FMath::Lerp(Arm.Pole(true),Mark.Hinge.GetSafeNormal(),Mix);
+        FVector Pole=FMath::Lerp(Arm.Pole(true),Mark.Hinge.GetSafeNormal(),Mix);
+        if(Mark.bStream)
+        {
+            const FVector Ray=(Goal-Arm.Start.GetLocation()).GetSafeNormal();
+            Pole=FVector(Index?-.38:.38,Ray.Z,-Ray.Y).GetSafeNormal();
+        }
         const FQuat Orientation=FQuat::Slerp(Arm.End.GetRotation(),
             Mark.Attitude*Arm.RefTip.GetRotation(),Mix).GetNormalized();
         Arm.Solve(Pose,Goal,Orientation,Pole,FVector::ZeroVector,true);
@@ -214,6 +233,49 @@ namespace
         const double End=(1.-X)*(1.-X)/(2.*Edge);
         return X<Edge?Start/(1.-Edge):X>1.-Edge?1.-End/(1.-Edge):(X-.5*Edge)/(1.-Edge);
     }
+    // Free-hanging legs take weight a little later than the trolley. Keep the
+    // soles where the recorded landing put them while the hips move down.
+    void Dismount(FCompactPose& Pose,double T)
+    {
+        auto Ramp=[&](double A,double B){return FMath::SmoothStep(A,B,T);};
+        const double Free=Ramp(.844,1.361)*(1.-Ramp(4.11,4.976));
+        const double Brace=Ramp(4.09,4.824)*(1.-Ramp(4.77,5.025));
+        const double Load=Ramp(5.005,5.188)*(1.-Ramp(5.19,5.81));
+        const double Lift=Ramp(5.56,5.794)*(1.-Ramp(5.794,5.993));
+        if(Free+Load+Brace+Lift<.00001)return;
+        FRiverLimb Legs[2];
+        if(!Legs[0].Read(Pose,"foot_l") || !Legs[1].Read(Pose,"foot_r"))return;
+        const auto Hips=FRiverLimb::Lookup(Pose,"pelvis");
+        const auto Chest=FRiverLimb::Lookup(Pose,"spine_02");
+        if(Hips.GetInt()<0 || Chest.GetInt()<0)return;
+        const double Swing=Free*FMath::Sin((T-1.16)*3.44);
+        const double Bank=Free*FMath::Sin(T*4.29-.44);
+        const FVector Delta(5.2*Bank-1.8*Load,-6.8*Swing-6.32*Load,
+                             -3.33*Free+1.9*Swing-1.81*Brace-14.7*Load+.78*Lift);
+        const auto Basis=FRiverLimb::Absolute(Pose,Pose.GetParentBoneIndex(Hips));
+        Pose[Hips].AddToTranslation(Basis.InverseTransformVectorNoScale(Delta));
+        const auto Spine=FRiverLimb::Absolute(Pose,Pose.GetParentBoneIndex(Chest)).GetRotation();
+        const auto Tilt=FQuat(FVector::XAxisVector,.102*Swing-.216*Load-.072*Brace)*
+                        FQuat(FVector::YAxisVector,-.079*Bank)*FQuat(FVector::ZAxisVector,.118*Swing-.049*Load);
+        Pose[Chest].SetRotation((Spine.Inverse()*Tilt*Spine*Pose[Chest].GetRotation()).GetNormalized());
+        for(int I=0;I<2;++I)
+        {
+            const double D=I?-1.:1.;
+            const auto& Limb=Legs[I];
+            const auto Kick=FQuat(FVector::XAxisVector,
+                .19*Swing+.164*Free*FMath::Sin(4.84*T+.77*D)-.104*Brace);
+            const auto Old=Limb.End.GetLocation();
+            const auto Arc=Old-Limb.Start.GetLocation();
+            const auto SwingFoot=Kick.RotateVector(Arc)-Arc;
+            const auto Toe=Old+SwingFoot+FVector(3.*Bank,0.,0.)+Delta*Free;
+            FRiverLimb Result;
+            if(Result.Read(Pose,I?"foot_r":"foot_l"))
+            {
+                const FVector Pole=FMath::Lerp(Limb.Pole(),FVector(.165*D,1.,.12),.76*Load);
+                Result.Solve(Pose,Toe,Kick*Limb.End.GetRotation(),Pole);
+            }
+        }
+    }
     struct FRiverPoseProxy final : FAnimInstanceProxy
     {
         explicit FRiverPoseProxy(URiverMotion* Owner):FAnimInstanceProxy(Owner){}
@@ -233,7 +295,7 @@ namespace
         double TA=0,TB=0;
         float Weight=1;
         double ArmPart=1.;
-        float CanopyTime=0;
+        float CanopyTime=0,LineTime=-1.f;
         FRiverContact Hands[2];
         FVector2D Attention=FVector2D::ZeroVector;
         bool bCanopy=false;
@@ -270,6 +332,7 @@ namespace
             Attention=M->Attention;
             bCanopy=M->bCanopy;
             CanopyTime=M->CanopyTime;
+            LineTime=bHero && M->State=="Roller"?M->LiveTime:-1.f;
             TA=M->LiveTime;TB=M->OldTime;
             Weight=FMath::SmoothStep(0.f,1.f,M->Blend);
             const bool Landing=bHero && M->bTravelling && B &&
@@ -354,6 +417,7 @@ namespace
                 if(Lane)Lane->Apply(Output.Pose);
                 Follow(Output.Pose,Attention);
                 if(bCanopy)GripStave(Output.Pose,CanopyTime);
+                if(LineTime>=0.f)Dismount(Output.Pose,LineTime);
                 ReachHand(Output.Pose,0,Hands[0]);ReachHand(Output.Pose,1,Hands[1]);
                 if(bHero)
                 {

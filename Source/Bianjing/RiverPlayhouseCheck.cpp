@@ -137,6 +137,14 @@ void ARiverProbe::WatchCheck()
         return;
     }
     const float T=A.Time;
+    if(Name.Contains(TEXT("SilkClose")))
+    {
+        // Continuous coverage for checking the whole eight-second arm
+        // phrase, independent of cuts to the other performers.
+        const double X=FMath::Sin(double(P->MoveTime)*.342-.98);
+        Scope(FVector(3336.+125.*X,-7303.-35.*X*X,249.+12.*X),
+              FVector(3292.,-7647.,233.),66.f);
+    }
     const float Clapper[]={.945f,3.48f,5.757f,6.331f,8.26f,9.47f,11.21f,14.1f,16.71f,18.35f,19.98f,21.96f,25.42f,28.836f,29.633f,32.441f,35.918f,38.115f,39.15f};
     for(int32 N=0;N<int32(UE_ARRAY_COUNT(Clapper));++N)
     {

@@ -23,7 +23,8 @@ namespace River
     inline const FSutraCourt Courts[]={
         {{-3711.,-12173.,0.},90.,3273.,0.},
         {{10465.3,10378.3,0.},-90.,2178.3,-97.},
-        {{-15336.,-896.6,0.},0.,8036.,-476.}
+        {{-15336.,-896.6,0.},0.,8036.,-476.},
+        {{-16300.,-13300.,2210.},0.,1700.,0.}
     };
     constexpr double GalleryZ=3388.;
     constexpr int32 SutraPage=24;
@@ -39,7 +40,7 @@ namespace River
     }
     inline const TCHAR* CourtName(int32 I)
     {
-        static constexpr const TCHAR* Names[]={TEXT("月轮塔"),TEXT("听潮塔"),TEXT("栖云塔")};
+        static constexpr const TCHAR* Names[]={TEXT("月轮塔"),TEXT("听潮塔"),TEXT("栖云塔"),TEXT("含章塔")};
         return I>=0 && I<UE_ARRAY_COUNT(Names)?Names[I]:TEXT("");
     }
 }

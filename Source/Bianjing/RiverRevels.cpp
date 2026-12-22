@@ -202,6 +202,24 @@ void URiverRevels::Perform(FResident& N,float Dt)
     N.Gesture=A.Pose;
     N.Body->SetWorldLocationAndRotation(N.Ground,T.GetRotation()*FRotator(0,-90,0).Quaternion());
     N.Motion->Pose(A.Pose,Dt,0,.053f,Phase);
+    if(N.Serial==143)
+    {
+        // Use the two poses that drive the batons and the ribbon trails.
+        // Mirroring the finger direction also mirrors the thumb, never the
+        // normal. The animation worker derives the pole from this reach.
+        const auto& Body=N.Body->GetComponentTransform();
+        for(int I=0;I<2;++I)
+        {
+            const auto Handle=(A.Sample(I,Frame(143))*T).GetRelativeTransform(Body);
+            const double D=I?-1.:1.;
+            const FQuat Grip=FRotationMatrix::MakeFromXZ(Handle.GetUnitAxis(EAxis::X)*D,
+                Handle.GetUnitAxis(EAxis::Z)).ToQuat();
+            const FVector Pad(7.26*D,0.,-1.54);
+            auto& Hand=N.Motion->Hands[I];
+            Hand.Lead(Handle.GetLocation()-Grip.RotateVector(Pad),FVector::DownVector,Grip,1.f,true,Pad);
+            Hand.bStream=true;
+        }
+    }
 }
 void URiverRevels::MoveCable(float Dt,bool Cut)
 {

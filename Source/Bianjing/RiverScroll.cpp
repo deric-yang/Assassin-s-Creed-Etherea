@@ -9,31 +9,6 @@
 
 namespace
 {
-    constexpr double Columns[]={-96,-56,-40,-25,-16,0,16,33,49,58,84,114,177};
-    struct FBank
-    {
-        double Y;
-        FVector2D Art[UE_ARRAY_COUNT(Columns)];
-    };
-    // The diagonal of the eastern wall is unbroken from the reed bridge
-    // to the pottery kilns. West of the river the houses step uphill faster.
-    const FBank Rows[]={
-        {-112,{{18,12},{180,16},{297,17},{395,24},{526,17},{610,14},{710,23},{859,23},{989,18},{1032,19},{1176,22},{1389,21},{1656,25}}},
-        {-62, {{18,110},{202,93},{311,121},{398,96},{491,93},{597,97},{705,98},{841,205},{982,155},{1073,141},{1219,146},{1439,152},{1656,111}}},
-        {-34, {{19,232},{233,175},{350,219},{408,227},{464,232},{565,242},{686,248},{868,320},{1045,279},{1113,275},{1277,253},{1486,240},{1657,226}}},
-        {-12, {{19,349},{166,316},{282,311},{366,344},{415,351},{554,350},{725,362},{895,385},{1054,361},{1154,366},{1314,375},{1516,349},{1658,350}}},
-        {0,   {{18,464},{143,427},{231,426},{344,439},{409,436},{556,402},{712,430},{929,439},{1119,442},{1207,461},{1333,430},{1527,428},{1657,440}}},
-        {13,  {{18,587},{112,564},{171,587},{251,576},{393,542},{559,548},{753,537},{974,530},{1141,549},{1236,557},{1352,557},{1536,562},{1657,555}}},
-        {31,  {{18,765},{188,766},{274,692},{371,663},{450,669},{600,675},{812,646},{1017,635},{1161,631},{1251,639},{1388,634},{1545,629},{1655,636}}},
-        {51,  {{18,853},{209,835},{343,788},{431,758},{500,775},{664,791},{917,787},{1077,750},{1208,747},{1304,732},{1419,769},{1537,751},{1655,749}}},
-        {112, {{18,920},{244,916},{392,916},{476,913},{565,918},{793,915},{1076,913},{1178,914},{1266,913},{1336,912},{1468,915},{1587,913},{1655,912}}}
-    };
-    FVector2D Across(const FBank& Row,double X)
-    {
-        int I=1;
-        while(I<UE_ARRAY_COUNT(Columns)-1 && X>Columns[I])++I;
-        return FMath::Lerp(Row.Art[I-1],Row.Art[I],FMath::Clamp((X-Columns[I-1])/(Columns[I]-Columns[I-1]),0.,1.));
-    }
     void Bounds(FRiverScroll::FView& F,const APlayerController& PC)
     {
         int32 X=0,Y=0;PC.GetViewportSize(X,Y);
@@ -41,84 +16,13 @@ namespace
     }
     APlayerController* Owner(const ARiverRunner& R){return Cast<APlayerController>(R.GetController());}
 }
-FVector2D FRiverScroll::Site(const FVector2D& World)
-{
-    // The long west garden occupies the painted foothill. Fan out the two
-    // shorter outskirts lanes without moving marks within the central streets.
-    const double X=World.X<-72.?-72.+(World.X+72.)*.258:World.X;
-    const double Y=World.Y< -62.?-62.+(World.Y+62.)*.631:
-        World.Y>51.?51.+(World.Y-51.)*.839:World.Y;
-    int I=1;
-    while(I<UE_ARRAY_COUNT(Rows)-1 && Y>Rows[I].Y)++I;
-    const double Blend=FMath::Clamp((Y-Rows[I-1].Y)/(Rows[I].Y-Rows[I-1].Y),0.,1.);
-    return FMath::Lerp(Across(Rows[I-1],X),Across(Rows[I],X),Blend);
-}
-FVector2D FRiverScroll::Landmark(const ARiverRunner& R,int32 Page)
-{
-    // In dense yards the stamp sits over the actual building, while the
-    // route and the player's silhouette end at the threshold below it.
-    switch(Page)
-    {
-    case 1:return {208,159};
-    case 2:return {221,569};
-    case 4:return {358,214};
-    case 5:return {1187,355};
-    case 8:return R.Swallow==ESwallow::Missing?FVector2D(283,309):FVector2D(289,202);
-    case 9:return FAtlasEntry::Find(R,9).bComplete?FVector2D(147,614):FVector2D(206,760);
-    case 10:return {862,205};
-    case 11:return {975,348};
-    case 12:return {825,327};
-    case 13:return {1045,216};
-    case 14:return {677,803};
-    case 15:return {566,408};
-    case 16:return {1543,592};
-    case 17:return {283,361};
-    case 18:return {660,276};
-    case 19:return {750,259};
-    case 20:return {1391,375};
-    case 21:return {792,527};
-    case 22:return {1500,361};
-    case 24:return {340,115};
-    case 25:return {1512,817};
-    case 26:return {61,344};
-    default:break;
-    }
-    const FAtlasEntry E=FAtlasEntry::Find(R,Page);
-    if(!E.bActive && Page==3)return {431,580};
-    if(!E.bActive && Page==6)return {346,425};
-    const auto Point=Site(E.Destination);
-    if(Page==6 || Page==FRiverWish::Chart)
-    {
-        // Near a floating letter or a speaker the seal needs a leader
-        // clear of the traveller's ring. Choose the light first, then
-        // place the travelling speaker against that fixed result.
-        const auto Origin=Site(R.GetActorLocation()*.01);
-        FVector2D Best=Point;
-        double Nearest=DBL_MAX;
-        TArray<FVector2D,TInlineAllocator<ARiverRunner::ChartPages>> Occupied;
-        for(int32 J=1;J<ARiverRunner::ChartPages;++J)
-            if(J!=6 && J!=Page)Occupied.Add(Landmark(R,J));
-        for(int K=-1;K<32;++K)
-        {
-            const double Angle=K*2.399963;
-            const FVector2D Candidate=K<0?Point:Point+FVector2D(FMath::Cos(Angle),FMath::Sin(Angle))*(K<16?56.:87.);
-            const double Penalty=FMath::Max(0.,58.-FVector2D::Distance(Origin,Candidate));
-            double Cost=Penalty*16.+FVector2D::Distance(Point,Candidate)+K*.19;
-            if(Candidate.X<44 || Candidate.Y<106 || Candidate.X>Width-44 || Candidate.Y>Height-114)Cost+=600;
-            for(const FVector2D& Neighbour:Occupied)
-                Cost+=9.*FMath::Max(0.,47.-FVector2D::Distance(Neighbour,Candidate));
-            if(Cost<Nearest){Best=Candidate;Nearest=Cost;}
-            if(Cost<0.)break;
-        }
-        return Best;
-    }
-    return Point;
-}
 FString FRiverScroll::Stamp(int32 Page)
 {
     static const TCHAR* const Stamps[]={TEXT("汴"),TEXT("马"),TEXT("茶"),TEXT("灯"),TEXT("廊"),TEXT("门"),TEXT("言"),TEXT("渡"),TEXT("鸢"),
         TEXT("染"),TEXT("戏"),TEXT("鞠"),TEXT("影"),TEXT("钟"),TEXT("翠"),TEXT("漕"),TEXT("市"),
-        TEXT("风"),TEXT("鲤"),TEXT("童"),TEXT("狮"),TEXT("笺"),TEXT("鹤"),TEXT("愿"),TEXT("月"),TEXT("潮"),TEXT("云")};
+        TEXT("风"),TEXT("鲤"),TEXT("童"),TEXT("狮"),TEXT("笺"),TEXT("鹤"),TEXT("愿"),TEXT("月"),TEXT("潮"),TEXT("云"),TEXT("章"),
+        TEXT("阁"),TEXT("风"),TEXT("学"),TEXT("镜"),TEXT("卦"),TEXT("殿"),TEXT("佛"),TEXT("钟"),TEXT("经"),TEXT("绡"),
+        TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影")};
     static_assert(UE_ARRAY_COUNT(Stamps)==ARiverRunner::ChartPages);
     return Stamps[FMath::Clamp(Page,0,int(UE_ARRAY_COUNT(Stamps))-1)];
 }
@@ -147,6 +51,7 @@ void FRiverScroll::Open(ARiverRunner& R)
         }
     }
     Pointer=Now.Size*.5;
+    Arrange(R,Unveiled(R));
     Turn(R,R.ChartPage,false);
 }
 void FRiverScroll::Close(ARiverRunner& R)
@@ -172,7 +77,8 @@ void FRiverScroll::ZoomBy(double Ratio,const FVector2D& At)
 void FRiverScroll::Turn(ARiverRunner& R,int32 Page,bool bAnimate)
 {
     Leaf=INDEX_NONE;
-    Shown=R.ChartPage=(Page+ARiverRunner::ChartPages)%ARiverRunner::ChartPages;
+    const int32 K=(Page+ARiverRunner::ChartPages)%ARiverRunner::ChartPages;
+    Shown=R.ChartPage=CanShow(K)?K:0;
     TurnTime=0.;
     if(!Shown)
     {
@@ -190,7 +96,7 @@ void FRiverScroll::Turn(ARiverRunner& R,int32 Page,bool bAnimate)
 void FRiverScroll::Toggle(ARiverRunner& R)
 {
     Goal.Zoom=Goal.Zoom>1.02?1.:1.95;
-    Goal.Centre=R.ChartPage?Landmark(R,R.ChartPage):Site(R.GetActorLocation()*.01);
+    Goal.Centre=R.ChartPage?Landmark(R,R.ChartPage):Traveller(R);
     Goal.Confine();
 }
 FBox2D FRiverScroll::Margin(const ARiverRunner& R) const
@@ -199,7 +105,7 @@ FBox2D FRiverScroll::Margin(const ARiverRunner& R) const
     // traveller, the chosen building and as many other seals as possible free.
     const bool bDetail=R.ChartPage>0;
     const FVector2D Extent(bDetail?395.:420.,bDetail?351.:180.);
-    const FVector2D Actor=Now.Paper(Site(R.GetActorLocation()*.01));
+    const FVector2D Actor=Now.Paper(Traveller(R));
     double Best=DBL_MAX;
     FBox2D Result(ForceInit);
     for(int J=0;J<4;++J)
@@ -213,6 +119,7 @@ FBox2D FRiverScroll::Margin(const ARiverRunner& R) const
         if(Protected.IsInside(Actor))Score+=200.;
         for(int32 I=1;I<ARiverRunner::ChartPages;++I)
         {
+            if(!CanShow(I))continue;
             const auto A=Now.Paper(Landmark(R,I));
             if(Protected.IsInside(A))Score+=R.ChartPage==I?400.:R.Bookmark==I?9.:1.;
             if(R.ChartPage==I && Candidate.ExpandBy(104.).IsInside(A))Score+=6.;
@@ -230,6 +137,7 @@ int32 FRiverScroll::Hit(const ARiverRunner& R)const
     double D=26.;
     for(int32 I=1;I<ARiverRunner::ChartPages;++I)
     {
+        if(!CanShow(I))continue;
         const auto A=Now.Paper(Landmark(R,I));
         if(Box.IsInside(A) && R.ChartPage!=I)continue;
         double Dist=FVector2D::Distance(A,Pointer);
@@ -300,7 +208,7 @@ void FRiverScroll::Pan(ARiverRunner& R,float Dt)
     Hover=bDragging?0:Hit(R);
 }
 
-void FRiverScroll::Prints(ARiverRunner& R,int32 Direction)
+void FRiverScroll::Prints(ARiverRunner& R,int32 Direction,bool bLetters)
 {
     if(!R.bMap)return;
     bDown=bDragging=false;
@@ -310,7 +218,7 @@ void FRiverScroll::Prints(ARiverRunner& R,int32 Direction)
         TurnTime=0.;
         return;
     }
-    if((R.ChartPage==FRiverWish::Chart || Leaf>=FRiverWish::FirstLeaf) && R.Traverse)
+    if(R.Traverse && (bLetters || (R.ChartPage==FRiverWish::Chart && Leaf==INDEX_NONE) || Leaf>=FRiverWish::FirstLeaf))
     {
         const auto& Book=R.Traverse->Wish;
         if(!Book.ReadCount())return;
@@ -352,6 +260,13 @@ void FRiverScroll::Prints(ARiverRunner& R,int32 Direction)
     TurnTime=0.;
 }
 
+void ARiverRunner::ReadLetters()
+{
+    if(!bMap || !Traverse || !Traverse->Wish.ReadCount())return;
+    if(Scroll.Leaf>=0 && Scroll.Leaf<FRiverWish::FirstLeaf)Scroll.Prints(*this);
+    Scroll.Prints(*this,0,true);
+}
+
 void ARiverRunner::ShowMap()
 {
     if(bFraming || !CanLook())return;
@@ -381,5 +296,5 @@ void ARiverRunner::Recenter()
     if(bMap)Scroll.Turn(*this,0);
     else if(!bHelp)ResetToQuay();
 }
-void ARiverRunner::PreviousPlace(){if(bMap){if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this,-1);else Scroll.Turn(*this,ChartPage-1);}}
-void ARiverRunner::NextPlace(){if(bMap){if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this,1);else Scroll.Turn(*this,ChartPage+1);}}
+void ARiverRunner::PreviousPlace(){if(bMap){if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this,-1);else Scroll.Turn(*this,Scroll.Adjacent(ChartPage,-1));}}
+void ARiverRunner::NextPlace(){if(bMap){if(Scroll.Leaf!=INDEX_NONE)Scroll.Prints(*this,1);else Scroll.Turn(*this,Scroll.Adjacent(ChartPage,1));}}

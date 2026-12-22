@@ -9,7 +9,7 @@ manager=u.InterchangeManager.get_interchange_manager_scripted()
 def load(p):
     if not E.does_asset_exist(p):raise ValueError('Missing '+p)
     return u.load_asset(p)
-def import_one(name,rev='r01',extra=False):
+def import_one(name,rev='r01',extra=False,body_only=False):
     folder='/Game/River/People/'+name
     src=ASSETS/name/'Prepared'/rev/(name+'.glb')
     report=json.loads((src.parent/'motion.json').read_text())
@@ -63,7 +63,7 @@ def import_one(name,rev='r01',extra=False):
         return
     if not E.does_asset_exist(folder+'/SK_'+name):request(False)
     mesh=load(folder+'/SK_'+name)
-    if not E.does_directory_exist(folder+'/Moves') or not E.list_assets(folder+'/Moves',True,False):request(True)
+    if not body_only and (not E.does_directory_exist(folder+'/Moves') or not E.list_assets(folder+'/Moves',True,False)):request(True)
     details={}
     if name in ('Chestnut','Miller'):
         clips=[o.split('.')[0] for o in E.list_assets(folder+'/Moves',True,False)
@@ -97,18 +97,19 @@ def import_one(name,rev='r01',extra=False):
     (ROOT/'QA'/name).mkdir(exist_ok=True,parents=True)
     (ROOT/'QA'/name/'import.json').write_text(json.dumps(out,indent=2))
     u.log('BIAN_SKIN '+str(out))
-    assert all(name+k in details for k in report['animations']),(details,report['animations'].keys())
+    assert body_only or all(name+k in details for k in report['animations']),(details,report['animations'].keys())
     u.EditorLoadingAndSavingUtils.save_dirty_packages(True,True)
-inputfile=ROOT/'Design/import_people.json'
-for name,rev in json.loads(inputfile.read_text()).items():
-    if '-Additional' in u.SystemLibrary.get_command_line():break
-    if '-DraughtOnly' in u.SystemLibrary.get_command_line() and name not in ('Chestnut','Miller'):continue
-    import_one(name,rev)
-if '-DraughtOnly' not in u.SystemLibrary.get_command_line():
-    for dataset in ['extra_moves','tea_moves','scull_moves','ridge_moves','string_moves','sluice_moves','mill_moves',
-                    'audience_moves','performance_moves','cuju_moves','landing_moves','lamp_moves','watch_moves','lantern_moves','grain_moves','halcyon_moves']:
-        spec=ROOT/'Design'/(dataset+'.json')
-        if not spec.exists():continue
-        for name,rev in json.loads(spec.read_text()).items():
-            for take in (rev if type(rev)==list else [rev]):
-                import_one(name,take,True)
+if __name__=='__main__':
+    inputfile=ROOT/'Design/import_people.json'
+    for name,rev in json.loads(inputfile.read_text()).items():
+        if '-Additional' in u.SystemLibrary.get_command_line():break
+        if '-DraughtOnly' in u.SystemLibrary.get_command_line() and name not in ('Chestnut','Miller'):continue
+        import_one(name,rev)
+    if '-DraughtOnly' not in u.SystemLibrary.get_command_line():
+        for dataset in ['extra_moves','tea_moves','scull_moves','ridge_moves','string_moves','sluice_moves','mill_moves',
+                        'audience_moves','performance_moves','cuju_moves','landing_moves','lamp_moves','watch_moves','lantern_moves','grain_moves','halcyon_moves']:
+            spec=ROOT/'Design'/(dataset+'.json')
+            if not spec.exists():continue
+            for name,rev in json.loads(spec.read_text()).items():
+                for take in (rev if type(rev)==list else [rev]):
+                    import_one(name,take,True)

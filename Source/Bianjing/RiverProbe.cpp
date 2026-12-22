@@ -5,6 +5,7 @@
 #include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
 #include "Audio.h"
 #include "HAL/IConsoleManager.h"
 #include "AudioDeviceManager.h"
@@ -370,33 +371,11 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
         Add(-31,-1.5,0,TEXT("Chart"),TEXT("map"));
         if(Name.Contains(TEXT("Pages")))
         {
-            Add(-31,-1.5,0,TEXT("Paper"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Marked"),TEXT("book"));
-            Add(-31,-1.5,0,TEXT("Court"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Wharves"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Walk"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("East"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Folk"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Passage"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("String"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Indigo"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Shed"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Pitch"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Parade"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("HighWatch"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Kingfishers"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Handspan"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Mountain"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Pinwheel"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Marsh"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Pupils"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Lion"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Woodcut"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("Crane"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("LampBook"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("MoonGallery"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("ReedGallery"),TEXT("next"));
-            Add(-31,-1.5,0,TEXT("CloudGallery"),TEXT("next"));
+            for(int32 I=0;I<FRiverScroll::Views;++I)
+            {
+                Add(-31,-1.5,0,FString::Printf(TEXT("Outlook%d"),I+1),TEXT("next"));
+                if(I==0)Add(-31,-1.5,0,TEXT("Marked"),TEXT("book"));
+            }
             Add(-31,-1.5,0,TEXT("Summary"),TEXT("next"));
             Add(-31,-1.5,0,TEXT("Again"),TEXT("prev"));
             Add(-31,-1.5,0,TEXT("Back"),TEXT("map"));
@@ -1330,10 +1309,12 @@ void ARiverProbe::Tick(float Dt)
 #if WITH_EDITOR
     // These close cameras are scripted from the first tick, before the
     // normal title warm-up. Finish deferred character materials in place
-    // so a long compile cannot advance the household's authored clock.
-    if(!GUsingNullRHI && Frame<=9 && Frame>0 &&
+    // without advancing the scripted clock. Keep cold launches and title
+    // tests on the same readiness path as interactive play.
+    if(!GUsingNullRHI && !P->bTitle && Frame<=9 && Frame>0 &&
+       !FParse::Param(FCommandLine::Get(),TEXT("RiverColdStart")) &&
        (Name.StartsWith(TEXT("echo")) || Name.StartsWith(TEXT("house")) || Name.StartsWith(TEXT("booth")) || Name.StartsWith(TEXT("yard")) ||
-        Name.Contains(TEXT("Overture"))))
+        Name.StartsWith(TEXT("heron")) || Name.Contains(TEXT("Overture"))))
     {
         auto& Manager=FAssetCompilingManager::Get();
         if(Manager.GetNumRemainingAssets()>0)Manager.FinishAllCompilation();
@@ -1348,6 +1329,19 @@ void ARiverProbe::Tick(float Dt)
     if(!WetCSV.IsEmpty()){Channel(Dt);return;}
     if(!Name.StartsWith(TEXT("stride")) && (bSampleSeams || FParse::Param(FCommandLine::Get(),TEXT("RiverBones"))))SampleBody(P->GetMesh(),Dt);
     if(Name.StartsWith(TEXT("heron"))){HeronShow(Dt);return;}
+    if(Inspection && Name.Contains(TEXT("SilkClose")) && P->Mode!=ERunnerMove::Watch)
+    {
+        auto* PC=CastChecked<APlayerController>(P->GetController());
+        PC->SetViewTarget(P);
+        PC->bAutoManageActiveCameraTarget=true;
+        Inspection->Destroy();
+        Inspection=nullptr;
+    }
+    if(Name.Contains(TEXT("SilkHands")) && P->Mode==ERunnerMove::Watch && P->Crowd && P->Crowd->Revels)
+    {
+        if(const auto* Dancer=P->Crowd->Revels->Get(143);Dancer && Dancer->Body)
+            SampleBody(Dancer->Body,Dt,143);
+    }
     if(Name.StartsWith(TEXT("stride"))){ Runway(Dt);return; }
     if(Name.Contains(TEXT("ShadeStill")) && P->Crowd)
     {
@@ -1407,7 +1401,7 @@ void ARiverProbe::Tick(float Dt)
     if(Inspection && Name.StartsWith(TEXT("barrow"))){MarketTest(Dt);return;}
     if(Inspection && Name.StartsWith(TEXT("parasol"))){PaperCheck(Dt);return;}
     if(Inspection && Name.StartsWith(TEXT("quayCast"))){LandingCheck(Dt);return;}
-    if(Inspection){Study(Dt);return;}
+    if(Inspection && !Name.Contains(TEXT("SilkClose"))){Study(Dt);return;}
     const FVector Pos=P->GetActorLocation();
     auto* C=P->GetCharacterMovement();
     if(!bReady)
@@ -1570,7 +1564,7 @@ void ARiverProbe::Tick(float Dt)
                                P->Lookout->HandError<.39 && P->Lookout->MinSpace>185. && WatchFrame==12 && CableFrame==12 &&
                                (!Name.Contains(TEXT("Ready")) || (P->Lookout->bBuilt && P->Lookout->Sounds==2 && P->Lookout->StrikeOffset>=0. &&
                                P->Lookout->StrikeOffset<.02 && P->Lookout->HangError<.01))))
-                         && (!Name.StartsWith(TEXT("guidePages")) || (P->ChartPage==ARiverRunner::ChartPages-1 && P->Bookmark==1 && !P->bMap))
+                         && (!Name.StartsWith(TEXT("guidePages")) || (P->ChartPage==FRiverScroll::Vista(FRiverScroll::Views-1) && P->Bookmark==FRiverScroll::Vista(0) && !P->bMap))
                          && (!Name.StartsWith(TEXT("visit"))||(P->Crowd && P->Crowd->Requests==2));
         Finish(bOutcome,bOutcome?TEXT("Continuous route"):TEXT("Missing action"));return;
     }
@@ -1702,7 +1696,11 @@ void ARiverProbe::Tick(float Dt)
                 for(int32 S:{-1,1})
                 {
                     const FVector Grip=Lamp.Lamp->GetComponentTransform().TransformPosition(FVector(-6.7,S*20.2,18.3));
-                    const FVector Hand=P->GetMesh()->GetSocketTransform(S<0?TEXT("hand_l"):TEXT("hand_r")).TransformPosition(FVector(-S*9.8,-1.2,S<0?.5:.9));
+                    const auto* Skin=P->GetMesh();
+                    const FName Bone=S<0?TEXT("hand_l"):TEXT("hand_r");
+                    const auto Ref=Skin->GetSkeletalMeshAsset()->GetRefSkeleton().GetBoneAbsoluteTransform(Skin->GetBoneIndex(Bone));
+                    const FVector Hand=Skin->GetSocketTransform(Bone).TransformPosition(
+                        Ref.GetRotation().UnrotateVector(FRiverContact::BowlPad(S>0)));
                     const double Err=FVector::Dist(Grip,Hand);
                     if(Err>1. && Err>VotiveError)
                         UE_LOG(LogTemp,Display,TEXT("BIAN offer %s at %.4f side %d error %.3f %s / %s"),*Lamp.Pattern,P->MoveTime,S,Err,*Grip.ToCompactString(),*Hand.ToCompactString());

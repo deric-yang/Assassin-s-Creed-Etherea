@@ -184,7 +184,11 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
     const FVector Body=B.GetLocation();
     const FVector Legs=(Pose.Knee[0]+Pose.Knee[1])*.5-Body;
     const FVector Pull=FMath::Lerp(Down,Legs.GetSafeNormal(UE_SMALL_NUMBER,Down),.62*Tuck);
-    const double Damping=6.6+5.9*Wetness+17.*Immersion;
+    const double Damping=6.6+5.9*Wetness+17.*Immersion+Climbing*6.7;
+    // Spread the weight across the belt. A high knee on one side of the
+    // climb must not drag the entire back panel between the two thighs.
+    const FVector Hang=FMath::Lerp(Down,-FVector::UpVector,.92).GetSafeNormal();
+    const FVector TrailBack=Back.GetSafeNormal2D(UE_SMALL_NUMBER,Back);
     const FVector Air(44.+27.*FMath::Sin(Time*.93),52.*FMath::Cos(1.74*Time)+56.*FMath::Sin(Time*.581),12.);
     const double LightGravity=1.-.932*Immersion;
     const double WetShrink=1.-.047*Immersion-.023*Tuck;
@@ -214,6 +218,13 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
         const double Catch=Ease(.0,38.,Drop)*(.58+.42*FMath::Max(0.,V.Out.Y));
         const FVector Deflection=(N+(Pose.Hip[Leg]-Pose.Knee[Leg]).GetSafeNormal()*.16)*Lift*Catch;
         Dial+=Deflection+Back*(Tuck*Ease(.0,.62,S)*7.);
+        if(Climbing>.0 && V.Piece==0)
+        {
+            const double Vary=Ease(.01,.44,S);
+            const FVector DrapePoint=B.TransformPositionNoScale(FVector(V.Rest.X,V.Rest.Y,7.16))
+              +Hang*(Drop*WetShrink)+TrailBack*(4.3*Vary+1.9*S);
+            Dial=FMath::Lerp(Dial,DrapePoint,Climbing);
+        }
         if(Sleeve)Dial=Anchor.TransformPositionNoScale(V.Rest);
         Dial.Z=FMath::Max(Dial.Z,Ground+.92);
         const FVector Frame=bReset?FVector::ZeroVector:Dial-V.Goal;
@@ -278,6 +289,17 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
             const double Inside=1.2+S*(Tape?9.:6.1);
             if(Out<-Inside)Slip+=N*(-Inside-Out);
             V.At=V.Goal+Slip.GetClampedToMaxSize(1.45+S*(Tape?49.:38.))*(1.-Amount);
+            if(Climbing>.001 && V.Piece==0)
+            {
+                const double Weight=Climbing*(.33+.59*Ease(0.,.43,S));
+                const FVector Error=V.At-V.Goal;
+                const double Depth=Error.Dot(TrailBack);
+                const double Limit=.84+S*8.6;
+                const FVector Tangent=Error-TrailBack*Depth;
+                const FVector Fit=V.Goal+Tangent.GetClampedToMaxSize(Limit)+
+                    TrailBack*FMath::Clamp(Depth,-Limit*.52,Limit*1.85);
+                V.At=FMath::Lerp(V.At,Fit,Weight);
+            }
             const double Thickness=(Tape?2.45:V.Piece==0?1.21:.72);
             if(V.Piece==1 || V.Piece==2)
             {
@@ -302,6 +324,22 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset)
                 V.At.Z=Ground+.82;
                 V.Last.Z=FMath::Max(V.Last.Z,V.At.Z);
             }
+        }
+    }
+    if(Climbing>.001)
+    {
+        // A short bending constraint across the warp resists accordion
+        // buckling at the lumbar seam. Move Verlet history with the repair.
+        const auto& Cut=Cuts[0];
+        for(int Y=1;Y<Cut.H;++Y)for(int X=0;X<=Cut.W;++X)
+        {
+            const int I=Offsets[0]+Cut.At(X,Y);
+            const int Stride=Cut.W+1;
+            auto& V=Points[I];
+            const auto Bend=[&](int K) { return Points[K].At-Points[K].Goal; };
+            const FVector Move=((Bend(I-Stride)+Bend(I+Stride))*.5-Bend(I))*
+                ((.71-.39*V.S)*Climbing);
+            V.At+=Move;V.Last+=Move*.91;
         }
     }
     // Caps on the yarn run from the fixed edge down. When both thighs
@@ -419,6 +457,8 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
     Ground=P->GetCharacterMovement()->IsMovingOnGround()?P->GetActorLocation().Z-92.1:-1.e6;
     const bool Fold=P->UsingHands() || P->Mode==ERunnerMove::Tea || P->Mode==ERunnerMove::Passage;
     Tuck=FMath::FInterpConstantTo(Tuck,Fold?1.:0.,Dt,3.25);
+    const bool Wall=P->Mode==ERunnerMove::Wall || P->Mode==ERunnerMove::Crest || P->Mode==ERunnerMove::Climb;
+    Climbing=FMath::FInterpConstantTo(Climbing,Wall?1.:0.,Dt,4.31);
     Immersion=FMath::FInterpConstantTo(Immersion,Swim?1.:0.,Dt,4.55);
     const int32 Count=FMath::Clamp(FMath::CeilToInt(Dt*110.f),1,19);
     const double H=FMath::Min(double(Dt)/Count,.0093);

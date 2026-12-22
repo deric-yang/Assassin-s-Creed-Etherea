@@ -10,6 +10,12 @@ def surface(key):return load('/Game/River/Surfaces/M_'+key)
 def setp(o,**opts):
     for key,val in opts.items():o.set_editor_property(key,val)
     return o
+pitch=model('SlopeContact')
+assert pitch.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+shape('WeatherSlope',(0,0,0),(1,1,1),None,mesh=pitch,block=True,folder='Physics',hidden=True)
+summit=model('RidgeContact')
+assert summit.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+shape('RidgeWalks',(0,0,0),(1,1,1),None,mesh=summit,block=True,folder='Physics',hidden=True)
 for i,obj in enumerate(plan.things):
     key=obj['mesh']
     a=shape(key+' '+str(i+1),obj['p'],obj['scale'],None,obj['yaw'],obj['pitch'],obj['roll'],
@@ -33,6 +39,16 @@ for i,obj in enumerate(plan.things):
                 component.set_material(slot,surface('RainStone'))
                 u.log('BIAN rain cut '+key+' '+str(slot))
     tabs={}
+    # Paved courts have no per-sett edge UVs. Use world space and the
+    # full-height shelter atlas for these slabs and the mountain galleries.
+    if key.startswith('Precinct') or key=='TerraceWays':
+        tabs.update(M_Gritstone='PilgrimStone')
+    if key=='Headwaters':
+        for mat in ('Laurel','Moss','Brick','Haze'):
+            tabs['M_'+mat]='RiverHills'
+    if key in ('RidgeSoil','OrchardRidge'):
+        for mat in ('Laurel','KilnMoss','Stone','Verdure','Ivy'):
+            tabs['M_'+mat]='WesternFlank'
     if key in ('Leat','LeatBridges','WheelFrame','DyeSlabs','DyeMill','SedgeBank'):
         tabs.update(M_Stone='WaterMark',M_Grey='WaterSalt',M_Brick='WaterShadow')
     if key in ('PeonyRill','FishBank','WheelFrame','CornWheel','Hoist','Sill','ClothBoat','WillowKnot'):

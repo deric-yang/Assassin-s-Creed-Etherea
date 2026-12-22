@@ -2,6 +2,7 @@
 #include "RiverMode.h"
 #include "RiverGarden.h"
 #include "RiverWard.h"
+#include "RiverEaves.h"
 #include "RiverMotion.h"
 #include "RiverAssets.h"
 #include "RiverSound.h"
@@ -154,6 +155,7 @@ void ARiverSteel::Swing(int32 Which,float Offset)
     bLow=Player->Garden.IsValid() && Player->Garden->NearLow(Player->GetActorLocation()-FVector(0,0,92.),Player->GetActorForwardVector());
     if(bLow)++LowCuts;
     if(Player->Ward.IsValid())Player->Ward->Warn();
+    if(Player->Eaves)Player->Eaves->Alarm();
 }
 void ARiverSteel::Advance(float Dt)
 {

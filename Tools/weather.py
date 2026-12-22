@@ -5,13 +5,18 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from surface_lib import *
 import rain_cover
 rain_cover.prepare()
+rain_cover.prepare(True)
 from particle_lib import fx
 from afterdrop import make as paired_contacts
 paired_contacts()
 shelter='''// Projection is constant along a falling trajectory. See Tools/shelter.py.
 float2 coord=(p.xy+p.z*float2(.045,-.019)+float2(96.,128.))/256.;
 float roof=Texture2DSampleLevel(RainCover,RainCoverSampler,saturate(coord),0).r*32.-4.;
-if((all(coord>=0.) && all(coord<=1.) && p.z<roof-.026) || p.z< -1.87)return 0.;
+float2 large=(p.xy+p.z*float2(.045,-.019)+float2(192.,160.))/352.;
+float high=Texture2DSampleLevel(HighCover,HighCoverSampler,saturate(large),0).r*72.-4.;
+bool deep=(p.x< -69. || p.y< -94. || p.z>26.);
+if((all(large>=0.) && all(large<=1.) && deep && p.z<high-.087) ||
+   (all(coord>=0.) && all(coord<=1.) && p.z<roof-.026) || p.z< -1.87)return 0.;
 if(p.z<38.012)
 {
   float2 axis=p.xy+(p.z-38.012)*float2(.045,-.019);

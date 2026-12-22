@@ -22,6 +22,7 @@ float randomB=frac(phase*318.537);
 float3 p=P*.01;
 float dist=length(P-EyePos)*.01;
 '''
+    if 'HighCover' in mask:maskdata['HighCover']=rain_cover.tex(g,True)
     if 'RainCover' in mask:maskdata['RainCover']=rain_cover.tex(g)
     if key in ('Rain','Foam'):
         import brollies

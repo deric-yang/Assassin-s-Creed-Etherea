@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Probe,
+    [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9_-]{1,63}$')][string]$Probe,
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='Preview',
     [int]$Width=1600,[int]$Height=900,
     [switch]$NoAudio,[switch]$NoGraphics,[switch]$NoHUD,[switch]$Quiet,

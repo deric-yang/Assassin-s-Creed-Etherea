@@ -34,13 +34,17 @@ https://www.gdwsw.gov.cn/wsgdxxyt/content/post_27113.html
 四家街坊、灯上的寄语和卷中轶事均属虚构。
 掌上风车、帆船、翻草书与绦结狮儿均由本作设计。书中“春”字以笔画造型逐一搭成。
 四件玩具与吹气声取自本地合成的风声、拍击和铃响，每一组各有四种变化。
+《归马》的三只瓷瓯各有四种敲击音色，按瓷器的振动与衰减在本地合成。
 
 人物与声音
 
 原始角色基型由 Tripo 生成，角色间共用部分骨架、衣着与体型。
 幼童以既有基型重塑。模型加工、舞台布置和动画在 Blender 与 Unreal Engine 中完成。
 普通话台词和部分音效由 ElevenLabs 合成。童声以成年音色为底，再调整音高和声音质感。
-白发侠客与金线鹭纹由 OpenAI 图像工具辅助设计。侠客基型、骨架由 Tripo 生成。
+侠客早期衣装与金线鹭纹由 OpenAI 图像工具辅助设计。侠客基型、骨架由 Tripo 生成。
+本版侠客着旧袍，留黑发，以面巾掩住胡茬与旧伤。面巾按动作、风力和水面实时求解。
+书院夫子、寺中僧人和五尊造像由 Tripo 生成。师生、香客与僧众有共用的体型、服饰和步态。
+袖剑滑轨与卡扣、靴跟入土、钟声、抽签与布料声由本作合成。
 护额、系带、绣片、膝护、剑架和分片外袍经过另行加工。门卫以门吏基型重新披甲。
 守卫的喝止与街坊的惊呼由 ElevenLabs 合成。两岸泥路的落脚声混合生成录音与程序合成的细节。
 生成内容受对应服务与账户条款约束。此试玩版不单独授予相关素材的使用权。
@@ -67,8 +71,22 @@ https://github.com/googlefonts/zhimangxing
 以上原字库未修改，遵循 SIL Open Font License 1.1。
 早期采用的 Marcellus 字体由 Astigmatic 的 Brian J. Bonislawsky 设计，同遵循上述许可。
 字体及动作许可见同目录附文。
-《上河图记》为本作原创示意画卷。底图由 OpenAI 图像工具生成。
+《上河图记》取游戏城市的轴测画面为底本。设色长卷、云雾和开场插画使用 OpenAI 图像工具制作。
 题字、图印和引路笔迹在游戏运行时合成。
+
+明伦堂问答
+
+开场三问与书札由本作撰写，夫子的动态问答可由硅基流动或本机模型生成。
+推演内容为虚构故事的一部分。若使用云端服务，请遵照服务商条款。
+选装本机模型后，推理程序及模型署名和许可见 Bianjing/Local/Scholar 目录。
+Qwen3-4B-Instruct-2507 · Qwen Team · Apache License 2.0
+https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+Q4_K_M · Unsloth
+https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF
+llama.cpp · MIT License
+https://github.com/ggml-org/llama.cpp
+LLVM OpenMP · Apache License v2.0 with LLVM Exceptions
+https://llvm.org/
 
 引擎及动作资料原文署名
 

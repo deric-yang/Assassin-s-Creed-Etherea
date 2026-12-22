@@ -275,7 +275,7 @@ void ARiverProbe::Channel(float Dt)
                 Finish(false,TEXT("Unexpected stored wish"));return;
             }
             P->ShowMap();
-            P->Scroll.Turn(*P,FRiverWish::Chart);
+            if(!Shelf){SurveyFixture();P->Scroll.Turn(*P,FRiverWish::Chart);}
             CuesSeen=0;++Index;
         }
         else if(Index==1 && P->Scroll.TurnTime>.62)
@@ -284,7 +284,7 @@ void ARiverProbe::Channel(float Dt)
         }
         else if(Index==2 && P->Scroll.TurnTime>.85)
         {
-            P->ChangeCoat();
+            if(Shelf)P->ReadLetters();else P->ChangeCoat();
             if(!Expected)
             {
                 if(P->Scroll.Leaf!=INDEX_NONE){Finish(false,TEXT("Unseen page revealed"));return;}
@@ -343,7 +343,7 @@ void ARiverProbe::Channel(float Dt)
         FVector L;
         if(!P->bMap)
         {
-            P->ShowMap();
+            P->ShowMap();SurveyFixture();
             auto& S=P->Scroll;
             S.bOnPaper=true;
             S.Pointer=S.Now.Paper(S.Landmark(*P,FRiverWish::Chart));

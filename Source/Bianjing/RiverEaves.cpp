@@ -1,0 +1,307 @@
+#include "RiverEaves.h"
+#include "RiverRitual.h"
+#include "RiverMode.h"
+#include "RiverAssets.h"
+#include "RiverSound.h"
+#include "RiverMotion.h"
+#include "RiverVeil.h"
+#include "RiverSteel.h"
+#include "Camera/CameraTypes.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "ProceduralMeshComponent.h"
+
+ARiverEaves::ARiverEaves()
+{
+    PrimaryActorTick.bCanEverTick=true;
+    RootComponent=CreateDefaultSubobject<USceneComponent>(TEXT("Eaves"));
+}
+
+void ARiverEaves::Open(ARiverRunner& Hero)
+{
+    Player=&Hero;
+    AddTickPrerequisiteActor(Player);
+    Articles();
+    Populate();
+    Bazaar();
+    MakeMirror();
+    Chimes.Open(*this);
+}
+
+void ARiverEaves::Tick(float Dt)
+{
+    Super::Tick(Dt);
+    if(!Player)return;
+    Age+=Dt;
+    Spin+=Dt*(24.+13.*FMath::Sin(Age*1.326)+366.*WheelMotion);
+    WheelMotion=FMath::Max(0.f,WheelMotion-Dt);
+    Tutor.Tick();
+    if(Current()==ERiverVisit::Tutor && Tutor.Ready() && (bWaiting || LastTutor!=Tutor.Turns))
+    {
+        Reply();
+        if(Player->Sound && LastTutor>0)Player->Sound->Cue("Rustle");
+    }
+    if(Current()==ERiverVisit::Tutor && bWaiting && !Tutor.FirstAnswer().IsEmpty() && Speech!=Tutor.FirstAnswer())
+    {
+        Speech=Tutor.FirstAnswer();
+        Aside=Speech.EndsWith(TEXT("…"))?TEXT("夫子答曰"):TEXT("斟酌追问中");
+        if(Player->Sound)Player->Sound->Cue("Rustle");
+    }
+    if(Current()==ERiverVisit::Mirror)Reflect();
+    PeopleStep(Dt);
+    Chimes.Tick(*this,Dt);
+    Ritual();
+}
+
+void ARiverEaves::Site(ERiverVisit Kind,const FString& Key,const FString& Name,const FString& Verb,
+                     double X,double Y,double Z,double Angle,const FString& Line,int32 Who,double Range)
+{
+    Sites.Add({Kind,Key,Name,Verb,Line,FVector(X,Y,Z)*100.,Angle,Who,Range});
+}
+
+const FMeeting* ARiverEaves::Nearest() const
+{
+    if(!Player || Player->Mode!=ERunnerMove::Free)return nullptr;
+    const FVector Foot=Player->GetActorLocation()-FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+    const FMeeting* Picked=nullptr;
+    double Best=10000.;
+    for(const auto& S:Sites)
+    {
+        const double Gap=FVector::Dist2D(S.Mark,Foot);
+        if(Gap>S.Reach || Gap>=Best || FMath::Abs(S.Mark.Z-Foot.Z)>55.)continue;
+        if(Gap>10.)
+        {
+            FCollisionQueryParams Test(SCENE_QUERY_STAT(EavesWay),false,Player);
+            Test.AddIgnoredActor(this);
+            const FVector Up(0,0,74.);
+            if(GetWorld()->LineTraceTestByChannel(Foot+Up,S.Mark+Up,ECC_Pawn,Test))continue;
+        }
+        Picked=&S;Best=Gap;
+    }
+    return Picked;
+}
+
+FString ARiverEaves::Prompt() const
+{
+    const auto* S=Nearest();
+    return S?TEXT("E　")+S->Call:FString();
+}
+
+bool ARiverEaves::Visit()
+{
+    const auto* S=Nearest();
+    if(!S)return false;
+    if(Player->Steel.IsValid() && Player->Steel->IsBusy())return false;
+    if(Player->Steel.IsValid())Player->Steel->Cancel();
+    Selected=int32(S-Sites.GetData());
+    Focal=S->Person;
+    Entry=Player->GetActorLocation();
+    Approach=Player->GetActorRotation();
+    Highlight=0;Act=0.f;Exit=-1.f;Growth=0.f;Start=-99.f;
+    bWaiting=false;Aside.Reset();
+    Player->BeginMove(ERunnerMove::Courtyard,3600.f,S->Mark+FVector(0,0,
+        Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+2.15));
+    Player->NoteTime=0;
+    if(S->Work==ERiverVisit::Tutor)Tutor.Enter();
+    ++Visits;
+    Reply();
+    if(Player->Sound)Player->Sound->Cue(S->Work==ERiverVisit::Overlook?"Survey":"Rustle");
+    return true;
+}
+void ARiverEaves::Step(int32 Delta)
+{
+    if(Exit<0.f && Choices.Num() && !bWaiting)
+        Highlight=(Highlight+Choices.Num()+Delta)%Choices.Num();
+}
+void ARiverEaves::Pick(){Select(Highlight);}
+void ARiverEaves::Depart()
+{
+    if(!Sites.IsValidIndex(Selected) || Exit>=0.f)return;
+    Exit=Player->MoveTime;
+    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.3f:.84f);
+}
+void ARiverEaves::Release()
+{
+    if(Tutor.IsOpen())Tutor.Leave();
+    if(Current()==ERiverVisit::Mirror && Player->Veil)Player->Veil->Paint(Costume);
+    Chimes.Close();
+    CloseLens();
+    Selected=Focal=INDEX_NONE;
+    Speech.Reset();Choices.Reset();Headline.Reset();Aside.Reset();
+    Exit=-1;Act=0;Highlight=0;
+    if(Sticks)Sticks->SetVisibility(false);
+    if(Crane)Crane->SetVisibility(false);
+    if(InkPad)InkPad->SetVisibility(false);
+    if(Cup)Cup->SetVisibility(false);
+    if(Sash)Sash->SetVisibility(false);
+    if(Strip)Strip->SetVisibility(false);
+}
+float ARiverEaves::Blend()const
+{
+    if(!Player || !Sites.IsValidIndex(Selected))return 0.f;
+    const bool Top=Current()==ERiverVisit::Overlook;
+    const float Up=FMath::SmoothStep(.03f,Top?2.54f:1.01f,Exit>=0.f?Exit:Act);
+    return Exit<0.f ? Up : Up*(1.f-FMath::SmoothStep(Exit,Player->MoveDuration,Act));
+}
+
+void ARiverEaves::ActStep(float Dt)
+{
+    if(!Sites.IsValidIndex(Selected)){Player->EndMove(true);return;}
+    Act=Player->MoveTime;
+    const auto& Spot=Sites[Selected];
+    const float T=FMath::SmoothStep(0.f,.74f,FMath::Min(Act,Exit<0?Act:Exit));
+    if(Act<.95f)
+    {
+        const FRotator Look(0.,Spot.Face,0.);
+        const FVector Next=FMath::Lerp(Entry,Player->Destination,double(T));
+        FHitResult Hit;
+        Player->SetActorLocationAndRotation(Next,FQuat::Slerp(Approach.Quaternion(),Look.Quaternion(),T),true,&Hit);
+        if(Hit.bBlockingHit && FVector::Dist2D(Next,Player->GetActorLocation())>18.)
+        {
+            Player->EndMove(true);Player->SetNote(TEXT("绕到跟前再试。"),2.f);return;
+        }
+    }
+    if(Exit<0.f && Act>.94f)Visited.Add(Spot.Tag);
+    if(Spot.Work==ERiverVisit::Mirror && Player->Veil && Start>=0.f && Act-Start>.51f)
+        Player->Veil->Paint(Costume);
+    if(Spot.Work==ERiverVisit::Overlook)
+    {
+        const bool School=Spot.Tag==TEXT("Reading");
+        bool& Seen=School?bBench:bWillow;
+        if(Act>2.71f && Exit<0.f && !Seen)
+        {
+            Seen=true;
+            if(Player->Sound)Player->Sound->Cue("ShrineBell");
+            Speech=School?TEXT("书院的楼阁、石阶与西廊，已收入图中。"):TEXT("西岸的柳阴、茶楼与纸马街，已收入图中。");
+        }
+        if(Act>8.74f)Depart();
+    }
+    Growth=FMath::Max(0.f,Growth-Dt);
+}
+
+void ARiverEaves::Hands(URiverMotion& M,float Dt)
+{
+    if(!Sites.IsValidIndex(Selected)){M.Pose("Rest",Dt);return;}
+    using V=ERiverVisit;
+    const auto Work=Current();
+    const float B=Blend();
+    const float T=Act-Start;
+    const bool IsLot=Work==V::Lot || Work==V::Divination;
+    const bool Prayer=Work==V::Prayer || Work==V::Incense;
+    // Walking into place takes a snapshot of the last planted pose when
+    // we stop. Let the hands begin after that handoff so they are not
+    // corrected twice on the first idle frame.
+    const bool StepIn=FVector::Dist2D(Entry,Player->Destination)>37.;
+    const bool Moving=StepIn && Act<.577f;
+    const float Reach=FMath::SmoothStep(StepIn?.587f:.48f,StepIn?1.102f:.99f,Act)*B;
+    if(Moving)M.Pose("Walk",Dt,FMath::Clamp(float(FVector::Dist2D(Entry,Player->Destination))*.0087f,.54f,1.42f),.12f);
+    else if(Work==V::Secret)
+    {
+        const double Kneel=FMath::SmoothStep(.67,1.62,double(Act))*(Exit<0.f?1.:1.-FMath::SmoothStep(.0,.76,double(Act-Exit)));
+        M.Pose("Gather",Dt,0.f,.227f,float(.301*Kneel));
+    }
+    else M.Pose("Rest",Dt,.87f,.24f);
+    const auto& Place=Sites[Selected];
+    const FVector Towards=FRotator(0,Place.Face,0).Vector();
+    FVector Target=Place.Mark+Towards*208.+FVector(0,0,151.);
+    if(People.IsValidIndex(Focal))Target=People[Focal].At+FVector(0,0,155.);
+    if(Work==V::Mirror)Target=FVector(8873,-520,133);
+    const FTransform L=Player->GetMesh()->GetComponentTransform();
+    if(Work==V::Harp)Target.Z+=148.;
+    if(Work==V::Secret)Target=FVector(-11600.,-9847.,969.);
+    if(Work==V::Prayer)Target=River::Ritual::Tie;
+    if(Work==V::Bell)Target=River::Ritual::FBell(Age-Chime,bLoud).Rope;
+    if(Work==V::Incense || IsLot || Work==V::Ink || Work==V::Scribe)Target.Z-=45.;
+    if(Work==V::Music)Target=Place.Mark+Towards*54.+FVector(0,0,107.);
+    if(Work==V::Lantern)Target=Place.Mark+Towards*120.+FVector(0,0,157.);
+    M.Look(Target,B*.78f,Dt);
+    if(Work==V::Music){Chimes.Hands(*this,M,Reach);return;}
+    if(Work==V::Mirror && T<1.43f)
+    {
+        const float A=FMath::SmoothStep(.0f,.49f,T)*(1.f-FMath::SmoothStep(.87f,1.43f,T));
+        // Measure the dot in the reference head's third UV channel. Move
+        // the right index to the skin, supporting the wrist from below.
+        const auto* Skin=Player->GetMesh();
+        const auto& Rig=Skin->GetSkeletalMeshAsset()->GetRefSkeleton();
+        const FTransform Face=Rig.GetBoneAbsoluteTransform(Skin->GetBoneIndex("head")).Inverse()*
+            Skin->GetSocketTransform("head",RTS_Component);
+        const double Brush=FMath::SmoothStep(.48,.88,double(T));
+        const FVector Point=Face.TransformPosition(Costume==2?FVector(-2.29-3.28*Brush,8.14,170.02):
+            FVector(-.27,8.78,173.81));
+        const FQuat Q=FRotationMatrix::MakeFromXZ(FVector(-.59,.47,-.82),FVector(-1.,.55,.18)).ToQuat();
+        const FVector Pad(-15.48,2.23,-.15);
+        M.Hands[1].Lead(Point-Q.RotateVector(Pad),FVector(-.85,.23,-1.),Q,B*A,true,Pad);
+    }
+    else if(Work==V::Prayer)
+    {
+        // Raise the actual knot to the low fork before releasing the two
+        // tails. The bough location also drives the attached, windborne mesh.
+        const double Since=bRed?Age-TieAt:-1.;
+        const double PullPaired=FMath::SmoothStep(.02,.71,Since);
+        const double AtBranch=PullPaired*(1.-FMath::SmoothStep(1.06,1.78,Since));
+        const double Part=FMath::SmoothStep(.81,1.26,Since);
+        const double Twist=FMath::SmoothStep(.39,.82,Since)*(1.-FMath::SmoothStep(.9,1.38,Since));
+        const FVector Pin=FMath::Lerp(FVector(.0,30.,129.+FMath::Sin(Act*2.4)*.78),
+            L.InverseTransformPosition(River::Ritual::Tie),AtBranch);
+        const double Open=3.1+Part*7.2;
+        for(int I:{0,1})
+        {
+            const double Side=I?-1.:1.;
+            M.Hands[I].Cradle(I,Pin+FVector(Side*Open,Side*Twist*2.5-3.47*Part,Side*Twist*1.56),
+                FRiverContact::BowlPad(I),Reach*float(1.-FMath::SmoothStep(1.29,1.94,Since)),.7+.54*AtBranch,.12,.21);
+        }
+        if(Sash)
+        {
+            Sash->SetVisibility(Reach>.51f && Since<.84);
+            Sash->SetWorldTransform(FTransform(L.GetRotation()*FQuat(FVector::UpVector,.29*Twist),
+                L.TransformPosition(Pin),FVector(FMath::SmoothStep(.51f,.93f,Reach))));
+        }
+    }
+    else if(Prayer || IsLot || Work==V::Scribe || Work==V::Ink || Work==V::Seal || Work==V::Bowl)
+    {
+        const double Lift=FMath::SmoothStep(.0f,.54f,T)*(1.f-FMath::SmoothStep(.74f,1.66f,T));
+        const double Shake=IsLot?FMath::Sin(T*27.)*Lift:0.;
+        const FVector Pin(0,30.+(IsLot?0.:Work==V::Bowl?-7.*Lift:Lift*10.),
+            (Prayer?133.:IsLot?117.:Work==V::Bowl?122.:110.)+Lift*(Prayer?14.:Work==V::Bowl?24.:13.)+5.*Shake+FMath::Sin(Act*2.4)*.78);
+        const double Hollow=IsLot?5.4:Prayer?2.1:Work==V::Bowl?6.7:10.;
+        for(int I:{0,1})
+            M.Hands[I].Cradle(I,Pin+FVector(I?-Hollow:Hollow,0.,I?-1.:1.),
+                  FRiverContact::BowlPad(I),Reach,Prayer?.8:.19,.18,.22);
+        auto* Piece=IsLot?Crane.Get():Prayer?Sticks.Get():Work==V::Bowl?Cup.Get():InkPad.Get();
+        if(Piece)
+        {
+            Piece->SetVisibility(Reach>.51f);
+            Piece->SetWorldTransform(FTransform(L.GetRotation()*FQuat(FVector::ForwardVector,.11*Shake-Lift*(Work==V::Bowl?.52:.11)),
+                L.TransformPosition(Pin),FVector(FMath::SmoothStep(.51f,.93f,Reach))));
+            if(IsLot && Strip)
+            {
+                const double Free=FMath::SmoothStep(.67,1.23,double(T));
+                Strip->SetVisibility(T>.69f && Start>0.f && Reach>.51f);
+                Strip->SetWorldTransform(FTransform(L.GetRotation()*FQuat(FVector::ForwardVector,-.12*Free),
+                    L.TransformPosition(Pin+FVector(2.,1.,14.+21.*Free)),FVector(Free)));
+            }
+        }
+    }
+    else if(Work==V::Bell || Work==V::Secret || Work==V::Harp || Work==V::Spinner)
+    {
+        const float A=FMath::SmoothStep(.0f,.59f,T)*(1.f-FMath::SmoothStep(.87f,1.56f,T));
+        if(Work==V::Bell)
+        {
+            const River::Ritual::FBell Arc(Age-Chime,bLoud);
+            const float Grip=Reach*(Start<0.f?1.f:1.f-FMath::SmoothStep(.47f,.89f,T));
+            for(int I:{0,1})M.Hands[I].Cradle(I,L.InverseTransformPosition(Arc.Grip(I))+FVector(I?-1.94:1.94,0.,0.),
+                FRiverContact::BowlPad(I),Grip,.47,.09,.16);
+        }
+        else if(Work==V::Secret)
+        {
+            // Keep the sleeves by the knees, clear of the copper drawer.
+            const float Crouch=FMath::SmoothStep(.69f,1.43f,Act)*B;
+            const double Press=A*FMath::SmoothStep(.0f,.48f,T);
+            M.Hands[0].Cradle(0,FVector(23.,27.,61.),FRiverContact::BowlPad(0),Crouch,-.61,.09,-.23);
+            M.Hands[1].Cradle(1,FVector(-16.+9.*Press,34.+26.*Press,66.-14.*Press),FRiverContact::BowlPad(1),
+                Crouch,-.41,.18,-.34);
+        }
+        else M.Hands[1].Cradle(1,FVector(-10.,46.,143.),FRiverContact::BowlPad(1),A*Reach,.37);
+    }
+}

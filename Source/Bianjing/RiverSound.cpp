@@ -21,7 +21,7 @@ namespace
 {
     const TArray<FName>& StreetSounds()
     {
-        static const TArray<FName> Cues={"Bare","Pack","Rise","Turn","Drop","Porcelain","Timber","Chip","Shear","Loam","Shoal","Rein","Hoof","Brace","Ford","Handles","MoonChime","ReedChime","CloudChime"};
+        static const TArray<FName> Cues={"Bare","Pack","Rise","Turn","Drop","Porcelain","Timber","Chip","Shear","Loam","Shoal","Rein","Hoof","Brace","Ford","Handles","MoonChime","ReedChime","CloudChime","SpringBlade","FoldBlade","ShrineBell","Fortune","Rustle","HeelSet","GongCup","ShangCup","ZhiCup"};
         return Cues;
     }
 }
@@ -45,7 +45,8 @@ void URiverSound::Open(ARiverRunner* Player)
     Playhouse->Attenuation.FalloffDistance=2170.f;
     Previous=P->GetActorLocation();
     FFileHelper::LoadFileToArray(Heights,*(FPaths::ProjectContentDir()/TEXT("River/Data/RainHeight.bin")));
-    UE_LOG(LogTemp,Display,TEXT("BIAN rain heights %d"),Heights.Num());
+    FFileHelper::LoadFileToArray(HighRain,*(FPaths::ProjectContentDir()/TEXT("River/Data/HighRain.bin")));
+    UE_LOG(LogTemp,Display,TEXT("BIAN rain heights %d %d"),Heights.Num(),HighRain.Num());
     const TCHAR* Layers[]={TEXT("RoofRain"),TEXT("Canal"),TEXT("Market"),TEXT("Rigging"),TEXT("Eaves"),
         TEXT("Survey"),TEXT("Plunge"),TEXT("Straw"),TEXT("WatchBell"),TEXT("Flywheel"),
         TEXT("FestivalWind"),TEXT("CopperFall"),TEXT("JadeFall"),
@@ -114,6 +115,15 @@ int32 URiverSound::Playing() const
 }
 void URiverSound::Cue(FName Sound)
 {
+    // Short hand interactions use numbered variations. The unsuffixed
+    // family name is never itself a sound asset.
+    if(StreetSounds().Contains(Sound) && P)
+    {
+        ++Events;
+        const float Gain=Sound=="Rustle"?.218f:Sound=="Fortune"?.517f:Sound=="ShrineBell"?.54f:.55f;
+        Theatre(Sound,P->GetActorLocation()+P->GetActorForwardVector()*35.f,Gain);
+        return;
+    }
     if(USoundBase* Take=Samples.FindRef(Sound))
     {
         ++Events;
@@ -226,8 +236,9 @@ void URiverSound::Footfall(const FVector& At,float Speed,bool bLanding)
         (X>4450 && X<4730 && Y>-1940 && Y<-641 && Z>310) ||
         (X>1840 && X<2336 && Y>-1438 && Y<-880 && Z>470);
     const int32 Pagoda=River::CourtAt(At);
-    const bool bGallery=Pagoda!=INDEX_NONE && Z>=352. && Z<=River::GalleryZ+109. &&
-        (At-River::Courts[Pagoda].Foot).Size2D()<(Z>River::GalleryZ+65.?687.:553.);
+    const double Above=Pagoda==INDEX_NONE?Z:Z-River::Courts[Pagoda].Foot.Z;
+    const bool bGallery=Pagoda!=INDEX_NONE && Above>=352. && Above<=River::GalleryZ+109. &&
+        (At-River::Courts[Pagoda].Foot).Size2D()<(Above>River::GalleryZ+65.?687.:553.);
     const bool bWood=bGallery || bTower || bDyerWood || P->Mode==ERunnerMove::Passage || bPassage || (FMath::Abs(X)<1740 && FMath::Abs(Y)<460) ||
         (FMath::Abs(X)<1540 && FMath::Abs(Y+6200)<251) ||
         (X>=-3530 && X<=-3100 && Y>=-566 && Y<=-394 && Z>158 && Z<389) ||
@@ -329,6 +340,13 @@ void URiverSound::Mix(float Dt)
         const float Ear=H+.631f;
         auto Tap=[&](float DX,float DY)
         {
+            if(HighRain.Num()==1024*1024 && (X+DX< -69.f || Y+DY< -94.f || Ear>26.f))
+            {
+                const int32 U=FMath::FloorToInt((X+DX+Ear*.045f+192.f)*(1024.f/352.f));
+                const int32 V=FMath::FloorToInt((Y+DY-Ear*.019f+160.f)*(1024.f/352.f));
+                if(U>=0 && U<1024 && V>=0 && V<1024)
+                    return FMath::SmoothStep(.055f,.41f,float(HighRain[U+V*1024])*(72.f/256.f)-4.f-Ear);
+            }
             // Above the old bake or beyond the western edge, use the
             // same octagonal eaves as the projected rain shader.
             if(Ear<38.012f)
@@ -385,15 +403,19 @@ void URiverSound::Mix(float Dt)
     const auto* Stage=P->RiverLights.Get();
     const bool bFlight=bLamp && Stage && Stage->Watching();
     const float Climb=bFlight?FMath::SmoothStep(2.51f,9.78f,Stage->Wings.Now):0.f;
+    // Keep a continuous river bed while the trolley comes to a stop.
+    // The two feet land at 5.02 and 5.12, followed by cloth settling.
+    const float Touch=P->Mode==ERunnerMove::Roller?
+        FMath::SmoothStep(4.18f,4.68f,P->MoveTime)*(1.f-FMath::SmoothStep(5.29f,5.91f,P->MoveTime)):0.f;
     const float Weather=bFlight?.383f:(bLamp?.487f:Arena);
     const float Wharf=P->Mode==ERunnerMove::Halcyon?.37f:P->Mode==ERunnerMove::Grain?.421f:bFlight?FMath::Lerp(.309f,.045f,Climb):(bLamp?.334f:1.f);
-    Change("RoofRain",Weather*(1.f-.33f*Close)*FMath::Lerp(.321f,.154f,Enclosure));
+    Change("RoofRain",Weather*(1.f-.34f*Touch)*(1.f-.33f*Close)*FMath::Lerp(.321f,.154f,Enclosure));
     // The deck of the high bridge is almost seven metres above the
     // stream. Keep the current near the ferry and the swimmer's ears.
     const float Below=FMath::Lerp(1.f,.417f,FMath::SmoothStep(1.2f,5.67f,H));
-    Change("Canal",Wharf*Arena*(1.f-.47f*Visit-.184f*Close)*(.009f+.334f*Water*Below));
+    Change("Canal",Wharf*Arena*(1.f-.63f*Touch)*(1.f-.47f*Visit-.184f*Close)*(.009f+.334f*Water*Below));
     Change("Market",Wharf*(.036f+.304f*Market)*(1-.44f*FMath::SmoothStep(5.f,11.f,H))*(bTeaRoom?.46f:1.f));
-    Change("Rigging",Wharf*.166f*Water*Water*FMath::Sqrt(Below));
+    Change("Rigging",Wharf*(1.f-.29f*Touch)*.166f*Water*Water*FMath::Sqrt(Below));
     Change("Eaves",Weather*(1.f-.28f*Visit-.38f*Close)*(.004f+.151f*Drip+(bTeaRoom?.043f:.014f)*Enclosure));
 }
 
@@ -425,7 +447,8 @@ void URiverSound::Theatre(FName Key,const FVector& At,float Gain)
     }
     if(USoundBase* Wave=Samples.FindRef(Take))
     {
-        const float Vary=(bBall || bDrum)?.024f:(Key=="Fanfare"?.004f:.013f);
+        const bool Tuned=Key=="GongCup" || Key=="ShangCup" || Key=="ZhiCup";
+        const float Vary=Tuned?.0012f:(bBall || bDrum)?.024f:(Key=="Fanfare"?.004f:.013f);
         if(bDrum)++Drums;
         if(bBall)++Kicks;
         if(Key=="Bloom")++Flashes;

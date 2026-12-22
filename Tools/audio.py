@@ -9,7 +9,8 @@ dest=ROOT/'QA/audio_import.json'
 old={r['name']:r for r in json.loads(dest.read_text())} if dest.exists() else {}
 settings=json.loads((ROOT/'SourceAssets/Audio/field_manifest.json').read_text())
 loops={'S_'+s['name'] for s in settings if s['loop']}
-tasks=[];files=[]
+tasks=[];files=[];changed=set()
+force='-RetuneAll' in u.SystemLibrary.get_command_line()
 for src in sorted((ROOT/'SourceAssets/Audio/Prepared').glob('*.wav')):
     key=src.stem
     with wave.open(str(src),'rb') as w:
@@ -24,22 +25,30 @@ for src in sorted((ROOT/'SourceAssets/Audio/Prepared').glob('*.wav')):
     t.filename=str(src)
     t.destination_path=folder[:-1];t.destination_name=key
     t.automated=True;t.save=True;t.replace_existing=True
-    tasks.append(t)
+    tasks.append(t);changed.add(key)
 if tasks:u.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
 for t in tasks:
     assert t.imported_object_paths,t.filename
 for r in files:
     a=u.load_asset(r['asset'])
     assert a and isinstance(a,u.SoundWave),r['asset']
-    a.set_editor_property('looping',r['loop'])
+    def assign(prop,value):
+        if force or a.get_editor_property(prop)!=value:
+            a.set_editor_property(prop,value)
+            changed.add(r['name'])
+    def compression(mode):
+        if force or a.get_editor_property('sound_asset_compression_type')!=mode:
+            a.set_sound_asset_compression_type(mode)
+            changed.add(r['name'])
+    assign('looping',r['loop'])
     if r['loop']:
         # Maintain phase across a fade and when their gain falls below the audible threshold.
         # Keep the ambient layers in phase through silent stretches.
-        a.set_editor_property('loading_behavior',u.SoundWaveLoadingBehavior.FORCE_INLINE)
+        assign('loading_behavior',u.SoundWaveLoadingBehavior.FORCE_INLINE)
         r['inline']=a.get_editor_property('loading_behavior')==u.SoundWaveLoadingBehavior.FORCE_INLINE
         assert r['inline']
-        a.set_sound_asset_compression_type(u.SoundAssetCompressionType.PROJECT_DEFINED)
-        a.set_editor_property('virtualization_mode',u.VirtualizationMode.PLAY_WHEN_SILENT)
+        compression(u.SoundAssetCompressionType.PROJECT_DEFINED)
+        assign('virtualization_mode',u.VirtualizationMode.PLAY_WHEN_SILENT)
         r['stayActive']=a.get_editor_property('virtualization_mode')==u.VirtualizationMode.PLAY_WHEN_SILENT
         assert r['stayActive']
     # Speech, close handwork, ball strikes and steps must start even on
@@ -47,14 +56,14 @@ for r in files:
     short = not r['loop'] and r['seconds'] <= 4.75
     if short or r['name'].startswith('VO_') or r['name'] in {'S_KingfisherReed','S_KingfisherDrum','S_AmberCascade','S_AzureCascade','S_Tinder','S_Float','S_RiverWings','S_FestivalWind','S_CopperFall','S_JadeFall'}:
         # Keep the absolute musical and hydraulic cues available on a cold first play.
-        a.set_editor_property('loading_behavior',u.SoundWaveLoadingBehavior.FORCE_INLINE)
-        a.set_sound_asset_compression_type(u.SoundAssetCompressionType.PCM)
+        assign('loading_behavior',u.SoundWaveLoadingBehavior.FORCE_INLINE)
+        compression(u.SoundAssetCompressionType.PCM)
         r['inline']=a.get_editor_property('loading_behavior')==u.SoundWaveLoadingBehavior.FORCE_INLINE
         assert r['inline']
         r['pcm']=True
     r['engineDuration']=float(a.get_editor_property('duration'))
     assert abs(r['engineDuration']-r['seconds'])<.12,r
-    E.save_loaded_asset(a,False)
+    if r['name'] in changed: E.save_loaded_asset(a,False)
 cast={x['id'] for x in json.loads((ROOT/'Content/River/Data/Riverfolk.json').read_text())['residents']}
 assert {'VO_'+k for k in cast}.issubset({s['name'] for s in files})
 extra=json.loads((ROOT/'Content/River/Data/Responses.json').read_text())
@@ -64,4 +73,4 @@ assert {'VO_'+k for k in extra}.issubset({s['name'] for s in files})
 assert len(files)==len(cast)+len(settings)+len(extra), len(files)
 assert {r['name'] for r in files if r['name'].startswith('S_')}=={'S_'+row['name'] for row in settings}
 dest.write_text(json.dumps(files,indent=1))
-u.log('BIAN audio clip verification '+str(len(files)))
+u.log('BIAN audio clip verification '+str(len(files))+' written '+str(len(changed)))

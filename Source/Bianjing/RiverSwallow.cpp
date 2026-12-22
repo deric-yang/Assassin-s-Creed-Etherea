@@ -158,6 +158,23 @@ void ARiverRunner::KitePose(URiverMotion* Motion,float Dt)
         Motion->Pose("Walk",Dt,.91f,.127f);
     else if(Pick)Motion->Pose("Gather",Dt,0,.154f,FMath::Max(0.f,(MoveTime-Approach)*30.f/(PickTrack.Num()-1)));
     else Motion->Pose("Pass",Dt,0,.167f,ExchangeTime()/5.2f);
+    if(!Kite || MoveTime<Approach)return;
+    const double PassTime=Pick?MoveTime-Approach:ExchangeTime();
+    const auto KiteLocal=Kite->GetComponentTransform().GetRelativeTransform(GetMesh()->GetComponentTransform());
+    for(int I=0;I<2;++I)
+    {
+        const double D=I?-1.:1.;
+        const double Engage=Pick?FMath::SmoothStep(.338+I*.073,.914+I*.167,PassTime):
+                                  FMath::SmoothStep(I?.83:1.226,I?1.435:1.984,PassTime);
+        const double Draw=Pick?FMath::SmoothStep(I?3.029:2.926,I?3.486:3.315,PassTime):
+                                FMath::SmoothStep(I?2.78:2.657,I?3.274:3.178,PassTime);
+        const auto Pin=KiteLocal.TransformPosition(FVector(13.8,D*12.4,6.7));
+        const auto Ax=KiteLocal.GetUnitAxis(EAxis::X);
+        const double Yaw=FMath::Atan2(Ax.X,-Ax.Y);
+        const double Cant=FMath::SmoothStep(66.,110.,Pin.Z);
+        Motion->Hands[I].Cradle(I,Pin,FRiverContact::BowlPad(I),float(Engage*(1.-Draw)),
+            -.68+.711*Cant,.25,.14,FMath::Clamp(Yaw,-1.89,1.89));
+    }
 }
 void ARiverRunner::KiteView(FMinimalViewInfo& Out) const
 {

@@ -1,0 +1,100 @@
+{
+  "Lecturer": {
+    "height_cm": 179,
+    "jobs": {
+      "model": {
+        "id": "cf527c6b-2417-4118-aa68-207e0e3dc492",
+        "credits": 20.0,
+        "sha256": "c1f707632ce55e21590f9fe42de2ec22a499c086a182cc40768052c89605686b"
+      },
+      "check": {
+        "id": "146eb5ea-e29a-4585-aeab-d3b3acfa1ea8",
+        "credits": 0.0
+      },
+      "rig": {
+        "id": "a3f82776-5767-4e9e-aacd-3573eca38954",
+        "credits": 25.0,
+        "sha256": "cf100144973dccc19b41a7ebcb3f9fbe91a983d65700ad7aac0cacf9f770723e"
+      }
+    },
+    "actions": {
+      "source": "Flow",
+      "count": 9,
+      "sha256": "52d3efe68fad078a21be0279630989e90511bbb26e16e076042ffe44ca8510f8"
+    }
+  },
+  "Cantor": {
+    "height_cm": 173,
+    "jobs": {
+      "model": {
+        "id": "90f48727-f281-496b-930b-5ae237fa399d",
+        "credits": 20.0,
+        "sha256": "c90662a0b7652456819ca4727c25921795410760e7665e8e9840dd0d2f318d30"
+      },
+      "check": {
+        "id": "3cf07fa9-f760-4d86-b81d-c14eeffb44f4",
+        "credits": 0.0
+      },
+      "rig": {
+        "id": "d8cdb5c1-42eb-4862-a28f-058acb10df67",
+        "credits": 25.0,
+        "sha256": "484169a176b0e85cf7bd9b022e91e901bcf012696587be021d204c16fe98d592"
+      }
+    },
+    "actions": {
+      "source": "Flow",
+      "count": 9,
+      "sha256": "0d636a089f186b4996e5555ad551e7ec5f293d12fbde2f7bd495e93308ec231c"
+    }
+  },
+  "Vairocana": {
+    "height_cm": 375,
+    "jobs": {
+      "model": {
+        "id": "1365f9ce-2352-4b22-af19-1a4213de92b4",
+        "credits": 20.0,
+        "sha256": "6e5ccbdb77f3913d73535950ffa3053be68f08fe192e2c49e76473a352ba8265"
+      }
+    }
+  },
+  "Lokapala": {
+    "height_cm": 369,
+    "jobs": {
+      "model": {
+        "id": "0d1b341d-6c20-4a5d-a286-420e2c4b88fc",
+        "credits": 20.0,
+        "sha256": "555d6276c4818a0b9061409af18891804fddb1134629fe170dd8d44fc17a2785"
+      }
+    }
+  },
+  "Lutenist": {
+    "height_cm": 371,
+    "jobs": {
+      "model": {
+        "id": "e7c6d8bb-faa7-4907-8fe5-c8399f2c2168",
+        "credits": 20.0,
+        "sha256": "3db309f94ae5bde1ea6d20bfd64d01452314f59673c728025e5902136262ab7e"
+      }
+    }
+  },
+  "ParasolKing": {
+    "height_cm": 383,
+    "jobs": {
+      "model": {
+        "id": "9ed926ff-105d-4d10-8f4f-fbf7998bbbd8",
+        "credits": 20.0,
+        "sha256": "ce7c0705f50e0dd1eb8a3125c3824b6f69ae30926d8469cf8a4660142d37a0ce"
+      }
+    }
+  },
+  "DragonKing": {
+    "height_cm": 365,
+    "jobs": {
+      "model": {
+        "id": "10ee090f-e521-4c96-8082-397c0b68dae8",
+        "credits": 20.0,
+        "sha256": "36367ec39a70fc7b1af78f48bff1154bcf833994baa5874bbd1302e5453642f2"
+      }
+    }
+  }
+}

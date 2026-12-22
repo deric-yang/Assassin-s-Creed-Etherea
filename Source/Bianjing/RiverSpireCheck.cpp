@@ -6,6 +6,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 
 // Start in the lane. There is no relocation between the foot of the steps,
 // the gallery circuit, and the return to the lane. This exercises the same
@@ -35,32 +36,51 @@ void ARiverProbe::SpireShow(float Dt)
             P->Use();
         }
         const double T=Time-(Escape?3.47:.65);
-        constexpr double Frames[]={-.02,.54,1.59,1.91,2.16,2.44,2.71,2.94,3.16,3.38,3.82,4.22,4.56,5.21,5.72,6.21,6.86,7.32,8.,8.71,9.95,11.17,13.2,15.6};
+        if(const auto* PC=Cast<APlayerController>(P->Controller);PC && PC->PlayerCameraManager)
+        {
+            const auto& Live=PC->PlayerCameraManager->GetCameraCacheView();
+            const auto Ahead=Live.Rotation.Vector();
+            if(T>.11 && Dt>0.)
+            {
+                const double Angular=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Ahead.Dot(PrevShoe),-1.,1.)))/Dt;
+                const double Speed=(Live.Location-Last).Length()/Dt;
+                Peak(TEXT("camera_degrees_per_sec"),Angular);
+                Peak(TEXT("camera_cm_per_sec"),Speed);
+                if((T>5.24 && T<16.82) || (T>19.71 && T<30.08))
+                {
+                    Peak(TEXT("panorama_degrees_per_sec"),Angular);
+                    Peak(TEXT("panorama_cm_per_sec"),Speed);
+                    if(Angular>43. || Speed>406.)Trait(TEXT("panorama_sharp"));
+                }
+            }
+            Last=Live.Location;PrevShoe=Ahead;
+        }
+        constexpr double Frames[]={-.02,.54,1.59,1.91,2.16,2.44,2.71,2.94,3.16,3.38,3.82,4.22,4.56,5.21,5.72,6.21,6.86,7.32,8.,8.71,9.95,11.17,13.2,14.6,15.6,16.15,18.3,24.2,28.3,29.3};
         for(int L=0;L<UE_ARRAY_COUNT(Frames);L++)
-            if(T>=Frames[L] && !GUsingNullRHI)Plate(0,FString::Printf(TEXT("Silk%d%02d"),N,L));
-        if(Once(Escape?13.71:10.89))
+            if(T>=Frames[L] && !GUsingNullRHI && (!Name.Contains(TEXT("Sparse")) || ((N==0 || N==3) && L>=14 && L<24)))Plate(0,FString::Printf(TEXT("Silk%d%02d"),N,L));
+        if(Once(Escape?20.38:17.56))
         {
             if(!Ties->Has(N) || Ties->Prompt().IsEmpty() || P->Mode!=ERunnerMove::Free ||
                 Ties->Tied!=N+1 || Ties->Seen!=N*2+1)
             {Finish(false,TEXT("Tie or prompt missing"));return;}
             P->Use();
         }
-        if(T>=16.75)
+        if(T>=30.11)
         {
             if(P->Mode!=ERunnerMove::Free || !Ties->Has(N) || Ties->Seen!=N*2+2 || Ties->Grip!=0.f)
             {Finish(false,TEXT("Bell revisit failed"));return;}
             if(!N)Trait(TEXT("interruptions"));
             ++TestCount;MarkSeconds=0;
-            if(TestCount>=3)
+            if(TestCount>=UE_ARRAY_COUNT(Courts))
             {
                 Peak(TEXT("finger_error_cm"),Ties->MaxGap);
                 Peak(TEXT("pinches"),Ties->GripSamples);
                 Peak(TEXT("bell_clips"),Ties->Voices);
                 Peak(TEXT("tail"),Ties->MotionSpan);
                 Peak(TEXT("extension"),Ties->Extension);
-                Finish(Ties->GripSamples>100 && Ties->Tied==3 && Ties->MotionSpan>3. &&
-                    Ties->MaxGap<1.2 && Ties->Extension<1.06 && Ties->Voices==6 && P->Blocked==0,
-                    TEXT("Tie three streamers, revisit three balconies, leave once mid-knot"));
+                Finish(Ties->GripSamples>100 && Ties->Tied==4 && Ties->MotionSpan>3. &&
+                    Ties->MaxGap<1.2 && Ties->Extension<1.06 && Ties->Voices==8 && P->Blocked==0,
+                    TEXT("Tie four streamers, revisit four balconies, leave once mid-knot"));
             }
         }
         return;

@@ -1,4 +1,5 @@
 #include "RiverMode.h"
+#include "RiverEaves.h"
 #include "RiverTraverse.h"
 #include "RiverLaneShow.h"
 #include "RiverPress.h"
@@ -54,7 +55,8 @@ namespace
             static const auto Bold=Brush(TEXT("MaShanZheng-Regular.ttf"));
             static const auto Han=Brush(TEXT("LXGWWenKai-Medium.ttf"));
             static const auto Cursive=Brush(TEXT("ZhiMangXing-Regular.ttf"));
-            return Style==1?Bold:(Style==3?Cursive:Han);
+            static const auto Roman=Brush(TEXT("Marcellus-Regular.ttf"));
+            return Style==1?Bold:Style==3?Cursive:Style==4?Roman:Han;
         }
         explicit FBrush(UCanvas* Canvas):C(Canvas)
         {
@@ -144,187 +146,67 @@ namespace
             return Length*Shrink;
         }
 #include "RiverScroll.inl"
-        void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks)
+#include "RiverLeaves.inl"
+        void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks,UTexture2D* Artwork)
         {
             const float Time=Hero.TitleTime;
-            const float Opacity=1.f-FMath::SmoothStep(0.f,1.f,Hero.TitleFade);
-            const float Mid=W*.5f,High=H*.5f+184.f;
-            const FLinearColor Paper(.645f,.678f,.611f);
-            const FLinearColor Ink(.008f,.029f,.034f);
-            const FLinearColor Red(.558f,.073f,.027f);
-            const FLinearColor Lamp(.974f,.389f,.087f);
-            const FLinearColor Shore(.037f,.081f,.079f);
-            auto Mix=[](const FLinearColor& A,const FLinearColor& E,float T){return A*(1-T)+E*T;};
-            TArray<FCanvasUVTri> Page;
-            Page.Reserve(7100);
-            auto Pt=[&](float X,float Y){return FVector2D(X*Scale,Y*Scale);};
-            auto Tri=[&](FVector2D A,FVector2D E,FVector2D D,FLinearColor Col)
+            const float A=1.f-FMath::SmoothStep(0.f,1.f,Hero.TitleFade);
+            const FLinearColor Ink(.011f,.019f,.022f),Faded(.118f,.071f,.052f);
+            // Keep the bridge, the full sword diagonal and the hand on every
+            // aspect ratio. The outlying silk belongs to the mount.
+            const float X=(W-1600.f)*.5f,Y=(H-900.f)*.5f;
+            if(X>0.f || Y>0.f)
             {
-                FCanvasUVTri& T=Page.Add_GetRef(FCanvasUVTri{});
-                T.V0_Pos=A;T.V1_Pos=E;T.V2_Pos=D;
-                T.V0_Color=T.V1_Color=T.V2_Color=Alpha(Col,Opacity*Col.A);
-            };
-            auto Fill=[&](float X,float Y,float DX,float DY,FLinearColor Col)
-            {
-                Tri(Pt(X,Y),Pt(X+DX,Y),Pt(X,Y+DY),Col);
-                Tri(Pt(X+DX,Y),Pt(X+DX,Y+DY),Pt(X,Y+DY),Col);
-            };
-            auto Stroke=[&](float X,float Y,float XX,float YY,float D,FLinearColor Col,float End=.75f)
-            {
-                FVector2D A=Pt(X,Y),E=Pt(XX,YY),K=E-A;
-                FVector2D N=FVector2D(-K.Y,K.X).GetSafeNormal()*(.5f*D*Scale);
-                Tri(A+N,A-N,E-N*End,Col);Tri(E-N*End,E+N*End,A+N,Col);
-            };
-            auto WashDown=[&](float Y,float Y2,FLinearColor Top,FLinearColor Bottom)
-            {
-                Tri(Pt(0,Y),Pt(W,Y),Pt(W,Y2),Top);
-                Page.Last().V2_Color=Alpha(Bottom,Bottom.A*Opacity);
-                Tri(Pt(0,Y),Pt(W,Y2),Pt(0,Y2),Bottom);
-                Page.Last().V0_Color=Alpha(Top,Top.A*Opacity);
-            };
-            FRandomStream Seed(41785);
-            auto R=[&](float Lo,float Hi){return Seed.FRandRange(Lo,Hi);};
-            // Five bands of ink wash. Only the outer ridges touch the title field.
-            WashDown(0,High,FLinearColor(.287f,.393f,.397f),Paper);
-            for (int32 K=0;K<5;K++)
-            {
-                float Last=High;
-                for (int32 I=-1;I<=248;++I)
+                Rect(0,0,X,H,Alpha(Ink,A));Rect(W-X,0,X,H,Alpha(Ink,A));
+                Rect(X,0,1600,Y,Alpha(Ink,A));Rect(X,H-Y,1600,Y,Alpha(Ink,A));
+                for(int I:{-1,1})
                 {
-                    const float U=I/247.f,X=W*U;
-                    const float Margin=FMath::SmoothStep(.16f,.54f,FMath::Abs(U-.5f));
-                    const float A=FMath::PerlinNoise2D(FVector2D(U*9+K*.91f,K*3.81f+.27f));
-                    const float D=FMath::PerlinNoise2D(FVector2D(U*41+K,3.61f*K+.36f));
-                    const float Height=(1.f-.158f*K)*(156.f+385.f*Margin);
-                    const float Y=High-Height*(.556f+.31f*A+.131f*D+R(-.025f,.025f));
-                    FLinearColor ColourWash=Mix(Paper,Ink,.19f+.121f*K);
-                    if(I>=0)
-                    {
-                        Tri(Pt(X-W/247.f,Last),Pt(X,Y),Pt(X,High),ColourWash);
-                        Page.Last().V2_Color=Alpha(Paper,Opacity);
-                        Tri(Pt(X-W/247.f,Last),Pt(X,High),Pt(X-W/247.f,High),Paper);
-                        Page.Last().V0_Color=Alpha(ColourWash,Opacity);
-                    }
-                    Last=Y;
+                    const auto Centre=W*.5f+I*802;
+                    if(X>10)Rect(Centre,Y,1.3f,900,Alpha(Brass,A*.67f));
                 }
             }
-            auto House=[&](float X,float Y,float S,int32 Tiers,FLinearColor Dye)
-            {
-                for(int32 K=0;K<Tiers;++K)
-                {
-                    const float U=S*(1.f-.071f*K);
-                    Fill(X-17*U,Y-14*U,34*U,15*U,Dye);
-                    for(int32 I=-2;I<=2;I++)
-                        Fill(X+(6*I-1.5f)*U,Y-11*U,3*U,7*U,R(.0f,1.f)<.09f?Lamp:Mix(Paper,Dye,.76f));
-                    Tri(Pt(X-24*U,Y-13*U),Pt(X+24*U,Y-13*U),Pt(X,Y-25*U),Dye);
-                    for (float Sign : {-1.f,1.f})
-                    {
-                        Stroke(X,Y-23*U,X+Sign*18*U,Y-16*U,3*U,Dye);
-                        Stroke(X+Sign*15*U,Y-15.5f*U,X+Sign*27*U,Y-19*U,4*U,Dye,.11f);
-                        Stroke(X+Sign*23*U,Y-12*U,X,Y-12*U,1.16f*U,Dye);
-                    }
-                    Y-=U*18.f;
-                }
-                if(Tiers>1)Stroke(X,Y-1,X,Y-21*S,3*S,Dye,.12f);
-            };
-            for(int32 I=0;I<87;++I)
-            {
-                float X=R(-40,W+50),S=R(.41f,1.14f);
-                const FLinearColor ColourWash=Mix(Paper,Ink,R(.51f,.864f));
-                if (X<Mid-106 || X>Mid+57) House(X,High-R(0.f,9.f),S,Seed.RandRange(1,2),ColourWash);
-            }
-            House(Mid+477,High-12,1.411f,7,Mix(Paper,Ink,.916f));
-            House(Mid-561,High-9,1.517f,3,Shore);
-            WashDown(High-56,High,Alpha(Paper,0.f),Alpha(Paper,.685f));
-            WashDown(High,H,Mix(Paper,Shore,.154f),FLinearColor(.034f,.112f,.119f));
-            const float Span=291.f;
-            auto Rise=[&](float X){return High+20.f-93.f*(1.f-X*X);};
-            for(int32 I=-24;I<24;++I)
-            {
-                float J=I/24.f,K=(I+1)/24.f;
-                float X=Mid+Span*J,XX=Mid+Span*K,Y=Rise(J),YY=Rise(K);
-                Stroke(X-.5f,Y,XX+.5f,YY,8.2f,Shore,1);
-                Stroke(X,Y-12,XX,YY-12,1.64f,Ink,1);
-                Stroke(X,Y-8,XX,YY-8,1,Shore,1);
-                Stroke(X,Y,X,Y-14,1.54f,Ink);
-                if(I%2==0)
-                {
-                    float A=1.f-FMath::Abs(J);
-                    Stroke(X,Y+2,XX+9,YY+9.6f+6*A,3.5f,Shore);
-                    Stroke(XX+10,YY+2,X,Y+9.6f+6*A,3.2f,Shore);
-                }
-                if(I%6==1)
-                {
-                    Stroke(X,Y-3,X,Y-34,2.02f,Shore);
-                    Fill(X-2.7f,Y-32,5.4f,7,Red);
-                }
-                Stroke(X,High+15-1.41f*(Y-High),XX,High+16-1.41f*(YY-High),R(2,9),Alpha(Shore,.21f));
-            }
-            for(float S : {1.f,-1.f})
-            {
-                float X=Mid+Span*S;
-                Tri(Pt(X-49*S,High+31),Pt(X+452*S,High-30),Pt(X+924*S,High+4),Shore);
-                for(int32 I=0;I<8;I++) House(X+(77+61*I)*S,High+8-I*1.631f,R(.809f,1.49f),Seed.RandRange(1,2),Mix(Shore,Ink,R(.15f,.97f)));
-            }
-            for(int32 I=0;I<531;I++)
-            {
-                float X=R(-40,W)+9*FMath::Sin(Time*.96f+I),Y=R(High+3,H);
-                Stroke(X,Y,X+R(2,87),Y-.45f,R(.54f,2.81f),Alpha(Paper,R(.052f,.195f)),.1f);
-            }
-            for(int32 I=0;I<12;I++)
-            {
-                float X=Mid-316+I*59.f+R(-27,23)+Time*(4+I*.44f);
-                float Y=High+76.f+R(-33,94)+FMath::Sin(Time*.636f+I)*1.291f;
-                float S=(Y-High)/117;
-                Fill(X-5*S,Y-8*S,10*S,8*S,Mix(Lamp,Parchment,.62f));
-                Fill(X-5.8f*S,Y-9*S,11.6f*S,1.6f*S,Red);
-                Stroke(X-12*S,Y,X+12*S,Y,2.5f*S,Shore);
-                for(int32 J=1;J<7;J++)
-                {
-                    float U=X+S*FMath::Sin(J*7+Time*3)*3.5f;
-                    Stroke(U-7*S,Y+J*3*S,U+6*S,Y+J*3*S,1.3f*S,Alpha(Lamp,1.f-J/7.f));
-                }
-            }
-            for(int32 I=0;I<219;I++)
-            {
-                const float X=R(0.f,W),Y=FMath::Fmod(R(0.f,H)+Time*R(124.f,358.f),H);
-                Stroke(X,Y,X-1.1f,Y+R(4,34),R(.661f,1.47f),Alpha(Parchment,.281f));
-            }
-            FCanvasTriangleItem Art(Page,GWhiteTexture);
-            Art.BlendMode=SE_BLEND_Translucent;
-            C->DrawItem(Art);
-            const float Y=H*.5f-80.f;
-            const float A=Opacity*FMath::SmoothStep(.024f,.483f,Time);
-            Text(TEXT("北 宋    ·    汴 京"),Mid,Y-109,17,Alpha(Ink,A),1,.5f,400,false,174);
-            Rect(Mid-32,Y-61,64,1.6f,Alpha(Red,A));
+            if(Artwork && Artwork->GetResource())Sheet(Artwork,X,Y,1600,900,Alpha(FLinearColor::White,A));
+            else Rect(X,Y,1600,900,Alpha(FLinearColor(.708f,.639f,.517f),A));
+
             constexpr TCHAR Title[]=TEXT("汴水听澜");
+            const FVector2D Pen[]={{140.,226.},{251.,254.},{367.,235.},{480.,258.}};
+            constexpr float Pressure[]={164.f,140.f,156.f,168.f};
+            constexpr float Tilt[]={-5.5f,3.f,-2.5f,2.5f};
             for(int I=0;I<4;++I)
             {
-                const float U=FMath::SmoothStep(.076f+.125f*I,.394f+.125f*I,Time);
-                InkRune(InkMarks,Title[I],Mid+(I-1.5f)*112,Y+11.f+(I%2?5.f:-4.f),123.f,
-                    Alpha(Ink,A*U),I%2==0?-4.f:1.f,U);
+                const float T=FMath::SmoothStep(.047f+.141f*I,.436f+.141f*I,Time);
+                InkRune(InkMarks,Title[I],X+Pen[I].X,Y+Pen[I].Y,Pressure[I],
+                    Alpha(Ink,A*FMath::SmoothStep(0.f,.39f,T)),Tilt[I],T);
             }
-            if(A>.984f)Seal(Mid+238,Y+11.f,29);
-            Text(TEXT("一 川 烟 雨    ·    两 岸 人 家"),Mid,Y+91,16,Alpha(Ink,A),0,.5f,526,false,119);
-            if(Time>2.375f)
+            const float Fade=FMath::SmoothStep(.62f,1.12f,Time)*A;
+            Text(TEXT("RAIN ON THE BIAN"),X+305,Y+343,18,Alpha(Faded,Fade),4,.5f,389,false,257);
+            for(int I:{-1,1})
             {
-                const float T=A*FMath::SmoothStep(2.375f,2.955f,Time);
-                const bool Active=Hero.PendingPipelines>0;
-                const float X=Mid-188.f,V=H-73.f;
-                Text(Active?TEXT("铺陈光影"):TEXT("汴河初醒"),X,V-32,16,Alpha(Parchment,T),1,0,235,true);
-                Text(TEXT("空格 ／ A　入城"),X+376,V-32,15,Alpha(Parchment,T*.87f),1,1,186,true);
-                Rect(X,V,376,2,Alpha(Parchment,.21f*T));
-                if(Active)
-                {
-                    const float K=376*Hero.WarmProgress;
-                    if(K>1)Rect(X,V,K,2,Alpha(Parchment,T));
-                    Rect(X+K-2.5f,V-2,5,6,Alpha(Lamp,T));
-                }
-                else
-                {
-                    const float K=159.f+159.f*FMath::Sin(Time*1.707f);
-                    Rect(X+K,V,58,2,Alpha(Parchment,T));
-                }
+                const float U=X+305+I*192.;
+                Rect(U-20,Y+360,40,1.22f,Alpha(Faded,Fade*.7f));
+                Field(U+I*25,Y+360,2.13f,Alpha(Faded,Fade),4);
+            }
+            if(Fade>.02f)
+            {
+                Rect(X+557,Y+273,36,47,Alpha(Lacquer,Fade*.93f));
+                Border(X+560,Y+276,30,41,Alpha(Parchment,Fade*.815f));
+                for(int I=0;I<2;++I)InkRune(InkMarks,I?TEXT('京'):TEXT('汴'),
+                    X+575,Y+286+20*I,21,Alpha(Letter,Fade),-3.f);
+            }
+            const float Breath=FMath::SmoothStep(1.82f,2.14f,Time)*A;
+            const float L=X+1209,V=Y+846;
+            if(Breath>.006f)
+            {
+                Wash(L-50,V-49,440,78,Breath*.59f,true);
+                const bool Loading=Hero.PendingPipelines>0;
+                Text(Loading?TEXT("铺陈光影"):TEXT("汴河初醒"),L,V-37,16,Alpha(Letter,Breath),1,0,133,true,131);
+                Text(TEXT("空格 ／ A　入城"),L+322,V-37,14,Alpha(Letter,Breath*.89f),0,1,165,true);
+                Rect(L,V,321,1.3f,Alpha(Parchment,.44f*Breath));
+                const float Step=Loading?Hero.WarmProgress:FMath::SmoothStep(0.f,2.72f,Time);
+                const float K=FMath::Clamp(321*Step,0.f,321.f);
+                if(K>1)Rect(L,V,K,1.3f,Alpha(Letter,Breath));
+                Field(L+K,V+.5f,4.41f,Alpha(Lacquer,Breath),4);
+                Field(L+K,V+.5f,2.36f,Alpha(Parchment,Breath),4);
             }
         }
         void Seal(float X,float Y,float Size)
@@ -344,6 +226,22 @@ namespace
     {
         const int32 Tower=River::CourtAt(P*100.);
         if(Tower!=INDEX_NONE)return River::CourtName(Tower);
+        if(P.X< -49.58 && P.X>=-97. && P.Y< -89. && P.Y>=-148.5)
+        {
+            if(P.Z>6.1 && P.X< -84.)return TEXT("观澜阁");
+            if(P.Y< -119. && P.X< -62. && P.X> -83.)return TEXT("明伦堂");
+            if(P.Y> -101. && P.X>= -74. && P.X<= -62.)return TEXT("试泉亭");
+            return TEXT("汴水书院");
+        }
+        if(P.X< -97. && P.Y< -21.43)
+        {
+            if(P.Y< -120.)return P.X< -138.?TEXT("松间岭"):TEXT("藏经楼");
+            if(P.X< -140.)return P.Y> -72.?TEXT("云水寮"):TEXT("闻钟阁");
+            if(P.Y> -63.)return TEXT("天王殿");
+            if(P.X< -102. && P.X> -130. && P.Y< -83. && P.Y> -101.)return TEXT("大雄宝殿");
+            return TEXT("叠翠寺");
+        }
+        if(P.X> -33. && P.X< -21. && P.Y>16. && P.Y<34. && P.Z>8.)return TEXT("听风脊");
         if(P.Z<-.47 && FMath::Abs(P.X)<13.5)return TEXT("汴河");
         if(P.Z<-.48 && P.X<0 && P.Y>30.)return TEXT("青溪");
         if(P.X<-43.4 && P.X>-65 && P.Y>6.9 && P.Y<38.)return TEXT("青蓝染坊");
@@ -453,7 +351,9 @@ namespace
 void ARiverHUD::BeginPlay()
 {
     Super::BeginPlay();
-    Painting=River::Asset<UTexture2D>(TEXT("Scroll/T_Bian"));
+    Painting=River::Asset<UTexture2D>(TEXT("Scroll/T_City"));
+    Vapour=River::Asset<UTexture2D>(TEXT("Scroll/T_Clouds"));
+    SwordDance=River::Asset<UTexture2D>(TEXT("Scroll/T_SwordDance"));
     Calligraphy=River::Asset<UTexture2D>(TEXT("Scroll/T_Locations"));
 }
 void ARiverHUD::DrawHUD()
@@ -462,7 +362,7 @@ void ARiverHUD::DrawHUD()
     auto* P=Cast<ARiverRunner>(GetOwningPawn());
     if(!Canvas || !P || GUsingNullRHI || Canvas->SizeX<2 || Canvas->SizeY<2)return;
     FBrush B(Canvas);
-    if(P->bTitle){B.Frontispiece(*P,Calligraphy);return;}
+    if(P->bTitle){B.Frontispiece(*P,Calligraphy,SwordDance);return;}
     const float W=B.W,H=B.H,Mid=W*.5f;
     if(P->bWaitingForPrint)return;
     if(P->PrintTime>0)
@@ -508,10 +408,11 @@ void ARiverHUD::DrawHUD()
     {
         if(!MountSilk && FMath::Abs(B.W/B.H-1672.f/941.f)>.003f)
             MountSilk=BianScroll::Mount();
-        B.Chart(*P,Place(V),Guidance(V,*P),Painting,MountSilk);return;
+        B.Chart(*P,Place(V),Guidance(V,*P),Painting,MountSilk,Vapour);return;
     }
-    if(P->bHelp){B.Help(*P,Painting);return;}
+    if(P->bHelp){B.Help(*P,Vapour);return;}
     if(P->bClear && !P->bQuitConfirm)return;
+    if(P->Eaves && P->Mode==ERunnerMove::Courtyard){B.Audience(*P->Eaves);return;}
     if(P->Traverse && P->Traverse->Wish.Held())
     {
         const auto& Lamp=P->Traverse->Wish;

@@ -217,7 +217,7 @@ void ARiverProbe::Printshop(float Dt)
         Plate(MarkSeconds+.248f,TEXT("Back"));
         if(!Stop)
         {
-            if(Delta>.864 && !bReady){P->ShowMap();P->Scroll.Turn(*P,21);bReady=true;}
+            if(Delta>.864 && !bReady){P->ShowMap();SurveyFixture();P->Scroll.Turn(*P,21);bReady=true;}
             if(Delta>1.623)Plate(Seconds,TEXT("PrintRoute"));
             if(Delta>2.29 && CuesSeen==0){P->ChangeCoat();CuesSeen=1;}
             if(Delta>2.85)Plate(Seconds,TEXT("Album"));

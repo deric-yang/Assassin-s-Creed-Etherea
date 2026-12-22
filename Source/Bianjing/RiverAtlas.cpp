@@ -1,5 +1,6 @@
 #include "RiverAtlas.h"
 #include "RiverSpire.h"
+#include "RiverEaves.h"
 #include "RiverVotive.h"
 #include "RiverFootpath.h"
 #include "RiverMode.h"
@@ -86,7 +87,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         E.Trail={{-31,-1.5},{-18,0},{17.4,0},{33,2.95},{47,2.95},{47.65,36.6},{51.35,36.6},{51.35,13.3},{57.45,13.3},{57.45,0},{49,0}};
         E.Lines={TEXT("过虹桥向东，"),TEXT("进城前右转，沿外侧石阶"),TEXT("登上城墙，走到挑梁上。"),
                  TEXT("按 E 俯瞰汴河两岸，"),TEXT("再纵身跃向运草的车。")};
-        E.bComplete=P.bSurveyed && P.bDove;
+        E.bComplete=P.bSurveyed;
         break;
     case 6:
     {
@@ -221,7 +222,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         E.Kind=TEXT("防火夜巡");
         E.Title=TEXT("望火楼");
         E.bActive=P.Lookout!=nullptr;
-        E.bComplete=P.Lookout && P.Lookout->Descents>0;
+        E.bComplete=P.Lookout && P.Lookout->Signalled();
         E.Destination=FVector(31.72,-29.56,13.64);
         E.Trail={{-31.,-1.5},{-16.25,-1.5},{16.,-1.5},{20.,-2.84},{48.921,-2.84},
                  {48.921,-33.81},{45.36,-33.81},{45.36,-20.83},{34.48,-20.83},{34.48,-29.55},{31.72,-29.56}};
@@ -354,22 +355,24 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
     case River::SutraPage:
     case River::SutraPage+1:
     case River::SutraPage+2:
+    case River::SutraPage+3:
     {
         const int32 I=Page-River::SutraPage;
         const auto& C=River::Courts[I];
         E.Title=River::CourtName(I);
-        E.Kind=I==0?TEXT("苇桥以北"):I==1?TEXT("作坊南巷"):TEXT("茶行以西");
+        E.Kind=I==0?TEXT("苇桥以北"):I==1?TEXT("作坊南巷"):I==2?TEXT("茶行以西"):TEXT("鸟瞰　·　山寺绝顶");
         E.bComplete=P.Votive && P.Votive->Has(I);
         E.Destination=C.World(561.,0.,River::GalleryZ)*.01;
         const auto Gate=C.World(C.Length,C.Offset)*.01;
         if(I==0)E.Trail={{-31.,-1.5},{-20.5,-5.},{-18.5,-6.17},{-16.,-29.67},{-17.17,-54.5}};
         else if(I==1)E.Trail={{-31.,-1.5},{-18.36,-.67},{18.5,0.},{44.,-3.17},{63.33,4.33},
             {63.,6.17},{62.67,6.67},{62.83,9.33},{65.5,19.83},{66.83,36.5},{64.83,64.17},{99.5,68.33}};
-        else E.Trail={{-31.,-1.5},{-48.17,-3.33},{-52.83,-11.17}};
+        else if(I==2)E.Trail={{-31.,-1.5},{-48.17,-3.33},{-52.83,-11.17}};
+        else E.Trail={{-163.,-92.},{-163.,-101.},{-163.,-116.}};
         E.Trail.Add(FVector2D(Gate));
         E.Trail.Add(FVector2D(C.World(1620.,0.))*.01);
         E.Trail.Add(FVector2D(E.Destination));
-        E.Lines={I==0?TEXT("苇桥西去，过桑畦向北。"):I==1?TEXT("穿城门，沿东墙下的长巷往南。"):TEXT("茶行尽头，绕到铺子背后。"),
+        E.Lines={I==0?TEXT("苇桥西去，过桑畦向北。"):I==1?TEXT("穿城门，沿东墙下的长巷往南。"):I==2?TEXT("茶行尽头，绕到铺子背后。"):TEXT("闻钟阁往北，沿山脊到塔前。"),
                  TEXT("跨过山门，拾级入塔。"),TEXT("佛龛左后方有木梯，"),
                  TEXT("七层回廊，向城的一面，"),
                  E.bComplete?TEXT("一缕红绡，犹在风里。"):TEXT("按 E 在檐铃下系一缕红绡。")};
@@ -421,7 +424,54 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             FString::Printf(TEXT("%s　%d ／ %d"),Book.ReadCount()?TEXT("按 C 翻看灯笺　"):TEXT("读过"),Book.ReadCount(),FRiverWish::Count)};
         break;
     }
-    default:E.bActive=false;break;
+    default:
+    {
+        // The visit itself owns the coordinates. Moving a stall also moves its seal,
+        // range readout, compass and prompt. Only literary directions live here.
+        struct FLegend
+        {
+            const TCHAR* Tag;
+            const TCHAR* Name;
+            const TCHAR* Where;
+            const TCHAR* First;
+            const TCHAR* Second;
+            const TCHAR* Third;
+        };
+        static const FLegend Tales[]={
+            {TEXT("Reading"),TEXT("观澜阁"),TEXT("鸟瞰　·　汴水书院"),TEXT("从月轮塔往西进书院。"),TEXT("循书库西侧楼梯，到阁上。"),TEXT("凭栏向东，望见汴河。")},
+            {TEXT("Willow"),TEXT("听风脊"),TEXT("鸟瞰　·　西市"),TEXT("从柳荫茶院向南。"),TEXT("攀上临水的青瓦房，"),TEXT("在脊上寻一只红穗风铃。")},
+            {TEXT("Lecturer"),TEXT("夫子讲席"),TEXT("汴水书院"),TEXT("学舍往北，拾级入讲堂。"),TEXT("在讲席前向夫子请教，"),TEXT("一问一答，且听君言。")},
+            {TEXT("Mirror"),TEXT("阿莲铜镜"),TEXT("东市　·　妆奁"),TEXT("东水门外，循商贩的叫卖声。"),TEXT("镜摊前站定，可描眉点花。"),TEXT("新妆在镜外也留得住。")},
+            {TEXT("Eight"),TEXT("问卦摊"),TEXT("东市　·　市卜"),TEXT("过城门，循南侧摊棚。"),TEXT("摇签问个前程，"),TEXT("也可听周先生解卦。")},
+            {TEXT("Oracle"),TEXT("天王殿"),TEXT("山寺　·　初入山门"),TEXT("栖云塔东，石阶通往西山。"),TEXT("四天王前，问知客僧借签。"),TEXT("听听过路人都许了什么愿。")},
+            {TEXT("Casket"),TEXT("大雄宝殿"),TEXT("山寺　·　莲台"),TEXT("穿过天王殿，循北阶再上。"),TEXT("香烟绕过佛前的莲瓣，"),TEXT("不妨到佛后也看一看。")},
+            {TEXT("Bronze"),TEXT("闻钟阁"),TEXT("山寺　·　西岭"),TEXT("云水寮往北，松荫尽处。"),TEXT("拉动撞木，扣钟一声，"),TEXT("或许山下也有人在听。")},
+            {TEXT("Register"),TEXT("藏经楼"),TEXT("山寺　·　旧录"),TEXT("从大殿往北，沿石磴登临。"),TEXT("灯下有几页旧寺录，"),TEXT("夹着往年香客的姓名。")},
+            {TEXT("Votive"),TEXT("结愿树"),TEXT("山寺　·　红绡"),TEXT("宝殿东侧，枝头红绡如火。"),TEXT("在树下打一个如意结，"),TEXT("留一桩心愿在风里。")},
+            {TEXT("Tea"),TEXT("试泉亭"),TEXT("书院　·　品茗"),TEXT("书院南面，有一处小亭。"),TEXT("茶汤清浅，问学归来，"),TEXT("正好歇歇脚。")},
+            {TEXT("Pilgrim"),TEXT("云水寮"),TEXT("山寺　·　行脚"),TEXT("离开天王殿，往西走。"),TEXT("典座袖间一缕异香，"),TEXT("且试辨一辨。")},
+            {TEXT("Wheel"),TEXT("竹哨风轮"),TEXT("栖云塔下"),TEXT("顺茶行西去，路旁支着风轮。"),TEXT("轻拨竹哨，"),TEXT("山脚下也听得见风声。")},
+            {TEXT("Glider"),TEXT("折纸姑娘"),TEXT("月轮塔下"),TEXT("问问往来塔前的姑娘。"),TEXT("她折过许多纸鹤，"),TEXT("可有一只飞进过书院？")},
+            {TEXT("Tablet"),TEXT("守塔人"),TEXT("听潮塔下"),TEXT("沿南巷到塔前，"),TEXT("借一纸拓下窑铭，"),TEXT("去问问塔边的老人。")},
+            {TEXT("Herbs"),TEXT("晒药人"),TEXT("西郊　·　药香"),TEXT("往栖云塔去，遇见晒药人。"),TEXT("竹筐里的药草，"),TEXT("正缺人捎上一程。")},
+            {TEXT("Copy"),TEXT("芸窗"),TEXT("书院　·　临帖"),TEXT("穿过讲堂，到东面的学舍。"),TEXT("案上新添了墨，"),TEXT("研一研，读几行残卷。")},
+            {TEXT("Glaze"),TEXT("杨记瓷摊"),TEXT("东城　·　窑师"),TEXT("油市向北进长巷。"),TEXT("找摊上那匹青釉小马，"),TEXT("听窑师说说它的来历。")},
+            {TEXT("Cups"),TEXT("竹箸击瓯"),TEXT("东城　·　归马曲"),TEXT("杨记瓷摊往西。"),TEXT("三只瓷瓯，四声小曲。"),TEXT("且凭一双耳朵试试。")},
+            {TEXT("Carousel"),TEXT("檐下走马灯"),TEXT("东城　·　灯影"),TEXT("北墙向东走到长巷尽头。"),TEXT("等你敲完《归马》，"),TEXT("灯影里还会多些什么？")}
+        };
+        static_assert(28+UE_ARRAY_COUNT(Tales)==ARiverRunner::ChartPages);
+        E.bActive=false;
+        if(!P.Eaves || Page<28 || Page>=ARiverRunner::ChartPages)break;
+        const auto& L=Tales[Page-28];
+        E.Title=L.Name;E.Kind=L.Where;
+        const auto* S=P.Eaves->Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==L.Tag;});
+        if(!S)break;
+        E.Destination=S->Mark*.01;
+        E.bActive=true;
+        E.bComplete=Page==28?P.Eaves->bBench:Page==29?P.Eaves->bWillow:P.Eaves->Visited.Contains(L.Tag);
+        E.Lines={L.First,L.Second,L.Third,S->Call.Len()?FString(TEXT("按 E "))+S->Call+TEXT("。"):FString()};
+        break;
+    }
     }
     return E;
 }

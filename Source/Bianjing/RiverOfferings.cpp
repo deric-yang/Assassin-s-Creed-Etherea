@@ -1,0 +1,424 @@
+#include "RiverEaves.h"
+#include "RiverAssets.h"
+#include "RiverJoinery.h"
+#include "RiverRitual.h"
+#include "RiverMode.h"
+#include "RiverSound.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Misc/App.h"
+#include "ProceduralMeshComponent.h"
+#include "Materials/MaterialInterface.h"
+
+namespace
+{
+    using River::FHandwork;
+    using River::FFinish;
+    const FFinish Brass(0xc39a53,.66f,.35f),Dark(0x37251e),Cord(0x9a3926),
+        Lacquer(0x913a24,.12f,.26f),Gold(0xffd18a,.48f,.3f),Bamboo(0xd8ae66);
+    const FVector Upright(0,0,1);
+    void Lots(FHandwork& H,FVector C)
+    {
+        H.Turn(C,{{0,0,-10},{4.4,4.4,-10},{5.1,5.1,-9},{5.45,5.45,10},{4.94,4.94,10},{4.94,4.94,3.},{0,0,3}},Lacquer,22);
+        for(double Z:{-8.8,-4.9,7.,9.7})H.Hoop(C+Upright*Z,5.24,.29,Brass);
+        for(int I=0;I<21;++I)
+        {
+            const FVector Q=FRotator(0.,I*137.45,0).Vector();
+            const FVector A=C+Q*(.43+.128*I)+Upright*1.98;
+            const FVector B=A+Q*(1.+I*.092)+Upright*(16.+(I%6));
+            H.Rod(A,B,.53,.64,Bamboo,5);
+            H.Rod(B,B+Upright*1.32,.63,.6,I%2?Lacquer:Dark,5);
+        }
+    }
+    void Drawer(FHandwork& H,FVector At,double Wide,double Deep)
+    {
+        for(int I:{-1,1})for(int K:{-1,1})
+        {
+            const auto A=At+FVector((Wide-8.)*I,(Deep-7.)*K,0.);
+            H.Box(A+Upright*40.,{3.45,3.45,40.},Dark);
+            H.Box(A+Upright*6.,{3.53,3.53,1.9},Brass);
+        }
+        H.Box(At+Upright*70.,{Wide-6,Deep-5,7},0x5b3122);
+        H.Box(At+Upright*80.,{Wide,Deep,3},0x733d29);
+        H.Box(At+Upright*83.,{Wide-3.,Deep-1.,.55},0x253448);
+        H.Box(At+FVector(0,-Deep+.89,57.),{Wide-3.,.7,26.},0x293d53);
+        H.Box(At+FVector(0,-Deep,34.),{Wide-3.,.48,1.},Bamboo);
+    }
+    void DiviningBoard(FHandwork& H,FVector At,FQuat Q,double Ratio)
+    {
+        auto V=[&](double X,double Y,double Z){return At+Ratio*Q.RotateVector({X,Y,Z});};
+        auto Disc=[&](double X,double Y,double Z,double R,FFinish C)
+        {
+            H.Rod(V(X,Y,Z),V(X,Y,Z+.23),R*Ratio,R*Ratio,C,56);
+        };
+        Disc(0,0,-1.7,32.,Dark);
+        H.Rod(V(0,0,-1.5),V(0,0,0),31.3*Ratio,31.3*Ratio,0x1a171a,8);
+        for(double R:{13.,28.,31.})H.Hoop(V(0,0,.4),R*Ratio,.46*Ratio,Brass,48,Q);
+        const FFinish Light(0xebdcb9);
+        const FFinish Jet(0x14161d);
+        for(int32 I=0;I<40;++I)
+        {
+            double A=I*UE_DOUBLE_PI/40.,B=(I+1)*UE_DOUBLE_PI/40.;
+            H.Triangle(V(0,0,.31),V(FMath::Cos(A)*12.34,FMath::Sin(A)*12.34,.31),
+                V(FMath::Cos(B)*12.34,FMath::Sin(B)*12.34,.31),Q.GetAxisZ(),I<20?Light:Jet);
+        }
+        Disc(-6.17,0,.36,6.17,Jet);Disc(6.17,0,.36,6.17,Light);
+        Disc(-6.17,0,.66,1.54,Light);Disc(6.17,0,.66,1.54,Jet);
+        const int32 Series[]={7,3,5,1,0,4,2,6};
+        for(int I=0;I<8;++I)
+        {
+            FQuat R=Q*FQuat(Upright,UE_DOUBLE_PI*I/8.);
+            for(int K=0;K<3;++K)
+            {
+                const bool Whole=Series[I]&(1<<K);
+                for(int J=0;J<(Whole?1:2);++J)
+                {
+                    const auto C=At+Ratio*R.RotateVector({Whole?0.:(J?3.97:-3.97),16.5+K*4.,.65});
+                    H.Box(C,FVector(Whole?6.99:2.99,1.05,.43)*Ratio,Gold,R);
+                }
+            }
+        }
+    }
+}
+void ARiverEaves::Articles()
+{
+    // Two low candles and a paper lantern, on the lectern and reading wall.
+    if(FApp::CanEverRender())
+    {
+        auto Lamp=[&](FVector At,float Wick,float Reach,FLinearColor Colour)
+        {
+            auto* L=NewObject<UPointLightComponent>(this);
+            AddInstanceComponent(L);
+            L->SetupAttachment(RootComponent);
+            L->SetMobility(EComponentMobility::Movable);
+            L->SetCastShadows(false);
+            L->SetAttenuationRadius(Reach);
+            L->SetLightColor(Colour);
+            L->SetIntensity(Wick);
+            L->SetSourceRadius(22.f);
+            L->RegisterComponent();
+            L->SetWorldLocation(At);
+        };
+        Lamp({-7071.,-13030.,287.},217.f,357.f,{1.f,.762f,.509f});
+        Lamp({-7334.,-13021.,277.},94.f,303.f,{1.f,.633f,.424f});
+        Lamp({-7713.,-13314.,346.},68.f,331.f,{1.f,.711f,.394f});
+    }
+    if(auto Plan=River::Read(TEXT("Precincts")))
+    {
+        for(const auto& Row:Plan->GetArrayField(TEXT("statues")))
+        {
+            const auto& R=Row->AsArray();
+            const auto Key=R[0]->AsString();
+            auto* Skin=River::Asset<UStaticMesh>(TEXT("Shrine/")+Key+TEXT("/SM_")+Key);
+            if(!Skin)continue;
+            auto* Form=River::Movable<UStaticMeshComponent>(this,RootComponent);
+            Form->SetStaticMesh(Skin);
+            const double Height=100.*R[5]->AsNumber();
+            const auto B=Skin->GetBoundingBox();
+            const double Scale=Height/(B.Max.Z-B.Min.Z);
+            const FVector At(R[1]->AsNumber()*100.,R[2]->AsNumber()*100.,R[3]->AsNumber()*100.+60.55);
+            const FRotator Yaw(0.,R[4]->AsNumber(),0.);
+            const FVector Origin(B.GetCenter().X,B.GetCenter().Y,B.Min.Z);
+            Form->SetWorldTransform(FTransform(Yaw,At-Yaw.RotateVector(Origin*Scale),FVector(Scale)));
+            Form->SetLightingChannels(true,false,true);
+            Images.Add(Form);
+        }
+        for(const auto& Row:Plan->GetArrayField(TEXT("burners")))
+        {
+            const auto& R=Row->AsArray();
+            Braziers.Add(100.*FVector(R[0]->AsNumber(),R[1]->AsNumber(),R[2]->AsNumber()));
+        }
+    }
+    FHandwork Fragrance,Draw,Drink,Leaf,Chest;
+    for(int I=-1;I<2;++I)
+    {
+        const FVector K(I*1.15,0.,-11.),U(I*2.74,0.,29.-I);
+        Fragrance.Rod(K,U,.48,.48,0xb88a47,7);
+        Fragrance.Rod(U,U+Upright*1.13,.54,.49,FFinish(FLinearColor(6.8f,.61f,.086f)),7);
+    }
+    Lots(Draw,{0,0,0});
+    Drink.Turn({0,0,0},{{0,0,-4},{3.2,3.2,-4},{3.3,3.3,-3},{5.8,5.8,1.},{7.,7.,4.},
+        {6.6,6.6,4.1},{6.,6.,2.},{0,0,-3.}},0x90b5a6,28);
+    Drink.Rod({0.,0.,2.},{0,0,2.8},6.11,6.36,0x9b6535,28);
+    Leaf.Box({0,0,0},{10,13.6,.64},0xe8d3aa,FQuat(FVector::ForwardVector,.33));
+    for(int I=0;I<7;++I)
+    {
+        Leaf.Box({-7.+2.21*I,0.,.87},{.51,7.2-(I%3),.16},Dark,FQuat(FVector::ForwardVector,.33));
+    }
+    Sticks=Fragrance.Make(this,RootComponent);
+    Crane=Draw.Make(this,RootComponent);
+    Cup=Drink.Make(this,RootComponent);
+    InkPad=Leaf.Make(this,RootComponent);
+    for(auto* P:{Sticks.Get(),Crane.Get(),Cup.Get(),InkPad.Get()})P->SetVisibility(false);
+    Chest.Box({0,0,0},{19.,8.,7.},Lacquer);
+    Chest.Box({0,-1,7.3},{17.,7.2,.5},Dark);
+    Chest.Box({0.,6.,16.5},{18.,1.,9.2},Brass,FQuat(FVector::ForwardVector,-.37));
+    Chest.Box({0.,-.7,9.8},{12.,6.,1.7},0xe4cca2);
+    Chest.Box({0.,-.7,11.69},{1.,6.4,.39},Cord);
+    for(int I:{-1,1})
+    {
+        Chest.Box({I*15.,0.,0.},{.86,8.5,7.4},Brass);
+        Chest.Box({I*15.,6.,16.5},{.89,1.32,9.33},Lacquer,FQuat(FVector::ForwardVector,-.37));
+        Chest.Box({I*18.5,0.,0.},{.7,8.14,7.6},Brass);
+        Chest.Hoop({I*14.9,-8.71,.85},2.16,.35,Brass,12,FQuat(FVector::ForwardVector,UE_DOUBLE_HALF_PI));
+        for(int J:{-1,1})Chest.Oval({I*14.9,-8.89,J*4.4},{.55,.47,.6},Gold);
+    }
+    Chest.Box({0.,-8.3,1.},{2.36,.73,3.59},Brass);
+    Chest.Box({0.,-8.82,1.17},{.7,.64,1.21},Dark);
+    Chest.Box({0.,20.,-8.7},{23.,33.,2.51},Dark);
+    Chest.Box({0.,-13.27,-8.7},{23.,.47,1.36},Brass);
+    Chest.Box({0.,23.,-20.1},{10.6,19.,12.5},Dark);
+    Uncovered=Chest.Make(this,RootComponent);
+    Uncovered->SetWorldLocation({-11600.,-9838.,969.});
+    Uncovered->SetVisibility(false);
+    NewTie=River::Movable<UProceduralMeshComponent>(this,RootComponent);
+    NewTie->SetVisibility(false);
+    NewTie->SetWorldLocation(River::Ritual::Tie);
+    FHandwork Swatch,Drawn;
+    for(double Side:{1.,-1.})
+    {
+        Swatch.Hoop({0,0,0},3.4,.76,Lacquer,16,FQuat(FVector::RightVector,Side*.85));
+        Swatch.Hoop({0,0,0},2.47,.76,0xbe372b,16,FQuat(FVector::RightVector,Side*.85));
+        for(int I=0;I<13;++I)
+        {
+            auto Edge=[&](double T,double D){return FVector(1.45*Side*T+D*3.,FMath::Sin(T*.73)*2.134,-3.37*T);};
+            Swatch.Quad(Edge(I,-1),Edge(I,1),Edge(I+1,1),Edge(I+1,-1),FVector::ForwardVector,
+                I!=11?FFinish(0xac211f):Brass,true);
+        }
+    }
+    Sash=Swatch.Make(this,RootComponent);
+    Sash->SetVisibility(false);
+    Drawn.Box({0.,0.,0.},{1.58,.672,12.5},Bamboo);
+    Drawn.Box({0.,0.,10.54},{1.623,.74,2.19},Lacquer);
+    for(int I=0;I<6;I++)
+    {
+        Drawn.Box({.21,-.697,6.3-I*1.816},{.68,.08,.332},Dark);
+        Drawn.Box({.053,-.732,6.3-I*1.816},{.22,.08,.692},Dark);
+    }
+    Strip=Drawn.Make(this,RootComponent);
+    Strip->SetVisibility(false);
+    FHandwork Timber;
+    Timber.Rod({-149.,0.,0.},{149.,0.,0.},16.8,16.2,0x694029,24);
+    for(double Part:{-148.,-116.,-112.,-12.,12.,112.,116.,148.})
+        Timber.Rod({Part-3.,0.,0.},{Part+3.,0.,0.},17.1,17.1,Brass,24);
+    for(int I=0;I<12;++I)
+        Timber.Hoop({(I-6)*1.73,0.,0.},16.94,1.133,Bamboo,18,FQuat(FVector::RightVector,UE_DOUBLE_HALF_PI));
+    Striker=Timber.Make(this,RootComponent);
+    // A small three-ring wind bell on the real ridge, just beyond the standing mark.
+    FHandwork Finial;
+    FVector Eave(-2752.,2055.,890.);
+    Finial.Rod(Eave-Upright*13.,Eave+Upright*81.,4.32,3.14,Dark);
+    for(double D:{10.,65.,78.})Finial.Rod(Eave+Upright*D,Eave+Upright*(D+4.2),4.88,4.6,Brass,12);
+    Finial.Rod(Eave+FVector(-8.,0.,71.),Eave+FVector(26.,0.,71.),2.1,2.1,Lacquer);
+    const FVector Mouth=Eave+FVector(21.,0.,49.);
+    Finial.Rod(Mouth-Upright*4.,Mouth+Upright*22.,.75,.75,Gold);
+    Finial.Turn(Mouth,{{11.,11.,.0},{8.,8.,4.},{6.4,6.4,13.},{0.,0.,17.}},Brass,20);
+    Finial.Hoop(Mouth,10.6,1.14,Gold);
+    Finial.Oval(Mouth-Upright*3.,{2.2,2.2,2.63},Lacquer);
+    Finial.Rod(Mouth-Upright*6.,Mouth-Upright*32.,1.34,3.36,Cord);
+    Finial.Make(this,RootComponent);
+    Striker->SetWorldLocation({-16308.,-9421.,1709.});
+    Hang=River::Movable<UProceduralMeshComponent>(this,RootComponent);
+    Chime=-55.;
+    // Dress the peripheral stalls without blocking the approach to the stairs.
+    FHandwork Goods;
+    for(int I=0;I<4;++I)
+    {
+        const FVector At(10631.,8585.,32.+I*7.71);
+        Goods.Box(At,{41.,23.,3.8},I%2?0x70685c:0x544b42,FRotator(0.,2.*I-4.,0.).Quaternion());
+        Goods.Box(At+FVector(0.,0.,3.89),{29.,16.,.26},0xb5996a);
+    }
+    Goods.Box({10631.,8585.,14.},{47.,25.,15.},0x614029);
+    Goods.Rod({10631.,8585.,65.},{10648.,8585.,65.},2.8,2.91,Cord);
+    Goods.Make(this,RootComponent);
+
+    // Small crossed ribbons with a real hot tip. Curl and density drift in
+    // the translucent shader, without rebuilding this geometry each frame.
+    if(auto* Vapor=River::Asset<UMaterialInterface>(TEXT("Surfaces/M_Sandalwood")))
+    {
+        FHandwork Wisps,Embers;
+        for(const auto& C:Braziers)for(int I=0;I<5;++I)
+        {
+            const double A=I*2.42;
+            const FVector K=C+FVector(FMath::Cos(A)*39.,FMath::Sin(A)*38.,116.);
+            const FVector U=K+FVector(6.,3.,43.+I*6.);
+            Embers.Rod(K,U,.9,.72,Cord,7);
+            Embers.Oval(U,{1.,1.,1.51},FFinish(FLinearColor(7.f,1.05f,.19f)),7,4);
+            for(int32 D=0;D<2;++D)for(int J=0;J<24;++J)
+            {
+                const FVector Across(D,1.-D,0);
+                auto P=[&](int L,double S){return U+Upright*(L*5.)+Across*(S*(1.28+L*.39));};
+                const double V=J/24.,W=(J+1)/24.;
+                const int32 B=Wisps.P.Num();
+                Wisps.Quad(P(J,-1),P(J,1),P(J+1,1),P(J+1,-1),{1.-D,-double(D),0},Bamboo);
+                Wisps.Properties[B]={I+.001,V};Wisps.Properties[B+1]={I+.999,V};
+                Wisps.Properties[B+2]={I+.999,W};Wisps.Properties[B+3]={I+.001,W};
+            }
+        }
+        Embers.Make(this,RootComponent);
+        Smoke=Wisps.Make(this,RootComponent);
+        Smoke->SetMaterial(0,Vapor);Smoke->SetCastShadow(false);
+    }
+}
+
+void ARiverEaves::Bazaar()
+{
+    using V=ERiverVisit;
+    Site(V::Mirror,TEXT("Mirror"),TEXT("阿莲　·　照影"),TEXT("试照铜镜"),88.475,-4.19,0.,-77.,
+         TEXT("镜子刚磨过。客官，想试试新到的花钿么？"),INDEX_NONE,167.);
+    const int32 Seer=Guest(TEXT("RiverElder"),TEXT("Host"),70.,5.93,.0,-90.,1.);
+    Site(V::Divination,TEXT("Eight"),TEXT("周卜者"),TEXT("摇签问卦"),70.,3.70,.0,90.,
+         TEXT("钱留在袖中，只把心里的事搁在这八卦盘上。"),Seer,148.);
+    FHandwork Table,Board,Sign;
+    const FVector Base(7000.,506.,0.);
+    Drawer(Table,Base,111.,39.);
+    Lots(Table,Base+FVector(-49.,-13.,94.));
+    Table.Rod(Base+FVector(89.,18.,0.),Base+FVector(89.,18.,224.),3.63,3.16,Dark);
+    Table.Rod(Base+FVector(29.,18.,221.),Base+FVector(135.,18.,221.),2.91,2.76,Brass);
+    Table.Box(Base+FVector(84.,13.,170.),{41.,.69,48.},0xf4d4a3);
+    for(int I:{-1,1})
+    {
+        Table.Box(Base+FVector(84.+I*39.,12.,170.),{2.34,.61,48.},Cord);
+        Table.Rod(Base+FVector(84.+I*36.,12.,122.),Base+FVector(84.+I*36.,12.,106.),.94,1.99,Cord);
+    }
+    DiviningBoard(Table,Base+FVector(84.,10.,171.),FQuat(FVector::ForwardVector,.5*UE_DOUBLE_PI),1.067);
+    Table.Make(this,RootComponent);
+    DiviningBoard(Board,FVector::ZeroVector,FQuat::Identity,.9);
+    Augury=Board.Make(this,RootComponent);
+    Augury->SetWorldLocation(Base+FVector(0.,-1.8,85.67));
+    // A double rack of dried roots, tied travelling packs and a pinwheel
+    // draw the eye along the long processional street between towers.
+    FHandwork Low,Glide;
+    const FVector Drug(-9466.,-1297.,0.);
+    for(int J=0;J<2;++J)
+    {
+        const FVector Tray=Drug+FVector(-91.*J,33.,49.+J*14.);
+        for(int S:{-1,1})for(int D:{-1,1})
+        {
+            FVector P=Tray+FVector(23.*S,23.*D,0.);
+            Low.Rod(P,P-FVector(0.,0.,P.Z),2.62,3.41,Dark,7);
+        }
+        Low.Turn(Tray,{{0,0,-4},{33,33,-4},{40,40,4},{43,43,11},{41,41,11},{38,38,6},{0,0,4}},Bamboo,32);
+        Low.Hoop(Tray+Upright*9.,42.,1.,Dark);
+        for(int K=0;K<90;++K)
+        {
+            const FVector At=Tray+FRotator(0.,K*42.81,0).Vector()*Chance.FRandRange(0.,31.)+Upright*Chance.FRandRange(5.f,9.f);
+            Low.Oval(At,{6.,3.5,1.7},J?K%3?0x7c493d:0x643925:K%3?0x475928:0x7b773f,6,3,FRotator(6,K*13.,0.).Quaternion());
+        }
+    }
+    for(int K=0;K<3;++K)
+    {
+        const FVector Pos(-13913.+K*35.,-1271.-K*24.,0.);
+        Low.Turn(Pos,{{0,0,0},{21,21,1},{25,25,12},{26,26,29},{9,9,47},{17,17,58}},K%2?0x948f69:0xb39a6a);
+        Low.Hoop(Pos+Upright*46.9,9.8,2.1,Cord);
+        Low.Hoop(Pos+Upright*25.,26.4,1.,Dark);
+    }
+    const FVector Post(-10981.,-1108.,0.);
+    Low.Rod(Post,Post+Upright*154.,3.21,2.7,Bamboo);
+    Low.Rod(Post+Upright*148.,Post+FVector(0,21.,148.),2.94,3.05,Brass);
+    Low.Make(this,RootComponent);
+    for(int J=0;J<6;++J)
+    {
+        auto Q=[&](double U,double V,double W){return FVector(U,V,W).RotateAngleAxis(60.*J,FVector::RightVector);};
+        FFinish Colour=J%3==0?Cord:J%3==1?FFinish(0x26605c):Gold;
+        Sign.Quad({0,0,0},Q(15,5,23),Q(8,12,31),Q(-9,4,21),{0.,1.,0.},Colour,true);
+        Sign.Quad({0,0,0},Q(-9,4,21),Q(-13,0,16),Q(-16,-4,9),{0.,1.,0.},Bamboo,true);
+    }
+    Sign.Oval({0.,2.,0.},FVector(4.),Brass);
+    Wheel=Sign.Make(this,RootComponent);Wheel->SetWorldLocation(Post+FVector(0,11.,148.));
+    for(int S:{-1,1})
+    {
+        const FVector A(15.,.0,-2.),B(2.,S*4.,1.),C(-18.,0.,-1.),D(-6.,S*28.,10.);
+        Glide.Quad(A,B,C,{7.,0.,-5.},{0.,double(S),0.},Bamboo,true);
+        Glide.Quad(A,B,D,C,{.0,.0,1.},0xe9dbb9,true);
+        Glide.Rod(C,A,.76,.76,Cord);
+    }
+    Glider=Glide.Make(this,RootComponent);Glider->SetVisibility(false);
+}
+
+void ARiverEaves::Ritual()
+{
+    if(Wheel)Wheel->SetWorldRotation(FRotator(Spin,0.,0.));
+    if(bChiming && Age-Chime>=River::Ritual::Impact)
+    {
+        bChiming=false;
+        if(Player->Sound)Player->Sound->Theatre("ShrineBell",River::Ritual::FBell(River::Ritual::Impact,bLoud).Striker,bLoud?.83f:.37f);
+    }
+    if(Striker && Hang && (Coil<=0.f || Age-Chime<5.4f))
+    {
+        const River::Ritual::FBell Arc(Age-Chime,bLoud);
+        const FVector C=Arc.Striker;
+        Striker->SetWorldLocation(C);
+        FHandwork Lines;
+        for(double S:{-1.,1.})
+        {
+            const FVector D(-16308.+S*114.,-9421.,2098.);
+            Lines.Rod(D,C+FVector(S*114.,0.,0.),1.84,1.89,Bamboo,8);
+        }
+        const FVector Knot=Arc.Rope;
+        Lines.Rod(C,Knot,1.69,1.86,Bamboo,9);
+        Lines.Rod(Knot,Knot-FVector(0,0,29.),1.93,1.79,Bamboo,9);
+        Lines.Rod(Knot-FVector(0,0,29.),Knot-FVector(0,0,39.),3.,5.36,Cord,11);
+        Lines.Apply(Hang,Coil>0.f);
+        Coil=1.f;
+    }
+    if(Glider && AirTime>=0.f)
+    {
+        const float T=Age-AirTime;
+        Glider->SetVisibility(T<6.2f);
+        if(T>=6.2f)AirTime=-1.f;
+        else
+        {
+            const FVector A(-3581.,-10359.,147.);
+            const double Phi=.89*T;
+            Glider->SetWorldLocationAndRotation(A+FVector(-283.*FMath::Sin(Phi),292.*(FMath::Cos(Phi)-1.),T*92.+FMath::Sin(T*3.)*43.),
+                FRotator(11.*FMath::Cos(T*3.),180.+FMath::RadiansToDegrees(Phi),23.*FMath::Sin(T*1.9)));
+        }
+    }
+    if(Augury && Current()==ERiverVisit::Divination && Lot>=0)
+    {
+        const double U=FMath::SmoothStep(0.,1.21,double(Act-Start));
+        const int32 Map[]={4,3,5,1,6,2,7,0};
+        Augury->SetWorldRotation(FRotator(0,(720.-45.*Map[Lot])*U,0.));
+    }
+    if(Seal>=2 && Uncovered)
+    {
+        const double U=FMath::SmoothStep(.16,.78,double(Age-Unseal));
+        Uncovered->SetVisibility(U>.03);
+        Uncovered->SetWorldLocation({-11600.,-9801.-45.*U,968.});
+    }
+    if(NewTie && bRed && Age-TieAt>=.84f)
+    {
+        const FVector Anchor=River::Ritual::Tie;
+        const bool Made=NewTie->GetNumSections()>0;
+        const double Since=Age-TieAt-.84;
+        if(Made && Since>2. && FVector::DistSquared(Player->GetActorLocation(),Anchor)>1800.*1800.)return;
+        FHandwork Silk;
+        const FVector Tangent=FVector(-22.,-35.,11.).GetSafeNormal();
+        const FQuat Axis=FQuat::FindBetweenNormals(Upright,Tangent);
+        for(int I:{-1,1})
+        {
+            Silk.Hoop(River::Ritual::Bough-Anchor+Tangent*I*1.12,5.93,.97,0xa62320,18,Axis);
+            Silk.Hoop({0,0,0},3.4,.76,Lacquer,16,FQuat(FVector::RightVector,I*.85));
+            Silk.Hoop({0,0,0},2.47,.76,0xbe372b,16,FQuat(FVector::RightVector,I*.85));
+            // Propagate wind from the fixed loop down the two free tails.
+            // Integrate unit tangents to keep arc length constant.
+            FVector Tip=FVector::ZeroVector;
+            FVector Edge=FVector(3.,0.,0.);
+            const double Release=FMath::SmoothStep(.02,.81,Since);
+            for(int K=0;K<13;K++)
+            {
+                const double U=(K+1.)/13.,Phase=Age*3.2-3.9*U+I*.42;
+                const double Wave=Release*U*(FMath::Sin(Phase)*.39+.19*FMath::Cos(Phase*1.73));
+                const FVector Down=FVector(I*.394+Wave,.38*FMath::Cos(K*.73)+.62*Wave,-1.).GetSafeNormal();
+                const FVector Next=Tip+Down*3.77;
+                const FVector Wide=FVector::CrossProduct(Down,FVector(.32*Release*U,1.,0.)).GetSafeNormal()*3.;
+                const FVector N=FVector::CrossProduct(Down,Wide).GetSafeNormal();
+                Silk.Quad(Tip-Edge,Tip+Edge,Next+Wide,Next-Wide,N,K==11?Brass:FFinish(0xac211f),true);
+                Tip=Next;Edge=Wide;
+            }
+        }
+        Silk.Apply(NewTie,Made);
+        if(!Made){NewTie->SetVisibility(true);NewTie->SetCastShadow(true);}
+    }
+}

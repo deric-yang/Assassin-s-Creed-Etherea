@@ -11,6 +11,7 @@ OUT=ROOT/'SourceAssets/Architecture'
 OUT.mkdir(exist_ok=True,parents=True)
 # These are sRGB swatches, reduced to linear for engine and glTF.
 SWATCH={
+  'HermitageGrass':'657436','ElmSpray':'637d3c','FirSpray':'395043','Kerria':'b67a35',
   'WetFeathers':'9ac1c8',
   'SwiftLoom':'b99c75','Tideskin':'9eaeb2',
   'VesselSpring':'355455','Cascade':'add6d7','Floss':'cfedec','WellJet':'bbddd8','MouthMist':'d0f6ee',

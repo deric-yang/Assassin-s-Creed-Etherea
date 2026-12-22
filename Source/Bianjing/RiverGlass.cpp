@@ -1,0 +1,201 @@
+#include "RiverEaves.h"
+#include "RiverMode.h"
+#include "RiverAssets.h"
+#include "Camera/CameraTypes.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "ProceduralMeshComponent.h"
+#include "Misc/App.h"
+
+namespace
+{
+    const FVector Centre(8873.5,-517.82,133.84);
+    const FVector MirrorNormal=FVector(0.,.985,.171).GetSafeNormal();
+    const FVector Across(1.,0.,0.);
+    const FVector Vertical=FVector::CrossProduct(Across,MirrorNormal);
+    const FVector Shoulder=Centre+FVector(24.,85.,6.);
+}
+void ARiverEaves::MakeMirror()
+{
+    if(!FApp::CanEverRender())return;
+    auto* Material=River::Asset<UMaterialInterface>(TEXT("Surfaces/M_BronzeGlass"));
+    if(!Material)return;
+    // Reflect the eye across the plane, not the character around its
+    // centre. The oblique projection is baked into a subdivided metal disk.
+    const auto Virtual=Shoulder-MirrorNormal*(2.*FVector::DotProduct(Shoulder-Centre,MirrorNormal));
+    const auto Look=(Centre-Virtual).Rotation().Quaternion();
+    constexpr double Half=20.;
+    const double Tan=FMath::Tan(FMath::DegreesToRadians(Half));
+    TArray<FVector> P,N;
+    TArray<FVector2D> UV;
+    TArray<int32> Tri;
+    TArray<FProcMeshTangent> Basis;
+    TArray<FColor> White;
+    constexpr int32 Rays=92,Rows=13;
+    auto Push=[&](FVector V){
+        const FVector Ray=Look.UnrotateVector(V-Virtual);
+        P.Add(V);N.Add(MirrorNormal);
+        UV.Add({.5+Ray.Y/(2.*Tan*Ray.X),.5-Ray.Z/(2.*Tan*Ray.X)});
+    };
+    Push(Centre);
+    for(int Y=0;Y<Rows;++Y)for(int X=0;X<Rays;++X)
+    {
+        const double T=2.*UE_DOUBLE_PI*X/Rays;
+        Push(Centre+(Across*FMath::Cos(T)+Vertical*FMath::Sin(T))*(26.56*(Y+1.)/Rows));
+        const int A=1+Y*Rays+X,B=1+Y*Rays+(X+1)%Rays;
+        if(!Y)Tri.Append({0,A,B});
+        else Tri.Append({A-Rays,A,B,A-Rays,B,B-Rays});
+    }
+    Silver=River::Movable<UProceduralMeshComponent>(this,RootComponent);
+    Silver->SetCastShadow(false);
+    Silver->CreateMeshSection(0,P,Tri,N,UV,White,Basis,false);
+    Silver->SetVisibility(false);
+    Glass=NewObject<UTextureRenderTarget2D>(this);
+    Glass->ClearColor=FLinearColor(0,0,0,1);
+    Glass->InitCustomFormat(640,640,PF_FloatRGBA,true);
+    Glass->UpdateResourceImmediate(true);
+    auto* Silvering=UMaterialInstanceDynamic::Create(Material,this);
+    Silvering->SetTextureParameterValue(TEXT("Face"),Glass);
+    Silver->SetMaterial(0,Silvering);
+    Eye=NewObject<USceneCaptureComponent2D>(this);
+    AddInstanceComponent(Eye);
+    Eye->SetupAttachment(RootComponent);
+    Eye->FOVAngle=float(Half*2.);
+    Eye->bCaptureEveryFrame=false;
+    Eye->bCaptureOnMovement=false;
+    Eye->PrimitiveRenderMode=ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+    Eye->CaptureSource=SCS_SceneColorHDR;
+    Eye->ShowFlags.SetMotionBlur(false);
+    Eye->ShowFlags.SetAtmosphere(false);
+    Eye->ShowFlags.SetFog(false);
+    Eye->ShowFlags.SetVolumetricFog(false);
+    Eye->ShowFlags.SetBloom(false);
+    Eye->ShowFlags.SetDynamicShadows(false);
+    Eye->TextureTarget=Glass;
+    Eye->RegisterComponent();
+    Eye->SetWorldLocationAndRotation(Virtual,Look);
+    Fill=NewObject<UPointLightComponent>(this);
+    AddInstanceComponent(Fill);
+    Fill->SetupAttachment(RootComponent);
+    Fill->SetMobility(EComponentMobility::Movable);
+    Fill->SetVisibility(false);
+    Fill->SetCastShadows(false);
+    Fill->SetLightColor(FLinearColor(1.f,.805f,.635f));
+    Fill->SetAttenuationRadius(195.);
+    Fill->SetIntensity(89.f);
+    Fill->RegisterComponent();
+    Fill->SetWorldLocation(Centre+FVector(-7.,39.,43.));
+}
+
+void ARiverEaves::Reflect()
+{
+    if(!Eye || !Glass)return;
+    if(!Silver->IsVisible())
+    {
+        Silver->SetVisibility(true);
+        Fill->SetVisibility(true);
+        Eye->ClearShowOnlyComponents();
+        Eye->ShowOnlyActorComponents(Player,true);
+        CaptureAt=0.f;
+    }
+    if(Age+1.e-5f<CaptureAt)return;
+    Eye->CaptureScene();++Reflections;
+    CaptureAt=Age+1.f/31.f;
+}
+void ARiverEaves::CloseLens()
+{
+    if(Silver)Silver->SetVisibility(false);
+    if(Fill)Fill->SetVisibility(false);
+}
+
+void ARiverEaves::Lens(FMinimalViewInfo& Out)const
+{
+    if(!Sites.IsValidIndex(Selected))return;
+    using V=ERiverVisit;
+    const auto& S=Sites[Selected];
+    const auto F=FRotator(0.,S.Face,0.).Quaternion();
+    auto K=[&](double A,double B,double C){return S.Mark+F.RotateVector({A,B,C});};
+    const double D=FMath::Sin(Act*.43)*2.;
+    FVector From=K(-62.,73.+D,164.),To=K(108.,54.,121.);
+    float Fov=57.f;
+    if(People.IsValidIndex(Focal))
+    {
+        const auto& Person=People[Focal];
+        const FVector Head=Person.At+FVector(0.,0.,147.*Person.Size);
+        From=K(15.,65.+D,158.);
+        To=Head+F.RotateVector(FVector(0.,29.,-4.));
+        if(S.Work==V::Tutor)
+        {
+            // Look past the lecturer to the hanging verse and bookcases,
+            // leaving the central rear door clear for foot traffic.
+            From=K(177.,166.+D,161.);
+            To=Head+F.RotateVector(FVector(23.,16.,-8.));
+            Fov=46.8f;
+        }
+        else if(S.Work==V::Divination)
+        {
+            From=K(-21.,64.+D,182.);
+            To=K(160.,61.,117.);
+        }
+    }
+    switch(S.Work)
+    {
+        case V::Mirror:
+            From=Shoulder;To=Centre+FVector(14.6,0.,-1.);
+            Fov=64.f;break;
+        case V::Overlook:
+        {
+            const double U=FMath::SmoothStep(.0,10.,double(Act));
+            From=K(123.+379.*U,14.+134.*U,172.+336.*U);
+            To=K(3051.,638.-1307.*U,-672.);
+            Fov=72.f;break;
+        }
+        case V::Incense:
+            From=K(-63.,110.+D,162.);To=K(85.,4.,143.);Fov=60.f;break;
+        case V::Prayer:From=K(-56.,-143.+D,173.);To=K(6.,5.,155.);Fov=61.f;break;
+        case V::Harp:From=K(-205.,76.+D,125.);To=K(97.,66.,196.);Fov=68.f;break;
+        case V::Secret:From=K(9.,88.+D,103.);To=K(82.,13.,54.);Fov=63.f;break;
+        case V::Bell:
+        {
+            // Read the pull in silhouette and keep the near post clear of
+            // both wrists. Ease out to include the bell as the timber rings.
+            const double U=Start<0.f?0.:FMath::SmoothStep(.27,2.23,double(Act-Start));
+            From=K(-58.-112.*U,207.+D-72.*U,120.+23.*U);
+            To=K(164.-48.*U,-125.+68.*U,144.+29.*U);
+            Fov=66.f+float(U)*6.f;break;
+        }
+        case V::Ink:case V::Scriptorium:
+        case V::Bowl:From=K(21.,112.+D,157.);To=K(61.,-7.,S.Work==V::Bowl?136.:114.);Fov=62.f;break;
+        case V::Divination:
+        case V::Lot:
+            if(Start>=0.f)
+            {
+                const double Pull=FMath::SmoothStep(.0,.76,double(Act-Start))*(1.-FMath::SmoothStep(2.18,3.05,double(Act-Start)));
+                From=FMath::Lerp(From,K(-24.,96.,147.),Pull);
+                To=FMath::Lerp(To,K(62.,3.,133.),Pull);
+            }
+            break;
+        case V::Crane:
+            if(AirTime>=0.f && Glider && Age-AirTime<6.2f)
+            {
+                const double Flight=Age-AirTime;
+                const double Pull=FMath::SmoothStep(.0,.93,Flight)*(1.-FMath::SmoothStep(5.13,6.18,Flight));
+                From=FMath::Lerp(From,K(-178.,261.,179.),Pull);
+                To=FMath::Lerp(To,Glider->GetComponentLocation()+F.RotateVector({0.,57.,18.}),Pull);
+                Fov=FMath::Lerp(Fov,76.f,float(Pull));
+            }
+            break;
+        case V::Music:From=K(-14.,57.+D,213.);To=K(57.,25.,102.);Fov=60.f;break;
+        case V::Kiln:From=K(-3.,100.+D,179.);To=K(90.,27.,115.);Fov=70.f;break;
+        case V::Lantern:From=K(-128.,101.+D*3.,155.);To=K(119.,59.,132.);Fov=72.f;break;
+        case V::Spinner:From=K(-39.,79.+D,148.);To=K(84.,31.,139.);break;
+        case V::Valley:From=K(-161.,83.,197.);To=K(1407.,254.,-29.);Fov=72.f;break;
+        default:break;
+    }
+    const float B=Blend();
+    Out.Location=FMath::Lerp(Out.Location,From,double(B));
+    Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(To-From).Rotation().Quaternion(),B).Rotator();
+    Out.FOV=FMath::Lerp(Out.FOV,Fov,B);
+}

@@ -111,7 +111,7 @@ void ARiverProbe::BreezeVisit(float Dt)
         SampleBody(Adult.Body,Dt,Adult.Serial);
         SampleBody(N.Body,Dt,N.Serial);
     }
-    if(Seconds>(Home?117.:Errand?46.:34.) || (LeafStep!=8 && !(Home && LeafStep==5) &&
+    if(Seconds>(Home?117.:Errand?46.:34.) || (LeafStep!=8 && LeafStep!=5 &&
         HaltTime>(Home && LeafStep==6?17.82f:Errand && LeafStep==6?11.83f:5.77f)))
     {
         UE_LOG(LogTemp,Error,TEXT("BIAN visit stage=%d mark=%d leaf=%d guide=%d target=%d active=%d choice=%d replies=%d pressed=%d"),
@@ -123,6 +123,7 @@ void ARiverProbe::BreezeVisit(float Dt)
         case 0:if(HaltTime>.36f){Type(EKeys::M);Next();}break;
         case 1:if(P->bMap && HaltTime>.18f)
         {
+            if(!P->Scroll.CanShow(FRiverWish::Chart))SurveyFixture(FRiverScroll::Vista(4));
             if(P->ChartPage==FRiverWish::Chart){Next();break;}
             Type(EKeys::Left);
             HaltTime=.053f;
@@ -141,6 +142,7 @@ void ARiverProbe::BreezeVisit(float Dt)
         {
             const double Range=Mark();
             if(HaltTime>.39f)Plate(0,TEXT("Trail"));
+            if(!Home && Range>=115. && !Errand)Trait(TEXT("pair_away"));
             if(Home)
             {
                 const auto Entry=FAtlasEntry::Find(*P,FRiverWish::Chart);
@@ -418,7 +420,7 @@ void ARiverProbe::BreezeVisit(float Dt)
             }
             break;
         case 10:
-            if(HaltTime>.5 && P->bMap){Type(EKeys::C);Next();}
+            if(HaltTime>.5 && P->bMap){SurveyFixture(FRiverWish::Chart);Type(EKeys::C);Next();}
             break;
         case 11:
             if(HaltTime>.26 && P->Scroll.Leaf>=FRiverWish::FirstLeaf)

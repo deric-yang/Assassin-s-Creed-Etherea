@@ -75,6 +75,7 @@ private:
     void Conversations(float Dt);
     void Portraits(float Dt);
     void ViewScroll(float Dt);
+    void SurveyFixture(int32 Page=0);
     void StreetBook(float Dt);
     void Households(float Dt);
     void BreezeVisit(float Dt);
@@ -111,6 +112,8 @@ private:
 #endif
     void StartRunway();
     void HeronShow(float Dt);
+    void LoftShow(float Dt);
+    void EavesShow(float Dt);
     void BladeShow(float Dt);
     void ShatterShow(float Dt);
     void WardShow(float Dt);

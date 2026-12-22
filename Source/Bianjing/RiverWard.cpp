@@ -76,7 +76,7 @@ void ARiverWard::Muster(ARiverRunner& Hero)
         Arm({5976.,Sign*2938.,1061.},-Sign*90.,{5976.,Sign*961.,1061.});
     }
     Arm({5227.,-3405.,1.},177.);
-    Arm({6275.,-3763.,1.},8.);
+    Arm({6275.,-3854.,1.},17.);
     UE_LOG(LogTemp,Display,TEXT("BIAN spear watch %d"),Sentinels.Num());
 }
 void ARiverWard::Arm(FVector From,double Heading,FVector To)

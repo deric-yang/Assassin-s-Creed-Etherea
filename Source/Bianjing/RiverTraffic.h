@@ -5,6 +5,7 @@
 #include "RiverHalcyon.h"
 #include "RiverDrift.h"
 #include "RiverTraffic.generated.h"
+class FJsonObject;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class UPointLightComponent;
@@ -36,7 +37,8 @@ struct FFloatingLight
 class ARiverTraffic;
 struct FUSpur
 {
-    FVector2D Axle;
+    FVector2D Axle,Median,Tangent;
+    double Width=0.;
     double Distance=0.,Roll=0.,Yaw=0.,Bend=0.;
 };
 struct FMarketCart
@@ -53,15 +55,20 @@ struct FMarketCart
     class UBoxComponent* Tongue=nullptr;
     FVector Start=FVector::ZeroVector;
     FVector End=FVector::ZeroVector;
-    float Radius=0,Speed=0,Phase=0,Offset=0;
+    float Speed=0,Phase=0,Offset=0;
     TArray<FUSpur> Road;
+    TArray<double> Berths;
+    double Delivery=0.,Waited=0.;
+    int32 Calls=0;
+    void Load(const TSharedPtr<FJsonObject>& Routes,const FString& Name);
+    void SelectBerth(ARiverTraffic& Traffic,double Lead);
     FVector Front=FVector::ZeroVector,Seat=FVector::ZeroVector;
     double Arc=0.,Total=0.,Travel=0.,Pace=0.,Cruise=0.,Pause=0.,Hang=0.,Since=0.,LastHoof=-1.;
     double RadiusY=0.,Direction=0.,Deflection=0.,Height=0.;
     int32 Stops=0,Restarts=0,Hoves=0,Laps=0,Turnouts=0;
     bool bBlocked=false,bWait=false;
     FUSpur Get(double At)const;
-    void Build();
+
     void Bridle(ARiverTraffic& Owner,double Seconds,float Dt);
     void Step(ARiverTraffic& Traffic,ARiverRunner* Runner,double Seconds,float Dt);
     void Mount(ARiverTraffic& Owner);
@@ -94,5 +101,5 @@ public:
     double Furthest=0.,ClosestPair=10000.,FastestLight=0.;
     int32 LampRipples=0;
     FVector LastSwimmer=FVector::ZeroVector;
-    void Caravan(bool bPack,FVector Start,FVector End,float Radius,float Speed,float Phase);
+    void Caravan(const TSharedPtr<FJsonObject>& Routes,const FString& Route,bool bPack,float Speed,float Phase);
 };

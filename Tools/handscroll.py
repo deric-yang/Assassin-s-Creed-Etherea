@@ -36,7 +36,7 @@ def load(stem, src):
     return w,h
 def atlas():
     assert load('T_Bian',root/'SourceAssets'/'Handscroll'/'Bian.png') == (1672,941)
-    assert load('T_Locations',root/'SourceAssets'/'Handscroll'/'Locations.png') == (2880,2880)
+    assert load('T_Locations',root/'SourceAssets'/'Handscroll'/'Locations.png') == (2880,3456)
 
 if __name__=='__main__':
     atlas()
