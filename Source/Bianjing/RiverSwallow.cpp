@@ -180,7 +180,7 @@ void ARiverRunner::KitePose(URiverMotion* Motion,float Dt)
     const float Approach=Pick?.487f:.684f;
     if(MoveTime<Approach && FVector::Dist2D(Origin,Destination)>31.)
         Motion->Pose("Walk",Dt,.91f,.127f);
-    else if(Pick)Motion->Pose("Gather",Dt,0,.154f,FMath::Max(0.f,(MoveTime-Approach)*30.f/(PickTrack.Num()-1)));
+    else if(Pick)Motion->Pose("Gather",Dt,0,bHeron?.304f:.154f,FMath::Max(0.f,(MoveTime-Approach)*30.f/(PickTrack.Num()-1)));
     else Motion->Pose("Pass",Dt,0,.167f,ExchangeTime()/5.2f);
     if(!Kite || MoveTime<Approach)return;
     const double PassTime=Pick?MoveTime-Approach:ExchangeTime();

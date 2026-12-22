@@ -228,7 +228,10 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
     const bool StepIn=FVector::Dist2D(Entry,Player->Destination)>37.;
     const bool Moving=StepIn && Act<.577f;
     const float Reach=FMath::SmoothStep(StepIn?.587f:.48f,StepIn?1.102f:.99f,Act)*B;
-    if(Moving)M.Pose("Walk",Dt,FMath::Clamp(float(FVector::Dist2D(Entry,Player->Destination))*.0087f,.54f,1.42f),.12f);
+    // Finish the last pace with the left foot forward for the one-knee
+    // search. Crossing both boots during the blend would skate on stone.
+    if(Moving && Work==V::Secret)M.Pose("Walk",Dt,1.f,.14f,.354f+.926f*Act);
+    else if(Moving)M.Pose("Walk",Dt,FMath::Clamp(float(FVector::Dist2D(Entry,Player->Destination))*.0087f,.54f,1.42f),.12f);
     else if(Work==V::Secret)
     {
         const double Kneel=FMath::SmoothStep(.67,1.62,double(Act))*(Exit<0.f?1.:1.-FMath::SmoothStep(.0,.76,double(Act-Exit)));

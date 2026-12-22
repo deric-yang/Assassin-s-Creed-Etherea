@@ -1238,7 +1238,10 @@ void ARiverRunner::UpdatePose(float Dt)
             else if(MoveTime>=5.97f || (RiverLights && RiverLights->bRepeat)) M->Pose("Rest",Dt,1,.24f);
             else
             {
-                M->Pose("Release",Dt,1,.161f,FMath::Clamp((MoveTime-.47f)/5.5f,0.f,.999f));
+                // At the second landing the incoming stride can be sixty cm
+                // away from the supporting footprint. Set it down before the
+                // palms take the lantern at .766 s, without snapping the hip.
+                M->Pose("Release",Dt,1,.287f,FMath::Clamp((MoveTime-.47f)/5.5f,0.f,.999f));
                 if(RiverLights && RiverLights->Landings.IsValidIndex(RiverLights->Active))
                 {
                     const auto& L=RiverLights->Landings[RiverLights->Active];

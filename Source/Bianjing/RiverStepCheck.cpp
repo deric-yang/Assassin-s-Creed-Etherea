@@ -1,6 +1,7 @@
 #include "RiverProbe.h"
 #include "RiverMode.h"
 #include "RiverMotion.h"
+#include "RiverFooting.h"
 #include "RiverTrain.h"
 #include "RiverRobe.h"
 #include "RiverPassage.h"
@@ -77,6 +78,89 @@ void ARiverProbe::SampleBody(USkeletalMeshComponent* Mesh,float Dt,int32 Id)
     if(!M || !M->Live || !Mesh->GetSkeletalMeshAsset())return;
 #if !UE_BUILD_SHIPPING
     if(bSampleSeams && !Id)SampleSeams(Dt);
+    // Reconstruct the rendered contact from the skinned shoe and raycast
+    // down the loaded scene, independently of the animation's support.
+    if(!Id && P->bHeron && (M->State=="Gather" || M->State=="Release"))
+    {
+        const bool Deep=Mesh->GetSocketLocation("pelvis").Z-Mesh->GetComponentLocation().Z<61.;
+        const auto& Ref=Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+        const FCollisionQueryParams Filter(SCENE_QUERY_STAT(KneelSole),false,P);
+        const bool Debug=FParse::Param(FCommandLine::Get(),TEXT("KneelDebug"));
+        const auto Up=FVector::UpVector;
+        if(FParse::Param(FCommandLine::Get(),TEXT("KneelStudy")))
+        {
+            // A probe-only, lock-off lens. The gameplay cameras follow the
+            // object, so the near knee and the rear boot can be out of frame.
+            const FVector Base=Mesh->GetComponentLocation();
+            const FVector F=P->GetActorForwardVector(),R=P->GetActorRightVector();
+            const float Time=P->MoveTime;
+            const int Phase=Time<1.87f?0:(Time<2.63f?1:(Time<3.39f?2:3));
+            const double Side=Phase==1?-1.:1.;
+            const bool Dock=P->Mode==ERunnerMove::Offer;
+            const double Back=Phase==2?(Dock?72.:-100.):(Phase==3?102.:(Dock?36.:16.));
+            const double Rise=Phase==3?80.:(Dock?47.:31.);
+            Scope(Base+R*(Side*(Dock?137.:178.))+F*Back+Up*Rise,Base+Up*42.,Dock?73.f:61.f);
+            if(Time>.79f)Plate(0,TEXT("SolesA"));
+            if(Time>1.29f)Plate(0,TEXT("SolesB"));
+            if(Time>1.62f)Plate(0,TEXT("SolesC"));
+            if(Time>2.28f)Plate(0,TEXT("SolesD"));
+            if(Time>3.01f)Plate(0,TEXT("SolesE"));
+            if(Time>3.78f)Plate(0,TEXT("SolesF"));
+        }
+        for(int I=0;I<2;++I)
+        {
+            auto Skin=[&](FName Joint)
+            {
+                return Ref.GetBoneAbsoluteTransform(Mesh->GetBoneIndex(Joint)).Inverse()*Mesh->GetSocketTransform(Joint);
+            };
+            const auto Leg=Skin(I?"calf_r":"calf_l");
+            const auto Foot=Skin(BianFooting::Ankles[I]);
+            const auto Toe=Skin(BianFooting::Toes[I]);
+            const auto& Shoe=BianFooting::HeronShoes[I];
+            int N=0;
+            double Low=1.e5,Deck=0.;
+            FVector At=FVector::ZeroVector;
+            auto Sample=[&](const FVector& Point)
+            {
+                FHitResult FloorHit;
+                const FVector Here(Point.X,Point.Y,Mesh->GetComponentLocation().Z);
+                if(!GetWorld()->LineTraceSingleByChannel(FloorHit,Here+38.*Up,Here-80.*Up,ECC_Pawn,Filter))return;
+                const double Delta=Point.Z-FloorHit.ImpactPoint.Z;
+                if(Delta<Low){Low=Delta;At=Point;Deck=FloorHit.ImpactPoint.Z;}
+                ++N;
+            };
+            for(const auto& V:Shoe.Hull)
+            {
+                const FVector Bind(V.X,V.Y,V.Z);
+                Sample(FMath::Lerp(Foot.TransformPosition(Bind),Toe.TransformPosition(Bind),V.Toe));
+            }
+            for(const auto& V:Shoe.Shaft)
+            {
+                const FVector Bind(V.X,V.Y,V.Z);
+                const FVector Point=Foot.TransformPosition(Bind)*(1.-V.Shin-V.Toe)+
+                    Leg.TransformPosition(Bind)*V.Shin+Toe.TransformPosition(Bind)*V.Toe;
+                if(Point.Z-Mesh->GetComponentLocation().Z<Low+5.)Sample(Point);
+            }
+            if(Debug)UE_LOG(LogTemp,Display,TEXT("BIAN kneel %.4f %s %.4f %d step=%d height=%.3f depth=%.3f low=%.3f pos=%s"),
+                Seconds,*M->State.ToString(),M->LiveTime,I,int(Deep),Mesh->GetComponentLocation().Z,Deck,Low,*At.ToCompactString());
+            if(!Deep)continue;
+            if(N<16){Trait(TEXT("kneel_missing"),1);continue;}
+            Trait(TEXT("kneel_pairs"),.5);
+            Trait(TEXT("kneel_tests"),N);
+            Peak(TEXT("kneel_plane_cm"),Deck-Mesh->GetComponentLocation().Z);
+            Peak(I?TEXT("trailing_gap_cm"):TEXT("leading_gap_cm"),Low);
+            Peak(TEXT("kneel_depth_cm"),-Low);
+            if(Low<-.55 || Low>1.35)Trait(TEXT("kneel_slips"),1.);
+        }
+    }
+    else if(!Id && Inspection && FParse::Param(FCommandLine::Get(),TEXT("KneelStudy")))
+    {
+        auto* Controller=CastChecked<APlayerController>(P->GetController());
+        Controller->SetViewTarget(P);
+        Controller->bAutoManageActiveCameraTarget=true;
+        Inspection->Destroy();
+        Inspection=nullptr;
+    }
 #endif
     const bool bStreet=P->bHeron || FParse::Param(FCommandLine::Get(),TEXT("StreetBones"));
     const bool bKite=Name.StartsWith(TEXT("paperKite"));

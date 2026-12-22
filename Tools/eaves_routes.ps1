@@ -140,6 +140,12 @@ foreach($key in $routes.Keys){
        ($r.subject_checks -lt 1 -or $r.subject_missing -ne 0)){
         throw "No drawable character during picture checks in $file"
     }
+    if($key -in 'riverwalkOnePalms','paperKiteRunPalms','heronEavesVisitHandsAll' -and
+       ($r.kneel_pairs -lt 60 -or $r.kneel_tests -lt 32*$r.kneel_pairs -or
+        $r.kneel_missing -or $r.kneel_slips -or $r.leading_gap_cm -gt 1.35 -or
+        $r.trailing_gap_cm -gt 1.35 -or $r.kneel_depth_cm -gt .55)){
+        throw "Inspect kneeling foot placement and floor collision in $file"
+    }
     $expected=if($key -eq 'heronCowlRipple'){6}else{2}
     if($key -like 'heronCowl*' -and ($r.blade_switches -ne $expected -or $r.veil_steps -lt 120 -or
        $r.veil_flutter_cm -le .1 -or $r.wrist_edge_cm -lt 21.93 -or $r.wrist_edge_cm -gt 22.36 -or
@@ -324,6 +330,10 @@ foreach($key in $routes.Keys){
         if($key -like 'heronCowl*'){
             & $Python (Join-Path $PSScriptRoot 'bracer_fit.py') --installed $Name --verify $probe
             if($LASTEXITCODE -ne 0){throw "Inspect bracer bindings in $probe"}
+        }
+        if($key -in 'riverwalkOnePalms','paperKiteRunPalms','heronEavesVisitHandsAll'){
+            & $Python (Join-Path $PSScriptRoot 'kneel_pose.py') --installed $Name --check $probe
+            if($LASTEXITCODE -ne 0){throw "Inspect kneeling transitions in $probe"}
         }
         if($key -eq 'paperKiteRunPalms'){
             & $Python (Join-Path $PSScriptRoot 'kite_guard.py') --installed $Name --check $probe

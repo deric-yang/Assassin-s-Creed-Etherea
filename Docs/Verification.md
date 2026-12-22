@@ -81,6 +81,19 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 - `riverwalkOnePalms` 取放灯动作中的 322 帧，掌心法线与朝内方向的点积最低为 0.967，拇指朝上的分量最低为 0.711。这里只量持灯的阶段。松手之后手掌会自然分开。
 - `cragRoofDelay` 依次取起攀、横移、梁下换力和翻檐共 338 帧，检查 57,460 个腰背弯折点。最急的相邻弯折约 39.51 度，没有测到经线翻到上一行之上的情形。判断下摆是否自然，还要结合实际跟拍画面。
 
+### 纸燕、四处放灯和莲座的脚下
+
+编辑器的普通帧率和固定时间步分开检查。这里记录的是 24、30、60、90 赫兹固定步的采样。游戏中用射线测承重面，导出夜鹭骨骼，在制作环境用原蒙皮还原两靴与后膝，不把胶囊中心当作靴底。第一次检查发现第二处放灯和高帧率登脊的进姿沿用过短的混合时间，脚踝峰速分别达到每秒 7.43 和 10.30 米，连走路线原本仍会报通过。
+
+改完后四处渡口和拾纸燕用编辑器回放，莲座用同一版支撑算法的 Windows 隔离包。二十四个完整动作共 6438 帧，4213 帧承重。承重时靴底距测得平面 1.60 至 2.06 毫米，前脚踝漂移最大 0.25 毫米，膝甲最低时压入约 0.39 毫米。跨步峰速每秒 4.371 米，未检出膝反折。数值只针对所测路线的蒙皮与支撑面。保留微小膝甲压力，仍需结合实际遮挡和衣料观看。
+
+```powershell
+./Tools/play.ps1 -Probe riverwalkPalmsReview -NoGraphics -NoAudio -Offscreen -Hz 60 -Options '-CoreLimit=6 -RiverBones'
+./Local/py/Scripts/python.exe Tools/kneel_pose.py --check riverwalkPalmsReview
+```
+
+可将两处名称一起换成 `paperKiteRunPalmsReview` 或 `heronEavesVisitOnlyCasketHandsReview`。显示侧面近景时去掉 `-NoGraphics` 并在 `-Options` 内追加 `-KneelStudy`。
+
 ### 左腕和面纱
 
 - `heronCowlSoar` 测带刃起跳。另用 `heronCowlSoarFlickKeys` 在起跳之后发出弹出指令，第二次跳起后收回。实际送入空格、E 和手柄下、左键的按下与释放事件，共八次。两声机簧都必须发生在空中。`heronCowlSoarFlickKeysDash` 在跑动中再测，出刃时速度约 6.26 米/秒。画面采样按手部和衣料网格复算间隙。金属响声的帧差指触发事件，不包含扬声器延迟。

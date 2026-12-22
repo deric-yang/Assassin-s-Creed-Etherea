@@ -415,7 +415,10 @@ namespace
                         // Just past a ledge the support height continues to
                         // ease out in the solver. Do not snapshot it into
                         // the airborne pose or it is applied twice.
-                        const bool KeepPins=Solver && !Solver->bWorking && Solver->PerchHeight<=0.;
+                        // A kneeling pose only moves the two legs. Carry both
+                        // real placements into the first standing step or the
+                        // feet will jump back to the width of the source take.
+                        const bool KeepPins=Solver && (!Solver->bWorking || Solver->bAfterKneel) && Solver->PerchHeight<=0.;
                         Source=KeepPins && !Planted.IsEmpty()?Planted:Rendered;
                     }
                     if(bInterrupted && Source.Num()==Output.Pose.GetNumBones())

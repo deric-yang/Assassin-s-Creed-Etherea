@@ -803,10 +803,13 @@ struct FTakeoff
 #include "RiverPivot.inl"
 #include "RiverStrideRoom.inl"
 #include "RiverExchange.inl"
+#include "RiverKneel.inl"
 struct FSolver
 {
     FPivot Pivot;
     FExchange Balance;
+    FKneelContact Kneel;
+    bool bAfterKneel=false;
     FTakeoff Spring;
     const FShoe* Shoes=CourierShoes;
     FSupport Feet[2];
@@ -858,6 +861,8 @@ struct FSolver
     {
         const bool bSupported=bWorking;
         bWorking=false;Hang=LeanIn=0.;Dt=Elapsed;Arms.bNeeded=false;
+        bAfterKneel=Kneel.bActive;
+        Kneel.bActive=false;
         bDeparted=bAirSample;
         bAirSample=false;bLanding=false;
         if(!M->bTraveller || Elapsed<=0.f || FParse::Param(FCommandLine::Get(),TEXT("NoBoots")))return;
@@ -865,6 +870,7 @@ struct FSolver
         const auto* Player=Mesh?Cast<ARiverRunner>(Mesh->GetOwner()):nullptr;
         Shoes=Player && Player->bHeron?HeronShoes:CourierShoes;
         Fold=Player?Player->CoverDepth():0.;
+        if(Player)Kneel.Sample(*Player,*M,Mesh->GetComponentTransform());
         if(Player && Player->Traverse && ((Player->Mode==ERunnerMove::Wall && M->State=="Underbeam") ||
             (Player->Mode==ERunnerMove::Crest && (M->State=="Crown" || M->State=="Vault"))))
         {
@@ -938,7 +944,12 @@ struct FSolver
         // of the pull-up. Load the sole progressively over the first tenth
         // of a second rather than folding the knee onto the tiles in one frame.
         const bool bCrest=M->Previous && (M->Previous==M->Library.FindRef("Crown") || M->Previous==M->Library.FindRef("Vault") || M->Previous==M->Library.FindRef("Wade"));
-        Settle=bCrest?FMath::SmoothStep(.0f,.57f,M->Blend):1.f;
+        // At the end of a kneel the boot is already on the ridge. Blend
+        // back into the standing sole angle as the weight moves to it.
+        const bool bRising=bIdle && M->Previous &&
+            (M->Previous==M->Library.FindRef("Gather") || M->Previous==M->Library.FindRef("Release"));
+        Settle=bCrest?FMath::SmoothStep(.0f,.57f,M->Blend):
+            bRising?FMath::SmoothStep(.0f,.25f,M->Blend):1.f;
         FCollisionQueryParams Params(SCENE_QUERY_STAT(RiverFloor),false,Player);
         const FFindFloorResult& Contact=C->CurrentFloor;
         const double Over=Contact.HitResult.ImpactPoint.Z-World.GetLocation().Z;
@@ -987,6 +998,7 @@ struct FSolver
             }
             Arms.Apply(Pose);
             Spring.Plant(Pose,World,Shoes);
+            if(Kneel.bActive)Kneel.Apply(Pose,Shoes);
             // Release the loaded hip and knee into the flight pose at
             // a bounded rate. The cap belongs to free fall only. The
             // grounded branch still gives the tread absolute priority.

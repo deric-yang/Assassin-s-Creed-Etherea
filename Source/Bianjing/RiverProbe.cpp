@@ -788,7 +788,10 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
     J->SetBoolField(TEXT("fixed_time_step"),FApp::UseFixedTimeStep());
     J->SetNumberField(TEXT("subject_checks"),SubjectChecks);
     J->SetNumberField(TEXT("subject_missing"),SubjectMisses);
-    bPassed=bPassed && SubjectMisses==0;
+    bPassed=bPassed && SubjectMisses==0 &&
+        !Traits.FindRef(TEXT("kneel_missing")) && !Traits.FindRef(TEXT("kneel_slips"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("KneelStudy")))
+        bPassed=bPassed && Traits.FindRef(TEXT("kneel_pairs"))>=32.;
     J->SetNumberField(TEXT("title_frames"),P->TitleFrames);
     J->SetNumberField(TEXT("title_pipeline_peak"),P->RequiredPipelines);
     J->SetNumberField(TEXT("title_pipeline_release"),P->PendingPipelines);
@@ -1453,7 +1456,8 @@ void ARiverProbe::Tick(float Dt)
     if(Inspection && Name.StartsWith(TEXT("barrow"))){MarketTest(Dt);return;}
     if(Inspection && Name.StartsWith(TEXT("parasol"))){PaperCheck(Dt);return;}
     if(Inspection && Name.StartsWith(TEXT("quayCast"))){LandingCheck(Dt);return;}
-    if(Inspection && !Name.Contains(TEXT("SilkClose"))){Study(Dt);return;}
+    if(Inspection && !Name.Contains(TEXT("SilkClose")) &&
+       !FParse::Param(FCommandLine::Get(),TEXT("KneelStudy"))){Study(Dt);return;}
     const FVector Pos=P->GetActorLocation();
     auto* C=P->GetCharacterMovement();
     if(!bReady)
