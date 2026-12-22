@@ -256,6 +256,7 @@ public:
     UPROPERTY() TObjectPtr<class UTexture2D> SwordDance;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> MountSilk;
     UPROPERTY() TObjectPtr<class UTexture2D> Calligraphy;
+    UPROPERTY() TObjectPtr<class UTexture2D> RicePaper;
     FString Glancing,Arrived;
     float Reckoned=0.f,Announced=-10.f;
 };

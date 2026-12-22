@@ -146,6 +146,7 @@ namespace
             return Length*Shrink;
         }
 #include "RiverScroll.inl"
+#include "RiverRice.inl"
 #include "RiverLeaves.inl"
         void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks,UTexture2D* Artwork)
         {
@@ -373,6 +374,7 @@ void ARiverHUD::BeginPlay()
     Vapour=River::Asset<UTexture2D>(TEXT("Scroll/T_Clouds"));
     SwordDance=River::Asset<UTexture2D>(TEXT("Scroll/T_SwordDance"));
     Calligraphy=River::Asset<UTexture2D>(TEXT("Scroll/T_Locations"));
+    RicePaper=River::Asset<UTexture2D>(TEXT("Scroll/T_Fisher"));
 }
 void ARiverHUD::DrawHUD()
 {
@@ -430,7 +432,7 @@ void ARiverHUD::DrawHUD()
     }
     if(P->bHelp){B.Help(*P,Vapour);return;}
     if(P->bClear && !P->bQuitConfirm)return;
-    if(P->Eaves && P->Mode==ERunnerMove::Courtyard){B.Audience(*P->Eaves);return;}
+    if(P->Eaves && P->Mode==ERunnerMove::Courtyard){B.Audience(*P->Eaves,RicePaper);return;}
     if(P->Traverse && P->Traverse->Wish.Held())
     {
         const auto& Lamp=P->Traverse->Wish;
@@ -681,8 +683,15 @@ void ARiverHUD::DrawHUD()
     if(bSpeech && (bTravel || P->Mode==ERunnerMove::Market || P->Mode==ERunnerMove::Halcyon || P->Mode==ERunnerMove::Grain || P->Mode==ERunnerMove::Tea) && !P->bClear)
     {
         const float L=FMath::Clamp(CastList->Subtitle.Len()*31.f+264,732.f,1460.f);
-        B.Wash(Mid-L/2,H-134,L,95,.735f,true);
-        B.Text(CastList->Speaker,Mid,H-122,16,Brass,2,.5f,610,true,52);
-        B.Text(CastList->Subtitle,Mid,H-89,21,Letter,0,.5f,L*.815f,true);
+        B.Swipe(Mid-L*.54f,H-121,L*1.08f,76,B.Soot(.81f),9);
+        B.Swipe(Mid-L*.47f,H-111,L*.94f,60,Alpha(Black,.47f),6);
+        B.Wash(Mid-229,H-149,458,53,.76f,true);
+        const float Len=B.Text(CastList->Speaker,Mid,H-144,19.8f,Parchment,1,.5f,415,true,59);
+        for(int Sign : {-1,1})
+        {
+            B.Swipe(Mid+Sign*(Len*.5f+55)-33,H-128,66,2.f,Alpha(Brass,.76f),Sign+19);
+            B.Field(Mid+Sign*(Len*.5f+15),H-127,2.6f,Brass,8);
+        }
+        B.Text(CastList->Subtitle,Mid,H-103,21,Letter,0,.5f,L*.815f,true);
     }
 }

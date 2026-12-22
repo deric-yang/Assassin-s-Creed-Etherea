@@ -1,4 +1,4 @@
-        void Audience(const ARiverEaves& E)
+        void Audience(const ARiverEaves& E,UTexture2D* Rice)
         {
             const float Op=FMath::SmoothStep(.31f,.88f,E.Blend());
             if(Op<.003f)return;
@@ -10,106 +10,111 @@
                 return;
             }
             const bool Tutor=E.Current()==ERiverVisit::Tutor;
-            const float R=W-72.f,L=R-503.f+24.f*(1.f-Op);
-            Wash(W+60,0,-937,H,.958f*Op);
-            auto Words=[&](const FString& Body,int32 Each)
+            const auto* Note=Tutor?E.Tutor.Page():nullptr;
+            const float Edge=W-632.f+63.f*FMath::Square(1.f-Op);
+            const float L=Edge+69.f,R=Edge+579.f,Span=R-L;
+            const float Deck=(H-900.f)*.5f;
+            const float Head=Deck+77.f;
+            Paper(Rice,Edge,0,645.f,H,Op);
+            const auto BlackTea=Soot(Op),Brown=Bark(Op),Red=Rubric(Op);
+            FString Title=Note?FString(TEXT("明伦问札")):E.Headline;
+            FString Sub=E.Aside;
+            if(!Note && !Tutor)
             {
-                TArray<FString> Rows;
-                TArray<FString> Paragraphs;
-                Body.ParseIntoArrayLines(Paragraphs,false);
-                const FString Hanging=TEXT("！？。」。，；、〕》”’");
-                for(const auto& Paragraph:Paragraphs)
+                FString First,Second;
+                if(Title.Split(TEXT("·"),&First,&Second))
                 {
-                    if(Paragraph.IsEmpty())Rows.Add(FString());
-                    int32 Start=0;
-                    while(Start<Paragraph.Len())
-                    {
-                        int32 N=FMath::Min(Each,Paragraph.Len()-Start);
-                        while(Start+N<Paragraph.Len() && Hanging.Contains(Paragraph.Mid(Start+N,1)))++N;
-                        Rows.Add(Paragraph.Mid(Start,N));Start+=N;
-                    }
+                    Title=First.TrimStartAndEnd();
+                    if(Sub.IsEmpty())Sub=Second.TrimStartAndEnd();
                 }
-                return Rows;
-            };
-            if(Tutor)if(const auto* Leaf=E.Tutor.Page())
+            }
+            const float Len=Text(Title,L-4,Head,48,BlackTea,1,0,348.f,false,55);
+            Stamp(Note?TEXT("阅"):(Tutor?TEXT("辩"):(!E.Choices.IsEmpty()?TEXT("问"):TEXT("记"))),L+Len+21,Head+48,29,Op);
+            if(Note)
+                Text(FString::Printf(TEXT("第 %d 问"),E.Tutor.Folio()),R,Head+39,17,Red,0,1,129);
+            else if(!Sub.IsEmpty())Text(Sub,R,Head+40,16.8f,Red,0,1,Span-Len-61,false,33);
+            Swipe(L-9,Head+89,Span+17,2.35f,Soot(.84f*Op),2);
+            Swipe(L-3,Head+87,154,4.2f,Soot(.74f*Op),9);
+            auto Say=[&](const TArray<FString>& Lines,float Y,float Size,float Leading,FLinearColor Ink)
             {
-                const auto Student=Words(Leaf->Student,21);
-                const auto Master=Words(Leaf->Master,21);
-                const int32 Count=E.Tutor.Kept();
-                const int32 Page=E.Tutor.Folio();
-                const int32 Index=Page-(E.Tutor.Turns-Count+1);
-                const auto Gold=Alpha(Brass,Op);
-                const auto Paper=Alpha(Parchment,Op);
-                const auto Chalk=Alpha(Letter,Op);
-                const float Top=FMath::Max(67.f,(H-323.f-33.f*(Student.Num()+Master.Num()))*.5f);
-                Text(TEXT("明伦问札"),L,Top,35.f,Paper,1,0,268.f,true,91);
-                Text(FString::Printf(TEXT("第 %d 问"),Page),R,Top+21.f,17.f,Gold,0,1,170.f,true,58);
-                Rect(L,Top+68,502,1.2f,Alpha(Brass,.65f*Op));
-                Rect(L,Top+67,162,2.3f,Gold);
-                float Y=Top+96;
-                auto Passage=[&](const TCHAR* Label,const TArray<FString>& Rows,const FLinearColor Ink)
+                for(const auto& Row:Lines)
                 {
-                    Text(Label,L,Y,16.f,Gold,0,0,120.f,true,63);
-                    Y+=38.f;
-                    for(const auto& Line:Rows)
-                    {
-                        Text(Line,L,Y,18.5f,Ink,0,0,501.f,true,14);
-                        Y+=33.f;
-                    }
-                    Y+=22.f;
-                };
-                Passage(TEXT("我问"),Student,Paper);
-                Passage(TEXT("夫子答"),Master,Chalk);
+                    Text(Row,L,Y,Size,Ink,0,0,Span,false,8);Y+=Leading;
+                }
+                return Y;
+            };
+            const float Foot=Deck+599.f;
+            if(Note)
+            {
+                const int32 Count=E.Tutor.Kept(),Index=E.Tutor.Folio()-(E.Tutor.Turns-Count+1);
+                float Y=Head+125;
+                Text(TEXT("客问"),L,Y,21,Red,1,0,120,false,68);
+                Y=Say(Phrases(Note->Student,18),Y+44.f,20.6f,38,Brown)+31;
+                Text(TEXT("夫子答"),L,Y,21,Red,1,0,143,false,68);
+                Say(Phrases(Note->Master,18),Y+44.f,20.6f,38,BlackTea);
                 for(int32 I=0;I<Count;++I)
                 {
-                    const float X=L+8.f+22.f*I;
-                    Diamond(X,Y+18.f,5.9f,Alpha(Brass,Op*(Index==I?1.f:.52f)),1.4f);
-                    if(Index==I)Field(X,Y+18.f,3.3f,Gold,4);
+                    const float X=L+11.f+26.f*I;
+                    if(I==Index)Imprint(X,Foot-26,9,Op,I);
+                    Field(X,Foot-26,I==Index?4.9f:3.9f,I==Index?Red:Bark(.55f*Op),10);
                 }
-                if(Index==Count-1)Text(TEXT("已至末页"),R,Y+3.f,15.f,Gold,0,1,227.f,true);
-                else Text(FString::Printf(TEXT("尚有 %d 问"),Count-1-Index),R,Y+3.f,15.f,Paper,0,1,227.f,true);
-                Text(TEXT("左右方向键　翻页　　Esc　回席"),L,H-82.f,15.3f,Chalk,0,0,375,true);
-                Text(TEXT("E　告辞"),R,H-82.f,16.f,Paper,0,1.f,118.f,true);
+                Text(Index==Count-1?TEXT("已至末页"):FString::Printf(TEXT("尚有 %d 问"),Count-Index-1),
+                     R,Foot-42,16,Brown,0,1,161);
+                Swipe(L-9,Foot+7,Span+24,1.8f,Soot(.55f*Op),3);
+                Text(TEXT("左右方向键　翻页"),L,Foot+30,16.5f,BlackTea,0,0,276);
+                Text(TEXT("Esc　回席"),R,Foot+30,16.5f,Red,0,1,150);
                 return;
             }
-            const auto Lines=Words(E.Speech,21);
-            const bool Full=E.Choices.Num()>=3;
-            const float Top=FMath::Max(53.f,H*.5f-(Full||Tutor?253.f:130.f)-16.f*Lines.Num());
-            const float Y=Top+91.f;
-            const auto Highlight=Alpha(Brass,Op);
-            const auto White=Alpha(Letter,Op);
-            const auto Ivory=Alpha(Parchment,Op);
-            float N=Text(E.Headline,L,Top,37.f,Ivory,1,0,319.f,true,88);
-            if(!E.Aside.IsEmpty())Text(E.Aside,R,Top+23.f,15.8f,Highlight,0,1,147.f,true,55);
-            Rect(L,Top+70,502,1.1f,Alpha(Brass,.59f*Op));
-            Rect(L,Top+69,N,2.4f,Alpha(Brass,.97f*Op));
-            for(int I=0;I<Lines.Num();I++)
-                Text(Lines[I],L,Y+I*34.f,18.5f,White,0,0,504.f,true,12);
-            const float Base=Y+Lines.Num()*34.f+42.f;
-            for(int I=0;I<E.Choices.Num();I++)
+            auto Speech=Phrases(E.Speech,18);
+            const int N=E.Choices.Num();
+            TArray<TArray<FString>> Replies;
+            int Rows=0;
+            for(const auto& Choice:E.Choices)
             {
-                const float LineY=Base+I*81.f;
+                Replies.Add(Phrases(Choice,17));
+                Rows+=Replies.Last().Num();
+            }
+            const float BodyTop=Head+120.f;
+            const float Bottom=Foot+(Tutor?-10.f:18.f);
+            const float Extent=Bottom-BodyTop;
+            const float Size=FMath::Min(1.f,Extent/(29.f+Speech.Num()*39.f+N*46.f+Rows*33.f));
+            float Y=Say(Speech,BodyTop,21.f*Size,39.f*Size,BlackTea);
+            Y+=FMath::Clamp((Bottom-Y-N*46.f*Size-Rows*33.f*Size)*.58f,19.f*Size,65.f);
+            for(int I=0;I<N;I++)
+            {
                 const bool Here=I==E.Highlight;
-                const FLinearColor Dye=Here?Ivory:Alpha(Letter,Op*.91f);
-                const auto Rows=Words(E.Choices[I],19);
+                const auto& Lines=Replies[I];
+                const float Step=(46.f+33.f*Lines.Num())*Size;
+                const float CY=Y+.5f*Step;
                 if(Here)
                 {
-                    Wash(L-52.f,LineY-16,624.f,76.f,.74f*Op,true);
-                    Rect(L+2,LineY-5,2.31f,52,Alpha(Brass,.984f*Op));
+                    Swipe(L-38,Y+4*Size,Span+75,Step-8*Size,Soot(.98f*Op),I+4,true);
+                    Swipe(L-49,Y+9*Size,Span+95,Step-18*Size,Soot(.67f*Op),I+2);
+                    Swipe(L-24,Y+Step-7*Size,Span+33,3*Size,Soot(.71f*Op),I);
+                    Swipe(L-16,Y+5*Size,Span*.75f,2.3f*Size,Bark(.58f*Op),I+6);
                 }
-                const float CX=L+33.f,CY=LineY+21.f;
-                Diamond(CX,CY,19,Alpha(Here?Brass:Parchment,Op*(Here?.94f:.46f)),1.45f);
-                if(Here)Diamond(CX,CY,22.6f,Alpha(Brass,Op*.41f),.95f);
-                Text(FString::FromInt(I+1),CX,CY-13.5f,15.5f,Here?Highlight:Dye,2,.5f,22.f,true);
-                for(int K=0;K<Rows.Num();K++)
-                   Text(Rows[K],L+69.f,LineY+6.f+K*28.f-(Rows.Num()>1?14.f:0.f),17.74f,Dye,0,0,429.f,true,11);
+                else if(I>0 && I-1!=E.Highlight)Swipe(L-5,Y,Span+11,1.55f,Bark(.33f*Op),I+8);
+                const float CX=L+19;
+                if(Here)
+                {
+                    Field(CX,CY,19.f*Size,Rubric(.984f*Op),21);
+                    Imprint(CX,CY,21.f*Size,Op,I);
+                }
+                Text(FString::FromInt(I+1),CX,CY-16.f*Size,18.5f*Size,Here?Hemp(Op):Red,0,.5f,26);
+                float TY=CY-(33.f*Lines.Num()+1.f)*.5f*Size;
+                for(const auto& Row:Lines)
+                {
+                    Text(Row,L+60,TY,19.2f*Size,Here?Alpha(Letter,Op):BlackTea,0,0,Span-58,false,9);
+                    TY+=33.f*Size;
+                }
+                Y+=Step;
             }
-            const float Hints=H-82.f;
             if(Tutor)
             {
-                Text(E.Tutor.Kept()?TEXT("Y　换题　　左方向键　翻阅问札"):TEXT("Y　另换三问"),L,Hints-38.f,15.3f,Highlight,0,0,332.f,true,7);
-                Text(FString::Printf(TEXT("已答 %d 问"),E.Tutor.Turns),R,Hints-38.f,15.f,Alpha(Parchment,.8f*Op),0,1,160.f,true,35);
+                Text(E.Tutor.Kept()?TEXT("Y　换题　　左方向键　翻阅问札"):TEXT("Y　另换三问"),L,Foot,15.8f,Brown,0,0,357);
+                Text(FString::Printf(TEXT("已答 %d 问"),E.Tutor.Turns),R,Foot,15.8f,Red,0,1,141);
             }
-            if(E.Choices.Num())Text(TEXT("数字键选择　　回车确认"),L,Hints,15.3f,Alpha(Letter,Op*.79f),0,0,300,true);
-            Text(TEXT("E　告辞"),R,Hints,16.f,Ivory,0,1.f,130.f,true);
+            Swipe(L-10,Foot+40,Span+25,2.f,Bark(.58f*Op),3);
+            if(N)Text(TEXT("数字键选择　　回车确认"),L,Foot+57,15.6f,BlackTea,0,0,310);
+            Text(TEXT("E　告辞"),R,Foot+57,16.5f,Red,0,1,123);
         }
