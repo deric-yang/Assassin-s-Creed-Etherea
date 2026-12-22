@@ -10,7 +10,7 @@
 ./Tools/eaves_routes.ps1 -Name InkEaves
 ./Tools/heron_routes.ps1 -Name InkEaves -Quick
 ./Tools/heron_routes.ps1 -Name InkEaves
-./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesTitleHUD,heronEavesGlassHUD,heronLoftViews,heronEavesSlateHUD,heronEavesChartHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesTitleHUD,heronEavesTitleEarlyHUD,heronCowlWristStudy,heronEavesGlassHUD,heronLoftViews,heronEavesSlateHUD,heronEavesChartHUD
 ```
 
 - 第一组覆盖五十三条路线，查屋脊、手势、面罩与袖剑、郊野、书院、山寺和舆图。问答使用书札，无须账号。第二组为七项短检查，第三组为完整的十六项市井复核。驴车马车和攀檐在第一组和第三组都会复核。
@@ -66,6 +66,13 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 
 最后一次烘焙从 396 项记录中剔除一项潜在不兼容的管线。开场实际排入 82 项图形、313 项计算。片头等待达到模拟时间的 20 秒上限，从测试时钟开始到允许控制约 24.72 秒，此时仍有 77 项待处理。起步后第 0.34 秒仍有一次明显停顿。这里的退出时间取自窗口销毁和引擎进入退出准备的日志时间差，未计入后续回收。每种设置只跑了一次，不能预测其他机器的首启时间。
 
+### 提前入城和近拍
+
+- 新开一个测试目录，在片头出现约 0.46 秒时由 `heronEavesTitleEarlyHUD` 发出退出键对应的提前入城请求。首次观测在模拟 20.00 秒开始淡出，仍有 319 项管线等待。第二次在 0.68 秒开始淡出，不按键时为 3.43 秒。三次查看了 `In.png` 和 `Street.png`，都能看到主角和茶行。以上为固定步长测试，模拟时间不等于实际等待时间。
+- 游戏会在淡出前检查主角模型是否进入渲染场景。若只有其他物件的准备仍未结束，片头仍最多等 20 秒。只有主角未出现时才将等待上限放宽到 60 秒。书院、山寺等远处未进入镜头的物件没有逐项核验。
+- 一次不显示片头的独立目录近拍中，场景只画出了面罩、衣片和刀匣。模型骨骼仍在动，单看动作报告未能发现。更新后的脚本让首次绘制等待对应材质。用原设置在另一个新目录复现时，16 张近景均因主角缺失被判失败。按新设置重拍，16 张均有主角。报告里的 `subject_checks` 和 `subject_missing` 分别记录检查次数与缺失次数，只核对主角有可绘制的模型。遮挡、穿插和贴图仍须看图。
+- 带 `-RiverTitles`、`-RiverTiming` 或 `-RiverColdStart` 的测试保留正常渲染策略。使用 `-Quiet` 的显卡复核会在检测到独立试玩进程时延后启动。
+
 ### 舞绸、放灯和攀墙
 
 用本地浏览器打开[动作选段](Views/Review.html)。慢看“舞绸”时，留意执绸的前臂怎样绕过身体，双臂交接时肘尖指向哪边。看“放河灯”时，可以在灯刚碰水的那一刻暂停，再逐帧看手掌张开。
@@ -78,6 +85,18 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 
 - `heronCowlSoar` 测带刃起跳。另用 `heronCowlSoarFlickKeys` 在起跳之后发出弹出指令，第二次跳起后收回。实际送入空格、E 和手柄下、左键的按下与释放事件，共八次。两声机簧都必须发生在空中。`heronCowlSoarFlickKeysDash` 在跑动中再测，出刃时速度约 6.26 米/秒。画面采样按手部和衣料网格复算间隙。金属响声的帧差指触发事件，不包含扬声器延迟。
 - `heronCowlRipple` 连按检查六次有效动作和机簧防重入。另查急停、起跑，以及右手拔长剑时左手的角度。面纱始终挡住下半张脸，边缘由独立的小片布料随头部运动。
+
+- 左腕的短刃在空心匣中滑行 22.13 厘米。收回时看尖端退回匣口，刃身始终保持原长。按护臂前后两处截面独立裁皮，每道束带的两侧各取 32 个方向，另有金属钉和锁边。弯曲和抬举时，在抬腕和转腕近景里能看见完整的走线。
+- 制作机上另以 24、30、60、90 赫兹共 14 组、4,708 帧复核。40 次弹收，手套到伸出钢刃的最小测量间隙约 1.50 厘米。入匣段包围与护臂三角面间的保守下界约 0.72 毫米，完全收回时卡榫离匣底约 1.62 毫米。用 `bracer_fit.py` 在含近景的 15 份抬臂、急停、奔跑、腾空等动作记录上各选 53 个姿势，复算皮带到护臂的最小径向间隙约 1.26 毫米。这里测的是剪裁截面和选中的蒙皮顶点，不能代替逐帧的穿插检查。
+
+![左腕抬起，刀尖离匣，护腕用两道皮带固定](Views/Wrist.jpg)
+
+下面两条制作检查需要 `-RiverBones` 的骨骼记录和原始 GLB。去掉 `--verify` 并只传入近景，可以重新拟合 `RiverVeil.cpp` 中的裁片尺寸。脚本只打印建议值。
+
+```powershell
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Measure -Tag 42 -Include heronCowlWristStudy,heronCowlSoarFlickKeysDash
+python Tools/bracer_fit.py --installed InkEaves --verify heronCowlWristStudyQA42 heronCowlSoarFlickKeysDashQA42
+```
 
 ### 纸燕和肩上的长剑
 

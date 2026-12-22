@@ -253,8 +253,10 @@ void ARiverProbe::EavesShow(float Dt)
     }
     if(Name.Contains(TEXT("Title")))
     {
+        const bool Early=Name.Contains(TEXT("TitleEarly"));
         if(P->bTitle)
         {
+            if(Early && !P->bEnterEarly && P->TitleTime>.46f)P->Leave();
             if(P->TitleTime>.52f)Plate(0,TEXT("Brush"));
             if(P->TitleTime>1.57f)Plate(0,TEXT("Front"));
             if(P->TitleTime>2.95f)Plate(0,TEXT("Title"));
@@ -263,7 +265,8 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(!RouteStep){RouteStep=1;MarkSeconds=Seconds;}
         if(Seconds-MarkSeconds>1.1f)Plate(0,TEXT("Street"));
-        if(Seconds-MarkSeconds>1.3f)Finish(P->TitleTime>=3.31f && !P->bClear && !GUsingNullRHI,
+        if(Seconds-MarkSeconds>1.3f)Finish(P->TitleTime>=(Early?.67f:3.31f) && (!Early || P->bEnterEarly) &&
+            !P->bClear && !GUsingNullRHI && P->GetMesh() && P->GetMesh()->GetSceneProxy(),
             TEXT("Ink and river title, dissolve to real street"));return;
     }
     if(Name.Contains(TEXT("Slate")))

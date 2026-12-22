@@ -76,6 +76,8 @@ if($LocalScholar){
 }
 if($Render){
     $routes.heronEavesTitleHUD='30 -RiverTitles'
+    $routes.heronEavesTitleEarlyHUD='30 -RiverTitles'
+    $routes.heronCowlWristStudy='60 -RiverBones'
     $routes.heronEavesGlassHUD='30'
     $routes.heronEavesViews='30 -LampHour'
     $routes.heronEavesHarvestPanorama='30'
@@ -134,9 +136,15 @@ foreach($key in $routes.Keys){
     $r=Get-Content -LiteralPath $file -Raw -Encoding UTF8 |ConvertFrom-Json
     if($r.case -cne $probe -or !$r.fixed_time_step -or $r.null_rhi -ne (!$Render) -or
        !$r.pass -or $r.resets -ne 0){throw "Unexpected run state. Inspect $file"}
+    if($Render -and ($key -eq 'heronCowlWristStudy' -or $key -like 'heronEavesTitle*') -and
+       ($r.subject_checks -lt 1 -or $r.subject_missing -ne 0)){
+        throw "No drawable character during picture checks in $file"
+    }
     $expected=if($key -eq 'heronCowlRipple'){6}else{2}
     if($key -like 'heronCowl*' -and ($r.blade_switches -ne $expected -or $r.veil_steps -lt 120 -or
        $r.veil_flutter_cm -le .1 -or $r.wrist_edge_cm -lt 21.93 -or $r.wrist_edge_cm -gt 22.36 -or
+       $null -eq $r.rigid_edge_error_cm -or $r.rigid_edge_error_cm -gt .001 -or
+       $null -eq $r.wrist_rail_error_cm -or $r.wrist_rail_error_cm -gt .001 -or
        $r.wrist_gap_cm -gt 7 -or $r.edge_cuts_coat -or $r.edge_cloth_cm -lt 1.5)){
         throw "Missing veil simulation or wrist-blade travel in $file"
     }
@@ -313,6 +321,10 @@ foreach($key in $routes.Keys){
             else{'eaves_pose.py'}
         & $Python (Join-Path $PSScriptRoot $analysis) --installed $Name --check $probe
         if($LASTEXITCODE -ne 0){throw "Inspect limb positions in $probe"}
+        if($key -like 'heronCowl*'){
+            & $Python (Join-Path $PSScriptRoot 'bracer_fit.py') --installed $Name --verify $probe
+            if($LASTEXITCODE -ne 0){throw "Inspect bracer bindings in $probe"}
+        }
         if($key -eq 'paperKiteRunPalms'){
             & $Python (Join-Path $PSScriptRoot 'kite_guard.py') --installed $Name --check $probe
             if($LASTEXITCODE -ne 0){throw "Inspect kite, palm and sword contacts in $probe"}

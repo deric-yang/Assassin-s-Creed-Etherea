@@ -9,7 +9,7 @@
 :root{--ink:#eff0dd;--muted:#a6afa6;--brass:#e3bf83;--line:#394541;--paper:#171e1c;--wash:#26332e;--cinnabar:#bc5037;--small:14px}
 body{min-height:100vh;margin:0;background:radial-gradient(ellipse at 40% 1%,#263831 0,transparent 65%),#101715;color:var(--ink);font:16px/1.5 "Microsoft Yahei UI","PingFang SC",sans-serif}
 body,aside,.tools{scrollbar-color:#5b6c60 transparent;scrollbar-width:thin}
-main{width:min(1820px,95%);margin:auto;padding:clamp(12px,2vh,28px) 0}
+main{width:min(1820px,95%);margin:auto;padding:clamp(12px,1.38vh,20px) 0}
 header,.trim,.controls,.shelf,.nav,.foot,.pace,.pick,.stamp{display:flex;align-items:center;gap:14px}
 header,.trim,.controls,.foot{justify-content:space-between}
 header{margin-bottom:clamp(11px,2vh,21px);color:var(--muted)}
@@ -71,7 +71,7 @@ nav{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:
 #failure{background:#44241b;padding:12px 18px}
 summary{cursor:pointer}
 details p{margin:6px 0}
-@media(max-height:790px) and (min-width:980px){main{width:94%;padding:12px 0}header{margin-bottom:12px}.foot{margin-top:7px}.trim{margin-top:10px}video{max-height:calc(100svh - 258px)}.chapter{padding-block:7px}.pick{padding-top:9px!important}}
+@media(max-height:790px) and (min-width:980px){main{width:94%;padding:12px 0}header{margin-bottom:12px}.foot{margin-top:7px}.trim{margin-top:10px}video{max-height:calc(100svh - 271px)}.chapter{padding-block:7px}.pick{padding-top:9px!important}}
 @media(max-width:1100px){.meta{font-size:12px}.grid{gap:15px}.controls,.tools{gap:5px}.controls button{padding:4px 8px}}
 @media(max-width:979px){.grid{display:flex;flex-direction:column}aside{min-height:340px;height:48svh}.meta{display:none}video{min-height:0;max-height:none}.stamp{gap:9px}.chapter .entry{font-size:16px}.tabs{justify-content:flex-start;gap:12px}.trim{margin-top:10px}.foot{margin-top:5px}}
 @media(max-width:628px){:root{--small:13px}.stamp{letter-spacing:2px;font-size:15px}h1{font-size:21px;padding-left:10px}.stamp i{font-size:15px;padding:3px}.count,#total{display:none}.trim{gap:6px}.shelf{padding:8px 15px}.controls{justify-content:flex-start;row-gap:8px}.pick span{display:none}.pick button{padding:3px 9px}.pace button{font-size:13px}.tabs{justify-content:space-between;gap:1px}.play{bottom:5%;padding:7px 12px}#toggle{min-width:64px!important}h2{font-size:17px}.pace{margin-right:auto}.controls button{min-width:30px;padding:4px 7px}.tools button{height:33px}div.pick{padding-top:10px}.chapter{min-height:40px;padding-block:8px}}

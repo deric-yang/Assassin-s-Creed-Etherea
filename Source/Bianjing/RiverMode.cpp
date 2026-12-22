@@ -466,7 +466,7 @@ void ARiverRunner::Leave()
     if(Mode==ERunnerMove::Watchtower || Mode==ERunnerMove::Lantern || Mode==ERunnerMove::Grain || Mode==ERunnerMove::Halcyon || Mode==ERunnerMove::Votive){EndMove();return;}
     if(Mode==ERunnerMove::Watch || (Mode==ERunnerMove::Offer && RiverLights && RiverLights->Watching())){EndMove();return;}
     if(bFraming){FrameView();return;}
-    if(bTitle){ bTitle=false; return; }
+    if(bTitle){bEnterEarly=true;return;}
     if(bMap)
     {
         if(Scroll.bBare)Scroll.ViewPainting(false);
@@ -1563,14 +1563,18 @@ void ARiverRunner::AdvanceTitle(float Dt)
 {
     // Fade only after a short stable window. The guard bounds the delay if
     // unrelated assets in an editor session continue to stream or compile.
-    if (bClear || bMap || bHelp || bQuitConfirm) { bTitle=false;return; }
+    if(bClear || bMap || bHelp || bQuitConfirm)bEnterEarly=true;
     ++TitleFrames;
     TitleTime+=FMath::Min(.1f,Dt);
     if(TitleFade==0)
     {
         PendingPipelines=FShaderPipelineCache::NumPrecompilesRemaining();
         RequiredPipelines=FMath::Max(RequiredPipelines,PendingPipelines);
-        bool bReady=PendingPipelines==0;
+        // Other districts may continue warming for some time, but opening
+        // the title over a floating veil and weapons is never intentional.
+        // Check for an actual render proxy, not merely a loaded skeleton.
+        const bool bHeroPresent=!bHeron || (GetMesh() && GetMesh()->GetSceneProxy());
+        bool bReady=bHeroPresent && PendingPipelines==0;
 #if WITH_EDITOR
         bReady=bReady && FAssetCompilingManager::Get().GetNumRemainingAssets()==0;
 #endif
@@ -1581,8 +1585,9 @@ void ARiverRunner::AdvanceTitle(float Dt)
         // On a cold D3D driver cache, allow compilation to finish on the animated title.
         // The player may enter early once the first scene has settled in memory.
         const float Minimum=bEnterEarly?.68f:3.42f;
-        if((TitleTime<Minimum || TitleFrames<16 || Settled<.29f) && TitleTime<20.f)return;
-        UE_LOG(LogTemp,Display,TEXT("BIAN title unlock t=%.2f frame=%d stable=%d"),TitleTime,TitleFrames,bReady);
+        if((TitleTime<Minimum || TitleFrames<16 || Settled<.29f) && TitleTime<(bHeroPresent?20.f:60.f))return;
+        UE_LOG(LogTemp,Display,TEXT("BIAN title unlock t=%.2f frame=%d stable=%d subject=%d early=%d"),
+            TitleTime,TitleFrames,bReady,bHeroPresent,bEnterEarly);
     }
     TitleFade=FMath::Min(1.f,TitleFade+FMath::Min(Dt,.069f)/.824f);
     if(TitleFade>=1.f)bTitle=false;

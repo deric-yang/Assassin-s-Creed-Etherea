@@ -714,6 +714,20 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
     }
     UE_LOG(LogTemp,Display,TEXT("BIAN begin %s %d marks"),*Name,Route.Num());
 }
+void ARiverProbe::CheckPictureSubject()
+{
+    // Photographs that deliberately hide the subject, and the opaque
+    // frontispiece, do not require the player to be drawn.
+    if(!P || GUsingNullRHI || !P->bHeron || P->IsHidden() || (P->bTitle && P->TitleFade==0.f))return;
+    ++SubjectChecks;
+    const auto* Body=P->GetMesh();
+    if(!Body || !Body->IsVisible() || !Body->GetSceneProxy())
+    {
+        if(++SubjectMisses==1)
+            UE_LOG(LogTemp,Error,TEXT("BIAN %s missing hero render proxy at %.3f"),*Name,Seconds);
+    }
+}
+
 void ARiverProbe::Snap(const FString& Label)
 {
     if(Label.IsEmpty() || FParse::Param(FCommandLine::Get(),TEXT("NoRiverShots")) || GUsingNullRHI) return;
@@ -733,6 +747,7 @@ void ARiverProbe::Snap(const FString& Label)
     for(int32 Take=2;ProofNames.Contains(Plate);++Take)
         Plate=FString::Printf(TEXT("%s_%02d"),*Label,Take);
     ProofNames.Add(Plate);
+    CheckPictureSubject();
     UE_LOG(LogTemp,Display,TEXT("BIAN shot %s mips%s compiling=%d pso=%u"),*Plate,*Mips,Compiling,FShaderPipelineCache::NumPrecompilesRemaining());
     const FString Destination=RootFolder/(Plate+TEXT(".png"));
     // Only intercept a screenshot requested by this off-screen route. A PNG
@@ -771,6 +786,9 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
     J->SetStringField(TEXT("case"),Name);
     J->SetBoolField(TEXT("null_rhi"),GUsingNullRHI);
     J->SetBoolField(TEXT("fixed_time_step"),FApp::UseFixedTimeStep());
+    J->SetNumberField(TEXT("subject_checks"),SubjectChecks);
+    J->SetNumberField(TEXT("subject_missing"),SubjectMisses);
+    bPassed=bPassed && SubjectMisses==0;
     J->SetNumberField(TEXT("title_frames"),P->TitleFrames);
     J->SetNumberField(TEXT("title_pipeline_peak"),P->RequiredPipelines);
     J->SetNumberField(TEXT("title_pipeline_release"),P->PendingPipelines);

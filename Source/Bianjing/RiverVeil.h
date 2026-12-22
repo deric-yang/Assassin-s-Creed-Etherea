@@ -24,7 +24,9 @@ public:
     float Clearance() const;
     FVector Nose() const;
     FVector Point() const;
+    // The fixed muzzle is the root of the exposed section for cloth contact.
     FVector Hilt() const;
+    FVector BladeHeel() const;
 private:
     struct FThread {int A,B;double Rest,Hold;};
     struct FPin {FVector Rest,Now,Prev;double Free;};

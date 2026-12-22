@@ -192,6 +192,8 @@ private:
     FDelegateHandle ShotHook;
     TArray<TFuture<bool>> ProofWrites;
     TSet<FString> ProofNames;
+    void CheckPictureSubject();
+    int32 SubjectChecks=0,SubjectMisses=0;
     float LastShotDt=0.f,PeakShotDt=0.f;
     bool bShotLastFrame=false;
     void CaptureProof(int32 W,int32 H,const TArray<FColor>& Pixels,FString Destination);

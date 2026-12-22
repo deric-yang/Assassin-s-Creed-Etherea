@@ -47,6 +47,7 @@ void ARiverProbe::WritePicture(FViewport* In)
     const double At=MixClock-Dt;
     if(At+1.e-5<TakeStart || At+1.e-5>=TakeStart+TakeLength)return;
     if(LastImage==GFrameCounter)return;
+    CheckPictureSubject();
     if(!Pictures)
     {
         Dimensions=In->GetSizeXY();

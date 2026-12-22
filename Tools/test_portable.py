@@ -86,6 +86,8 @@ def play(root, cpu):
         if (not result['pass'] or result['case'] != case or result['resets']
                 or result['null_rhi'] or not result['fixed_time_step']):
             raise RuntimeError('Invalid run ' + case)
+        if result['subject_checks'] < 1 or result['subject_missing']:
+            raise RuntimeError('Hero render proxy missing ' + case)
         if 'Visit' in case and (result['folio_seen'], result['folio_closed']) != (1, 1):
             raise RuntimeError('Missing review of the answer ' + case)
         shots = {p.stem for p in folder.glob('*.png') if p.stat().st_size}

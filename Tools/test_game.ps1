@@ -26,13 +26,21 @@ if($Hz -gt 0){
     if($NoAudio){$params+='-benchmark'}else{$params+='-FixedSeed'}
 }
 if($Options){$params+=($Options.Trim() -split '\s+')}
+# Posed captures start without the title. Block a first draw on its pipeline
+# instead of dropping props and the body. Keep actual cold/title timings intact.
+if(!$NoGraphics -and $Options -notmatch 'RiverTitles|RiverTiming|RiverColdStart|PSOPrecache\.ProxyCreationStrategy'){
+    $params+='-ini:Engine:[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0'
+}
 # A headless lecturer check can still allocate GPU memory. Honour the
 # same preview marker as a render, including when a viewer leaves mid-wait.
 $marker=Join-Path $root 'QA/PreviewInUse'
 if($Quiet -and (!$NoGraphics -or ($params -contains '-ScholarGPU'))){
     while($true){
         $stamp=Get-Item -LiteralPath $marker -ErrorAction SilentlyContinue
-        if(!$stamp -or ((Get-Date)-$stamp.LastWriteTime).TotalMinutes -ge 18){break}
+        $held=$stamp -and ((Get-Date)-$stamp.LastWriteTime).TotalMinutes -lt 18
+        $playing=Get-CimInstance Win32_Process -Filter "Name='Bianjing.exe'" -ErrorAction SilentlyContinue |
+            Where-Object {$_.CommandLine -notmatch '-RiverProbe='}
+        if(!$held -and !$playing){break}
         Start-Sleep -Milliseconds 1750
     }
 }

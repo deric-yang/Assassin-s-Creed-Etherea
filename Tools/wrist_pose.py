@@ -51,17 +51,35 @@ def review(folder):
     x = unit(hand-m.P["lowerarm_l"])
     skin_up = m.Q["lowerarm_l"][:, :, 1]
     z = unit(skin_up-(skin_up*x).sum(-1, keepdims=True)*x)
-    rail = np.stack((x, unit(np.cross(x, z)), z), axis=2)
     visible = np.flatnonzero(travel > .008)
     root = hand*100 - .42*x - 4.814*z
+    # The blade axis slopes away from the sleeve at the elbow. The exit
+    # remains in wrist coordinates. Compare the game to that construction.
+    a = np.deg2rad(1.43)
+    x, z = np.cos(a)*x + np.sin(a)*z, np.cos(a)*z - np.sin(a)*x
+    rail = np.stack((x, unit(np.cross(x, z)), z), axis=2)
     end = root + (travel*22.13)[:, None]*x
     dr = mag(root-near)[visible]
     dt = mag(end-far)[visible]
+    # The exit remains at the wrist. The heel (unlike the exit) moves
+    # with the point and can be almost a forearm's length behind it.
+    heel = values("heelX", "heelY", "heelZ") @ UE.T
+    length_error = np.abs(mag(far - heel) - 22.13)
+    outlet_error = mag(near - (far + travel[:, None]*(heel - far)))
+    deviation = mag(heel - (near + (22.13*(travel-1))[:, None]*x))
+    # The tang runs for another 12.22 mm behind the heel. At full
+    # retraction it must still stop short of the graphite-coloured bed.
+    back_gap = np.einsum("ij,ij->i", heel-near, x) + (23.934-.42-1.222)
     # Select all triangles touching the high-weight glove. Keep the other
     # vertices too, including the shared seam at the bottom of the bracer.
     tri = r.tri[(r.weight(["hand_l"])[r.tri] > .5).any(axis=1)]
-    ix, order = np.unique(tri, return_inverse=True)
-    order = order.reshape((-1, 3))
+    # The sheath occupies a second prism back towards the elbow. Include
+    # the whole left arm so a broad triangle cannot span the slot unnoticed.
+    arm_w = r.weight(["lowerarm_l", "hand_l", "upperarm_l"])
+    inside = r.tri[(arm_w[r.tri] > .62).any(axis=1)]
+    ix = np.union1d(tri, inside)
+    order = np.searchsorted(ix, tri)
+    inlet = np.searchsorted(ix, inside)
     mesh = r.g.doc["meshes"][0]
 
     def delta(key):
@@ -80,12 +98,17 @@ def review(folder):
     offsets = r.base[joints, :3, 3]
     origin = np.stack([m.P[r.names[i]] for i in bones], axis=1)
     rotation = np.stack([m.Q[r.names[i]] for i in bones], axis=1)
-    gaps = []
-    for i in visible:
+    gaps, bed = [], []
+    for i in range(m.n):
         v = bind + relax[i]*rest + curl[i]*clenched
         moved = np.einsum("...ij,...j->...i", rotation[i, remap], v[:, None, :]-offsets) + origin[i, remap]
         points = (np.sum(moved*influence[:, :, None], axis=1)*100 - near[i]) @ rail[i]
-        gaps.append(prism_gap(points[order], travel[i]*22.13))
+        if travel[i] > .008:
+            gaps.append(prism_gap(points[order], travel[i]*22.13))
+        # Include the tenon and the entire rigid blade, regardless of
+        # current travel. Only the leather and mounting flange touch.
+        points[:, 0] *= -1.
+        bed.append(prism_gap(points[inlet], 22.13+1.222))
 
     gaps = np.asarray(gaps)
     # Compare each direction change, including the ends of rapid taps.
@@ -126,6 +149,11 @@ def review(folder):
                 wrist_spike_m_s=wrist_spike, elbow_spike_m_s=elbow_spike,
                 body_triangles=bulk, body_gap_cm=gap, cloth_hits=int(report.get("edge_cuts_coat", 0)),
                 hilt_error_cm=round(float(dr.max()),4), tip_error_cm=round(float(dt.max()),4),
+                rigid_error_cm=round(float(length_error.max()), 5),
+                exit_error_cm=round(float(outlet_error.max()), 5),
+                offset_cm=round(float(deviation.max()), 5),
+                stop_gap_cm=round(float(back_gap.min()), 5),
+                interior_clearance_cm=round(float(min(bed)), 5), arm_triangles=len(inlet),
                 bad_elbow=int(arm["bad"]), skew_elbow=int(arm["skew"]),
                 velocity_at_spring=round(float(m.speed[visible[0]]),2))
 
@@ -146,6 +174,8 @@ if __name__ == "__main__":
             assert not rec["bad_elbow"] and not rec["skew_elbow"]
             assert rec["samples"] > 30 and rec["click_skew_frames"] <= 1
             assert max(rec["hilt_error_cm"], rec["tip_error_cm"]) < .04
+            assert max(rec["rigid_error_cm"], rec["exit_error_cm"], rec["offset_cm"]) < .002
+            assert rec["stop_gap_cm"] > .15 and rec["interior_clearance_cm"] > .01
             # A sudden brake once raised the resting arm by 34 cm in
             # two frames. Test the actual hand, independently of the rail.
             if "Exchange" in case or "Soar" in case:

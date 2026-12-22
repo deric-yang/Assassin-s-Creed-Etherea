@@ -29,53 +29,242 @@ namespace
         return {X,Y,Z};
     }
 
-    // Engraved gull and river reed. Model space +X points past the wrist.
-    void Ornament(FHandwork& Case,FHandwork& Sliver)
+    // All three parts use the same centimetre space. +X points towards the
+    // fingers, -Z towards the palm. The heel stays inside the mortise.
+    constexpr double Stroke=22.13;
+    const FVector ExitLip(-.42,0.,-4.814);
+    // On a bent elbow the last fold of the sleeve passes below the arm
+    // axis. Cant the *bed* off the forearm, leaving the straps and muzzle
+    // in place. The tip travels along this same line, in both directions.
+    const FQuat RailCant(FVector::YAxisVector,FMath::DegreesToRadians(-1.43));
+    FVector Seat(const FVector& P) {return ExitLip+RailCant.RotateVector(P-ExitLip);}
+    void Saddle(FHandwork& M)
     {
-        const FFinish Iron(0x313A40,.82f,.32f),Blue(0x1B2937,.71f,.39f),Gilt(0xB39259,.74f,.38f);
-        const FFinish Stud(0xDED3B6,.84f,.29f),Horn(0x553528,.13f,.68f),Jade(0x53796C,.23f,.28f);
-        const FFinish Spine(0x667C8A,.85f,.25f),Hone(0xD5DFDD,.91f,.18f),Silver(0x9DAFB4,.87f,.23f);
-        for(double X:{-16.21,-3.63})
-        {
-            // Leather lies against the oval vambrace, fitting the broad dorsal
-            // face more tightly than the two side bones.
-            auto Belt=[&](double A,double U)
-            {
-                return FVector(X+U,(X<-8.?-.74:-.36)+(X<-8.?4.63:4.36)*FMath::Sin(A),
-                    (X<-8.?.45:.32)+(X<-8.?3.94:3.61)*FMath::Cos(A));
-            };
-            for(int I=0;I<36;I++)
-            {
-                double A=I*UE_DOUBLE_PI/18.,B=A+UE_DOUBLE_PI/18.;
-                Case.Quad(Belt(A,-.62),Belt(A,.62),Belt(B,.62),Belt(B,-.62),Belt(A,0.)-FVector(X,0.,0.),Horn);
-                for(double U:{-.61,.61})Case.Rod(Belt(A,U),Belt(B,U),.098,.098,Gilt,6,false);
-            }
-            Case.Box({X,0.,-3.89},{.64,1.64,1.01},Horn);
-        }
-        Case.Box({-9.67,0.,-5.37},{9.56,1.77,.49},Iron);
-        Case.Box({-9.16,0.,-6.04},{8.92,1.57,.25},Blue);
-        Case.Oval({-17.16,0.,-5.83},{2.71,1.89,.69},Blue,16,7);
+        const FFinish Hide(0x473027,.08f,.71f),Rim(0x201B1D,.12f,.57f),Thread(0xA08456,.21f,.62f);
+        const FFinish Cap(0x4C4741,.72f,.41f),Edge(0xA57B46,.78f,.39f),Rivet(0xDBB578,.79f,.34f);
+        // Cut to the inside of the *posed* forearm. At the narrowest
+        // point the casing sits 15 mm off the glove. Roll two flanges up
+        // its sides there, tapering them away before the elbow armour.
+        struct FCut { double X,Y,L,R; };
+        constexpr FCut Pattern[]={
+            {-22.39,1.74,-3.71,-2.95},{-19.1,2.35,-3.22,-2.25},
+            {-16.26,2.56,-2.71,-1.61},{-13.23,2.48,-2.31,-1.41},
+            {-8.4,2.34,-1.59,-1.02},{-5.4,2.42,-1.75,-1.18},
+            {-3.63,2.52,-2.11,-1.33},{-2.41,2.36,-2.18,-1.71},
+            {-1.22,1.7,-2.45,-2.31}
+        };
         for(double S:{-1.,1.})
         {
-            Case.Rod({-17.62,1.6*S,-6.07},{-.77,1.6*S,-6.07},.177,.219,Gilt,9);
-            Case.Rod({-17.74,.998*S,-6.29},{-.84,.998*S,-6.29},.178,.131,Iron,9);
-            for(double X:{-16.,-11.4,-3.2,-.74})
-                Case.Oval({X,1.45*S,-6.24},{.23,.23,.215},Stud,10,6);
-            for(int J=0;J<6;++J)
+            const FVector Side(0.,S,0.);
+            auto At=[S](const FCut& Cut,int Row)
             {
-                const double X=-12.+J*1.54;
-                Case.Wire({{X,0.,-6.37},{X+.69,.47*S,-6.36},{X+.98,.93*S,-6.34}},.071,Gilt,6);
+                const double Z=S<0.?Cut.L:Cut.R;
+                const double Width[]={Cut.Y-.13,Cut.Y,Cut.Y-.22,1.71,1.32};
+                const double Height[]={Z,Z-.19,.46*Z-2.26,-4.39,-4.52};
+                const FVector P(Cut.X,S*Width[Row],Height[Row]);
+                return Row<2?P:FMath::Lerp(P,Seat(P),FMath::Min(1.,.5*(Row-1)));
+            };
+            for(int I=1;I<UE_ARRAY_COUNT(Pattern);++I)
+            {
+                const auto& A=Pattern[I-1];const auto& B=Pattern[I];
+                for(int K=0;K<4;++K)
+                {
+                    const FVector Out=Side+(K==0?.81:K==3?-1.3:-.16)*FVector::UpVector;
+                    M.Quad(At(A,K),At(B,K),At(B,K+1),At(A,K+1),Out,K==0||K==3?Rim:Hide.Tone(.96+.084*(I%3)));
+                }
+                M.Rod(At(A,1),At(B,1),.094,.094,Rim,6,false);
+                // A broken flax line runs along the turned seam.
+                const int Count=FMath::Max(2,FMath::RoundToInt((B.X-A.X)*1.65));
+                for(int J=0;J<Count;++J)
+                {
+                    const auto Point=[&](double U)
+                    {
+                        const double T=(J+U)/Count;
+                        return FMath::Lerp(FMath::Lerp(At(A,1),At(A,2),.26),
+                            FMath::Lerp(At(B,1),At(B,2),.26),T)+Side*.031;
+                    };
+                    M.Rod(Point(.11),Point(.71),.041,.044,Thread,5,false);
+                }
             }
-            Case.Box({-.51,1.72*S,-5.69},{.42,.46,.91},Iron);
+            // The leather wraps beneath the rolled edges of the bracer.
+            for(int End:{0,int(UE_ARRAY_COUNT(Pattern)-1)})
+            {
+                const FVector Out=End?FVector::XAxisVector:-FVector::XAxisVector;
+                for(int K=0;K<4;++K)
+                {
+                    const FVector U=At(Pattern[End],K),V=At(Pattern[End],K+1);
+                    M.Quad(U,V,{V.X,0.,V.Z},{U.X,0.,U.Z},Out,Rim);
+                }
+            }
         }
-        Case.Oval({-14.8,0.,-6.33},{1.81,1.12,.31},Gilt,15,6);
-        Case.Oval({-14.8,0.,-6.57},{1.316,.82,.259},Jade,15,6);
-        Case.Box({-.51,0.,-6.46},{.44,1.9,.23},Gilt);
+        for(bool Back:{false,true})
+        {
+            const double X=Back?-16.21:-3.63;
+            // A bent bracer is asymmetric. Polar radii (cm), measured at
+            // the two edges of each binding on the left arm, from +Z to
+            // +Y. The inner rolled edge beds down behind the steel scales.
+            // See Tools/bracer_fit.py for posed skin sampling and fitting.
+            constexpr double Profile[2][2][32]={
+                {{3.98,3.83,3.82,3.91,4.00,4.18,4.47,4.96,4.64,3.95,3.55,3.34,3.27,3.27,3.24,3.25,
+                  3.26,3.28,3.28,3.37,3.44,3.64,4.03,4.73,4.69,4.56,4.39,4.19,4.05,4.07,4.25,4.33},
+                 {3.64,3.51,3.51,3.62,3.82,4.13,4.60,4.90,4.60,4.02,3.70,3.56,3.55,3.55,3.51,3.53,
+                  3.54,3.56,3.56,3.67,3.74,3.98,4.42,5.20,4.92,4.59,4.25,3.91,3.74,3.73,3.86,3.94}},
+                {{5.26,5.05,4.70,4.56,4.35,4.28,4.38,4.66,3.98,3.55,3.31,3.22,3.24,3.31,3.52,3.59,
+                  3.83,4.26,4.48,4.67,4.82,5.14,5.62,6.49,6.65,6.45,6.39,6.13,5.97,5.86,5.98,5.49},
+                 {4.67,4.52,4.22,4.11,4.00,4.04,4.26,4.39,3.71,3.32,3.12,3.04,3.08,3.15,3.34,3.37,
+                  3.54,3.88,4.04,4.23,4.45,4.76,5.24,6.08,6.18,5.79,5.65,5.73,5.49,5.41,5.54,4.97}}
+            };
+            auto Belt=[&](int I,double U,double Inset=0.)
+            {
+                const double A=I*UE_DOUBLE_PI/16.;
+                const auto& Ends=Profile[Back?1:0];
+                const double R=FMath::Lerp(Ends[0][I%32],Ends[1][I%32],.5+U/1.58)+Inset;
+                return FVector(X+U,R*FMath::Sin(A),R*FMath::Cos(A));
+            };
+            for(int I=0;I<32;++I)
+            {
+                const int J=I+1;
+                const FVector Normal=Belt(I,0.)-FVector(X,0.,0.);
+                M.Quad(Belt(I,-.79),Belt(I,.79),Belt(J,.79),Belt(J,-.79),Normal,Hide.Tone(.83+.053*(I%4)));
+                for(double S:{-1.,1.})
+                {
+                    const double U=S*.79;
+                    M.Quad(Belt(I,U),Belt(J,U),Belt(J,U,-.47),Belt(I,U,-.47),S*FVector::XAxisVector,Rim);
+                    M.Rod(Belt(I,U),Belt(J,U),.064,.064,Edge,6,false);
+                    if(I>9 && I<22)continue;
+                    const auto A=Belt(I,S*.54,.041),B=Belt(J,S*.54,.041);
+                    M.Rod(FMath::Lerp(A,B,.16),FMath::Lerp(A,B,.73),.027,.029,Thread,5,false);
+                }
+                if(I==4 || I==8 || I==23 || I==27)
+                {
+                    M.Oval(Belt(I,0.,.036),{.28,.182,.203},Rim,10,5);
+                    M.Oval(Belt(I,0.,.111),{.192,.139,.138},Rivet,10,5);
+                }
+            }
+            for(double S:{-1.,1.})
+            {
+                // Thin chased ferrules curve down over the saddle. A pair of
+                // mushroom rivets on each one fixes the two halves to the bed.
+                auto C=[&](double U,int K)
+                {
+                    const double Width[]={3.72,2.88,2.42,2.06,1.94};
+                    const double V[]={-2.18,-3.03,-3.67,-4.31,-5.38};
+                    const double Flare[]={.63,.86,.72,.56,.53};
+                    const FVector P(X+U*Flare[K],S*Width[K],V[K]-(Back?.31:0.)*(1.-K*.25));
+                    return FMath::Lerp(P,Seat(P),K*.25);
+                };
+                for(int K=0;K<4;++K)
+                {
+                    M.Quad(C(-1.,K),C(1.,K),C(1.,K+1),C(-1.,K+1),{0.,S,-.52},Cap);
+                    for(double U:{-1.,1.})M.Rod(C(U,K),C(U,K+1),.086,.08,Edge,7,false);
+                }
+                for(int K:{1,4})
+                {
+                    const FVector Centre=C(0.,K)+FVector(0.,.021*S,-.006);
+                    M.Oval(Centre,{.31,.145,.28},Rim,11,5);
+                    M.Oval(Centre+FVector(0.,.098*S,-.042),{.192,.147,.182},Rivet,10,5);
+                }
+            }
+        }
+    }
+
+    void Scabbard(FHandwork& M)
+    {
+        const FFinish Slot(0x191D24,.62f,.56f),Blue(0x1D2931,.74f,.34f),Iron(0x4C5657,.82f,.32f);
+        const FFinish Brass(0x956A3A,.76f,.42f),Light(0xD5AC6F,.8f,.29f),Oxide(0x455443,.53f,.49f);
+        const FFinish Jade(0x527B71,.26f,.31f),Wear(0xB1B6AD,.73f,.26f);
+        // Two cheeks and two lips leave a through channel. Half-clearance
+        // is 13.1 x 5.1 mm for a blade at most 11.9 x 4.18 mm.
+        constexpr double Rear=-23.94,Front=-.098;
+        const FVector Centre((Rear+Front)*.5,0.,ExitLip.Z);
+        constexpr double Half=.5*(Front-Rear);
+        M.Box(Centre+FVector(0.,0.,.649),{Half,1.65,.139},Slot);
+        M.Box(Centre-FVector(0.,0.,.65),{Half,1.62,.14},Blue);
+        M.Box({Rear-.082,0.,ExitLip.Z},{.088,1.71,.764},Iron);
+        for(double S:{-1.,1.})
+        {
+            const FVector Side(0.,S,0.);
+            M.Box(Centre+Side*1.466,{Half,.156,.511},Slot);
+            auto At=[S](double X,int K)
+            {
+                const double Flare=.192*FMath::SmoothStep(-3.3,-.31,X)+
+                    .166*FMath::SmoothStep(14.7,20.6,-X);
+                const double Y[]={1.46,1.91,1.97,1.68,1.45};
+                const double Z[]={-4.021,-4.27,-5.189,-5.596,-5.593};
+                return FVector(X,(Y[K]+(K==4?0.:Flare))*S,Z[K]);
+            };
+            constexpr double Stops[]={Rear,-22.,-20.,-16.,-13.,-3.34,-1.,Front};
+            for(int I=1;I<UE_ARRAY_COUNT(Stops);++I)
+            {
+                const double A=Stops[I-1],B=Stops[I];
+                for(int K=0;K<4;++K)
+                {
+                    const auto Up=Side+FVector(0.,0.,K==0?1.2:K==1?0.:K==2?-.64:-2.);
+                    M.Quad(At(A,K),At(A,K+1),At(B,K+1),At(B,K),Up,
+                           (I==1 || I==7)?Brass:(K==1?Blue:K==2?Iron:Slot));
+                }
+                M.Rod(At(A,2),At(B,2),.062,.062,I%3?Light:Brass,6,false);
+                M.Rod(At(A,1),At(B,1),.043,.043,I%2?Iron:Wear,6,false);
+            }
+            for(double End:{Rear,Front})
+            {
+                for(int K=0;K<3;++K)
+                {
+                    const auto A=At(End,K),B=At(End,K+1);
+                    M.Quad(A,B,{End,1.41*S,B.Z},{End,1.41*S,A.Z},
+                           {End==Rear?-1.:1.,0.,0.},K==1?Iron:Light);
+                }
+            }
+            // Inlaid, alternating willow leaves between the binding straps.
+            for(int I=0;I<5;++I)
+            {
+                const double X=-14.96+I*2.04;
+                const FVector A(X,1.96*S,-4.94),B(X+.79,2.013*S,-4.53);
+                const FVector C(X+1.96,1.954*S,-4.44),D(X+1.,2.021*S,-4.79);
+                M.Triangle(A,B,C,Side,I==2?Oxide:Brass);
+                M.Triangle(A,D,C,Side,I==2?Jade:Light);
+            }
+            for(double X:{-22.34,-19.84,-13.96,-6.,-1.26})
+            {
+                const FVector P=FMath::Lerp(At(X,1),At(X,2),.47);
+                M.Oval(P+Side*.018,{.26,.128,.26},Slot,9,5);
+                M.Oval(P+Side*.085,{.161,.117,.161},Light,9,5);
+            }
+            M.Rod({-21.15,1.52*S,-5.59},{-1.04,1.52*S,-5.59},.117,.143,Brass,8);
+            M.Rod({-21.15,1.06*S,-5.55},{-1.04,1.06*S,-5.55},.113,.088,Iron,8);
+            for(int J=0;J<7;++J)
+            {
+                const double X=-13.41+J*1.62;
+                M.Wire({{X,0.,-5.603},{X+.69,.47*S,-5.647},{X+.98,.93*S,-5.61}},.07,Brass,6);
+            }
+            // A raised collar surrounds the mouth without blocking it.
+            M.Box({-.53,1.81*S,-4.81},{.44,.381,.823},Iron);
+            M.Rod({-.2,2.183*S,-4.09},{-.2,2.183*S,-5.53},.078,.083,Light,8);
+        }
+        M.Box({-.53,0.,-5.59},{.44,1.84,.184},Brass);
+        M.Box({-.53,0.,-4.103},{.44,1.84,.163},Iron);
+        M.Oval({-18.21,0.,-5.62},{4.06,1.47,.293},Iron,20,6);
+        M.Oval({-17.86,0.,-5.86},{2.14,.979,.235},Brass,16,6);
+        M.Oval({-17.86,0.,-6.002},{1.59,.699,.22},Jade,16,6);
+    }
+
+    void Ornament(FHandwork& Case,FHandwork& Sliver)
+    {
+        Saddle(Case);
+        const int32 Outer=Case.P.Num();
+        Scabbard(Case);
+        for(int32 I=Outer;I<Case.P.Num();++I)
+        {
+            Case.P[I]=Seat(Case.P[I]);
+            Case.N[I]=RailCant.RotateVector(Case.N[I]);
+        }
+        const FFinish Spine(0x5E7786,.85f,.25f),Hone(0xDBE1DE,.89f,.18f),Silver(0xA6B6BB,.87f,.23f);
+        Sliver.Box({-.61,0.,0.},{.612,.78,.269},Spine);
         for(int Side:{-1,1})for(int Face:{-1,1})
         {
             auto At=[&](int Row,int Col)->FVector
             {
-                const double X[]={0.,2.16,13.5,18.91,22.13};
+                const double X[]={0.,2.16,13.5,18.91,Stroke};
                 const double B[]={.89,1.19,.88,.54,.015};
                 const double Z[]={.34,.418,.257,.146,.032};
                 return FVector(X[Row],B[Row]*Side*(Col==0?0.:Col==1?.223:Col==2?.735:1.),
@@ -188,7 +377,7 @@ void URiverVeil::Worn(USkeletalMeshComponent* Body,double Dt)
     const auto Along=(Wrist-Body->GetSocketLocation("lowerarm_l")).GetSafeNormal();
     const auto Bearing=FRotationMatrix::MakeFromXZ(Along,Lower.GetUnitAxis(EAxis::Z)).ToQuat();
     const FTransform Socket(Bearing,Wrist);
-    Rails->SetWorldTransform(FTransform(Bearing,Wrist,FVector(1.,1.,.847)));
+    Rails->SetWorldTransform(Socket);
     const double Time=Phase-Switched;
     // The hand must first clear the skirts. The spring starts at the same
     // detent as the sound. Reverse the reach continuously on a rapid tap.
@@ -214,10 +403,11 @@ void URiverVeil::Worn(USkeletalMeshComponent* Body,double Dt)
     const double Progress=FMath::SmoothStep(.008,bOut?.101:.146,Click);
     Travel=FMath::Lerp(Start,bOut?1.:0.,Progress);
     Edge->SetVisibility(Travel>.008 && IsVisible());
-    // Keep the hidden blade and its sound/camera anchor on the wrist.
-    // A zero scale would make the inverse socket transform singular.
-    Edge->SetWorldTransform(FTransform(Bearing,Socket.TransformPosition({-.42,0.,-4.814}),
-        FVector(FMath::Max(.0001,double(Travel)),1.,1.)));
+    // Translate the rigid steel into the closed bed. Shortening the mesh
+    // changes the apparent taper and makes it grow out of the gauntlet.
+    const FQuat Axle=Bearing*RailCant;
+    const FVector Heel=Socket.TransformPosition(ExitLip)-Axle.GetAxisX()*(Stroke*(1.-Travel));
+    Edge->SetWorldTransform(FTransform(Axle,Heel));
 }
 void URiverVeil::TickComponent(float Dt,ELevelTick Ty,FActorComponentTickFunction* Fn)
 {
@@ -265,9 +455,13 @@ FVector URiverVeil::Nose() const
 }
 FVector URiverVeil::Point() const
 {
-    return Edge?Edge->GetComponentTransform().TransformPosition({22.13,0.,0.}):FVector::ZeroVector;
+    return Edge?Edge->GetComponentTransform().TransformPosition({Stroke,0.,0.}):FVector::ZeroVector;
 }
 FVector URiverVeil::Hilt() const
+{
+    return Rails?Rails->GetComponentTransform().TransformPosition(ExitLip):FVector::ZeroVector;
+}
+FVector URiverVeil::BladeHeel() const
 {
     return Edge?Edge->GetComponentLocation():FVector::ZeroVector;
 }

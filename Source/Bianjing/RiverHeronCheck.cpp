@@ -68,13 +68,19 @@ void ARiverProbe::HeronShow(float Dt)
         }
         if(!BodyCSV.IsEmpty())
         {
-            if(WristCSV.IsEmpty())WristCSV=TEXT("frame,travel,relax,close,x,y,z,tipX,tipY,tipZ,sounds\n");
+            if(WristCSV.IsEmpty())WristCSV=TEXT("frame,travel,relax,close,x,y,z,tipX,tipY,tipZ,sounds,heelX,heelY,heelZ\n");
             auto* Body=P->GetMesh();
-            const auto Root=Cover->Hilt(),Tip=Cover->Point();
-            WristCSV+=FString::Printf(TEXT("%d,%.6f,%.6f,%.6f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d\n"),
+            const auto Root=Cover->Hilt(),Tip=Cover->Point(),Heel=Cover->BladeHeel();
+            WristCSV+=FString::Printf(TEXT("%d,%.6f,%.6f,%.6f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d,%.5f,%.5f,%.5f\n"),
                 Frame,Cover->Travel,Body->GetMorphTarget("RelaxL"),Body->GetMorphTarget("CloseL"),
-                Root.X,Root.Y,Root.Z,Tip.X,Tip.Y,Tip.Z,Cover->Sounds);
+                Root.X,Root.Y,Root.Z,Tip.X,Tip.Y,Tip.Z,Cover->Sounds,Heel.X,Heel.Y,Heel.Z);
         }
+        const double LengthError=FMath::Abs(FVector::Distance(Cover->Point(),Cover->BladeHeel())-22.13);
+        const auto Exit=FMath::Lerp(Cover->Point(),Cover->BladeHeel(),Cover->Travel);
+        const double RailError=FVector::Distance(Exit,Cover->Hilt());
+        Peak(TEXT("rigid_edge_error_cm"),LengthError);
+        Peak(TEXT("wrist_rail_error_cm"),RailError);
+        if(LengthError>.001 || RailError>.001){Finish(false,TEXT("Blade left its guide"));return;}
         if(Cover->Travel>.008 && R.GetNumSections())
         {
             const auto* Coat=R.GetProcMeshSection(0);
@@ -188,7 +194,10 @@ void ARiverProbe::HeronShow(float Dt)
                 const FVector Along=(P->GetMesh()->GetSocketLocation("hand_l")-Elbow).GetSafeNormal();
                 const FVector FocusOn=Cover->Hilt()+Along*1.3;
                 const double Pan=FMath::SmoothStep(1.54,2.76,T);
-                const FVector From=T<2.92?FVector(74.-8.*Pan,16.-32.*Pan,41.+3.*Pan):FVector(76.,21.,36.);
+                // The first part shows the silhouette and the clearance at
+                // the thumb. Pan towards the chased underside only on hold.
+                const double Roll=FMath::SmoothStep(2.12,2.72,T);
+                const FVector From=T<2.92?FVector(75.+3.*Pan,16.-34.*Pan,39.-41.*Roll):FVector(76.,21.,35.);
                 Scope(FocusOn+From,FocusOn,40.f);
             }
             else

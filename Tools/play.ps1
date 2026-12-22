@@ -18,6 +18,11 @@ if ($Hz -gt 0){
     if($NoAudio){$arglist+='-benchmark'}else{$arglist+='-FixedSeed'}
 }
 if ($Options){ $arglist+=($Options.Trim() -split '\s+') }
+# Frame-one offscreen captures bypass the loading art. Let a pending
+# pipeline delay its first draw instead of hiding a mesh for the shot.
+if($Probe -and $Offscreen -and !$NoGraphics -and $Options -notmatch 'RiverTitles|RiverTiming|RiverColdStart|PSOPrecache\.ProxyCreationStrategy'){
+    $arglist+='-ini:Engine:[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0'
+}
 if ($Wait -or $Probe){
     $began=Get-Date
     $log=Join-Path $root "QA/play_$Probe.log"
