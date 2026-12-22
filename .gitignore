@@ -14,6 +14,15 @@
 !/SourceAssets/Handscroll/SwordDance.png
 !/SourceAssets/Handscroll/Locations.png
 !/Bianjing.uproject
+
+# One portable UE cook input. Keep driver data and recordings out of Git.
+!/Build/
+/Build/*
+!/Build/Windows/
+/Build/Windows/*
+!/Build/Windows/PipelineCaches/
+/Build/Windows/PipelineCaches/*
+!/Build/Windows/PipelineCaches/Crossing_Bianjing_PCD3D_SM6.spc
 !/Config/
 !/Content/
 !/Design/

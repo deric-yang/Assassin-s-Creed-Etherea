@@ -26,11 +26,13 @@ if($Hz -gt 0){
     if($NoAudio){$params+='-benchmark'}else{$params+='-FixedSeed'}
 }
 if($Options){$params+=($Options.Trim() -split '\s+')}
-# During a local review, keep the offscreen test driver away from a
-# second simultaneous renderer. A stale marker cannot hold it indefinitely.
+# A headless lecturer check can still allocate GPU memory. Honour the
+# same preview marker as a render, including when a viewer leaves mid-wait.
 $marker=Join-Path $root 'QA/PreviewInUse'
-if($Quiet -and !$NoGraphics){
-    while((Test-Path -LiteralPath $marker) -and ((Get-Date)-(Get-Item -LiteralPath $marker).LastWriteTime).TotalMinutes -lt 18){
+if($Quiet -and (!$NoGraphics -or ($params -contains '-ScholarGPU'))){
+    while($true){
+        $stamp=Get-Item -LiteralPath $marker -ErrorAction SilentlyContinue
+        if(!$stamp -or ((Get-Date)-$stamp.LastWriteTime).TotalMinutes -ge 18){break}
         Start-Sleep -Milliseconds 1750
     }
 }

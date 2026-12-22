@@ -1,6 +1,7 @@
 * text=auto
 *.uasset binary
 *.umap binary
+*.spc binary
 *.ubulk binary
 *.uexp binary
 *.png binary

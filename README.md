@@ -94,7 +94,16 @@ $env:BIAN_UE_ROOT = 'D:/UE_5.8'
 ./Tools/heron_routes.ps1 -Name InkEaves -Render -Include heronWornCourt,heronBankRinse,brushAtlas
 ```
 
-如需分发到另一台 Windows 电脑，用 Python 3.9 或更高版本执行 `python Tools/portable.py InkEaves`。脚本按打包清单生成 `Distribution/InkEaves/Bianjing-Win64.zip` 和相应的 SHA-256 校验文件，排除存档与日志。可以用 `python Tools/test_portable.py InkEaves` 核对压缩包并从含中文与空格的新目录启动复测。
+用 Python 3.9 或更高版本执行 `python Tools/portable.py InkEaves`，把当前的 Windows 构建打成 `Distribution/InkEaves/Bianjing-Win64.zip`，再用 `python Tools/test_portable.py InkEaves` 校验并从含中文与空格的新目录启动。压缩包附带 SHA-256 校验文件，不含存档、个人凭据与日志。如果打包时用了 `-WithLecturer`，这份压缩包会带上模型和推理程序。
+
+要从同一份构建再打一个轻量包，运行下面两条命令。生成的 `Bianjing-Win64-Paper.zip` 保留书札和云端接入，不含本机模型及其运行库。两版都要完整解压，再打开 `Windows/Bianjing.exe`。
+
+```powershell
+python Tools/portable.py InkEaves --paper
+python Tools/test_portable.py InkEaves --paper
+```
+
+仓库含有从实机路线采样的[渲染管线清单](Build/Windows/PipelineCaches/Crossing_Bianjing_PCD3D_SM6.spc)。日常构建会自动读取。大改材质或更换引擎时，按[复核说明](Docs/Verification.md#重采首启渲染管线)重录后再全量打包。
 
 - 入口地图为 `/Game/River/Maps/L_Bian`，原型地图可用 `./Tools/play.ps1 -Trial`。
 - 运行和打包可直接使用 `Content` 内的资源，无须注册模型或音频服务。部分离线制作脚本另需美术源文件、Blender 和 Python 环境。生成服务回执、个人参考材料、缓存和编译产物未纳入仓库。
