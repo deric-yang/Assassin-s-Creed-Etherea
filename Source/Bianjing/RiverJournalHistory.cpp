@@ -1,6 +1,8 @@
 #include "RiverProbe.h"
 #include "RiverEaves.h"
 #include "RiverMode.h"
+#include "RiverPress.h"
+#include "RiverWish.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "InputKeyEventArgs.h"
@@ -165,6 +167,41 @@ void ARiverProbe::JournalHistory(float Dt)
 {
     auto& H=*P->Eaves;
     auto& J=H.Journal;
+    // Read a copy from an older *test* installation. Neither game may
+    // read a player profile or use a real save as a scratch destination.
+    if(Name.Contains(TEXT("HistoryCarry")))
+    {
+        const FString Base=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Checks"));
+        if(!J.bIsolated || J.bWritable || !J.Path.IsEmpty() ||
+            !FPaths::IsUnderDirectory(RootFolder,Base) ||
+            !FPaths::IsUnderDirectory(FPaths::ConvertRelativePathToFull(FRiverWish::SavePath()),RootFolder) ||
+            !FPaths::IsUnderDirectory(FPaths::ConvertRelativePathToFull(FRiverPress::SavePath()),RootFolder))
+        {Finish(false,TEXT("Missing isolated import folder"));return;}
+
+        FRiverJournal Reader;
+        Reader.Ware=J.Ware;
+        Reader.Tales=J.Tales;
+        Reader.Path=RootFolder/TEXT("Folio")/TEXT("Crossing.json");
+        if(!Reader.Restore()){Finish(false,TEXT("Earlier folio not readable"));return;}
+        int32 LastLamp=INDEX_NONE;
+        const int32 Leaves=FRiverWish::ReadBook(LastLamp);
+        const int32 Echo=FRiverWish::Echoes()&Leaves;
+        const int32 Prints=FRiverPress::ReadKeepsakes();
+        int32 Ends=0;
+        for(const auto& Tale:Reader.Tales)Ends+=Tale.Endings.Num();
+        Trait(TEXT("carried_goods"),Reader.Satchel.Num());
+        Trait(TEXT("carried_outcomes"),Ends);
+        Trait(TEXT("kept_leaves"),Leaves);
+        Trait(TEXT("kept_replies"),Echo);
+        Trait(TEXT("kept_page"),LastLamp+1);
+        Trait(TEXT("kept_prints"),Prints);
+        Reader.Path=RootFolder/TEXT("After.json");
+        Reader.bWritable=true;
+        Reader.Persist();
+        Finish(Reader.bWritable && Ends>=6 && Reader.Satchel.Num()>4 && Prints && Echo && LastLamp>=0,
+            TEXT("Legacy folio, endings, votive leaves, replies and impressions"));
+        return;
+    }
     if(!RouteAction)
     {
         Route.Reset();

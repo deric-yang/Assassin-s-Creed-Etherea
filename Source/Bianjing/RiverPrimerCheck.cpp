@@ -102,7 +102,7 @@ void ARiverProbe::PrimerProof(float Dt)
     if(RouteStep==8)
     {
         if(P->Mode!=ERunnerMove::Free || H.Selected!=INDEX_NONE || T<1.346)return;
-        if(W.Direction || W.Elapsed<1.164 || W.Study>.001)
+        if(W.Direction || W.Elapsed<1.362 || W.Study>.001)
         {Fail(TEXT("Drum moved after exit"));return;}
         if(Index==4)
         {
@@ -122,7 +122,9 @@ void ARiverProbe::PrimerProof(float Dt)
             Finish(H.Visits==8 && W.Printed==4 && W.Leaf==5 && Lessons.Num()==8 &&
                 Traits.FindRef(TEXT("printings"))==3 && !J.bMenu && J.Satchel.Num()==5 &&
                 Traits.FindRef(TEXT("sweep_dps"))<83.1 && J.Primer==4 &&
-                Traits.FindRef(TEXT("rim_grips"))>=20 && Traits.FindRef(TEXT("rim_palm_cm"))<1.1,
+                Traits.FindRef(TEXT("rim_grips"))>=20 && Traits.FindRef(TEXT("rim_palm_cm"))<.55 &&
+                Traits.FindRef(TEXT("left_grips"))>3 && Traits.FindRef(TEXT("right_grips"))>3 &&
+                Traits.FindRef(TEXT("rim_normal_error"))<.11,
                 TEXT("Eight primers, trial mark, three editions, clay, recovery and displaced hand"));
             return;
         }
@@ -193,7 +195,7 @@ void ARiverProbe::PrimerProof(float Dt)
     }
     if(RouteStep==3)
     {
-        if(T<.369)return;
+        if(T<.494)return;
         if(W.Direction!=1 || W.Yaw>=-.25 || W.Yaw<=-45.){Fail(TEXT("No partial turn"));return;}
         P->Use();Next(8);return;
     }
@@ -223,7 +225,7 @@ void ARiverProbe::PrimerProof(float Dt)
         LastCue=W.Yaw;
         const double Error=FMath::Abs(FMath::FindDeltaAngleDegrees(W.Rotor->GetComponentRotation().Yaw,W.Yaw));
         if(Error>.05){Fail(TEXT("Cabinet out of phase"));return;}
-        if(W.Direction && W.Elapsed>=.17 && W.Elapsed<.701)
+        if(W.Direction && W.Elapsed>=.12 && W.Elapsed<.912)
         {
             const auto* Mesh=P->GetMesh();
             const int Side=W.Direction>0?1:0;
@@ -237,11 +239,20 @@ void ARiverProbe::PrimerProof(float Dt)
                     const auto Bind=Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().GetBoneAbsoluteTransform(
                          Mesh->GetBoneIndex(Bone)).GetRotation().Inverse();
                     const auto Real=Mesh->GetSocketTransform(Bone).TransformPosition(Bind.RotateVector(Grip.Pad));
-                    const auto Wanted=W.Grip()+FVector(1.4,0.,2.98);
+                    // Evaluate against the actual rotating mesh independently
+                    // of the requested IK orientation and hand target.
+                    const auto Face=FRotator(0.,W.Yaw+45.*(W.Leaf-W.Direction),0.).Quaternion();
+                    const auto Center=W.Rotor->GetComponentLocation()+Face.RotateVector({96.8,2.2*W.Direction,111.5});
+                    const auto Wanted=Center+Face.RotateVector({-3.2*FMath::Sin(.235),0.,3.2*FMath::Cos(.235)});
                     const auto ErrorCm=FVector::Distance(Real,Wanted);
-                    if(Grip.Weight>.998f && W.Elapsed<.532)
+                    if(Grip.Weight>.9999f && W.Elapsed<.732)
                     {
+                        const auto Palm=Mesh->GetSocketTransform(Bone).TransformVectorNoScale(
+                            Bind.RotateVector(-FVector::UpVector));
+                        const double Contact=FVector::DotProduct(Palm,(Center-Real).GetSafeNormal());
                         Trait(TEXT("rim_grips"));
+                        Trait(Side?TEXT("right_grips"):TEXT("left_grips"));
+                        Peak(TEXT("rim_normal_error"),1.-Contact);
                         Peak(TEXT("rim_palm_cm"),ErrorCm);
                     }
                     if(TreadLog.IsEmpty())TreadLog.Add(TEXT("t,dir,weight,err,rx,ry,rz,gx,gy,gz"));
@@ -250,7 +261,7 @@ void ARiverProbe::PrimerProof(float Dt)
                 }
             }
         }
-        if(T>.417 && (RouteAction<3 || RouteAction==5))Plate(0,FString::Printf(TEXT("Turning%d"),RouteAction));
+        if(T>.551 && (RouteAction<3 || RouteAction==5))Plate(0,FString::Printf(TEXT("Turning%d"),RouteAction));
         if(T<1.457)return;
         if(W.Direction || FMath::Abs(FMath::FindDeltaAngleDegrees(W.Yaw,-W.Leaf*45.))>.002)
         {Fail(TEXT("Slipped tooth"));return;}

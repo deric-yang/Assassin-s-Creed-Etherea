@@ -98,6 +98,29 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 | 静处 | `QuietRoomsHUD` 先在书案前等一页，再走到两处水口、扫地人、瀑布、窟里和佛前，最后回到汴河。检查四处发声与退场、推扫帚和拨数珠的触发、动页弧长、纸背上的字与书页印纹。安装包只含导入后的声音。工程中执行 `./Local/py/Scripts/python.exe Tools/ink_field.py --verify` 查版本。保留原声的制作环境还可给 `QuietRoomsEcho` 加 `-Measure`，在录音里找六段流水、三类动作声，检查曲水渠下游的循环接缝 |
 | 院墙两边 | `ViewsAirs` 按汴河、街市、瓦舍、书院、山寺、郊野各取六处。逐处核对听到的曲目和非零增益，走完三十六景应恰好换曲五次。另加 `-LampHour` 在灯下重走。离线试听页的制作见[汴京六调](../Design/EastWind.md) |
 
+### 旧试玩与新行囊
+
+```powershell
+python Tools/test_continuity.py InkEaves
+```
+
+这条命令中的包名指由当前源码重打的目标。运行时会在 `QA/Standalone` 下另建一个新目录，写入[旧试玩测试角色](../Design/Verification/FirstJourney.json)的四份记录。原始记录来自先前的独立压缩包。用一趟异闻、一次画匣、四趟放灯与四次再访分别取得。没有读取真实玩家档案。
+
+检查六卷的已走路径和旧折、行囊中的每件物品、当前衣装和武器、银钱与联句。依次核对四处灯笺、回音、最后翻到的页面和三张刻印。检查顺序时只对集合排序。保存到独立文件后再比较，并确认原件没有被改写。测试用的行囊里有 37 件物品和 21 个已读结局，这些不会发给新玩家。日常续读方法在[游览小引](Walk.txt)的「换版与存档」一节。
+
+### 转轮时的手掌与取物时的脚步
+
+```powershell
+./Tools/eaves_routes.ps1 -Name InkEaves -Measure -Include heronEavesVisitOnlyLeafDrumHands,heronEavesVisitOnlyLeafDrumHandsReverse,heronEavesVisitOnlyLeafDrumHandsWithdraw,heronEavesVisitOnlyLeafDrumHandsReverseWithdraw
+./Tools/eaves_routes.ps1 -Name InkEaves -Measure -Include heronEavesVisitHandsAll
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesCabinetHUD
+```
+
+- 前两条需要制作用的骨骼源稿和 Python 环境。可去掉 `-Measure` 仅检查安装包中的动作状态、接触姿势和脚下碰撞。第三条拍摄完整的轮藏交互，留意顺拨、回拨和中途收手有无穿过木料。
+- 轮藏是单掌压着木把推。原先把这项也当作双掌对捧，另有手套穿入木把和离手过快的问题。现在分别记录骨骼与轮角，[重放工具](../Tools/rim_contact.py)以两者的共同时间重建手套网格，量三角形面和边到木把轴线的距离。木把是十二棱柱，这里使用外切圆柱，间隙与画面上各个平面之间的距离会有差别。
+- 在中间包里，右手顺推、左手回拨与两次中断均通过。完整顺拨和回拨各 81 帧，按压各 19 帧，手套到外切圆柱最小间隙约 0.32 和 0.43 毫米。完整交互的十次转动另测到 90 个接触采样，右 63、左 27。相邻帧之间和其他角色的手并不在这组测量内。
+- `VisitHandsAll` 经过 90 处交互，采到 19,091 帧。上肢角速度峰值从每秒约 933 度降到 707 度。用[跪姿重放](../Tools/kneel_pose.py)按编排位置逐一核对莲座和 17 个藏物点，查看每次下跪前一帧与站起后一步。共 1,764 帧处在承重期。另在副本中故意漏掉一处和把一处水平挪偏 64 厘米，两次检查都能拦下。
+
 ### 从零起步，走完一卷
 
 [异闻路书](Walks.md)列有六条完整的地面路线。编辑器游戏模式，固定 30 赫兹，后台绘制并启用对白。六次都从茶行带四件物品出发，经由角色移动、按键交谈和实际交互，以结局后重读现场结束。每卷各测一种结局，共 2,456.32 米、43 站、17 名当事人、34 次决断。包含一次主动在限时中作答、一次等到时尽，以及一次开箱和一次拾取。没有重置。各线均校验目标指引。其余分支覆盖由另列的状态检查完成。

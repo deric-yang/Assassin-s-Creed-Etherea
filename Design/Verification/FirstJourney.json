@@ -1,0 +1,164 @@
+{
+  "source": {
+    "build": "InkEaves",
+    "archiveSHA256": "bca4a43f14731afaac41db16b8e51efea2f760d07b358a88df2fe69176814e38",
+    "note": "旧试玩压缩包在独立目录中通过按键与路线脚本生成。只取测试角色的记录。",
+    "routes": [
+      "echoAWishKeys14891",
+      "echoBWishKeys14891",
+      "echoCWishKeys14891",
+      "echoDWishKeys14891",
+      "eddyEastWishBallBookLeavesHint14891",
+      "eddyEastWishShipBookLeavesHint14891",
+      "eddyWishLionBookLeavesHint14891",
+      "eddyWishWindBookLeavesHint14891",
+      "heronEavesReedsHistory14891",
+      "yardPressSetHUD14891"
+    ]
+  },
+  "folio": {
+    "version": 1,
+    "owned": [
+      "Heron",
+      "Reed",
+      "OldJian",
+      "ReedDagger",
+      "CallingCard",
+      "BlankPrimer",
+      "RedList",
+      "TwoInks",
+      "TwinnedLetter",
+      "Roll",
+      "ClayLetter",
+      "EarBell",
+      "Splice",
+      "MercyJade",
+      "SpringPowder",
+      "NameComb",
+      "Petal",
+      "RougeBills",
+      "TableMirror",
+      "Coin",
+      "BabyShoe",
+      "Weight",
+      "FineOar",
+      "CopperRub",
+      "Tomorrow",
+      "OldTicket",
+      "MuteGong",
+      "SmallShoe",
+      "ShadowCoat",
+      "ReverseScript",
+      "PaintedSleeves",
+      "OddsBook",
+      "ChalkBall",
+      "SparrowBoots",
+      "StopWhistle",
+      "GourdCap",
+      "WindBlade"
+    ],
+    "coat": "Heron",
+    "weapon": "OldJian",
+    "amulet": "",
+    "cash": 22,
+    "verses": 0,
+    "stories": {
+      "Byline": {
+        "path": [
+          "start",
+          "finger",
+          "signed",
+          "separate",
+          "reply",
+          "both"
+        ],
+        "ends": [
+          "her",
+          "his",
+          "both"
+        ]
+      },
+      "Clay": {
+        "path": [
+          "start",
+          "ear",
+          "remember",
+          "mercy",
+          "lantern",
+          "consent",
+          "named"
+        ],
+        "ends": [
+          "break",
+          "keep",
+          "named"
+        ]
+      },
+      "Glass": {
+        "path": [
+          "start",
+          "rent",
+          "debt",
+          "ledger",
+          "door",
+          "meal"
+        ],
+        "ends": [
+          "young",
+          "leave",
+          "meal"
+        ]
+      },
+      "Ferry": {
+        "path": [
+          "start",
+          "coin",
+          "beg",
+          "joint",
+          "empty"
+        ],
+        "ends": [
+          "guest",
+          "smith",
+          "rower",
+          "empty"
+        ]
+      },
+      "Curtain": {
+        "path": [
+          "start",
+          "grey",
+          "name",
+          "change",
+          "pair",
+          "twice"
+        ],
+        "ends": [
+          "gong",
+          "loop",
+          "still",
+          "twice"
+        ]
+      },
+      "Cricket": {
+        "path": [
+          "start",
+          "cheer",
+          "bet",
+          "vent",
+          "rule",
+          "pass"
+        ],
+        "ends": [
+          "loud",
+          "free",
+          "dry",
+          "pass"
+        ]
+      }
+    }
+  },
+  "Impressions": "Paper:7",
+  "VotiveLeaves": "Reed:11113",
+  "VotiveReplies": "Wind:1111"
+}

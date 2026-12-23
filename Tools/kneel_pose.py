@@ -20,8 +20,29 @@ def inspect(folder):
     ix = np.flatnonzero([row["clip"] == clip for row in rows])
     groups = np.split(ix, np.where(np.diff(ix) > 1)[0] + 1)
     multiple = clip == "Release" and not case.startswith(("riverwalkOne", "riverwalkFlight"))
-    if len(groups) != (4 if multiple else 1) or not len(ix) or ix[0] == 0 or ix[-1] + 1 >= len(rows):
-        raise ValueError(f"{case} needs complete kneels with both transitions")
+    expected = 4 if multiple else 1
+    landings = []
+    if case.startswith("heronEavesVisitHandsAll"):
+        # One kneel behind the lotus seat, then the authored parcels in
+        # site order. Verify that we really visited each separate footing.
+        parcels = ROOT / "Content/River/Data/Parcels.json"
+        landings.append(("Casket", np.array([-11600., -9917.])))
+        for box in json.loads(parcels.read_text(encoding="utf-8-sig"))["caches"]:
+            x, y, _, yaw, distance, _ = box["stop"]
+            a = np.deg2rad(yaw)
+            reach = 71.5 if box["chest"] else 60.
+            foot = np.array([x, y])*100. + (100.*distance-reach)*np.array([np.cos(a), np.sin(a)])
+            if box["item"] == "Mallard":
+                foot += [-5.6, -29.5]  # The last pace clears the bamboo.
+            landings.append((box["item"], foot))
+        expected = len(landings)
+    if len(groups) != expected or not len(ix) or ix[0] == 0 or ix[-1] + 1 >= len(rows):
+        raise ValueError(f"{case} needs {expected} complete kneels with both transitions")
+    for group, (name, foot) in zip(groups, landings):
+        row = rows[group[len(group)//2]]
+        arrived = np.array([float(row["x"]), float(row["y"])])
+        if not np.isfinite(arrived).all() or np.linalg.norm(arrived-foot) > 1.:
+            raise ValueError(f"Wrong approach at {name}: {arrived} versus {foot}")
     samples = [stance(rows, group, report, clip) for group in groups]
     if sum(part["loaded"] for part in samples) != report.get("kneel_pairs", 0):
         raise ValueError("The replay and game did not sample the same loaded frames")

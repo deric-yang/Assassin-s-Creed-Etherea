@@ -35,13 +35,17 @@ namespace
     };
     static_assert(UE_ARRAY_COUNT(Leaves)==8);
     constexpr int32 Stone=5;
-    constexpr double Advance=.22,Done=1.079;
+    constexpr double Advance=.418,Done=1.277,Settled=1.362;
     double Tooth(double Time)
     {
         // Faster on the pull, a short coast, then seat the wooden detent.
         const double S=FMath::SmoothStep(Advance,Done,Time);
-        const double Bow=FMath::SmoothStep(.902,.998,Time)*(1.-FMath::SmoothStep(.998,1.164,Time));
+        const double Bow=FMath::SmoothStep(1.100,1.196,Time)*(1.-FMath::SmoothStep(1.196,Settled,Time));
         return S+.0076*Bow;
+    }
+    FQuat RailTurn(int32 Way,double Time)
+    {
+        return FQuat(FVector::UpVector,FMath::DegreesToRadians(-45.*Way*Tooth(FMath::Min(Time,.786))));
     }
     UStaticMeshComponent* Part(ARiverEaves& H,const FString& Id,const FVector& Where)
     {
@@ -144,7 +148,7 @@ void FRiverPrimer::Page(ARiverEaves& H) const
 bool FRiverPrimer::Choose(ARiverEaves& H,int32 Which)
 {
     const bool Cabinet=H.Current()==V::Cabinet;
-    if(H.Act<.817f || H.Act-H.Start<.69f || Elapsed<1.164)return false;
+    if(H.Act<.817f || H.Act-H.Start<.69f || Elapsed<Settled)return false;
     H.Highlight=Which;
     auto* Sound=H.Player->Sound.Get();
     auto& J=H.Journal;
@@ -209,40 +213,53 @@ void FRiverPrimer::Tick(ARiverEaves& H,float Dt)
     const double Last=Elapsed;
     Elapsed+=Dt;
     Yaw=Origin-45.*Direction*Tooth(Elapsed);
-    if(Last<.653 && Elapsed>=.653 && H.Current()==V::Cabinet && H.Exit<0.f)Page(H);
+    if(Last<.851 && Elapsed>=.851 && H.Current()==V::Cabinet && H.Exit<0.f)Page(H);
     if(H.Player->Sound)
     {
         if(Last<Advance && Elapsed>=Advance)H.Player->Sound->Theatre("Reeler",Pivot()+FVector(80,0,119),.181f);
         if(Last<Done && Elapsed>=Done)H.Player->Sound->Theatre("Handles",Pivot()+FVector(88,0,54),.212f);
     }
-    if(Elapsed>=1.164){Yaw=-45.*Leaf;Direction=0;}
+    if(Elapsed>=Settled){Yaw=-45.*Leaf;Direction=0;}
     if(Rotor)Rotor->SetWorldRotation(FRotator(0.,Yaw,0.));
 }
 
-// Grip the same point on the rim until just before the wrist reaches
-// the shoulder line. Release for the coast, never drag an arm through a bar.
+// Follow the moving rail while pressing, then let go before the
+// shoulder runs out of reach. The rail runs along its local Y axis.
 FVector FRiverPrimer::Grip() const
 {
-    const double Phase=FMath::Min(Elapsed,.575);
-    return Pivot()+FRotator(0.,-45.*Direction*Tooth(Phase),0.).RotateVector({96.8,2.2*Direction,111.5});
+    return Pivot()+RailTurn(Direction,Elapsed).RotateVector({96.8,2.2*Direction,111.5});
 }
 
 void FRiverPrimer::Touch(const ARiverEaves& H,URiverMotion& M,float Reach) const
 {
-    if(!Direction || Elapsed>.783)return;
+    if(!Direction || Elapsed>1.102)return;
     const int I=Direction>0?1:0;
     const double D=I?-1.:1.;
-    const float B=float(FMath::SmoothStep(.0,.21,Elapsed)*(1.-FMath::SmoothStep(.531,.781,Elapsed)));
+    const double B=Reach*FMath::SmoothStep(.0,.411,Elapsed)*(1.-FMath::SmoothStep(.731,1.102,Elapsed));
     const auto Space=H.Player->GetMesh()->GetComponentTransform();
-    const FVector At=Space.InverseTransformPosition(Grip()+FVector(1.4,.0,2.98));
-    const FVector Pad(D*7.24,-.53,-1.5);
-    const FQuat Hand=FRotationMatrix::MakeFromXY(FVector(.006,D*.87,-D*.482),FVector(-D,.0,.0)).ToQuat();
-    M.Hands[I].Lead(At-Hand.RotateVector(Pad),{D*.83,-.61,-.94},Hand,Reach*B,true,Pad);
-    // Rest carries the sword shoulder farther back. Bring it round
-    // before the right palm meets the brass, then let the wheel coast.
+    const FQuat Turn=RailTurn(Direction,Elapsed);
+    const FVector Out=Turn.GetAxisX();
+    // Match the slope of the top facet. Swing the fingers over the rail,
+    // pressing with the heel of the glove instead of catching the thumb.
+    constexpr double Tilt=.235;
+    const FVector Across=-Out*FMath::Cos(Tilt)-FVector::UpVector*FMath::Sin(Tilt);
+    const FVector Up=FVector::UpVector*FMath::Cos(Tilt)-Out*FMath::Sin(Tilt);
+    const FQuat Twist(FVector::ForwardVector,I?.192:.170);
+    const FQuat World=FRotationMatrix::MakeFromXY(Across*D,-D*Turn.GetAxisY()).ToQuat()*Twist;
+    const FQuat Hand=Space.InverseTransformRotation(World);
+    // The two gloves are differently cut. Offsets are in centimetres
+    // in the reference mesh, including the measured leather thickness.
+    const double Height=I?6.64:6.71;
+    const FVector Pad=Twist.UnrotateVector({D*7.5,0.,3.2-Height});
+    // The first knuckles pass over the rim before the palm, especially on
+    // the sword side. Use the actual weight so backing out also clears it.
+    const double Arch=(I?1.22:.51)*FMath::SmoothStep(.78,.95,B)*(1.-FMath::SmoothStep(.95,1.,B));
+    const FVector Lift=(FVector::UpVector*30.+Out*27.)*(1.-B*B*B*B)+FVector::UpVector*Arch;
+    const FVector At=Space.InverseTransformPosition(Grip()+Up*3.2+Lift);
+    M.Hands[I].Lead(At-Hand.RotateVector(Pad),{D*.83,-.61,-.94},Hand,float(B),true,Pad);
     if(I)
     {
-        const double Lean=FMath::SmoothStep(.0,.193,Elapsed)*(1.-FMath::SmoothStep(.479,.773,Elapsed));
+        const double Lean=FMath::SmoothStep(.0,.385,Elapsed)*(1.-FMath::SmoothStep(.686,1.082,Elapsed));
         M.Hands[I].LeanIn=.474f*Reach*float(Lean);
     }
 }

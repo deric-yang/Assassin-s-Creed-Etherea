@@ -1327,12 +1327,15 @@ void ARiverProbe::EavesShow(float Dt)
                 *(RootFolder/TEXT("Greeting.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)))
             {Finish(false,TEXT("No record of introductions"));return;}
 #endif
+            if(Name.Contains(TEXT("LeafDrumHands")) && (TreadLog.Num()<20 || !FFileHelper::SaveStringArrayToFile(TreadLog,
+                *(RootFolder/TEXT("Rim.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)))
+            {Finish(false,TEXT("No record of wheel contact"));return;}
             if(Portraits && (Traits.FindRef(TEXT("portraits"))!=42 || Traits.FindRef(TEXT("silent_greeting"))))
             {Finish(false,TEXT("Check speaker close-ups and audio"));return;}
             const bool Journeys=Hall.Aid==3 && Hall.Seal==3 && Hall.InkPage==3 && Hall.Petition==3;
             Finish(Hall.Visits>0 && !Missing && (Mirror||Solo||Dispute||Full||Journeys) &&
                (!Mirror || (Hall.Reflections>12 && Hall.Costume==2)) && !Traits.FindRef(TEXT("visit_blocked")) &&
-               (!Dispute || Hall.Tutor.Turns>0),TEXT("Approach, listen, respond, release and resume"));return;
+               (!Dispute || Hall.Tutor.Turns>0) && !Traits.FindRef(TEXT("wrong_palm")),TEXT("Approach, listen, respond, release and resume"));return;
         }
         const auto* S=Full?&Hall.Sites[Index]:Hall.Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==Tour[Index].Key;});
         if(!S){Finish(false,TEXT("Undeclared station"));return;}
@@ -1412,6 +1415,16 @@ void ARiverProbe::EavesShow(float Dt)
             if(RouteStep==5 && T>.69f)Plate(0,Title+TEXT("Back"));
         }
 #endif
+        if(S->Work==ERiverVisit::Cabinet && Name.Contains(TEXT("LeafDrumHands")) &&
+           P->Mode==ERunnerMove::Courtyard && Hall.Act>1.16f)
+        {
+            const auto* Motion=Cast<URiverMotion>(P->GetMesh()->GetAnimInstance());
+            if(!Motion){Finish(false,TEXT("No hand solver"));return;}
+            const auto& W=Hall.Primer;
+            if(TreadLog.IsEmpty())TreadLog.Add(TEXT("time,t,dir,yaw,left,right"));
+            TreadLog.Add(FString::Printf(TEXT("%.6f,%.6f,%d,%.5f,%.6f,%.6f"),
+                double(Seconds-Dt),W.Elapsed,W.Direction,W.Yaw,double(Motion->Hands[0].Weight),double(Motion->Hands[1].Weight)));
+        }
         if(RouteStep==5)
         {
             if(P->Mode==ERunnerMove::Free){RouteStep=0;++Index;return;}
@@ -1467,14 +1480,20 @@ void ARiverProbe::EavesShow(float Dt)
                 }
 #endif
                 const FVector In=Hand.TransformVectorNoScale(Bind.RotateVector(-FVector::UpVector));
-                const double Dot=Hall.Spring.Kind==FRiverSpring::Kite?-In.Z:In.X*(I?1.:-1.);
+                double Dot=Hall.Spring.Kind==FRiverSpring::Kite?-In.Z:In.X*(I?1.:-1.);
+                if(S->Work==ERiverVisit::Cabinet)
+                {
+                    const auto& X=Skin->GetComponentTransform();
+                    const FVector ToBar=Hall.Primer.Grip()-X.TransformPosition(Actual);
+                    Dot=FVector::DotProduct(X.TransformVectorNoScale(In),ToBar.GetSafeNormal());
+                }
                 Peak(*(S->Tag+TEXT("_cm")),Error);
                 Trait(*(S->Tag+TEXT("_pairs")));
                 if(S->Work!=ERiverVisit::Secret && S->Work!=ERiverVisit::Harp &&
                    S->Work!=ERiverVisit::Mirror && S->Work!=ERiverVisit::Spinner)
                 {
                     Peak(*(S->Tag+TEXT("_turn")),1.-Dot);
-                    if(Dot<.36)Trait(TEXT("wrong_palm"));
+                    if(Dot<(S->Work==ERiverVisit::Cabinet?.89:.36))Trait(TEXT("wrong_palm"));
                 }
                 if(S->Work==ERiverVisit::Prayer && Hall.bRed && Hall.Act>=2.22f && Hall.Act<2.27f)
                     Peak(TEXT("silk_target"),FVector::Dist(Skin->GetComponentTransform().TransformPosition(Actual),
@@ -1498,6 +1517,7 @@ void ARiverProbe::EavesShow(float Dt)
                 if(!Hall.Choices.IsEmpty() || Hall.Speech.IsEmpty()){Stuck(TEXT("missing reminder"));return;}
                 Trait(TEXT("reminder"));Which=-1;
             }
+            if(Solo && S->Work==ERiverVisit::Cabinet && Name.Contains(TEXT("Reverse")))Which=1;
             if(Solo && S->Work==ERiverVisit::Prayer)Which=1;
             if(Solo && S->Work==ERiverVisit::Bowl && Name.Contains(TEXT("Boil")))Which=1;
             if(Solo && S->Work==ERiverVisit::Spice && !Name.Contains(TEXT("Smoke")))Which=0;
@@ -1522,6 +1542,11 @@ void ARiverProbe::EavesShow(float Dt)
             if(Hall.Act>1.89f)Plate(0,Title+TEXT("Reach"));
             if(Hall.Act>2.389f)Plate(0,Title+TEXT("Bind"));
             if(Hall.Act>2.872f)Plate(0,Title+TEXT("Rest"));
+        }
+        if(Solo && S->Work==ERiverVisit::Cabinet && Name.Contains(TEXT("Withdraw")))
+        {
+            if(Hall.Primer.Elapsed<.534)return;
+            P->Use();RouteStep=5;MarkSeconds=Seconds;return;
         }
         if(Solo && S->Work==ERiverVisit::Bowl)
         {

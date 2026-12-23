@@ -74,6 +74,10 @@ $routes=[ordered]@{
     heronEavesMeadowAbort='30 -RecitalTest'
     heronEavesChimes='60 -RiverBones'
     heronEavesVisitHandsAll='60 -RiverBones'
+    heronEavesVisitOnlyLeafDrumHands='60 -RiverBones'
+    heronEavesVisitOnlyLeafDrumHandsReverse='60 -RiverBones'
+    heronEavesVisitOnlyLeafDrumHandsWithdraw='60 -RiverBones'
+    heronEavesVisitOnlyLeafDrumHandsReverseWithdraw='30 -RiverBones'
     heronEavesVisitHUD='30'
     heronEavesVisitOnlyRegisterPilgrimHUD='30'
     heronEavesTutor='30'
@@ -238,6 +242,7 @@ foreach($key in $routes.Keys){
         throw "Inspect the mountain landings and real contacted ledges in $file"
     }
     if($key -eq 'heronEavesCabinetHUD' -and ($r.rim_grips -lt 78 -or $r.rim_palm_cm -gt .55 -or
+       $r.left_grips -lt 24 -or $r.right_grips -lt 54 -or $null -eq $r.rim_normal_error -or $r.rim_normal_error -gt .11 -or
        $r.printings -ne 3 -or $r.sweep_dps -gt 84)){
         throw "Check the handwheel, inscription, binding and return in $file"
     }
@@ -298,6 +303,10 @@ foreach($key in $routes.Keys){
        $r.tile_steps -lt 8 -or $r.plank_steps -lt 7 -or $r.cord_steps -lt 3 -or
        $r.wooden_steps -lt 2 -or $r.repeat_last_two)){
         throw "Missing a continuous crossing in $file"
+    }
+    if($key -like '*LeafDrumHands*' -and ($r.visits -ne 1 -or $r.LeafDrum_pairs -lt 3 -or
+        $null -eq $r.LeafDrum_turn -or $r.LeafDrum_turn -gt .11 -or $r.LeafDrum_cm -gt .55 -or $r.wrong_palm)){
+        throw "Inspect the direction of the palm on the moving rail in $file"
     }
     if($key -eq 'heronEavesVisitHandsAll' -and ($r.visits -lt 87 -or $r.guests -lt 125 -or $r.wrong_palm)){
         throw "Missing sites, people or inward contact in $file"
@@ -504,10 +513,15 @@ foreach($key in $routes.Keys){
     if($Measure -and $argsText -match '-RiverBones'){
         $analysis=if($key -like 'heronCowl*'){'wrist_pose.py'}
             elseif($key -in 'heronEavesVisitHandsAll','heronEavesChimes','heronEavesHarvestHUD','heronEavesMeadowHUD'){'ritual_pose.py'}
+            elseif($key -like '*LeafDrumHands*'){'ritual_pose.py'}
             elseif($key -eq 'heronCoachSalt'){'cart_pose.py'}
             else{'eaves_pose.py'}
         & $Python (Join-Path $PSScriptRoot $analysis) --installed $Name --check $probe
         if($LASTEXITCODE -ne 0){throw "Inspect limb positions in $probe"}
+        if($key -like '*LeafDrumHands*'){
+            & $Python (Join-Path $PSScriptRoot 'rim_contact.py') --installed $Name --check $probe
+            if($LASTEXITCODE -ne 0){throw "Inspect the glove against the rail in $probe"}
+        }
         if($key -like 'heronCowl*'){
             & $Python (Join-Path $PSScriptRoot 'bracer_fit.py') --installed $Name --verify $probe
             if($LASTEXITCODE -ne 0){throw "Inspect bracer bindings in $probe"}
