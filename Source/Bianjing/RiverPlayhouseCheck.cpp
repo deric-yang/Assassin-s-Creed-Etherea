@@ -56,10 +56,18 @@ void ARiverProbe::PeonyRoute()
         Add(35.80,-70.39,0,TEXT("Play"),Seat);
         Add(35.80,-72.87,0,TEXT("Bow"));
         Add(44.05,-72.87,0,TEXT("Copper"));
+        // The reserved chair in the show pavilion fills the old
+        // gap between two pillars. Take the open aisle under the east box.
+        Add(46.69,-71.40,0,TEXT("BoxAisle"));
+        Add(46.69,-64.76,0,TEXT("TurnAtStall"));
+        Add(44.05,-64.76,0,TEXT("BehindSeats"));
         Add(44.05,-63.04,0,TEXT("Choir"));
         Add(44.05,-61.29,0,TEXT("Return"));
     }
-    Add(26.29,-61.29,0,TEXT("Cuju"));
+    // Enter between the rose pennant and the first bench. A reed
+    // cup display now stands directly in the old path to the field.
+    Add(28.18,-61.29,0,TEXT("Cuju"));
+    Add(28.18,-55.63,.064,TEXT("Pennant"));
     Add(26.29,-51.95,.064,TEXT("Field"),bRound?TEXT("shoot"):TEXT(""));
     Add(28.08,-51.95,.064,TEXT("Ball"));
     Add(31.76,-48.94,.064,TEXT("Wing"));

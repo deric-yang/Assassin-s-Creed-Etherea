@@ -3,6 +3,7 @@
 #if WITH_EDITOR
 #include "RiverEaves.h"
 #include "RiverMode.h"
+#include "RiverSteel.h"
 #include "RiverMotion.h"
 #include "ProceduralMeshComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -16,9 +17,58 @@ void ARiverProbe::WitnessCheck()
 {
     auto& Hall=*P->Eaves;
     auto& J=Hall.Journal;
+    // Art inspection only. The continuous story walks and history
+    // checks drive decisions, notifications and saves through real input.
+    if(Name.Contains(TEXT("Bills")))
+    {
+        static const TCHAR* const Leaves[]={TEXT("start"),TEXT("loop"),TEXT("gong"),TEXT("still"),TEXT("twice"),TEXT("start"),
+            TEXT("start"),TEXT("dry"),TEXT("loud"),TEXT("free"),TEXT("pass"),TEXT("start")};
+        if(Index>=int32(UE_ARRAY_COUNT(Leaves)))
+        {
+            Finish(Index==12 && WetTaken.Num()==24 && Traits.FindRef(TEXT("boards"))==12,
+                TEXT("Two wall hangings, eight outcomes and two returns to the first leaf"));
+            return;
+        }
+        const bool Stage=Index<6;
+        auto* Tale=J.Tales.FindByPredicate([&](const auto& T){return T.Key==(Stage?TEXT("Curtain"):TEXT("Cricket"));});
+        if(!Tale || !Tale->Scenes.Contains(Leaves[Index])){Finish(false,TEXT("Lost playbill ending"));return;}
+        const auto& T=Tale->Trace;
+        if(!RouteStep)
+        {
+            Tale->Route.Reset();
+            if(Index%6!=0 && Index%6!=5)Tale->Route.Add(Leaves[Index]);
+            J.Relocate(Hall);
+            if(!T.Bill || !T.Bill->GetProcMeshSection(0) || T.Showing!=Tale->Detail().Mesh ||
+               T.Bill->GetCollisionEnabled()!=ECollisionEnabled::NoCollision)
+            {Finish(false,TEXT("No active paper hanging"));return;}
+            const auto& Section=*T.Bill->GetProcMeshSection(0);
+            const FBox Bounds=Section.SectionLocalBox;
+            if(!Bounds.IsValid || Bounds.Min.Y<2. || Bounds.Max.Y>6. || Bounds.Min.Z<70. ||
+                Bounds.Max.Z>211. || Bounds.Min.X< -165. || Bounds.Max.X>165. || Section.ProcIndexBuffer.Num()<120)
+            {Finish(false,FString(TEXT("Check plaque relief "))+Bounds.ToString());return;}
+            UE_LOG(LogTemp,Display,TEXT("BIAN bill %d %s %d triangles %s"),Index,*T.Showing,
+                int32(Section.ProcIndexBuffer.Num()/3),*Bounds.ToString());
+            Trait(TEXT("boards"));
+            const FVector At=T.Bill->GetComponentTransform().TransformPosition({311.,218.,0.});
+            Stand(At,Stage?-90.:0.);
+            RouteStep=1;MarkSeconds=Seconds;
+        }
+        const auto Mount=T.Bill->GetComponentTransform();
+        const double Side=RouteStep==1?-1.:1.;
+        Scope(Mount.TransformPosition({112.*Side,186.,167.}),Mount.TransformPosition({104.*Side,2.,152.}),72.f);
+        if(Seconds-MarkSeconds>.683f)Plate(0,FString::Printf(TEXT("Board_%02d_%d"),Index,int32(RouteStep)));
+        if(Seconds-MarkSeconds>.92f)
+        {
+            MarkSeconds=Seconds;
+            if(++RouteStep==3){++Index;RouteStep=0;}
+        }
+        return;
+    }
     const bool Subset=Name.Contains(TEXT("Only"));
     const bool Objects=Name.Contains(TEXT("Exhibits"));
     const bool Linger=Name.Contains(TEXT("Linger"));
+    const bool Arrivals=Name.Contains(TEXT("Arrivals"));
+    const bool Neighbours=Name.Contains(TEXT("Neighbours"));
     auto* PC=Cast<APlayerController>(P->GetController());
     auto Save=[&](){
         return FFileHelper::SaveStringArrayToFile(TreadLog,*(RootFolder/TEXT("Sittings.csv")),
@@ -55,6 +105,13 @@ void ARiverProbe::WitnessCheck()
             }
         }
         if(!Objects && (!Subset || Name.Contains(TEXT("Shop"))))Route.Add({FVector(-1.,-1.,0.),TEXT("Exchange"),TEXT("shop")});
+        if(Neighbours)for(int32 I=0;I<Hall.Sites.Num();++I)
+        {
+            const auto& S=Hall.Sites[I];
+            if(S.Work==ERiverVisit::Rumour || S.Work==ERiverVisit::Peddler)continue;
+            if(S.Portrait() || S.Work==ERiverVisit::Tutor)
+                Route.Add({FVector(-2.,double(I),0.),TEXT("Guest_")+S.Tag,TEXT("stay")});
+        }
         if(Route.IsEmpty() || !PC || !PC->PlayerCameraManager || !J.Path.IsEmpty())
         {Finish(false,TEXT("No isolated viewport or empty portrait set"));return;}
         TreadLog={TEXT("shot,page,type,t,scale,rest_cm,landmark,screen_x,screen_y,x,y,z,eye_x,eye_y,eye_z,front_x,front_y,front_z,angle,gesture,relic,pad_cm,inward,l_gap,l_axis,l_goal,l_span,l_limit,l_px,l_py,l_pz,l_qx,l_qy,l_qz,l_qw,r_gap,r_axis,r_goal,r_span,r_limit,r_px,r_py,r_pz,r_qx,r_qy,r_qz,r_qw")};
@@ -63,14 +120,14 @@ void ARiverProbe::WitnessCheck()
     if(Index==Route.Num())
     {
         Peak(TEXT("sittings"),Index);
-        const bool Done=Save() && (Subset || Index==(Objects?7:61)) && !Traits.FindRef(TEXT("off_sheet")) &&
-            Traits.FindRef(TEXT("centres"))>=Index && WetTaken.Num()==Route.Num()*(Linger?2:1);
+        const bool Done=Save() && (Subset || Index==(Objects?7:61)+(Neighbours?11:0)) && !Traits.FindRef(TEXT("off_sheet")) &&
+            Traits.FindRef(TEXT("centres"))>=Index && WetTaken.Num()==Route.Num()*(1+int32(Linger)+3*int32(Arrivals));
         Finish(Done,TEXT("On-location portrait, released camera, stage and actual eye positions"));
         return;
     }
     const auto& M=Route[Index];
     const auto TI=int32(M.Goal.X), Actor=int32(M.Goal.Y);
-    const auto Site=TI<0?J.Vendor:J.Tales[TI].Cast[Actor].Site;
+    const auto Site=TI==-2?Actor:TI<0?J.Vendor:J.Tales[TI].Cast[Actor].Site;
     const auto& Stop=Hall.Sites[Site];
     auto Fail=[&](const FString& Reason){
         Save();Finish(false,M.Label+TEXT(" / ")+M.Action+TEXT(" / ")+Reason);
@@ -106,8 +163,73 @@ void ARiverProbe::WitnessCheck()
             for(auto Id=M.Action;!Id.IsEmpty();Id=Parents.FindChecked(Id))T.Route.Insert(Id,0);
             J.Relocate(Hall);
         }
-        Stand(Stop.Mark-FRotator(0.,Stop.Face,0.).Vector()*44.,Stop.Face);
+        // Same approach distance, flank the speaker by a small sidestep
+        // and keep them ahead. This exercises both sides of posts and
+        // makes the participants' facings converge during the greeting.
+        const FVector Approach=FRotator(0.,Stop.Face,0.).Vector();
+        const double Side=Arrivals?(Name.Contains(TEXT("RimPlus"))?34.:
+            Name.Contains(TEXT("RimMinus"))?-34.:0.):0.;
+        const FVector Position=Stop.Mark-Approach*44.+FVector::CrossProduct(FVector::UpVector,Approach)*Side;
+        const double Heading=Side!=0. && Hall.People.IsValidIndex(Stop.Person)?
+            (Hall.People[Stop.Person].At-Position).Rotation().Yaw:Stop.Face;
+        Stand(Position,Heading);
         Advance(1);return;
+    }
+    // The settled shot can be perfect even when the hood hid the speaker
+    // a moment before Use(). Inspect the third-person view and both blends.
+    // The eye ray below is a clearance sample, not a visibility guarantee.
+    if(Arrivals)
+    {
+        const bool Wait=RouteStep==1 && Time>=.37f;
+        const bool Enter=RouteStep==2 && Time<1.1f;
+        const bool Leaving=RouteStep==3 && Hall.Selected==Site;
+        if(Wait || Enter || Leaving)
+        {
+            if(!PC || !PC->PlayerCameraManager || !Hall.People.IsValidIndex(Stop.Person))
+            {Fail(TEXT("Missing listener while approaching"));return;}
+            const FVisitor& Listener=Hall.People[Stop.Person];
+            if(!Listener.Body || !Listener.Body->IsVisible())
+            {Fail(TEXT("No visible person at the stop"));return;}
+            const auto& Mien=Listener.Expression;
+            const FVector Pupil=Mien.bLandmarks?Mien.Pupil:FVector(0.,9.,12.);
+            const FVector Face=Listener.Body->GetSocketTransform(TEXT("Head")).TransformPosition(
+                Mien.HeadBasis.UnrotateVector(Pupil));
+            const FVector Eye=PC->PlayerCameraManager->GetCameraLocation();
+            const FVector Hood=P->GetMesh()->GetSocketLocation(TEXT("Head"))+FVector(0.,0.,7.);
+            FVector2D Pixel;
+            int32 W=0,H=0;
+            PC->GetViewportSize(W,H);
+            if(W<64 || H<64 || !PC->ProjectWorldLocationToScreen(Face,Pixel))
+            {Fail(TEXT("Cannot project the approaching speaker"));return;}
+            const double Gap=FMath::PointDistToSegment(Hood,Eye,Face);
+            const FString Phase=Wait?TEXT("Before"):Enter?TEXT("Enter"):TEXT("Leave");
+            const auto Label=M.Label+TEXT("_")+Phase;
+            const bool Mark=(Wait || (Enter && Time>=.46f) || (Leaving && Time>=.671f)) &&
+                !WetTaken.Contains(Label);
+            UE_LOG(LogTemp,Display,TEXT("BIAN approach %s %s %.4f %.5f %.5f %.3f %d %.3f %.3f %.3f %.3f %.3f %.3f"),
+                *M.Label,*Phase,double(Time),Pixel.X/W,Pixel.Y/H,Gap,int32(Mark),
+                Eye.X,Eye.Y,Eye.Z,Face.X,Face.Y,Face.Z);
+            // Project the actual moving hilt into the same sightline. Use
+            // capsules sampled along the grip, bead and both quillons of
+            // OldJian. A near miss still warrants a look at the capture.
+            double Clearance=999.;
+            if(!P->Steel.IsValid() || !P->Steel->Sword || !P->Steel->Sword->IsVisible() ||
+               P->Steel->BladeId!=TEXT("OldJian"))
+            {Fail(TEXT("Missing travel sword"));return;}
+            const auto& Blade=P->Steel->Sword->GetComponentTransform();
+            auto Margin=[&](const FVector& Sample,double Radius)
+            {
+                const FVector X=Blade.TransformPosition(Sample);
+                Clearance=FMath::Min(Clearance,FMath::PointDistToSegment(X,Eye,Face)-Radius);
+            };
+            for(int32 K=-18;K<=12;++K)
+                Margin(FVector(0.,0.,double(K)),K<-14?2.98:K<-9?1.93:K>=7?2.39:1.57);
+            for(int32 K=-6;K<=6;++K)
+                Margin(FVector(double(K),0.,8.),1.75);
+            UE_LOG(LogTemp,Display,TEXT("BIAN sight %s %s %.4f %.3f"),*M.Label,*Phase,double(Time),Clearance);
+            if(Mark)Plate(0,Label);
+            Trait(TEXT("approach_samples"));
+        }
     }
     if(RouteStep==1)
     {
@@ -125,7 +247,7 @@ void ARiverProbe::WitnessCheck()
            Hall.Selected!=Site || P->Mode!=ERunnerMove::Courtyard)
         {Fail(TEXT("No camera or visitor"));return;}
         const auto& Person=Hall.People[Stop.Person];
-        if(!Person.Body || !Person.Body->IsVisible() || !Person.Expression.bFace ||
+        if(!Person.Body || !Person.Body->IsVisible() || (!Person.Expression.bFace && TI!=-2) ||
            !Person.Body->GetComponentLocation().Equals(Person.At,2.5))
         {Fail(TEXT("Wrong body, face or position"));return;}
         const auto& E=Person.Expression;
@@ -182,7 +304,7 @@ void ARiverProbe::WitnessCheck()
             Screen.X,Screen.Y,Face.X*.01,Face.Y*.01,Face.Z*.01,Eye.X*.01,Eye.Y*.01,Eye.Z*.01,
             Forward.X,Forward.Y,Forward.Z,double(PC->PlayerCameraManager->GetFOVAngle()))+
             FString::Printf(TEXT(",%s,%s,%.4f,%.4f"),*Person.Motion->State.ToString(),*Person.Exhibit.ToString(),Worst,Inward)+(Measure.IsEmpty()?TEXT(",,,,,,,,,,,,,,,,,,,,,,,,"):Measure));
-        if(Screen.X<.125 || Screen.X>.445 || Screen.Y<.11 || Screen.Y>.558)Trait(TEXT("off_sheet"));
+        if(Screen.X<.125 || Screen.X>(TI==-2?.615:.445) || Screen.Y<.11 || Screen.Y>(TI==-2?.669:.558))Trait(TEXT("off_sheet"));
         Trait(TEXT("centres"));
         if(Time>=1.4f)Plate(0,M.Label);
         if(Linger && Time>=5.87f)Plate(0,M.Label+TEXT("_Nod"));

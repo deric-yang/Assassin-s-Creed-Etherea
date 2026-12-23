@@ -1157,6 +1157,10 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
     ClearRail(Dt,Out);
     if(!bFraming && Mode==ERunnerMove::Free)Skylight.Guide(*this,Dt,Out);
     else Skylight.Leave();
+    if(bWanderer && Eaves && !bFraming && !bAtCover && !bTitle && !Skylight.Following() &&
+       (Mode==ERunnerMove::Courtyard || (Mode==ERunnerMove::Free && FMath::Abs(RailYaw)<.07f &&
+        GetCharacterMovement()->IsMovingOnGround())))
+        Eaves->FrameApproach(Out,Dt);
     if(FParse::Param(FCommandLine::Get(),TEXT("ShoulderTrace")) && Boom && !bFraming &&
        (Mode==ERunnerMove::Free || Mode==ERunnerMove::Climb || Mode==ERunnerMove::Vault))
     {

@@ -31,10 +31,10 @@ if($Options){$params+=($Options.Trim() -split '\s+')}
 if(!$NoGraphics -and $Options -notmatch 'RiverTitles|RiverTiming|RiverColdStart|PSOPrecache\.ProxyCreationStrategy'){
     $params+='-ini:Engine:[SystemSettings]:r.PSOPrecache.ProxyCreationStrategy=0'
 }
-# A headless lecturer check can still allocate GPU memory. Honour the
-# same preview marker as a render, including when a viewer leaves mid-wait.
+# Every packaged run loads the city and its sound banks, even with NullRHI.
+# Give a local player or preview the memory before starting the next route.
 $marker=Join-Path $root 'QA/PreviewInUse'
-if($Quiet -and !$NoGraphics){
+if($Quiet){
     while($true){
         $stamp=Get-Item -LiteralPath $marker -ErrorAction SilentlyContinue
         $held=$stamp -and ((Get-Date)-$stamp.LastWriteTime).TotalMinutes -lt 18

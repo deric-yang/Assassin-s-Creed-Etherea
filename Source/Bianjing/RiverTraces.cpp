@@ -49,6 +49,7 @@ void FBianTrace::Show(ARiverEaves& H,const FBianDetail& Page)
     }
     Object->SetStaticMesh(Asset);
     Showing=Page.Mesh;
+    Post(H,Page);
     if(Plinth>0.)
     {
         // The stone and mirror may be completely removed. Only the pedestal

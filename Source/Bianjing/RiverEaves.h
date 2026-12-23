@@ -41,6 +41,12 @@ struct FMeeting
     double Face=0.;
     int32 Person=INDEX_NONE;
     double Reach=154.;
+    bool Portrait()const
+    {
+        using V=ERiverVisit;
+        return Work==V::Rumour || Work==V::Peddler || Work==V::Talk ||
+            Work==V::Scribe || Work==V::Prodigal || Work==V::Towpath;
+    }
 };
 struct FVisitor
 {
@@ -106,6 +112,7 @@ public:
     void Step(int32 Delta);
     void ActStep(float Dt);
     void Hands(URiverMotion& Motion,float Dt);
+    void FrameApproach(FMinimalViewInfo& Out,float Dt);
     void Lens(FMinimalViewInfo& Out)const;
     float Blend()const;
     void Alarm();
@@ -156,6 +163,11 @@ private:
     float Age=0.f,Start=0.f,Growth=0.f,Exit=-1.f,CaptureAt=0.f;
     int32 Lot=INDEX_NONE;
     FRotator Approach=FRotator::ZeroRotator;
+    TArray<uint8> PortraitData;
+    double ShoulderRest=0.;
+    FVector ShoulderEye=FVector::ZeroVector,ShoulderLook=FVector::ZeroVector;
+    uint64 ShoulderFrame=0;
+    int32 ShoulderSite=INDEX_NONE;
     FVector Entry=FVector::ZeroVector;
     FRandomStream Chance{81471};
     int32 Guest(const FString& Type,const FString& Job,double X,double Y,double Z,double Angle,

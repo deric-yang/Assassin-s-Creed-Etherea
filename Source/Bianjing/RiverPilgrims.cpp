@@ -266,6 +266,23 @@ void ARiverEaves::Alarm()
 void ARiverEaves::PeopleStep(float Dt)
 {
     const FVector Here=Player->GetActorLocation();
+    // On arriving in a dense district, dress the person at the player's
+    // feet first. The scene list puts distant extras before witnesses.
+    // Reserve one slot within the existing three loads per tick, keeping
+    // the traversal and the character indices stable.
+    int32 First=INDEX_NONE;
+    if(Loaded<People.Num())
+    {
+        double Best=FMath::Square(1200.);
+        for(int32 I=0;I<People.Num();++I)
+        {
+            const auto& N=People[I];
+            if(N.Body || N.Missing)continue;
+            if(I==Focal){First=I;break;}
+            const double Gap=FVector::DistSquared(N.At+.5*N.Path,Here);
+            if(Gap<Best){Best=Gap;First=I;}
+        }
+    }
     int32 Spun=0;
     for(int32 I=0;I<People.Num();++I)
     {
@@ -283,7 +300,7 @@ void ARiverEaves::PeopleStep(float Dt)
             }
             continue;
         }
-        if(!N.Body && (Spun<3 || Focus))
+        if(!N.Body && Spun<(I<First?2:3))
         {
             ++Spun;
             auto& Skin=Wardrobe.FindOrAdd(N.Type);

@@ -21,7 +21,78 @@ def read_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def trail(probe, tale, items, caches, project):
+def line_cast(tales):
+    """Match the Chinese text and actor for *all* routes, including unchosen endings."""
+    rows = read_json(ROOT/'Design/Voices/tales.json')
+    takes = {r['key']: r for r in rows}
+    if len(takes) != len(rows):
+        raise ValueError('Duplicate speech key')
+    for tale in tales:
+        cast = {p['id']: p['voice'] for p in tale['people']}
+        for scene in tale['scenes']:
+            for actor, part in scene['parts'].items():
+                take = takes.get(part['vo'])
+                if (not take or take['text'] != part['text'] or
+                        take['voice'] != cast[actor] or not 0 < take['duration'] < 120):
+                    raise ValueError(f"Wrong recording for {tale['id']}/{scene['id']}/{actor}")
+    return takes
+
+
+def check_readings(folder, tale, lines, info, takes):
+    # The trek only plays one route. Check what was actually started and
+    # rendered, not just that there is an asset with the requested name.
+    from PIL import Image
+
+    probe, key = folder.name, tale['id']
+    if (not info['fixed_time_step'] or info['null_rhi'] or info['subject_missing']
+            or 'KeysHearHUD' not in probe):
+        raise ValueError('Need a rendered -ReadAloud run for ' + key)
+    pages = {p['id']: p for p in tale['scenes']}
+    cast = [p['id'] for p in tale['people']]
+    voices, pictures = [], []
+    for i, (verb, *args) in enumerate(lines):
+        if verb == 'talk':
+            actor, start, *choices = args
+            labels = [start] + [choice.split(':')[1] for choice in choices]
+            for scene in labels:
+                page = pages[scene]
+                voices.append(page['parts'][actor]['vo'])
+                if page['end']:
+                    other = page['afterword']
+                    if actor == other:
+                        other = cast[(cast.index(actor) + 1) % len(cast)]
+                    if other == actor:
+                        raise ValueError('No second witness for ' + key)
+                    voices.append(page['parts'][other]['vo'])
+        elif verb == 'read':
+            labels = ['Trace', 'Detail']
+        elif verb == 'take':
+            labels = ['Find', 'Gift']
+        else:
+            continue
+        pictures.extend(f'{key}_{i}_{label}' for label in labels)
+
+    # Windows PowerShell redirects native output as UTF-16, PowerShell 7 as UTF-8.
+    raw = (ROOT/'QA'/f'play_{probe}.log').read_bytes()
+    encoding = 'utf-16' if raw.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig'
+    log = raw.decode(encoding, errors='replace')
+    events = re.findall(r'BIAN reading (Q\w+) visit \d+ person -?\d+ ([\d.]+) started (\d+)', log)
+    if (len(events) != log.count('BIAN reading Q') or [v for v, _, _ in events] != voices or
+            any(on != '1' or abs(float(sec) - takes[v]['duration']) > .01 for v, sec, on in events)):
+        raise ValueError('Unexpected sequence, duration or missing voice start in ' + probe)
+    if (re.findall(r'BIAN shot (\w+) mips ', log) != pictures or
+            info['png_saved'] != len(pictures) or info['subject_checks'] < len(pictures) or
+            {p.stem for p in folder.glob('*.png')} != set(pictures)):
+        raise ValueError('Incomplete scene or item shots in ' + probe)
+    for name in pictures:
+        with Image.open(folder/(name + '.png')) as pic:
+            if pic.format != 'PNG' or min(pic.size) < 480:
+                raise ValueError('Invalid picture ' + name)
+            pic.verify()
+    print(key, len(voices) - 1, 'dialogue starts and a closing voice,', len(pictures), 'shots')
+
+
+def trail(probe, tale, items, caches, project, takes=None):
     folder = ROOT/'Saved/Checks'/probe
     info = read_json(folder/'report.json')
     if not info['pass'] or info['resets'] or info['case'] != probe or info['max_step_cm'] > 39:
@@ -136,6 +207,8 @@ def trail(probe, tale, items, caches, project):
             and info['story_length']==turns+1 and len(text)==len(actions)
             and abs(travelled-info['metres']) < max(7.,.06*travelled)):
         raise ValueError(f'Incomplete record {probe}: {round(travelled)} m')
+    if takes is not None:
+        check_readings(folder, tale, lines, info, takes)
     print(key, probe, len(people), 'witnesses', len(actions), 'stops', turns, 'decisions',
           at, round(info['metres'],2), 'm')
     return dict(name=tale['title'], summary=tale['premise'], zone=tale['area'], steps=actions,
@@ -143,7 +216,7 @@ def trail(probe, tale, items, caches, project):
                 final=pages[at]['caption'], notice=pages[at]['notice'])
 
 
-def gather(tag, overrides, only):
+def gather(tag, overrides, only, readings=False):
     if not re.fullmatch('[A-Za-z0-9]+',tag):
         raise ValueError("Use an alphanumeric tag")
     parcels = read_json(DATA/'Parcels.json')
@@ -152,6 +225,7 @@ def gather(tag, overrides, only):
     project = painter()
     records = []
     tales = read_json(DATA/'Reeds.json')['tales']
+    takes = line_cast(tales) if readings else None
     for tale in tales:
         key = tale['id']
         if only and key not in only:
@@ -160,7 +234,7 @@ def gather(tag, overrides, only):
         if not re.fullmatch('[A-Za-z0-9]+',suffix):
             raise ValueError("Invalid route tag")
         probe = f'heronEavesReedsTrek{key}Keys{suffix}'
-        records.append(trail(probe,tale,items,caches,project))
+        records.append(trail(probe,tale,items,caches,project,takes))
     if set(overrides).difference(tale['id'] for tale in tales):
         raise ValueError('Unknown override')
     if not records or (only and len(records)!=len(set(only))):
@@ -189,6 +263,8 @@ if __name__=='__main__':
     parser.add_argument('tag', help='Common suffix after Keys, e.g. 112')
     parser.add_argument('--replace', action='append', default=[], metavar='TALE=TAG')
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--readings', action='store_true',
+                        help='Verify the spoken lines and shots using the editor logs')
     parser.add_argument('--only', nargs='+', help='Check only these tales, without publishing')
     args = parser.parse_args()
     overrides = {}
@@ -197,6 +273,6 @@ if __name__=='__main__':
         if not separator or name in overrides or not re.fullmatch('[A-Za-z0-9]+', tag):
             parser.error('Supply a unique name and alphanumeric tag, e.g. --replace Byline=112')
         overrides[name] = tag
-    sheets = gather(args.tag,overrides,args.only)
+    sheets = gather(args.tag,overrides,args.only,args.readings)
     if not (args.check or args.only):
         publish(sheets)

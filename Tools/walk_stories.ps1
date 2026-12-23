@@ -25,14 +25,17 @@ if($LASTEXITCODE){throw 'Read Docs/Walks.md for the Python prerequisites.'}
 foreach($name in $names){
     Write-Output "Walking $name"
     if($ReadAloud){
+        # Leave the GPU free while a player is exploring the separate Windows build.
+        while(Get-Process -Name Bianjing -ErrorAction SilentlyContinue){
+            Start-Sleep -Seconds 3
+        }
         & (Join-Path $PSScriptRoot play.ps1) -Probe $name -Hz $Hz -Offscreen -Options '-CoreLimit=6 -RiverQuiet -RecitalTest'
     }else{
         & (Join-Path $PSScriptRoot play.ps1) -Probe $name -Hz $Hz -Offscreen -Options '-CoreLimit=6 -RiverQuiet' -NoAudio -NoGraphics
     }
 }
-if($Publish){
-    & $Python $tool $mark
-}else{
-    & $Python $tool $mark --check
-}
+$verify=@($tool,$mark)
+if($ReadAloud){$verify+='--readings'}
+if(!$Publish){$verify+='--check'}
+& $Python @verify
 if($LASTEXITCODE){throw 'Journey checks failed.'}

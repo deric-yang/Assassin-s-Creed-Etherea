@@ -10,6 +10,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 #include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Engine/World.h"
+#include "GameFramework/SpringArmComponent.h"
 
 namespace
 {
@@ -131,6 +134,183 @@ void ARiverEaves::CloseLens()
     if(Window)Window->SetVisibility(false);
 }
 
+namespace
+{
+    // The movement hulls need to be forgiving at a shop front. Those
+    // forgiving hulls leave the lens behind lanterns, screens and posts.
+    // Tools/portrait_room.py samples the visual meshes at every place a
+    // speaker can move to. Look up by position, never by character name.
+    struct FPortraitRoom
+    {
+        static constexpr int32 Width=180,Height=41,Stride=16+Width*Height;
+        FVector Origin=FVector::ZeroVector;
+        const uint8* Depth=nullptr;
+
+        FPortraitRoom(const TArray<uint8>& Data,const FVector& Foot)
+        {
+            if(Data.Num()<12 || (Data.Num()-12)%Stride)return;
+            int32 Header[3];
+            FMemory::Memcpy(Header,Data.GetData(),12);
+            if(Header[0]!=0x31524f50 || Header[1]!=(Width+(Height<<16)) || Header[2]!=(Data.Num()-12)/Stride)return;
+            for(int32 K=12;K<Data.Num();K+=Stride)
+            {
+                int32 Anchor[4];
+                FMemory::Memcpy(Anchor,Data.GetData()+K,16);
+                const FVector Point(Anchor[0],Anchor[1],Anchor[2]);
+                if(!Point.Equals(Foot,1.))continue;
+                Depth=Data.GetData()+K+16;
+                Origin=Point+FVector(0.,0.,Anchor[3]);
+                return;
+            }
+        }
+
+        double Distance(double Bearing,double Elevation)const
+        {
+            if(!Depth)return 780.;
+            const double X=FRotator::ClampAxis(Bearing)*.5;
+            const double Y=FMath::Clamp((Elevation+24.)*.5,0.,double(Height-1));
+            const int32 I=FMath::FloorToInt(X),J=FMath::Min(FMath::FloorToInt(Y),Height-2);
+            auto Read=[&](int32 Row)
+            {
+                const uint8* Line=Depth+Row*Width;
+                return FMath::Lerp(double(Line[I%Width]),double(Line[(I+1)%Width]),X-I)*3.;
+            };
+            return FMath::Lerp(Read(J),Read(J+1),Y-J);
+        }
+
+        bool OtherSide(double Facing)const
+        {
+            const double Right=Distance(Facing+166.,8.);
+            // Pick a shoulder for the stop, not the current mouse angle.
+            return Right<350. && Distance(Facing+194.,8.)>Right+36.;
+        }
+
+        FVector Clear(const FVector& Point)const
+        {
+            const FVector View=Point-Origin;
+            if(!Depth || View.IsNearlyZero())return Point;
+            const FRotator Heading=View.Rotation();
+            const double Space=FMath::Max(186.,Distance(Heading.Yaw,Heading.Pitch));
+            return Origin+View.GetClampedToMaxSize(Space);
+        }
+    };
+}
+
+// Leave a visible lane between the hood (including the raised pommel) and
+// the person ahead. The player's controller, facing and walk axes stay put.
+void ARiverEaves::FrameApproach(FMinimalViewInfo& Out,float Dt)
+{
+    if(!Player || !Player->Boom)return;
+    const bool Speaking=Player->Mode==ERunnerMove::Courtyard;
+    if(Speaking && (!Sites.IsValidIndex(Selected) || Blend()>=1.f))return;
+    const FMeeting* Meeting=Speaking?&Sites[Selected]:Nearest();
+    if(!Meeting || !(Meeting->Portrait() || Meeting->Work==ERiverVisit::Tutor) ||
+       !People.IsValidIndex(Meeting->Person))return;
+    const FVisitor& Speaker=People[Meeting->Person];
+    const FVector Pivot=Player->GetActorLocation()+Player->Boom->TargetOffset;
+    const FVector Aim=FRotator(0.,Out.Rotation.Yaw,0.).Vector();
+    const FVector Side=FVector::CrossProduct(FVector::UpVector,Aim);
+    const FVector BaseEye=Out.Location;
+    const double Back=(Pivot-BaseEye)|Aim;
+    const FVector Delta=Speaker.At-Pivot;
+    const double Ahead=Delta|Aim;
+    if(Speaker.Missing || Back<0. || Ahead<32.)return;
+    const double Face=FMath::SmoothStep(.67,.963,Ahead/Delta.Size2D())*FMath::SmoothStep(32.,83.,Ahead);
+    const double Near=1.-FMath::SmoothStep(.42,1.,FVector::Dist2D(Pivot,Meeting->Mark)/FMath::Max(Meeting->Reach,1.));
+    const double Tilt=1.-FMath::SmoothStep(18.,43.,FMath::Abs(FRotator::NormalizeAxis(Out.Rotation.Pitch)));
+    if(Face*Near*Tilt<.001)return;
+
+    // Let players run past a conversation without a distracting camera pull.
+    // Wait for the runner to slow down. Start afresh after a teleport or cut.
+    const int32 Id=int32(Meeting-Sites.GetData());
+    const double Speed=Player->GetVelocity().Size2D();
+    const bool Continuous=GFrameCounter<=ShoulderFrame+1 && Id==ShoulderSite;
+    const bool Tracking=Continuous && ShoulderRest>.05 && GFrameCounter!=ShoulderFrame;
+    if(!Continuous)ShoulderRest=0.;
+    if(GFrameCounter!=ShoulderFrame)
+    {
+        const double Settle=Speaking?1.:1.-FMath::SmoothStep(72.,313.,Speed);
+        ShoulderRest=FMath::FInterpTo(ShoulderRest,Settle,double(Dt),Speaking?10.:9.);
+    }
+    ShoulderFrame=GFrameCounter;ShoulderSite=Id;
+    const double Weight=Face*Near*Tilt*ShoulderRest;
+    if(Weight<.001)return;
+
+    const FPortraitRoom Room(PortraitData,Speaker.At);
+    const bool Left=Room.OtherSide(Meeting->Face);
+    // The last step to a mark is not always straight. The arm can
+    // have kept the old controller bearing, putting the returning
+    // sword on top of the face. Intersect the line from the lens to
+    // the speaker with the lateral plane through the hero.
+    const double Ratio=Back/Ahead;
+    const double Correction=FMath::Clamp((Delta|Side)*Ratio,-71.,71.);
+    const double Margin=FMath::Clamp((Left?-39.:42.)*(1.+Ratio),-119.,128.)-Correction;
+    const double Slide=FMath::Clamp(Margin-((BaseEye-Pivot)|Side),-228.,164.);
+    FVector Final=BaseEye+Side*Slide+FVector::UpVector*18.;
+    if(Room.Depth)Final=Room.Clear(Final);
+    FVector Shift=(Final-BaseEye)*Weight;
+
+    FCollisionQueryParams Test(SCENE_QUERY_STAT(ConversationShoulder),false,Player);
+    const auto Ball=FCollisionShape::MakeSphere(Player->Boom->ProbeSize*.84f);
+    auto Sweep=[&](FHitResult& Hit,const FVector& A,const FVector& B)
+    {
+        return GetWorld()->SweepSingleByChannel(Hit,A,B,FQuat::Identity,ECC_Camera,Ball,Test);
+    };
+    FHitResult Hit;
+    if(Sweep(Hit,BaseEye,BaseEye+Shift))
+    {
+        if(Hit.bStartPenetrating)Shift=FVector::ZeroVector;
+        else
+        {
+            const FVector Safe=Hit.Location-BaseEye;
+            // Leave a centimetre between the camera probe and the wall.
+            // Recasting exactly tangent to it can alternate between a
+            // clear slide and a hit at the start of the same slide.
+            Shift=Safe+FVector::VectorPlaneProject(Shift-Safe,Hit.Normal)+Hit.Normal*1.25;
+            if(Sweep(Hit,BaseEye,BaseEye+Shift))Shift=Safe;
+        }
+    }
+    if(Sweep(Hit,Pivot,BaseEye+Shift))
+    {
+        if(Hit.bStartPenetrating || Hit.Time<.17f)Shift=FVector::ZeroVector;
+        else Shift=Hit.Location-BaseEye+(Pivot-Hit.Location).GetSafeNormal()*1.25;
+    }
+    FVector Point=BaseEye+Out.Rotation.Vector()*FMath::Clamp(Back+Ahead+39.,160.,680.);
+    Out.Location=BaseEye+Shift;
+    // The boom can spring out by a metre as the first step clears
+    // a post. Ease that retreat and its focal point together, but
+    // respond immediately to a new obstacle or to a player turning.
+    if(Tracking && Dt>0.f && (Speaking || Speed<72.))
+    {
+        const double Step=460.*Dt;
+        const double Travel=FVector::Dist(ShoulderEye,Out.Location);
+        if(Travel>Step && Travel<490.)
+        {
+            const double Fraction=Step/Travel;
+            const FVector Short=FMath::Lerp(ShoulderEye,Out.Location,Fraction);
+            if(!Sweep(Hit,Pivot,Short) && !Sweep(Hit,ShoulderEye,Short))
+            {
+                Out.Location=Short;
+                Point=FMath::Lerp(ShoulderLook,Point,Fraction);
+            }
+        }
+    }
+    ShoulderEye=Out.Location;ShoulderLook=Point;
+    Out.Rotation=(Point-Out.Location).Rotation();
+    // A wall immediately behind the boom can shorten it to zero.
+    // Keep some headroom even when it cannot move sideways at all.
+    const FVector Eyes=Speaker.At+FVector(0.,0.,Speaker.Eyes);
+    const double FloorPitch=(Eyes-Out.Location).Rotation().Pitch-6.8;
+    Out.Rotation.Pitch+=FMath::Max(0.,FloorPitch-Out.Rotation.Pitch)*Weight;
+    if(FParse::Param(FCommandLine::Get(),TEXT("ShoulderTrace")))
+    {
+        const FVector View=Speaker.At-Out.Location;
+        const double Gap=FMath::Abs(((Out.Location-Pivot)+View*(Back-(Shift|Aim))/FMath::Max(1.,View|Aim))|Side);
+        UE_LOG(LogTemp,Display,TEXT("BIAN portrait %d %s fit=%.3f arm=%.2f cm=%.2f height=%.2f gap=%.2f used=%.3f room=%d left=%d"),
+            int32(GFrameCounter),*Meeting->Tag,Weight,Back,Shift|Side,Shift.Z,Gap,Speaking?Blend():.0f,int32(Room.Depth!=nullptr),int32(Left));
+    }
+}
+
 void ARiverEaves::Lens(FMinimalViewInfo& Out)const
 {
     if(!Sites.IsValidIndex(Selected))return;
@@ -155,15 +335,18 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             To=Head+F.RotateVector(FVector(25.,23.,-11.));
             Fov=49.7f;
         }
-        else if(S.Work==V::Rumour || S.Work==V::Peddler || S.Work==V::Talk ||
-                S.Work==V::Scribe || S.Work==V::Prodigal || S.Work==V::Towpath)
+        else if(S.Portrait())
         {
             // Frame each witness on the left of the paper, at roughly their
             // own eye level. Use the rest pose: don't nod with the speaker.
             const double Eyes=Person.Eyes;
             const double Size=FMath::Clamp(Eyes/158.,.863,1.035);
-            From=Person.At+F.RotateVector(FVector(-126.*Size,63.5*Size+D,Eyes+10.));
-            To=Person.At+F.RotateVector(FVector(0.,26.*Size,Eyes-16.*Size));
+            // Keep the approach shoulder all the way in. Swinging back
+            // over the hood would cross the lantern at the ferry stall.
+            // Leave space for the answer sheet on either bearing.
+            const bool Left=FPortraitRoom(PortraitData,Person.At).OtherSide(S.Face);
+            From=Person.At+F.RotateVector(FVector(-126.*Size,(Left?-57.:63.5)*Size+D,Eyes+10.));
+            To=Person.At+F.RotateVector(FVector(0.,(Left?32.:26.)*Size,Eyes-16.*Size));
             if(!Person.Exhibit.IsNone())
             {
                 // Include the full object and the palm supporting its base.

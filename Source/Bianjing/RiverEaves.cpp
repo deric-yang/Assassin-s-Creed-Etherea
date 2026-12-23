@@ -8,6 +8,7 @@
 #include "RiverVeil.h"
 #include "RiverSteel.h"
 #include "Camera/CameraTypes.h"
+#include "Misc/FileHelper.h"
 #include "GameFramework/Controller.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -23,6 +24,8 @@ ARiverEaves::ARiverEaves()
 void ARiverEaves::Open(ARiverRunner& Hero)
 {
     Player=&Hero;
+    if(!FFileHelper::LoadFileToArray(PortraitData,*(FPaths::ProjectContentDir()/TEXT("River/Data/Portraits.bin"))))
+        UE_LOG(LogTemp,Warning,TEXT("BIAN No decorative sight distances. Using boom collision."));
     AddTickPrerequisiteActor(Player);
     Articles();
     Populate();

@@ -16,6 +16,24 @@ def summarize(rows,k):
                 max=quantile(a,1),over33=sum(t>100/3 for t in a),over50=sum(t>50 for t in a),
                 over100=sum(t>100 for t in a),above100ms=sum(max(t-100,0) for t in a))
 
+def entrance(rows, first_input):
+    """Report the first fully visible street frame separately from scripted input.
+
+    Rows start after engine startup. Use only a real title to street
+    transition. A skipped title is different from a zero-second title.
+    """
+    if rows[0]['title'] != '1':
+        return None
+    released = next((n for n, row in enumerate(rows) if row['title'] == '0'), None)
+    if released is None or released > first_input:
+        raise ValueError('No street frame before the start of this walk')
+    street = rows[released]
+    clock = float(street['clock'])
+    return dict(first_street_clock=clock,
+                wait_before_input_s=round(float(rows[first_input]['clock']) - clock, 6),
+                waiting_frames=first_input-released,
+                pending_on_street=int(street['pending']))
+
 def check(archive,case):
     folder=ROOT/'QA/Standalone'/archive/'Saved/Checks'/case
     report=json.loads((folder/'report.json').read_text(encoding='utf-8-sig'))
@@ -26,7 +44,10 @@ def check(archive,case):
     assert r and len(r)==report['timing_rows'] and report['active_from']>0
     assert all(int(a['row'])==n+1 for n,a in enumerate(r))
     assert all(abs((float(b['clock'])-float(a['clock']))*1000-float(b['real_ms']))<.003 for a,b in zip(r,r[1:]))
-    active=r[report['active_from']-1:]
+    start=report['active_from']-1
+    assert start<len(r)
+    street=entrance(r,start)
+    active=r[start:]
     # Routes can conclude part way through a tick. Require the evaluated duration list itself.
     assert abs(len(active)-report['timed_frames'])<=1,(len(active),report['timed_frames'])
     active=active[:report['timed_frames']]
@@ -50,7 +71,7 @@ def check(archive,case):
                 shot_count=report['png_jobs'],title=report['title_frames'],ready_clock=float(active[0]['clock']),
                 title_pipeline_peak=report['title_pipeline_peak'],title_pipeline_release=report['title_pipeline_release'],
                 game=stamps,wall={k:summarize(v,'real_ms') for k,v in groups.items()},slowest=largest,
-                startup_evidence=waits[:20])
+                startup_evidence=waits[:20],entrance=street)
 
 def main():
     ap=argparse.ArgumentParser()
@@ -62,10 +83,15 @@ def main():
         data=check(args.archive,case)
         m=data['wall']['ready']
         worst=data['slowest'][0]
+        entry=data['entrance']
+        if entry is not None:
+            print(case, 'street clock', entry['first_street_clock'],
+                  's before scripted input', entry['wait_before_input_s'],
+                  'pending when title cleared', entry['pending_on_street'])
         print(case,'wall',m['frames'],'p50',m['p50'],'p95',m['p95'],'p99',m['p99'],
               'max',m['max'],'at',worst['route_s'],'s','mark',worst['mark'],'mode',worst['mode'],
               'PSOs',worst['pending'],'prev_plate',worst['plate'],'age',worst['age'],
-              'pending on entry',data['precompile_at_start'],'over100',m['over100'])
+              'pending at first input',data['precompile_at_start'],'over100',m['over100'])
         (ROOT/'QA/Standalone'/args.archive/'Saved/Checks'/case/'Pace.json').write_text(
                 json.dumps(data,indent=2,ensure_ascii=False),encoding='utf-8')
 if __name__=='__main__':
