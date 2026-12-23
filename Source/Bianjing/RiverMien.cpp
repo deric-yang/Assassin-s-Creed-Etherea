@@ -250,6 +250,29 @@ bool FExpression::Fit(USkeletalMesh* Mesh,int32 Person)
     return true;
 }
 
+double FExpression::Sightline(const USkeletalMesh& Mesh,const FString& Type)
+{
+    // Visitors share meshes with the street cast. Use that mesh's pupil
+    // landmark (in the local head basis), before its idle pose is applied.
+    static const FFacePoints Guests[]={
+#include "RiverGuestFeatures.inl"
+    };
+    for(const auto& Points:Guests)if(Type==Points.Kind)
+    {
+        Pupil=Points.Pupil;
+        Lip=Points.Lip;
+        Open=Points.Open;
+        bLandmarks=true;
+        break;
+    }
+    const auto& Bones=Mesh.GetRefSkeleton();
+    FTransform Bind=FTransform::Identity;
+    for(int32 Bone=Bones.FindBoneIndex(TEXT("Head"));Bone!=INDEX_NONE;Bone=Bones.GetParentIndex(Bone))
+        Bind*=Bones.GetRefBonePose()[Bone];
+    const auto Mark=bLandmarks?Pupil:FVector(0.,9.,12.);
+    return Bind.TransformPosition(HeadBasis.UnrotateVector(Mark)).Z;
+}
+
 float FExpression::Lid(int32 Person,float Now)
 {
     const float T=Now-BlinkAt;

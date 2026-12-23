@@ -12,37 +12,13 @@ import re
 
 from airbook import typeface, url
 from ink_index import ART, ROOT, verify
+from map_fit import painter
 
 DATA = ROOT / 'Content/River/Data'
 
 
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
-
-
-# If the projection changes the guides must change with it. Match the
-# orientation of FRiverScroll::Traveller, with the path on the ground.
-def painter():
-    source = (ROOT / 'Source/Bianjing/RiverSurvey.h').read_text('utf8')
-
-    def triple(name):
-        value = re.search(rf'\b{name}\(([^()]+)\);', source)
-        return [float(v) for v in value[1].split(',')]
-
-    x0, y0, z0 = triple('Origin')
-    pitch, yaw, roll = map(math.radians, triple('Heading'))
-    height = float(re.search(r'Extent=([0-9.]+)\*Ratio;', source)[1])
-    if roll or 'Ratio=16./9.' not in source:
-        raise ValueError('Update the path projection for this survey')
-
-    def project(world):
-        x, y, z = world[0]-x0, world[1]-y0, world[2]-z0
-        across = -x*math.sin(yaw)+y*math.cos(yaw)
-        along = x*math.cos(yaw)+y*math.sin(yaw)
-        up = z*math.cos(pitch)-along*math.sin(pitch)
-        return [round(1536+1728*across/height, 2), round(864-1728*up/height, 2)]
-
-    return project
 
 
 def trail(probe, tale, items, caches, project):

@@ -17,6 +17,8 @@ void ARiverEaves::Reply()
     switch(S.Work)
     {
         case V::Outing:Spring.Welcome(*this);break;
+        case V::Wells:Listening.Begin(*this);break;
+        case V::Cabinet:case V::Imprint:Primer.Page(*this);break;
         case V::Quill:Verse.Welcome(*this);break;
         case V::Music:case V::Kiln:case V::Lantern:
             Chimes.Welcome(*this);break;
@@ -150,6 +152,16 @@ void ARiverEaves::Select(int32 Which)
         ++Clicks;Start=Act;
         Reply();return;
     }
+    if(S.Work==V::Wells)
+    {
+        if(Listening.Choose(*this,Which)){++Clicks;Start=Act;}
+        return;
+    }
+    if(S.Work==V::Cabinet || S.Work==V::Imprint)
+    {
+        if(Primer.Choose(*this,Which)){++Clicks;Start=Act;}
+        return;
+    }
     if(S.Work==V::Quill)
     {
         if(Verse.Choose(*this,Which)){++Clicks;Start=Act;}
@@ -206,7 +218,7 @@ void ARiverEaves::Select(int32 Which)
             else
             {
                 Seal=FMath::Max(Seal,2);++Secrets;Choices.Reset();
-                Unseal=Age;
+                Sound=NAME_None;LockNotes=0;Unseal=Age+FMath::Max(0.f,1.371f-Act);
                 Speech=TEXT("匣中藏着一页愿单。「凿石十七年，愿吾儿得入书院。」署名只剩一个石字。去藏经楼认一认。");
                 Aside=TEXT("莲底残笺");
             }
@@ -219,7 +231,9 @@ void ARiverEaves::Select(int32 Which)
             ++Inkstone;
             if(B && InkPage==1)InkPage=2;
             Speech=A?TEXT("笔锋轻提，末一捺刚好收在纸边。"):TEXT("砚底压着半句诗。「一河灯火照归人」。是明伦堂里学子丢的么？");break;
-        case V::Bowl:Speech=A?TEXT("茶汤微苦，回甘时听得见窗外读书声。"):TEXT("水沸如鱼眼时，正好冲开头一盏。再急一分，沫就老了。");break;
+        case V::Bowl:
+            InspectDetail=Which+1;
+            Speech=A?TEXT("茶汤微苦，回甘时听得见窗外读书声。"):TEXT("水沸如鱼眼时，正好冲开头一盏。再急一分，沫就老了。");break;
         case V::Scriptorium:
             InspectDetail=Which+1;
             if(A)Speech=TEXT("「刻天王像，石姓，携子寓云水寮。所酬尽施作束脩。」这里果然漏了他的名。");

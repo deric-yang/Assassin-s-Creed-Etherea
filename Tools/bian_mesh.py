@@ -13,7 +13,7 @@ OUT.mkdir(exist_ok=True,parents=True)
 SWATCH={
   'Egrets':'d9c4a3','CupRill':'39676c','CupPour':'80a7a6',
   'SilkFall':'8aa6a3','FallSpray':'c4d1c5',
-  'IncenseStone':'53463f','CliffBand':'696c59','TwoHawsers':'928164','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
+  'IncenseStone':'53463f','BeddedStone':'625f53','CliffBand':'696c59','MossySpur':'636752','TwoHawsers':'928164','WashingDay':'986444','CloudQuarters':'bb8247','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
   'HermitageGrass':'657436','ElmSpray':'637d3c','FirSpray':'395043','Kerria':'b67a35',
   'WetFeathers':'9ac1c8',
   'SwiftLoom':'b99c75','Tideskin':'9eaeb2',

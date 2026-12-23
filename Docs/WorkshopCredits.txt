@@ -117,5 +117,8 @@ Pufermufin · https://freesound.org/people/Pufermufin/sounds/396868/
 Versilian Studios · https://github.com/sgossner/VCSL
 二胡 · https://github.com/sfzinstruments/aliexpress-erhu
 新增的讲席、街谈、异闻对白及四段《心经》念白由 ElevenLabs 合成，游戏内本地播放。
+瀑布、流觞渠、岩窟滴水、翻页、数珠和扫地声由 OpenAI Sound 生成，在本地剪辑、混音。
 《汴梁异闻》六卷及《明伦问札》七卷均为预先编写的原创故事。
-山寺窟顶、缆绳壁画、书院雪屏、双鹭屏以及异闻笺画使用 OpenAI 图像生成工具绘制。
+山寺窟顶、缆绳壁画、书院雪屏、双鹭屏、禅寮屏画与内殿帷幔画，使用 OpenAI 图像生成工具绘制。
+异闻笺画、拾遗笺绢画、掌中城与四种绣纹同样使用 OpenAI 图像生成工具。拾遗笺中的藏物近景取自游戏。
+四塔的悬星、鱼灯、莲灯和编钟在本作中建模。形制取意于故宫及中国国家博物馆藏品、汪满田鱼灯。

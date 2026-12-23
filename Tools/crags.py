@@ -5,7 +5,17 @@ import math,random
 import precincts as pl
 from foothill import earth,nearby
 from gorge import woody
+SHELVES=('Gate','Cells','Kings','Bell','Scripture','Peak')
+
+class NullPlan:
+    def put(self,*args,**kwargs):pass
+    def block(self,*args):pass
+
 def place(s):
+    # The Blender author and the placement pass use identical seed points.
+    # Texture and fracture size are in world metres on all six banks.
+    beds=[]
+    skyline=[]
     s.put('CloudSpur',(0,0,0),folder='Scree/Western rock')
     s.put('FallsSpring',(0,0,0),folder='North and west/Fall',limit=185.,shadow=False)
     s.put('HangingFern',(0,0,0),folder='North and west/Fern banks',limit=156.,shadow=False)
@@ -55,7 +65,7 @@ def place(s):
             plant('WildAzalea' if pink else 'RockFern',a,b,p,u(.62,1.24),62.,'Brush',shade=pink)
     # Break masonry corners with buttresses extending into natural rock
     # where the visible terrace would otherwise read as a rectangular box.
-    for key in ('Gate','Cells','Kings','Bell','Scripture','Peak'):
+    for key in SHELVES:
         x1,x2,y1,y2,t=pl.TERRACES[key]
         for side in range(4):
             for j in range(16):
@@ -67,10 +77,12 @@ def place(s):
                 d=t-z
                 if d<1.16:continue
                 size=u(.87,1.33)
-                scale=(size*1.35,size,d*u(.78,1.24))
-                s.put('ScreeStone',(x,y,z+d*.063),u(-166.,179.),scale,'Scree/Toe',137.)
-                s.block('Copse_Outcrop',(x,y,z+.167*d),(size,size,.698*d))
-                plant('RockFern',x,y,z+d*.41,u(.717,1.247),80.,'Toe',shade=False)
+                aspect=u(.78,1.24)
+                direction=u(-166.,179.)
+                beds.append((key,side,x,y,z,t,size,aspect,direction))
+                # Keep the original fern's seed draws. Its new roots will
+                # be placed on the actual triangular face, after meshing.
+                u(.717,1.247);u(-180.,180.)
     # Retain openings around the three gates. Foliage at the upper rim
     # can be seen both from the floor and from the roof of the belfry.
     for j in range(53):
@@ -93,6 +105,11 @@ def place(s):
         z=earth(x,y)
         if z<6.55:continue
         if j%3==0:
-            plant('ScreeStone',x,y,z,(u(1.24,3.11),u(1.73,2.93),u(4.,12.77)),248.,'Snags',shade=False)
+            skyline.append((x,y,z,u(1.24,3.11),u(1.73,2.93),u(4.,12.77),u(-180.,180.)))
         else:
             plant('TemplePine' if x>-217. and j%3==1 else 'Cypress',x,y,z-.913,u(.446,1.032),216.,'Clouds',shade=False)
+    for key in SHELVES:
+        s.put('RidgeFoot'+key,(0.,0.,0.),folder='Scree/Abutments')
+    s.put('RidgeCrevices',(0.,0.,0.),folder='Scree/Fern banks',shadow=False)
+    s.put('RidgeTeeth',(0.,0.,0.),folder='Scree/Snags',shadow=False)
+    return beds,skyline

@@ -1,0 +1,419 @@
+{
+  "generator": "OpenAI Sound",
+  "originals": {
+    "Ravine": {
+      "task": "audiogen_6b2bdd1c9f7022c15ab4a8f786da7ddf",
+      "request": {
+        "caption": {
+          "description": "A genuine location sound effects library field recording of a medium-sized steep waterfall in the mountains, 10 metres away from the foot of the fall. Smooth, steady broad rushing water, low resonant churning at the base, lively silvery upper wash of water breaking on rocks with fine intermittent fizz. No wind on mic. Very clean and natural stereo ambience continuously from first to last sample. Same level throughout, suitable for looping. Only the water. No footsteps, bird calls, speech, music or edits.",
+          "keywords": [
+            "waterfall",
+            "rocky ravine",
+            "field recording",
+            "steady",
+            "natural"
+          ]
+        },
+        "seconds": 22.4,
+        "seed": 4162
+      },
+      "output": {
+        "Ravine.wav": {
+          "file": "music-22.4s-04a7204fe046.wav",
+          "bytes": 4300844,
+          "sha256": "14b691986398623605366bb6888c65ef04947d177264dd7ad9026f75d872c542"
+        },
+        "Ravine.dat": {
+          "file": "music-22.4s-04a7204fe046.dat",
+          "bytes": 306166,
+          "sha256": "99d908fb6d61aa06124c2525976cbf99f201a1765b7fbebe94f8782dee31f28f"
+        }
+      }
+    },
+    "Rill": {
+      "task": "audiogen_6b2bddc61abb9cde66e7a78ac5aac1c8",
+      "request": {
+        "caption": {
+          "description": "Close isolated field recording. A small continuous stream of spring water falls in a very thin arch from a hollow bamboo pipe into a narrow shallow stone-lined rill. Very gentle trickling, gurgling and tiny splashes, with clear round watery bubble sounds above a quiet flow. Intake stays open steadily. Constant close natural level throughout from start to finish. No mechanical hum, wind or heavy water noise, no voices, music, birds, room echo or footsteps. Clean discrete garden ambience for looping."
+        },
+        "seconds": 15.6,
+        "seed": 43504
+      },
+      "output": {
+        "Rill.wav": {
+          "file": "music-15.6s-d283f4f667c1.wav",
+          "bytes": 2995244,
+          "sha256": "e5cccee41e2459f714adc3afb7936243fdf247efe16776522b3af640acd5d862"
+        },
+        "Rill.dat": {
+          "file": "music-15.6s-d283f4f667c1.dat",
+          "bytes": 213322,
+          "sha256": "6600ce5625c1e81d09e3b242b568bf1c3482c1f505f95080bec5e5db774292ab"
+        }
+      }
+    },
+    "Grotto": {
+      "task": "audiogen_6b2bded665e9c6c9ca6d6a76ca118ce3",
+      "request": {
+        "caption": {
+          "description": "A barely audible, spacious natural limestone cave at the edge of a Chinese cliff monastery. Sparse individual drops of water, separated by long irregular pockets of silence, fall from the vault and strike a shallow pool. One clear low round plock, tiny answering splash, gentle natural echo tail in the large stone chamber, then occasional isolated higher drops. Clean immersive nature location sound. Very quiet air. No tonal pads, no music, no speech, no wind, no human beings or footsteps, no rain, no stream."
+        },
+        "seconds": 25.2,
+        "seed": 2011
+      },
+      "output": {
+        "Grotto.wav": {
+          "file": "music-25.2s-37c020eed069.wav",
+          "bytes": 4838444,
+          "sha256": "aeea4bfd63acceb760ac5914aaeff4be550ecea74d97ab52743ebaaf2fd1e704"
+        },
+        "Grotto.dat": {
+          "file": "music-25.2s-37c020eed069.dat",
+          "bytes": 344394,
+          "sha256": "1a6ecccdd43fcd307bb465ccebde4b59c7e7b7c529406110dcea435f86d2f763"
+        }
+      }
+    },
+    "Folio": {
+      "task": "audiogen_6b2bddf7cd8d0a226662e01b20c3543c",
+      "request": {
+        "caption": {
+          "description": "Dry close foley in a dead silent studio. A reader turns one thin, softly textured sheet of traditional Chinese paper in a clothbound book, pauses in silence, turns another, and repeats at leisure. Several clearly separated discrete normal page turns, each with a little slide and a soft light flop as paper falls onto paper. Small intimate and detailed. No crumpling or ripping, no other sounds, no breathing, no speech or music."
+        },
+        "seconds": 14.5,
+        "seed": 3041
+      },
+      "output": {
+        "Folio.wav": {
+          "file": "music-14.5s-a0bc8049ad73.wav",
+          "bytes": 2784044,
+          "sha256": "5415c9eb74fd245f8f140a39d8f734d16e94e2120aed088bd556e3adba780632"
+        },
+        "Folio.dat": {
+          "file": "music-14.5s-a0bc8049ad73.dat",
+          "bytes": 198306,
+          "sha256": "6983f1de0ec8d2ecea9103ba1fc97fafce0b944bb27d100b46e77ed45c023528"
+        }
+      }
+    },
+    "Sweep": {
+      "task": "audiogen_6b2bde31f049166971084dfd753d5fd8",
+      "request": {
+        "caption": {
+          "description": "Dry sound effects library, very clear natural close foley. A custodian slowly and gently sweeping smooth dry paving stones with an old soft broom made of reed stems and long dry straw bristles. Soft, short, even one-way swishes of brushing with quiet distinct rests in between as broom is lifted. Eight or more separate relaxed short sweeps against stone, isolated from the world, intimate. Clean, no wind, no talking, no breathing, no other sounds or music."
+        },
+        "seconds": 13.8,
+        "seed": 41521
+      },
+      "output": {
+        "Sweep.wav": {
+          "file": "music-13.8s-5d7eb15bb0be.wav",
+          "bytes": 2649644,
+          "sha256": "edef5aaee14cdcd04601a86aeb7a6b322d498b01c62c8909c01452ddbf99969f"
+        },
+        "Sweep.dat": {
+          "file": "music-13.8s-5d7eb15bb0be.dat",
+          "bytes": 188746,
+          "sha256": "6c5c77ac7c382b2ec6a52d3574cdd29a153222a8baad6ec232be1ae13d8638cb"
+        }
+      }
+    },
+    "Mala": {
+      "task": "audiogen_6b2bde7288873198093166148a6ba3a6",
+      "request": {
+        "caption": {
+          "description": "Extremely close dry and quiet foley recording of a strand of carved wooden prayer beads passed slowly through a monk's fingers. A loose little double click of round hardwood beads very close together as the hand advances, then a clear pause. Repeat a handful of times in absolute studio silence, varying the detail and intensity of the light taps. Audible soft rubbing of wood and faint cloth movements. No metal sounds. No music, voice, breathing or room sounds."
+        },
+        "seconds": 11.9,
+        "seed": 7711
+      },
+      "output": {
+        "Mala.wav": {
+          "file": "music-11.9s-2ded6dceca22.wav",
+          "bytes": 2284844,
+          "sha256": "f2deddab752455ce6da97d19c8c685095f092f0ea693c763b006a2ddd987353c"
+        },
+        "Mala.dat": {
+          "file": "music-11.9s-2ded6dceca22.dat",
+          "bytes": 162806,
+          "sha256": "f802b4ff930f7eef0f546f8c7ee374d5cb6aa3165d0bd3aa087ad52f6746888b"
+        }
+      }
+    }
+  },
+  "edits": [
+    {
+      "key": "WhiteSilk",
+      "source": "Ravine",
+      "lo": 0.146,
+      "hi": 22.24,
+      "pitch": 0.955,
+      "hz": [
+        60,
+        9200
+      ],
+      "overlap": 1.644,
+      "size": 687715,
+      "rate": 32000,
+      "rms": -21.31,
+      "peak": -8.157,
+      "wav": "2d5e17422bae2ac54cf9cf017523ef33caef7a0cfd058dfd53ddeb9e94d2931d",
+      "seam": 0.024801,
+      "asset": "e67e2beb7efa616784fe793ddc4aaadc78154be49b55547349a460360bfbe631"
+    },
+    {
+      "key": "CupWater",
+      "source": "Rill",
+      "lo": 0.163,
+      "hi": 15.11,
+      "pitch": 0.988,
+      "hz": [
+        235,
+        9820
+      ],
+      "overlap": 1.276,
+      "size": 443282,
+      "rate": 32000,
+      "rms": -25.76,
+      "peak": -2.25,
+      "wav": "06dcdc5461ae3871b524d9857534a8606ade8b5e166ef465ce23563addc97b1a",
+      "seam": 0.01408,
+      "asset": "54e68073681dab3edd24285e68a4c286c83b99a101a1be84a82f31903797342b"
+    },
+    {
+      "key": "RockDrop",
+      "source": "Grotto",
+      "lo": 0.164,
+      "hi": 21.69,
+      "pitch": 0.932,
+      "hz": [
+        271,
+        7270
+      ],
+      "overlap": 0.456,
+      "size": 724499,
+      "rate": 32000,
+      "rms": -34.78,
+      "peak": -2.25,
+      "wav": "3a681fe0e35f4d27c01d812c5fc0e128e739d04041f5cbbc7e70e8ea32f1b2f3",
+      "seam": 0.004348,
+      "asset": "2ac8fcf60d8f60840cb8efb704f7c3a022bec42af93ecda3619e20b626fa1147"
+    },
+    {
+      "key": "Turning1",
+      "source": "Folio",
+      "lo": 0.353,
+      "hi": 1.18,
+      "pitch": 1.0,
+      "hz": [
+        158,
+        10540
+      ],
+      "overlap": 0.0,
+      "size": 26464,
+      "rate": 32000,
+      "rms": -26.45,
+      "peak": -2.25,
+      "wav": "aa0f9456c5373b5e29126ce0195e88f1646a3f754681d3fb3e7ae9052e718e1e",
+      "asset": "1cbdf4d296750aa52010016b532e99b571359cec65be2eab01fab1fe81f2d569"
+    },
+    {
+      "key": "Turning2",
+      "source": "Folio",
+      "lo": 3.804,
+      "hi": 4.773,
+      "pitch": 1.0,
+      "hz": [
+        158,
+        10540
+      ],
+      "overlap": 0.0,
+      "size": 31008,
+      "rate": 32000,
+      "rms": -27.5,
+      "peak": -2.25,
+      "wav": "841e15dd9881a17f0d2799868bc91b35afae56ea76fabde152458cabb200fc29",
+      "asset": "0631546477de1e7bb2a8e96b84af42838878c73da1e88084dfd2b5a6468b4195"
+    },
+    {
+      "key": "Turning3",
+      "source": "Folio",
+      "lo": 6.668,
+      "hi": 7.466,
+      "pitch": 1.0,
+      "hz": [
+        158,
+        10540
+      ],
+      "overlap": 0.0,
+      "size": 25536,
+      "rate": 32000,
+      "rms": -28.24,
+      "peak": -2.25,
+      "wav": "e86b2e9586b59e84427727d5f0df3cec50c71d346b9ca68e16ec7316be5c42ee",
+      "asset": "d0ed262dbf6ec066a9611c39bd7982e67b9d351d533464d63c354914688bda6b"
+    },
+    {
+      "key": "Turning4",
+      "source": "Folio",
+      "lo": 9.701,
+      "hi": 10.293,
+      "pitch": 1.0,
+      "hz": [
+        158,
+        10540
+      ],
+      "overlap": 0.0,
+      "size": 18944,
+      "rate": 32000,
+      "rms": -25.56,
+      "peak": -3.025,
+      "wav": "fe08379d98109a779eab8ada2c1881f93a843bc339d12cbc920a383f8fdfb21a",
+      "asset": "c957b94703075412f00f4c8d1feb7763a59b3eb17db920f15c088fef68fdcf1e"
+    },
+    {
+      "key": "Besom1",
+      "source": "Sweep",
+      "lo": 1.024,
+      "hi": 1.498,
+      "pitch": 0.864,
+      "hz": [
+        190,
+        7810
+      ],
+      "overlap": 0.0,
+      "size": 17556,
+      "rate": 32000,
+      "rms": -27.27,
+      "peak": -13.681,
+      "wav": "2e6130d1104132f3e62d8a9d787af7f199ca05a536957a9adc83ab22171f23c3",
+      "asset": "97229182b1b525513543fb071f889549c2dcc0afe42d9ade331c77b32ab4477c"
+    },
+    {
+      "key": "Besom2",
+      "source": "Sweep",
+      "lo": 2.012,
+      "hi": 2.398,
+      "pitch": 0.864,
+      "hz": [
+        190,
+        7810
+      ],
+      "overlap": 0.0,
+      "size": 14297,
+      "rate": 32000,
+      "rms": -27.28,
+      "peak": -10.274,
+      "wav": "0cedcf23e97eb4cb65ac2de9b002878868966c583caa958b5d69104c132210f9",
+      "asset": "f6daad763c388fcfcff1ad687dc71d9f69480dd62fd914c1505f368939fe35f5"
+    },
+    {
+      "key": "Besom3",
+      "source": "Sweep",
+      "lo": 2.856,
+      "hi": 3.284,
+      "pitch": 0.864,
+      "hz": [
+        190,
+        7810
+      ],
+      "overlap": 0.0,
+      "size": 15852,
+      "rate": 32000,
+      "rms": -27.28,
+      "peak": -11.122,
+      "wav": "9d50e090c3de43892c19a6045e4f3f06a374231396720e2238179e7954e1bd1e",
+      "asset": "fa6cd00fec759009962a50834adf6b60ef5a60dfe6a7a102ecc3286ef52eb74c"
+    },
+    {
+      "key": "Besom4",
+      "source": "Sweep",
+      "lo": 4.565,
+      "hi": 5.054,
+      "pitch": 0.864,
+      "hz": [
+        190,
+        7810
+      ],
+      "overlap": 0.0,
+      "size": 18112,
+      "rate": 32000,
+      "rms": -27.29,
+      "peak": -11.947,
+      "wav": "8f23f192358497e5f8b0b9bb97b546c0d87d6951a1ed53a4d1f209d43c090be0",
+      "asset": "7558c29d6d30e7e21b907ee097bc8e92f2858fb153e86b86c5e088deb56176b5"
+    },
+    {
+      "key": "Sandalwood1",
+      "source": "Mala",
+      "lo": 0.372,
+      "hi": 1.16,
+      "pitch": 0.875,
+      "hz": [
+        309,
+        6412
+      ],
+      "overlap": 0.0,
+      "size": 28819,
+      "rate": 32000,
+      "rms": -29.75,
+      "peak": -2.25,
+      "wav": "96956fe06476add4b9e82eb9c82587f0a1faf5a90291a65625e50248d6f54ea8",
+      "asset": "4e1ea2533a461b7f22d939f719ae3be90ff81d86ac4f43ead741bfaf3a7b1c16"
+    },
+    {
+      "key": "Sandalwood2",
+      "source": "Mala",
+      "lo": 3.918,
+      "hi": 4.295,
+      "pitch": 0.875,
+      "hz": [
+        309,
+        6412
+      ],
+      "overlap": 0.0,
+      "size": 13788,
+      "rate": 32000,
+      "rms": -29.89,
+      "peak": -2.25,
+      "wav": "5e53fbec48a43d37c0ebd0de23c3bab9e9f3c2ccddf5fb21c7952f362b2d811f",
+      "asset": "1327f51405afd98846b8ad3e06432941617e81372ce900c99f1cffede3ccfad8"
+    },
+    {
+      "key": "Sandalwood3",
+      "source": "Mala",
+      "lo": 6.885,
+      "hi": 7.432,
+      "pitch": 0.875,
+      "hz": [
+        309,
+        6412
+      ],
+      "overlap": 0.0,
+      "size": 20005,
+      "rate": 32000,
+      "rms": -32.14,
+      "peak": -2.25,
+      "wav": "30b667e0b634ec9b0f48c3d94e0fd7e6b03e834f34448c0fc8760d11c80ee626",
+      "asset": "a3212d7e68f78e6b2a442a55a213770e95331e01cb909deb2849e7277de47754"
+    },
+    {
+      "key": "Sandalwood4",
+      "source": "Mala",
+      "lo": 9.799,
+      "hi": 10.441,
+      "pitch": 0.875,
+      "hz": [
+        309,
+        6412
+      ],
+      "overlap": 0.0,
+      "size": 23479,
+      "rate": 32000,
+      "rms": -30.21,
+      "peak": -2.25,
+      "wav": "c143956791bc7bc200a26936241397354fa3107a131f716f91885da4db5f6888",
+      "asset": "5310afe471dbdce660762834a3e7bed2d37fffc3f5b5c80175b9390692689b6b"
+    }
+  ]
+}

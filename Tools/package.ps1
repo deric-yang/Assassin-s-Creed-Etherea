@@ -2,11 +2,13 @@ param(
     [ValidateSet('Development','Shipping')][string]$Config='Development',
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='Preview',
     [switch]$Compiled,
-    [switch]$Iterative
+    [switch]$Iterative,
+    [switch]$SharedMachine
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $ueRoot = & (Join-Path $PSScriptRoot 'engine_path.ps1')
+if (!$Compiled) { & (Join-Path $PSScriptRoot 'sources.ps1') }
 $project=Join-Path $root 'Bianjing.uproject'
 $destination=Join-Path $root "Distribution/$Name"
 if (Test-Path -LiteralPath "$destination/Windows/Bianjing/Local/Scholar") {
@@ -16,7 +18,11 @@ $log=Join-Path $root "QA/Cook_$Name.log"
 New-Item -ItemType Directory -Path (Join-Path $root 'QA') -Force |Out-Null
 try { & (Join-Path $PSScriptRoot 'survey.ps1') -Verify }
 catch { Write-Warning 'Review the map before distribution. See Docs/Handscroll.md.' }
-$plan=@('BuildCookRun',"-project=$project",'-noP4',"-clientconfig=$Config",'-platform=Win64','-cook','-stage','-pak','-iostore','-package','-archive',"-archivedirectory=$destination",'-unattended','-utf8output','-nocompileeditor','-installed','-NoDebugInfo','-unrealexe=UnrealEditor-Cmd.exe','-additionalcookeroptions=-CoreLimit=7')
+# When a local play session is open, limit the cooker and trigger garbage
+# collection earlier. The default plan still applies on a dedicated build host.
+$cookFlags='-CoreLimit=7'
+if($SharedMachine){$cookFlags='-CoreLimit=3 -ini:Editor:[CookSettings]:MemoryMinFreeVirtual=3072'}
+$plan=@('BuildCookRun',"-project=$project",'-noP4',"-clientconfig=$Config",'-platform=Win64','-cook','-stage','-pak','-iostore','-package','-archive',"-archivedirectory=$destination",'-unattended','-utf8output','-nocompileeditor','-installed','-NoDebugInfo','-unrealexe=UnrealEditor-Cmd.exe',"-additionalcookeroptions=$cookFlags")
 if(!$Compiled){$plan+='-build'}
 if($Iterative){$plan+='-iterate'}
 & "$ueRoot/Build/BatchFiles/RunUAT.bat" @plan *> $log

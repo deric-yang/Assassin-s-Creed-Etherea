@@ -17,7 +17,7 @@ def row(key, voice, line):
 
 
 def selection(group):
-    if group in ('wards','porches','chants'):
+    if group in ('wards','porches','chants','outskirts'):
         path = ROOT / 'Design/Voices' / (group.title()+'.txt')
         lines = [s.split('|') for s in path.read_text(encoding='utf8').splitlines()
                  if s.strip() and not s.startswith('//')]
@@ -64,6 +64,9 @@ PICKUP_THREE={
 }
 
 CLEAN={
+    'D114':('红穗。穗子','红碎。穗子'),
+    'P077':('再投进','再投进'),
+    'P079':('爹爹，','爹，爹！'),
     'D014':('红绡系','红消，系'),
     'D027':('红绡。','红消。'),
     'D028':('红绡替','红消，替'),

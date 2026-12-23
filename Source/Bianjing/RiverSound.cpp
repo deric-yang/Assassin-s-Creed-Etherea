@@ -166,6 +166,7 @@ void URiverSound::Open(ARiverRunner* Player)
             }
         }
     }
+    if(!Beds.IsEmpty())OpenScenery();
     if(!Beds.IsEmpty() && !FParse::Param(FCommandLine::Get(),TEXT("NoDistrictMusic")))OpenScore();
 }
 int32 URiverSound::Playing() const
@@ -477,6 +478,7 @@ void URiverSound::Mix(float Dt)
     const float Pages=P->Mode==ERunnerMove::Courtyard?.768f:1.f;
     const float Duck=FMath::Min(Voice,1.f-.36f*Visit)*(P->bHelp || P->bMap?.68f:Pages);
     MillMix(At,Duck);
+    Waterways(At,Duck*(Speaking?.55f:1.f));
     auto Change=[this,Duck](FName Name,float Gain)
     {
         if(UAudioComponent* C=Beds.FindRef(Name))C->AdjustVolume(.291f,FMath::Max(.001f,Gain*Duck));

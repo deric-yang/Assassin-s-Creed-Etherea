@@ -7,6 +7,7 @@ import hashlib
 import random
 
 from PIL import Image,ImageDraw,ImageFont
+from fontTools.ttLib import TTFont
 
 ROOT=Path(__file__).resolve().parents[1]
 # Original quatrains and three short excerpts from the Heart Sutra.
@@ -31,10 +32,21 @@ SHEETS=[
 def make():
     rng=random.Random(13873)
     font=ROOT/'Content/River/Type/MaShanZheng-Regular.ttf'
+    fallback=font.with_name('LXGWWenKai-Medium.ttf')
+    # FreeType reports a non-empty box even for .notdef (notably 湲 in
+    # 听泉). Use the same fallback as RiverHUD and verify both fonts.
+    regular=TTFont(str(font)).getBestCmap()
+    other=TTFont(str(fallback)).getBestCmap()
+    rare=set()
     img=Image.new('RGB',(2048,4096))
     pen=ImageDraw.Draw(img)
     def text(g,x,y,k,color):
-        f=ImageFont.truetype(str(font),k)
+        chosen=font
+        if ord(g) not in regular:
+            assert ord(g) in other and other[ord(g)]!='.notdef',g
+            rare.add(g)
+            chosen=fallback
+        f=ImageFont.truetype(str(chosen),k)
         a,b,c,d=f.getbbox(g)
         assert a<c and b<d
         pen.text((int(x-.5*(a+c)),int(y-.5*(b+d))),g,font=f,fill=color)
@@ -55,8 +67,8 @@ def make():
             left=x+446-327*(i+.51)/len(rows)
             pen.line((left-172/len(rows),y+72,left-172/len(rows),y+951),'#c1a685',2)
             for k,g in enumerate(line):
-                text(g,left+rng.uniform(-4,4),y+123+k*min(144,685/max(1,n-1))+rng.uniform(-14,14),
-                     int(min(368/len(rows),893/n)*rng.uniform(.916,1.05)),ink)
+                text(g,left+rng.uniform(-4,4),y+123+k*min(144,685/max(1,n-1))+rng.uniform(-8,8),
+                     int(min(335/len(rows),757/n)*rng.uniform(.932,1.018)),ink)
         for i,g in enumerate(title):text(g,x+81,y+404+i*94,57,ink)
         pen.rectangle((x+53,y+732,x+109,y+824),cinnabar)
         for i,g in enumerate('汴印'):text(g,x+81,y+753+i*43,39,bg)
@@ -64,5 +76,6 @@ def make():
             for u in range(11):pen.ellipse((x+380+u*3,y+854-u*7,x+408+u*3,y+887-u*7),outline=cinnabar,width=2)
     dest=ROOT/'SourceAssets/Prints/Chambers/StudySheets.png'
     img.save(dest)
+    print('WenKai fallback', ''.join(sorted(rare)))
     print('Typeset',len(SHEETS),'double ruled readings',hashlib.sha256(dest.read_bytes()).hexdigest())
 if __name__=='__main__':make()

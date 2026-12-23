@@ -32,7 +32,7 @@ def copse(group,key,rows,solid=False):
         a.set_actor_hidden_in_game(True)
         setp(c,visible=False,affect_distance_field_lighting=False,visible_in_ray_tracing=False)
         c.set_cast_shadow(False)
-    elif key in ('Shale','Limestone','CloudSpur'):
+    elif key in ('Shale','Limestone','CloudSpur') or key.startswith('RidgeFoot'):
         assert c.get_editor_property('static_mesh').get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
         c.set_collision_profile_name('BlockAll')
         c.set_collision_enabled(u.CollisionEnabled.QUERY_AND_PHYSICS)
@@ -164,7 +164,7 @@ setp(sky.light_component,intensity=1.651,real_time_capture=True,lower_hemisphere
 sky.light_component.set_light_color(u.LinearColor(.749,.888,.954))
 air=atmos.get_component_by_class(u.SkyAtmosphereComponent)
 setp(air,mie_scattering_scale=.024,mie_anisotropy=.651,sky_luminance_factor=u.LinearColor(.737,.869,.956,1.))
-setp(f,fog_density=.152,fog_height_falloff=.183,start_distance=373.,fog_max_opacity=.996,
+setp(f,fog_density=.152,fog_height_falloff=.239,start_distance=373.,fog_max_opacity=.996,
      fog_inscattering_luminance=u.LinearColor(.421,.562,.605,1.),
      directional_inscattering_luminance=u.LinearColor(.133,.173,.191,1.),directional_inscattering_exponent=2.12,
      enable_volumetric_fog=True,volumetric_fog_scattering_distribution=.227,volumetric_fog_distance=7199,
@@ -214,6 +214,22 @@ spill('Garden opening',(-24.69,15.318,2.82),-76,-24,326.,133.,6.41,163.,(.562,.8
 spill('Rain opening',(-19.161,11.426,2.373),176,-18,154.,216.,5.73,68.,(.644,.807,.932))
 spill('Silk screen bounce',(-24.617,10.575,2.423),43,-23,147.,96.,4.21,66.,(1.,.716,.529))
 spill('Water reflection',(-25.341,16.491,4.132),58,-72,234.,192.,5.38,99.,(.703,.896,1.))
+# Rain light reaches the book piles past the paper windows. Keep the
+# candles local so the red lamp store and the food hall have dark corners.
+spill('Bookroom dawn',(-65.135,-121.93,4.749),-118,-23,337.,147.,9.28,562.,(.582,.801,.914),True)
+spill('Brush against paper',(-71.265,-133.987,5.214),123,-27,285.,131.,8.39,306.,(1.,.734,.473))
+spill('Western desks',(-81.259,-125.238,4.218),-16,-23,244.,123.,6.974,411.,(.628,.814,.999))
+spill('Drying leaves',(-52.332,-127.946,3.273),178.,-12,264.,174.,9.419,321.,(.522,.737,.923),True)
+spill('Private copy',(-57.399,-122.094,2.923),144,-29,84.,116.,3.92,59.,(1.,.783,.531))
+spill('Zither shadow',(-88.271,-126.311,4.36),-114,-32,266.,156.,7.871,344.,(.644,.804,.895))
+spill('Southern couch',(-79.117,-92.76,3.14),-42,-29,137.,92.,5.67,124.,(1.,.649,.387))
+spill('Flour on the table',(-154.166,-56.117,10.876),96,-24,186.,213.,8.218,325.,(.612,.785,.921))
+spill('Lacquer cabinet',(-119.18,-126.44,19.721),-159,-39,163.,93.,5.06,174.,(.62,.839,1.))
+spill('Cinnabar and gold',(-109.23,-128.775,20.72),-146,-28,283.,156.,8.235,338.,(.616,.801,.976))
+spill('White daylight',(-116.427,-43.567,7.174),-116,-31,311.,168.,9.675,636.,(.628,.847,.994),True)
+spill('Lotus shadow',(-116.791,-59.48,9.998),69,-17,344.,188.,9.831,501.,(.637,.793,.893))
+spill('Nave doors',(-115.31,-84.33,13.648),-107,-33,399.,257.,10.221,636.,(.58,.816,.946))
+spill('Lamp reflected on the beams',(-116.08,-91.343,13.54),-92,41,361.,188.,7.757,514.,(1.,.512,.186))
 # Cool breaks between the eaves and a red reflection under the bridge.
 spill('Overcast on the first stair',(-34.43,-33.16,9.461),7,-57,366.,403.,10.87,276.,(.575,.769,.831),True)
 spill('High court opening',(-46.794,-34.448,10.52),15,-62,411.,295.,9.12,452.,(.607,.801,.867))

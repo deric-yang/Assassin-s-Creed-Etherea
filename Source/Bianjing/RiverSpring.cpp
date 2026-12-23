@@ -37,6 +37,11 @@ void FRiverSpring::Open(ARiverEaves& Hall)
 {
     static const TCHAR* Names[]={TEXT("桑坞缫丝娘"),TEXT("听竹涧的哨翁"),TEXT("草市投壶"),TEXT("燕尾坡")};
     static const TCHAR* Verbs[]={TEXT("借缫车合丝"),TEXT("试三管竹哨"),TEXT("投一枝竹矢"),TEXT("替孩子放纸鸢")};
+    static const TCHAR* WelcomeLines[]={
+        TEXT("线太直会绷断，太松会打结。等它垂出浅弧，转上三圈。"),
+        TEXT("嘘，听听哪只鸟先来。"),
+        TEXT("看壶口上方的红穗。穗子挪到金圈里，松手投箭。"),
+        TEXT("替我把小燕子送上去吧！起风就放线，风弱时收紧。能越过树梢么？")};
     for(int I=0;I<Count;++I)
     {
         const FTransform F=Frames[I]=Frame(I);
@@ -53,7 +58,7 @@ void FRiverSpring::Open(ARiverEaves& Hall)
         {
             case Reel:
                 Face=Guest(TEXT("SilkDyer"),TEXT("Teacher"),1.944,-.889,150.,.97);
-                Guest(TEXT("Embroiderer"),TEXT("Study"),2.268,.926,13.,.961);
+                Guest(TEXT("Embroiderer"),TEXT("Study"),2.268,.926,-108.,.961);
                 Guest(TEXT("ReedGirl"),TEXT("Listen"),.916,-1.331,76.,.809);
                 Guest(TEXT("Hauler"),TEXT("Relay"),-.57,3.239,0.,.991,3.97);
                 break;
@@ -77,7 +82,7 @@ void FRiverSpring::Open(ARiverEaves& Hall)
                 break;
             default: break;
         }
-        Hall.Site(ERiverVisit::Outing,Villages[I],Names[I],Verbs[I],P.X,P.Y,P.Z,Angle0,TEXT(""),Face,169.);
+        Hall.Site(ERiverVisit::Outing,Villages[I],Names[I],Verbs[I],P.X,P.Y,P.Z,Angle0,WelcomeLines[I],Face,169.);
     }
     Build(Hall);
     for(int I=0;I<Count;++I)Rest(I);
@@ -96,21 +101,22 @@ void FRiverSpring::Welcome(ARiverEaves& Hall)
     LastFrame=-1.f;FloatHeight=LastSway=130.f;Angle=0.;
     Given=(Won[Reel]?1:0)|(Won[Pipes]?2:0)|(Won[Pitch]?4:0);
     Hall.Highlight=0;
+    Hall.Speech=Hall.Sites[Hall.Selected].Story;
+    SpeakAfter=0.f;
     switch(Kind)
     {
         case Reel:
-            Hall.Speech=TEXT("线太直会绷断，太松会打结。等它垂出浅弧，转上三匝。");
             Hall.Choices={TEXT("转木轮")};break;
         case Pipes:
             Round=(Round+1)%UE_ARRAY_COUNT(Interval);
-            Hall.Speech=TEXT("这是给纸鸢做的风哨。嘘，听听哪只鸟先来。");
+            // The bird is a gameplay cue. Leave a short silence after the
+            // opening voice, including when sound is disabled for a test.
+            Call=FMath::Max(Call,.653f+Hall.Recital.Length(Hall.Recital.Lines.FindRef(Hall.Speech)));
             Hall.Aside=TEXT("静听竹间");break;
         case Pitch:
-            Hall.Speech=TEXT("看壶口上方的红穗。穗子挪到金圈里，松手投矢。");
             Hall.Choices={TEXT("投矢"),TEXT("屏息慢投")};break;
         case Kite:
-            Hall.Speech=Given?TEXT("看看新添的物件。等风起就放线，风弱时收紧，再放一段。"):
-                TEXT("替我把小燕子送上去吧！起风就放线，风弱时收紧。能越过树梢么？");
+            if(Given)Hall.Speech=TEXT("看看新添的物件。等风起就放线，风弱时收紧，再放一段。");
             Hall.Choices={TEXT("放线"),TEXT("收线")};
             Hall.Aside=TEXT("纸鸢贴地");
             LastSong=1.21f;
@@ -158,7 +164,7 @@ bool FRiverSpring::Select(ARiverEaves& H,int Choice)
                 if(Turn==3)H.Choices.Reset();
                 H.Speech=Turn==1?TEXT("蚕茧在水里滚了一转。左手引着丝头，别让它缠住。"):
                          Turn==2?TEXT("两股并在一起了。再来一匝，这线便经得起春风。"):
-                                 TEXT("丝娘把一绺朱丝搭在你腕上。到燕尾坡，给纸鸢添一双穗子吧。");
+                                 TEXT("这根红丝送你。到了燕尾坡，给纸鸢添一双穗子吧。");
             }
             else
             {
@@ -300,13 +306,13 @@ void FRiverSpring::Tick(ARiverEaves& H,float Dt)
                 {
                     const int Note=Singer();
                     ++Answers; ++Tunes;
-                    H.Speech=Answers==3?TEXT("三只小鸟挤在檐下。哨翁笑道，这管风哨给你，放到燕背上听听。"):
+                    H.Speech=Answers==3?TEXT("这管风哨归你啦，放到燕子背上听听。"):
                         TEXT("又一只鸟落到了竿上。听，林子里还有声音。");
                     H.Aside=FString::Printf(TEXT("归鸟　%d／3"),Answers);
                     Play(H,"SparrowWing",F.TransformPosition({135.,81.,157.}),.102f);
                     Play(H,TunesOfMay[Note],F.TransformPosition({221.,86.,283.}),.074f);
                     if(Answers<3)Call=Now+1.971f;
-                    else H.Aside=TEXT("听竹涧　得风哨");
+                    else {H.Aside=TEXT("听竹涧　得风哨");SpeakAfter=Now+1.24f;}
                 }
                 else
                 {
@@ -336,8 +342,8 @@ void FRiverSpring::Tick(ARiverEaves& H,float Dt)
                 if(FMath::Abs(Offset)<8.26)
                 {
                     ++Hits;Mark();
-                    H.Speech=TEXT("矢落壶心。摊主裁下一片金箔，托你拿去给燕子点睛。");
-                    H.Aside=TEXT("中壶　得金箔");
+                    H.Speech=TEXT("好眼力！裁一片金箔，拿去给纸燕子点睛。");
+                    H.Aside=TEXT("中壶　得金箔");SpeakAfter=Now+.34f;
                     Play(H,"PotRim",F.TransformPosition({428.,0.,84.}),.297f);
                 }
                 else

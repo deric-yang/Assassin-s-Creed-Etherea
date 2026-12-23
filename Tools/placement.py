@@ -3,12 +3,12 @@ Lengths in metres. +X looks through the gate, positive yaw turns towards the dow
 """
 from town import *
 from math import pi,ceil
-import random,collections,passage,wares
+import random,collections,passage,wares,primers
 SHOWPIECE={'Rainbow','Reed','Rise','Merlon','Lookout','Gate','Portal','Harvest'}
 EFFECTS={'PinwheelLamp','SoundingLamp','SchoolLamp','ApricotLamp','CraneHeart','CraneSunWing','CraneShadeWing','CraneBow','CraneMask','CraneTip','CranePinLeg','CraneFarLeg','CraneThread','CraneReel','CraneTassel','CraneCup','CranePearl','CraneNest','CraneGleam','CraneShuttle',
          'PalmRubber','SunLion','LionMoon','LionCloud','LionLeaf','LionLip','LionFringe','LionCurl','LionBoot','RedStaves','LionStick','WheelPearl','PearlReed',
          'ApricotFan','SwallowFan','KingfisherFan','BirdCrown','BirdSwim','TideRill','FeastFlow','PeachRain','IndigoRain','HoneyRain','MintRain','LadleSpill','LampRipple','Vapour','Spatter','Froth','Cinders','Rain','Leaves','Ritual','Drift',
-         'FallsGallery','FallsShade','FallsGable','FallsRidge','FallsDyers','FallsWheel','FallsSpring'}
+         'FallsGallery','FallsShade','FallsGable','FallsRidge','FallsDyers','FallsWheel','FallsSpring'} | primers.EFFECTS
 def axes(yaw):
     return (cos(radians(yaw)),sin(radians(yaw)))
 def local(origin,yaw,u,v,h=0):

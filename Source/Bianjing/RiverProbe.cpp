@@ -866,6 +866,8 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
         J->SetNumberField(TEXT("pictureHeight"),Dimensions.Y);
         J->SetNumberField(TEXT("pictureStep"),TakeStep);
         J->SetNumberField(TEXT("pictureStart"),FirstImage);
+        J->SetBoolField(TEXT("fieldOnly"),P && P->Sound && P->Sound->bFieldTake);
+        J->SetBoolField(TEXT("tempFrames"),FParse::Param(FCommandLine::Get(),TEXT("RiverTempFrames")));
         bPassed=bPassed && Recorded;
     }
 #endif

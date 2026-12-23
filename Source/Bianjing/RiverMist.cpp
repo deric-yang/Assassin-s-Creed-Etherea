@@ -68,7 +68,19 @@ namespace
 }
 FVector2D FRiverScroll::Site(const FVector& World)
 {
-    return River::Survey::Paper(World)*FVector2D(Width,Height);
+    // Keep orthographic survey coordinates for the original proof. Fit the
+    // finished ink locally so roads, mist, needle and landmarks move together.
+    FVector2D At=River::Survey::Paper(World)*FVector2D(Width,Height);
+    struct FRegistration { double X,Y,A,B,U,V; };
+    static constexpr FRegistration Centres[]={
+#include "RiverInkRegister.inl"
+    };
+    for(const FRegistration& C:Centres)
+    {
+        const double T=1.-FMath::Square((World.X-C.X)/C.A)-FMath::Square((World.Y-C.Y)/C.B);
+        if(T>0.)At+=FVector2D(C.U,C.V)*(T*T*T);
+    }
+    return At;
 }
 FVector2D FRiverScroll::Traveller(const ARiverRunner& R)
 {

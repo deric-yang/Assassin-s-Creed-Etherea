@@ -7,6 +7,8 @@
 #include "RiverHarvest.h"
 #include "RiverSpring.h"
 #include "RiverVerse.h"
+#include "RiverPrimer.h"
+#include "RiverListening.h"
 #include "RiverJournal.h"
 #include "RiverRecital.h"
 #include "RiverMien.h"
@@ -21,13 +23,14 @@ class USkeletalMeshComponent;
 class URiverMotion;
 class UPointLightComponent;
 struct FMinimalViewInfo;
+namespace RiverFind { struct FHandling; }
 
 enum class ERiverVisit : uint8
 {
     None, Mirror, Tutor, Divination, Incense, Lot, Prayer, Secret, Bell,
     Overlook, Scribe, August, Prodigal, Talk, Scriptorium, Bowl, Wander, Ink,
     Crane, Harp, Medic, Seal, Spinner, Spice, Valley, Kiln, Music, Lantern,
-    Irrigate, Fishery, Towpath, Outing, Rumour, Parcel, Peddler, Quill, Trace
+    Irrigate, Fishery, Towpath, Outing, Rumour, Parcel, Peddler, Quill, Trace, Cabinet, Imprint, Wells
 };
 
 struct FMeeting
@@ -42,12 +45,16 @@ struct FMeeting
 struct FVisitor
 {
     FString Type,Job;
+    FName Witness,Exhibit,Crafted;
     FVector At=FVector::ZeroVector,Path=FVector::ZeroVector;
-    double Angle=0.,Phase=0.,Size=1.;
+    double Angle=0.,Phase=0.,Size=1.,Eyes=154.;
     USkeletalMeshComponent* Body=nullptr;
     URiverMotion* Motion=nullptr;
     FExpression Expression;
     UProceduralMeshComponent* Tool=nullptr;
+    UProceduralMeshComponent* Leaf=nullptr;
+    int32 OpenLeaf=INDEX_NONE;
+    double Fold=0.;
     bool Missing=false,Seated=false;
     float Flinch=0.f;
 };
@@ -65,11 +72,16 @@ public:
     FRiverJournal Journal;
     FRiverRecital Recital;
     UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> Specimen;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> WovenSample;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> AfterSilk;
+    UPROPERTY(Transient) TObjectPtr<class UTexture2D> GleanSilk;
+    UPROPERTY(Transient) TObjectPtr<class UTexture2D> GleanView;
     FRiverChimes Chimes;
     FRiverHarvest Harvest;
     FRiverSpring Spring;
     FRiverVerse Verse;
+    FRiverPrimer Primer;
+    FRiverListening Listening;
     TArray<FVisitor> People;
     TArray<FMeeting> Sites;
     int32 Selected=INDEX_NONE;
@@ -106,7 +118,10 @@ public:
     UPROPERTY() TObjectPtr<UPointLightComponent> Window;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Sticks;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Crane;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> ThirdPetal;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Uncovered;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> LacquerLid;
+    int32 LockNotes=0;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> LedgerInk;
     float TableApproach=0.f,IncenseSide=0.f,TraceAt=0.f;
     int32 InspectDetail=0;
@@ -130,11 +145,14 @@ public:
     UPROPERTY() TMap<FString,TObjectPtr<USkeletalMesh>> Wardrobe;
 private:
     friend struct FRiverJournal;
+    friend struct RiverFind::FHandling;
     friend struct FRiverRecital;
     friend struct FRiverChimes;
     friend struct FRiverHarvest;
     friend struct FRiverSpring;
     friend struct FRiverVerse;
+    friend struct FRiverPrimer;
+    friend struct FRiverListening;
     float Age=0.f,Start=0.f,Growth=0.f,Exit=-1.f,CaptureAt=0.f;
     int32 Lot=INDEX_NONE;
     FRotator Approach=FRotator::ZeroRotator;

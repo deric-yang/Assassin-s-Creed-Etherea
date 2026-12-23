@@ -116,6 +116,8 @@ def palace():
     return m
 
 def banks():
+    from bian_highwood import soften,canopy,far_dip
+    from saddle_forest import outwards,forest
     # Soft, interleaved ridges with erosion in world units. Evaluate noise in
     # Cartesian space so there is no vertical seam where the angle wraps.
     from mathutils.noise import noise
@@ -125,7 +127,7 @@ def banks():
     for tier,(R,H,samples) in enumerate([(224,19,1088),(332,56,1328),(474,117,1680),(674,178,2032)]):
         m.part='Hills '+str(tier+1)
         seed=13.2391*tier+.8103
-        rows=[[] for i in range(23)]
+        rows=[[] for i in range(23 if tier<2 else 46)]
         for f in arc(0,tau,samples):
             d=ray(f)
             def a(q,z=0):return n(q*d.x,q*d.y,z+seed)
@@ -140,6 +142,12 @@ def banks():
             # The top line leans in irregular slabs. The contour, gradients and
             # small valleys are correlated across distances along the slope.
             crest=.558+.129*a(5.16,2.7)+.058*a(21.79,.269)
+            if tier>=2:
+                # Sculpt the summit and the foothill separately. A single
+                # contour extruded through the full fall makes long stripes.
+                mid=R+17.*a(3.5)+5.78*a(8.21)
+                width=H*1.28+44.7
+                macro=.461+.706*bulk+.293*a(8.92)-.077*abs(a(21.82,1.61))
             for j,row in enumerate(rows):
                 t=j/(len(rows)-1)
                 k=knot(t/crest if t<crest else (1.-t)/(1.-crest))
@@ -152,6 +160,15 @@ def banks():
                          +.044*n(12.33*px,12.33*py,11.)+.021*n(23.21*px,23.21*py,17.)
                          +.009*n(51.27*px,51.27*py,seed))
                 h=H*(q*macro+q**.652*erosion)-5.5
+                if tier>=2:
+                    toe=1.-knot(t/crest)
+                    warp=n(px*2.267,py*2.267,5.39+seed)
+                    turn=knot(t/crest+toe*.41*warp) if t<crest else k
+                    body=turn*turn*(3.-2.*turn)
+                    shelf=sin(17.66*t-2.49*warp+seed)*.061
+                    lobes=.222*n(3.173*px,3.173*py,3.44+seed)-.176*abs(n(5.134*px,5.134*py,1.12))
+                    comb=.069*n(10.51*px,10.51*py,2.62)-.043*abs(n(18.194*px,18.194*py,.566))
+                    h=H*(body*macro+(shelf+lobes+comb)*body**.55)-5.5
                 if tier<2:
                     # The river used to end in a solid wall of hills just
                     # past the last ferry. Open a misty defile beyond the
@@ -166,7 +183,13 @@ def banks():
                         h+=(min(h,target)-h)*section*(1.-knot((reach-31.)/24.))
                 if not tier:h=saddle(d.x*r+31.,d.y*r,h-.3)+.3
                 row.append(d*r+Z*h)
+        soften(rows,tier)
+        outwards(rows,tier)
+        origin=(len(m.v),len(m.f),len(m.uv))
         m.patch(['Laurel','Moss','Brick','Haze'][tier],rows,True,True)
+        canopy(m,rows,tier)
+        forest(m,rows,tier,origin)
+    far_dip(m)
     # Land outside the playable bank conceals the previous vertical map edge.
     # Headwaters is placed at (31,0,-.3). Its apron used to be one centimetre
     # ABOVE the new mill water. Cut the west side back past the retaining walls.

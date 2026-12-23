@@ -139,7 +139,23 @@ def roof(m,z,width,depth,height,hip=.0,rear=True,temple=False,rich=True):
                 if rich:half_rounds(m,'Tile' if j%6 else 'Glaze',pts,rad,2*a/n if j>1 and j<n-1 else 0,temple)
                 else:m.pipe('Tile' if j%6 else 'Glaze',pts,rad,6,X)
                 if rich:m.rod('Glaze',pts[0],pts[0]+Y*.033*s,rad*1.24,8)
-                if j%2==0:m.beam('Timber',pts[0]-Y*.082*s-Z*.21,pts[-1]-Z*.205,.09,.12)
+                if j%2==0:
+                    if m.name.startswith('Precinct'):
+                        # A chord spanning the curved hip can stand above
+                        # the clay. Cut each rafter on the same break lines
+                        # as the sloping panels, stopping inside the fascia.
+                        m.part='Hip rafters'
+                        cuts=[t for t in ts if t<tMAX-.0001]+[tMAX]
+                        sections=[]
+                        for u in cuts:
+                            cy=end(s,u,x)-Z*.194
+                            if not u:cy-=Y*.043*s
+                            sections.append([cy+X*(sx*s*.045)+Z*(sz*.059)
+                                             for sx,sz in ((-1,-1),(1,-1),(1,1),(-1,1))])
+                        m.profile('Timber',sections)
+                        m.part='Gable'
+                    else:
+                        m.beam('Timber',pts[0]-Y*.082*s-Z*.21,pts[-1]-Z*.205,.09,.12)
             for e in [-1,1]:
                 hipline=[p(e,t,s*extent(t))+Z*.102*S for t in arc(0,hip,6)]
                 hipline.insert(0,hipline[0]+V((.12*e,.105*s,.066))*S)

@@ -1,23 +1,30 @@
 # A wedding in a borrowed mirror. Keep the two entries in the account.
+# Pass between the cart's rear swing and the lantern. Use the pavement behind both guards.
 -18.05 -.18
 -1 0 4.55
 17.39 0
 seek Mo
 20 -2.85
-47 -2.85
-55 0
-68.24 0
+47 -4.94
+52.19 -4.55
+57 -3.85
+62.93 -4.54
+68.24 -3.60
 talk Mo start 1:offer
-68.24 0
+68.24 -3.60
 seek trace
-89.99 0
+89.99 -3.81
 read offer
 take RougeBills
 seek Shen
 talk Shen offer 1:rent
-94.03 0
-55 0
-47 -2.85
+94.03 -3.67
+84.88 -3.83
+68.24 -3.60
+62.93 -4.54
+57 -3.85
+52.19 -4.55
+47 -4.94
 20 -2.85
 17.39 0
 seek Yu
@@ -26,14 +33,18 @@ talk Yu rent 1:mother
 16.25 10.72
 17.39 0
 20 -2.85
-47 -2.85
-55 0
-68.24 0
+47 -4.94
+52.19 -4.55
+57 -3.85
+62.93 -4.54
+68.24 -3.60
 seek Mo
 talk Mo mother 2:ledger
-68.24 0
-55 0
-47 -2.85
+68.24 -3.60
+62.93 -4.54
+57 -3.85
+52.19 -4.55
+47 -4.94
 20 -2.85
 17.39 0
 16.25 10.72
@@ -42,12 +53,15 @@ talk Yu ledger 1:door
 16.25 10.72
 17.39 0
 20 -2.85
-47 -2.85
-55 0
-84.88 0
+47 -4.94
+52.19 -4.55
+57 -3.85
+62.93 -4.54
+68.24 -3.60
+84.88 -3.83
 seek Mo
 talk Mo door 1:meal
-84.88 0
-89.99 0
+84.88 -3.83
+89.99 -3.81
 seek trace
 read meal

@@ -505,5 +505,6 @@ void URiverVeil::Sheathe()
 void URiverVeil::Paint(int32 Style)
 {
     StyleId=FMath::Clamp(Style,0,2);
-    CastChecked<ARiverRunner>(GetOwner())->GetMesh()->SetCustomPrimitiveDataFloat(8,float(StyleId));
+    // Slot eight belongs to the brocade. Rouge must not recolour the coat.
+    CastChecked<ARiverRunner>(GetOwner())->GetMesh()->SetCustomPrimitiveDataFloat(9,float(StyleId));
 }

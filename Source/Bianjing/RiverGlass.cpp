@@ -1,5 +1,7 @@
 #include "RiverEaves.h"
+#include "RiverRetrieval.h"
 #include "RiverMode.h"
+#include "RiverRitual.h"
 #include "RiverAssets.h"
 #include "Camera/CameraTypes.h"
 #include "Components/PointLightComponent.h"
@@ -147,11 +149,27 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         To=Head+F.RotateVector(FVector(0.,29.,-4.));
         if(S.Work==V::Tutor)
         {
-            // Look past the lecturer to the hanging verse and bookcases,
-            // leaving the central rear door clear for foot traffic.
-            From=K(177.,166.+D,161.);
-            To=Head+F.RotateVector(FVector(23.,16.,-8.));
-            Fov=46.8f;
+            // Inside the left lectern upright, along the open student aisle.
+            // The old lens passed only 12 cm in front of the timber screen.
+            From=K(150.,82.+D,167.);
+            To=Head+F.RotateVector(FVector(25.,23.,-11.));
+            Fov=49.7f;
+        }
+        else if(S.Work==V::Rumour || S.Work==V::Peddler || S.Work==V::Talk ||
+                S.Work==V::Scribe || S.Work==V::Prodigal || S.Work==V::Towpath)
+        {
+            // Frame each witness on the left of the paper, at roughly their
+            // own eye level. Use the rest pose: don't nod with the speaker.
+            const double Eyes=Person.Eyes;
+            const double Size=FMath::Clamp(Eyes/158.,.863,1.035);
+            From=Person.At+F.RotateVector(FVector(-126.*Size,63.5*Size+D,Eyes+10.));
+            To=Person.At+F.RotateVector(FVector(0.,26.*Size,Eyes-16.*Size));
+            if(!Person.Exhibit.IsNone())
+            {
+                // Include the full object and the palm supporting its base.
+                To.Z-=3.8*Size;
+                Fov=59.1f;
+            }
         }
         else if(S.Work==V::Divination)
         {
@@ -188,7 +206,16 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         case V::Incense:
             From=K(-63.,110.+D,162.);To=K(85.,4.,143.);Fov=60.f;break;
         case V::Prayer:From=K(-56.,-143.+D,173.);To=K(6.,5.,155.);Fov=61.f;break;
-        case V::Harp:From=K(-205.,76.+D,125.);To=K(97.,66.,196.);Fov=68.f;break;
+        case V::Harp:
+        {
+            // Begin high enough to recognise the guardian and his instrument.
+            // Follow the broken string down to the player's outstretched hand.
+            const double Read=Start<0.f?0.:FMath::SmoothStep(.0,1.237,double(Act-Start));
+            From=K(-289.+84.*Read,88.+D,159.-34.*Read);
+            To=K(91.+6.*Read,88.-22.*Read,275.-79.*Read);
+            Fov=float(73.-5.*Read);
+            break;
+        }
         case V::Trace:
             if(const auto* T=Journal.AtTrace(Selected))
                 T->Trace.Frame(T->Detail(),InspectDetail?FMath::SmoothStep(.07,1.332,double(Act-TraceAt)):0.,From,To,Fov);
@@ -196,12 +223,54 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         case V::Parcel:
             if(const auto* C=Journal.Here(Selected))
             {
-                From=K(16.,78.+D,103.);
-                To=C->Origin+F.RotateVector({13.,16.,C->bChest?30.:37.});
-                Fov=59.f;
+                const auto Action=RiverFind::FHandling(*C,*this);
+                const double Lift=Action.Lift;
+                From=C->Origin+F.RotateVector({C->Key==TEXT("Mallard")?-35.:-52.,76.+D,121.});
+                To=C->Origin+F.RotateVector({11.,22.,33.});
+                Fov=62.f;
+                if(C->Key==TEXT("MarshBlade"))
+                {
+                    From=C->Origin+F.RotateVector({-28.,61.+D,177.});
+                    To=C->Origin+F.RotateVector({6.,53.,34.});
+                    Fov=91.f;
+                }
+                else if(!C->bChest && C->bPaper)
+                {
+                    From=C->Origin+F.RotateVector({-14.-1.27*Lift,27.+.21*D-10.*Lift,117.+1.5*Lift});
+                    To=C->Origin+F.RotateVector({7.-11.12*Lift,15.-1.6*Lift,31.+29.*Lift});
+                    Fov=float(54.+1.4*Lift);
+                }
+                else if(!C->bChest)
+                {
+                    const bool Vase=C->Key==TEXT("PlumVase");
+                    From=C->Origin+F.RotateVector({23.+2.*Lift,56.+D-3.*Lift,91.-6.*Lift});
+                    To=C->Origin+F.RotateVector({9.-16.3*Lift,-14.,37.+(Vase?28.:24.)*Lift});
+                    Fov=float(55.-(Vase?3.:7.)*Lift);
+                }
+                // Preserve the whole length of the case on 4:3 displays.
+                // Match horizontal coverage when UE holds vertical FOV.
+                if(const auto* PC=Cast<APlayerController>(Player->GetController()))
+                {
+                    int32 Width=0,Height=0;PC->GetViewportSize(Width,Height);
+                    if(Width>0 && Height>0 && Width*9<Height*16)
+                    {
+                        const double Margin=FMath::Min(1.73,16.*Height/(9.*Width));
+                        Fov=float(FMath::RadiansToDegrees(2.*FMath::Atan(Margin*FMath::Tan(FMath::DegreesToRadians(.5*Fov)))));
+                    }
+                }
             }
             break;
-        case V::Secret:From=K(9.,88.+D,103.);To=K(82.,13.,54.);Fov=63.f;break;
+        case V::Secret:
+        {
+            // First see all five petals. Stay below the upper lip until the
+            // drawer has cleared it, then rise to look at the folded wish.
+            const River::Ritual::FLotus Lock(Seal>=2?double(Age-Unseal):0.);
+            const double Lift=Lock.Draw*.58+Lock.Lift*.42;
+            From=K(-22.+8.*Lift,52.+27.*Lift+D,65.+35.*Lift);
+            To=K(72.-20.*Lift,19.,33.+4.*Lift);
+            Fov=float(67.-9.*Lift);
+            break;
+        }
         case V::Bell:
         {
             // Read the pull in silhouette and keep the near post clear of
@@ -224,6 +293,9 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             Fov=FMath::Lerp(Fov,76.f-8.f*float(B),float(I));
             break;
         }
+        case V::Wells:Listening.Camera(*this,From,To,Fov);break;
+        case V::Cabinet: case V::Imprint:
+            Primer.Camera(*this,From,To,Fov);break;
         case V::Scriptorium:
         {
             // Read the two leaves upright. The left margin has just
@@ -239,8 +311,14 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             Fov=76.f-8.f*float(I)-7.f*float(Pan);
             break;
         }
-        case V::Ink:
-        case V::Bowl:From=K(21.,112.+D,157.);To=K(61.,-7.,S.Work==V::Bowl?136.:114.);Fov=62.f;break;
+        case V::Ink:From=K(21.,112.+D,157.);To=K(61.,-7.,114.);Fov=62.f;break;
+        case V::Bowl:
+        {
+            const double Sip=FMath::SmoothStep(0.,1.,double(TableApproach));
+            From=FMath::Lerp(K(116.,142.+D,164.),K(44.,142.+D,158.),Sip);
+            To=FMath::Lerp(K(255.,46.,135.),K(81.,-21.,134.),Sip);
+            Fov=54.f+7.f*float(Sip);break;
+        }
         case V::Divination:
         case V::Lot:
             if(Start>=0.f)

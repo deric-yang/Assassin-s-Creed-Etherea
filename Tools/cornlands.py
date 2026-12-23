@@ -7,6 +7,8 @@ Their stairs face the crop path, leaving the whole riverside open to traffic.
 from math import hypot, atan2, degrees, sin, cos, pi
 from random import Random
 
+BRINK_X, BRINK_Y = 185.24, 250.26
+
 PORTALS=[(x*16.38,y) for x in (-1,1) for y in (-89.,82.)]
 PITCH=((0.,5.13),(1.46,4.241),(3.19,3.428),(4.58,3.061))
 # A pair of through doors or an open threshing shed. Keep the walkable
@@ -207,8 +209,8 @@ def blockout(t):
         t.box('Farm_Toe',(d*99.,d*297.,-2.83),(172.,94.,5.5),'Street',block=False)
         t.box('Farm_Toe',(d*99.,-d*297.,-2.83),(172.,94.,5.5),'Street',block=False)
         t.box('Farm_Heel',(d*201.,0.,-2.83),(32.,688.,5.5),'Street',block=False)
-        t.box('Farm_Brink',(d*185.24,0.,46.),(1.,501.,104.),'Stone',dress=False)
-        t.box('Farm_Brink',(0.,d*250.26,46.),(371.,1.,104.),'Stone',dress=False)
+        t.box('Farm_Brink',(d*BRINK_X,0.,46.),(1.,501.,104.),'Stone',dress=False)
+        t.box('Farm_Brink',(0.,d*BRINK_Y,46.),(371.,1.,104.),'Stone',dress=False)
     for x,y,open_sides in HUTS:
         t.slab('Farm_Sill',x-3.74,x+3.74,y-4.53,y+4.53,.137,.246,'Stone',dress=False)
         for k in (-1,1):

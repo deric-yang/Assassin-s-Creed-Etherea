@@ -1,6 +1,7 @@
 #include "RiverProbe.h"
 #include "RiverMode.h"
 #include "RiverVotive.h"
+#include "ProceduralMeshComponent.h"
 #include "RiverSpire.h"
 #include "RiverAtlas.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -14,6 +15,78 @@
 void ARiverProbe::SpireShow(float Dt)
 {
     using namespace River;
+    if(Name.Contains(TEXT("Pendants")))
+    {
+        const bool Close=Name.Contains(TEXT("Motifs"));
+        const bool Glide=Name.Contains(TEXT("Glide"));
+        const double Hold=Glide?5.5:2.38;
+        const int32 Gallery=int32(Seconds/Hold);
+        if(Gallery>=(Close?4:20))
+        {
+            Finish(Traits.FindRef(TEXT("spindles"))==(Close?4:20) &&
+                Traits.FindRef(TEXT("widest"))<121. && Traits.FindRef(TEXT("max_flight"))<235. &&
+                Traits.FindRef(TEXT("anchor_radius"))<20.01 && Traits.FindRef(TEXT("anchor_height"))<=316.001 &&
+                Traits.FindRef(TEXT("turning"))>.01 && Traits.FindRef(TEXT("lit_parts"))==(Close?4:20),
+                TEXT("Four suspended mobiles and five working lantern frames in each tower"));
+            return;
+        }
+        const int32 I=Close?Gallery:Gallery/5,J=Close?3:Gallery%5;
+        const int32 Slot=I*5+J;
+        const auto& C=Courts[I];
+        auto* Keeper=P->Votive.Get();
+        const double High=968.+J*520.;
+        if(PlateRow!=Slot)
+        {
+            Stand(C.World(-268.,0.,High-115.),C.Yaw);
+            P->SetActorHiddenInGame(true);
+            P->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+            PlateRow=Slot;
+        }
+        const double Time=Seconds-Hold*Gallery;
+        const double Slide=Glide?FMath::SmoothStep(.124,Hold,Time)*2.-1.:0.;
+        const FVector Lens=C.World(-273.+29.*Slide,7.+Slide*91.,High+63.-Slide*23.);
+        Scope(Lens,C.World(0.,0.,High),Close?55.f:81.f);
+        if(Time<.32)return;
+        UProceduralMeshComponent* Part=Keeper && Keeper->Shafts.IsValidIndex(Slot)?Keeper->Shafts[Slot].Get():nullptr;
+        if(!Part || !Part->IsVisible() || !Part->GetMaterial(0) ||
+            Part->GetMaterial(0)->GetFName()!="M_RisingLantern" ||
+            FVector::Distance(Part->GetComponentLocation(),C.World(0.,0.,High))>.02)
+        {Finish(false,TEXT("Missing lanterns"));return;}
+        const auto Key=FString::Printf(TEXT("Shaft%d%d"),I,J);
+        if(!Traits.Contains(Key))
+        {
+            const auto* Section=Part->GetProcMeshSection(0);
+            if(!Section || Section->ProcVertexBuffer.Num()<1490){Finish(false,TEXT("Unstrung frame"));return;}
+            int32 Bright=0;
+            for(auto& V:Section->ProcVertexBuffer)
+            {
+                if(V.Position.ContainsNaN() || V.Normal.ContainsNaN())
+                    {Finish(false,TEXT("Nonfinite ornament"));return;}
+                if(V.UV0.X<0.)++Bright;
+                Peak(TEXT("widest"),V.Position.Size2D());
+                // Only the vertical line, bearing and ceiling mount may
+                // pass beyond a tier. Measure their radius separately.
+                if(FMath::Abs(V.Position.Z)>251.)
+                {
+                    Peak(TEXT("anchor_radius"),V.Position.Size2D());
+                    Peak(TEXT("anchor_height"),FMath::Abs(V.Position.Z));
+                }
+                else if(V.Position.Size2D()>20.01)
+                    Peak(TEXT("max_flight"),FMath::Abs(V.Position.Z));
+            }
+            if(Bright>15 && Keeper->Arbors[Slot].Glow>.22)Trait(TEXT("lit_parts"));
+            Trait(TEXT("spindles"));Trait(TEXT("facets"),Section->ProcIndexBuffer.Num()/3);
+            Trait(*Key,Keeper->Arbors[Slot].Angle+3.);
+        }
+        Peak(TEXT("turning"),FMath::Abs(Keeper->Arbors[Slot].Angle+3.-Traits.FindRef(Key)));
+        auto Photo=[&](double Start,const FString& Label)
+        {
+            if(Time>=Start && !WetTaken.Contains(Label)){Snap(Label);WetTaken.Add(Label);}
+        };
+        Photo(1.86,Key);
+        if(Glide){Photo(1.21,Key+TEXT("In"));Photo(4.86,Key+TEXT("Out"));}
+        return;
+    }
     if(Name.Contains(TEXT("Silk")))
     {
         auto* Ties=P->Votive.Get();
@@ -68,6 +141,42 @@ void ARiverProbe::SpireShow(float Dt)
         constexpr double Frames[]={-.02,.54,1.59,1.91,2.16,2.44,2.71,2.94,3.16,3.38,3.82,4.22,4.56,5.21,5.72,6.21,6.86,7.32,8.,8.71,9.95,11.17,13.2,14.6,15.6,16.15,18.3,24.2,28.3,29.3};
         for(int L=0;L<UE_ARRAY_COUNT(Frames);L++)
             if(T>=Frames[L] && !GUsingNullRHI && (!Name.Contains(TEXT("Sparse")) || ((N==0 || N==3) && L>=14 && L<24)))Plate(0,FString::Printf(TEXT("Silk%d%02d"),N,L));
+        // The approach starts at the last occupied point. An interrupted
+        // approach can change its length. Measure from the bell, and test
+        // all five levels throughout this first wave, including before it.
+        if(T<6.61)
+        {
+            const bool Live=Ties->Has(N);
+            const double Since=Ties->Age-Ties->Stream[N].Strike;
+            for(int J=0;J<5;++J)
+            {
+                const auto& Lamp=Ties->Arbors[N*5+J];
+                const double Wait=.24*(4-J);
+                if(((!Live || Since<Wait-.001) && Lamp.Lit>0.) ||
+                   (Live && Since>Wait+.43 && Lamp.Lit<.999) ||
+                   (J<4 && Lamp.Lit>Ties->Arbors[N*5+J+1].Lit+.0001))
+                {Finish(false,FString::Printf(TEXT("Lamp %d in %d at %.3f from chime, lit %.4f"),J,N,Since,Lamp.Lit));return;}
+            }
+            Trait(TEXT("wave_samples"));
+            if(Live && Since>.47 && Since<.73 && Traits.FindRef(TEXT("upper_light"))==N)
+            {
+                if(Ties->Arbors[N*5+4].Lit<.91 || Ties->Arbors[N*5].Lit>0.)
+                {Finish(false,TEXT("Light in the wrong order"));return;}
+                Peak(TEXT("ring_after_sec"),T);
+                Trait(TEXT("upper_light"));
+            }
+        }
+        if(Once(Escape?10.09:7.27))
+        {
+            for(int J=0;J<5;++J)
+            {
+                const int L=N*5+J;
+                if(!Ties->Shafts.IsValidIndex(L) || !Ties->Shafts[L] || Ties->Arbors[L].Lit<.999 ||
+                   Ties->Arbors[L].Glow<.79f)
+                {Finish(false,TEXT("Unlit landing after chime"));return;}
+                Trait(TEXT("lit_landings"));
+            }
+        }
         if(Once(Escape?20.38:17.56))
         {
             if(!Ties->Has(N) || Ties->Prompt().IsEmpty() || P->Mode!=ERunnerMove::Free ||
@@ -89,7 +198,8 @@ void ARiverProbe::SpireShow(float Dt)
                 Peak(TEXT("tail"),Ties->MotionSpan);
                 Peak(TEXT("extension"),Ties->Extension);
                 Finish(Ties->GripSamples>100 && Ties->Tied==4 && Ties->MotionSpan>3. &&
-                    Ties->MaxGap<1.2 && Ties->Extension<1.06 && Ties->Voices==8 && P->Blocked==0,
+                    Ties->MaxGap<1.2 && Ties->Extension<1.06 && Ties->Voices==8 && P->Blocked==0 &&
+                    Traits.FindRef(TEXT("upper_light"))==4 && Traits.FindRef(TEXT("lit_landings"))==20,
                     TEXT("Tie four streamers, revisit four balconies, leave once mid-knot"));
             }
         }

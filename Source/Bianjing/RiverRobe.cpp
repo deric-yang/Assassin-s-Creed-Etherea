@@ -36,9 +36,47 @@ namespace
         const double U=FMath::Clamp((X-A)/(B-A),0.,1.);
         return U*U*(3.-2.*U);
     }
-    FVector Tailoring(int32 Id,double U,double T,FVector& Out)
+    // Differences in the paper patterns are lengths in centimetres. The cut
+    // begins well below the shared waist and armhole bindings. They must meet
+    // the same harness even when two coats have very different hems.
+    double Alteration(int32 Style,int32 Id,double U)
+    {
+        const double Across=2.*U-1.;
+        const double Centre=1.-FMath::Abs(Across);
+        const double Forward=Id==1?U:1.-U;
+        switch(Style)
+        {
+        case 1: // A short rush cape, coarser teeth over the straw bundles.
+            if(Id==0)return -19.7-6.1*FMath::Abs(Across)+3.2*FMath::Cos(8.*UE_DOUBLE_PI*U);
+            if(Id<3)return -15.6-4.1*Forward+2.4*FMath::Cos(6.*UE_DOUBLE_PI*U);
+            if(Id==3)return -13.2+2.4*Centre;
+            if(Id<6)return Id==4?-17.3:-11.6;
+            return -2.5+2.32*FMath::Cos(6.*UE_DOUBLE_PI*U);
+        case 2: // A snow mantle, centre following the branch down the back.
+            if(Id==0)return 5.4-12.2*FMath::Square(Across);
+            if(Id<3)return 6.1-7.2*FMath::Square(Forward*2.-1.);
+            if(Id==3)return 4.1+3.9*Centre;
+            if(Id<6)return Id==4?1.9:7.3;
+            return 3.9+3.3*Centre;
+        case 3: // One lamp, two players. A swallowtail split at the footlights.
+            if(Id==0)return .7-17.2*Ease(.53,1.,Centre)-3.4*Across;
+            if(Id<3)return Id==1?5.8-14.1*Forward:-13.5+8.6*Forward;
+            if(Id==3)return -5.2+5.3*Across;
+            if(Id<6)return Id==4?10.6:-10.1;
+            return (Id==6?6.1:-4.6)-2.4*Across;
+        case 4: // Theatre robe. Five lobes, overlapping side petals and tails.
+            if(Id==0)return -9.3+4.1*FMath::Cos(5.*UE_DOUBLE_PI*Across)+3.2*Centre;
+            if(Id<3)return -4.3+4.2*FMath::Cos(6.*UE_DOUBLE_PI*Forward)+3.9*Forward;
+            if(Id==3)return 1.8-6.7*FMath::Square(Across);
+            if(Id<6)return Id==4?15.2:13.4;
+            return 5.4+2.5*FMath::Cos(4.*UE_DOUBLE_PI*U);
+        default:return 0.;
+        }
+    }
+    FVector Tailoring(int32 Id,double U,double T,FVector& Out,int32 Style)
     {
         const auto& S=Cuts[Id];
+        const double Extra=Alteration(Style,Id,U);
         if(Id>=6)
         {
             // Independent scraps of an old red sleeve trapped beneath the scales.
@@ -49,23 +87,25 @@ namespace
             Out=FVector(0.,FMath::Sin(A),FMath::Cos(A));
             const double Fold=FMath::Cos(17.41*U-1.16*T+Id)*(.22+1.54*T)+.36*FMath::Cos(28.1*U+2.8*T);
             const double Cut=1.81*FMath::Sin(U*14.+Id)+3.1*FMath::Cos(U*6.5+Id*.39);
-            return FVector(Sign*(3.5+1.8*Edge+(S.Length+Cut)*T),-1.09,.31)+Out*(4.52+5.13*Ease(.0,.6,T)+Fold);
+            return FVector(Sign*(3.5+1.8*Edge+(S.Length+Cut+Extra*T)*T),-1.09,.31)+Out*(4.52+5.13*Ease(.0,.6,T)+Fold);
         }
         const double Side=Id==1?1.:Id==2?-1.:0.;
         const bool Tie=Id>3;
         const double Edge=Side>0.?U:1.-U;
-        const double Drop=S.Length*T;
+        const double Drop=(S.Length+Extra*T)*T;
         const double Bloom=Ease(.0,19.3,Drop);
         double Angle=FMath::Lerp(S.A,S.B,U)-Side*((.78*Edge+.08)*Ease(.03,.65,T)+.21*T*T);
         if(Id==3)Angle=PI+(Angle-PI)*(1.-.39*T);
-        if(Tie)Angle-=.493*T;
+        if(Tie)Angle-=(Style==3?.894:Style==4?.707:.493)*T;
+        if(Id==0 && Style==4)Angle+=(U-.5)*.343*T*T;
         Out=FVector(FMath::Sin(Angle),-FMath::Cos(Angle),0.);
         const double Fold=FMath::Sin(Angle*16.5+.78*T+Id*2.43)+.34*FMath::Sin(Angle*28.-2.1*T);
         const double Seam=Id==0?.55:Id==3?1.18:Tie?2.2:.0;
-        const double D=(4.81+Seam)*Bloom+(Tie?.18:1.66)*Fold*(.32*Bloom+.96*T);
+        const double Flutter=Style==4?2.16:Style==2?1.16:1.66;
+        const double D=(4.81+Seam)*Bloom+(Tie?.18:Flutter)*Fold*(.32*Bloom+.96*T);
         const double Curve=Id==0?2.78*FMath::Square(U*2.-1.):Id==3?2.36*FMath::Abs(2.*U-1.):Tie?1.72*U:13.2*Edge;
         const double Height=Curve+1.53*FMath::Sin(U*16.+Id*4.57)+.61*FMath::Cos(U*42.);
-        const double R=Tie?12.7:Id==3?3.85:9.61;
+        const double R=Tie?12.7:Id==3?3.85:Style==2?8.1:Style==4?13.32:Style==1?12.63:9.61;
         return FVector((15.6+D+R*T)*Out.X-.61,(12.86+D+R*T*.737)*Out.Y-.37-5.68*T,
             7.16-Drop+Height*T*T*T);
     }
@@ -187,7 +227,7 @@ void URiverRobe::Fit()
             V.U=double(X)/S.W;
             V.Piece=Id;
             V.Free=Ease(.0,Id>=6?.36:.22,V.S);
-            V.Rest=Tailoring(Id,V.U,V.S,V.Out);
+            V.Rest=Tailoring(Id,V.U,V.S,V.Out,Swatch);
             Tex.Add(FVector2D(V.U,V.S));
             Colors.Add(FLinearColor(float(Id)*.125f,0.f,0.f));
             if(Y<S.H && X<S.W)
@@ -217,6 +257,17 @@ void URiverRobe::Fit()
     Vertices.SetNumUninitialized(Points.Num());
     Normals.SetNumUninitialized(Points.Num());
     Tangents.SetNum(Points.Num());
+}
+void URiverRobe::Recut()
+{
+    // Keep the render topology and all existing constraints. Reset their
+    // actual lengths AND the two previous poses in the integrator together.
+    // Otherwise changing a summer cape into a long robe is a huge impulse.
+    for(auto& V:Points)V.Rest=Tailoring(V.Piece,V.U,V.S,V.Out,Swatch);
+    for(auto& Seam:Stitches)
+        Seam.Distance=FVector::Distance(Points[Seam.A].Rest,Points[Seam.B].Rest);
+    bPlaced=false;
+    LastStep=0.;
 }
 FVector URiverRobe::Hem(int32 Section) const
 {
@@ -507,6 +558,19 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
     auto* Mesh=P->GetMesh();
     const bool Swim=P->Mode==ERunnerMove::Swim;
     Wetness=FMath::FInterpConstantTo(Wetness,Swim?1.:0.,Dt,Swim?3.7:.039);
+    if(DressForm)
+    {
+        // The second body follows the same bones. Only its cloth runs a
+        // second solve. Copy the wetness of the equipped outfit to start.
+        auto* Actual=P->Robe.Get();
+        if(Actual && Actual!=this)
+        {
+            Wetness=Actual->Wetness;
+            Moisture=Actual->Moisture;
+            for(int I=0;I<2;++I){Mud[I]=Actual->Mud[I];Skirt[I]=Actual->Skirt[I];}
+        }
+        Mesh=DressForm.Get();
+    }
     // A swim clears the last few strides, not the patina of the base leather.
     // On shore the clay lightens as it dries and gradually flakes off.
     Moisture=FMath::Max(0.f,Moisture-Dt*(Swim?.94f:.038f));
@@ -518,14 +582,14 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
     }
     Mesh->SetCustomPrimitiveDataFloat(7,Moisture);
     Mesh->SetCustomPrimitiveDataFloat(4,float(Wetness));
-    const bool Visible=P->bNightPost && Mesh->IsVisible() && !P->IsHidden();
+    const bool Visible=(DressForm?bDisplayTrain:P->bNightPost) && Mesh->IsVisible() && !P->IsHidden();
     if(IsVisible()!=Visible)SetVisibility(Visible);
     const bool Trim=Visible && Swatch>0;
     if(LeftShoulder && LeftShoulder->IsVisible()!=Trim)LeftShoulder->SetVisibility(Trim);
     if(RightShoulder && RightShoulder->IsVisible()!=Trim)RightShoulder->SetVisibility(Trim);
     if(!Visible){bPlaced=false;return;}
     FFit Present;
-    Present.Read(Mesh);
+    Present.Read(P->GetMesh());
     if(Trim && LeftShoulder && RightShoulder)
     {
         LeftShoulder->SetWorldTransform(Present.Upper[0]);

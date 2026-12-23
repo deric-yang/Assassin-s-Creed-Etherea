@@ -84,6 +84,7 @@ return normalize(N+bump);
     g.finish()
 
 def western_flank():
+    import raincuts
     g=Graph('WesternFlank',normal_world=True)
     args=dict(P=g.get('WorldPosition'),N=g.get('VertexNormalWS'))
     args.update(binds(g,'rock_pitted_mossy','Rock'))
@@ -102,7 +103,7 @@ float b=Texture2DSample(Silt,SiltSampler,u*.417).r;
 float active=saturate((.913-N.z)*1.41);
 float growth=smoothstep(.571,.967,N.z+clamp(.33*b+.63*d,.0,.25)-.092);
 growth*=1.-smoothstep(.43,.72,active);
-"""
+"""+raincuts.beds('Rock')
     g.result('BASE_COLOR',3,shared+"""
 float3 crag=Texture2DSample(Rock,RockSampler,xy).rgb*w.z+
             Texture2DSample(Rock,RockSampler,xz).rgb*w.y+
@@ -115,10 +116,13 @@ float3 scree=lerp(float3(.023,.029,.031),float3(.215,.224,.211),saturate(crag*1.
 scree*=lerp(float3(.703,.742,.79),float3(1.17,1.051,.964),smoothstep(.163,.567,dust+b*.74));
 scree*=.74+.514*d+.381*b;
 float3 canopy=lerp(.571*earth+float3(.034,.028,.018),green*float3(.41,.54,.207)+float3(.047,.077,.021),smoothstep(.046,.178,d+.718*b));
-return lerp(scree,canopy,growth)*(.721+.378*N.z+.556*b);
+"""+raincuts.tint('scree','Lichen')+"""
+float soil=saturate(growth+.284*drag*down-.248*(rockDye-.3)*growth);
+float3 outcrop=lerp(scree,granite*(.61+.82*crag.r),.84);
+return lerp(outcrop,canopy*(.64+.7*drip),soil)*(.716+.378*N.z+.653*b);
 """,'Mottled rock and mossy summit',**args)
     g.result('ROUGHNESS',1,shared+"""
-return clamp(.424+.312*growth+.173*d,.41,.863);
+return clamp(.413+.312*growth+.173*d-.135*drag*sheer+.068*fracture,.345,.879);
 """,'Forest duff and exposed ledge',**args)
     g.result('NORMAL',3,shared+"""
 float2 a=(Texture2DSample(RockN,RockNSampler,xy).xy*2.-1.)*w.z;
@@ -126,13 +130,14 @@ float2 b0=(Texture2DSample(RockN,RockNSampler,xz).xy*2.-1.)*w.y;
 float2 c=(Texture2DSample(RockN,RockNSampler,yz).xy*2.-1.)*w.x;
 float2 s=Texture2DSample(SiltN,SiltNSampler,u*2.7).xy*2.-1.;
 float3 rock=float3(a.x+b0.x,-a.y+c.x,-c.y-b0.y);
-return normalize(N+.697*rock+.513*growth*float3(s.x,-s.y,0.));
+float3 bump=.941*rock+.513*growth*float3(s.x,-s.y,0.);
+return normalize(N+wallGroove+bump-dot(bump,N)*N);
 """,'Pitted sandstone and leaf litter',**args)
     g.finish()
 
 def mountains():
     g=Graph('RiverHills',two=True,normal_world=True)
-    args=dict(P=g.get('WorldPosition'),N=g.get('VertexNormalWS'))
+    args=dict(P=g.get('WorldPosition'),N=g.get('VertexNormalWS'),U=g.get('TextureCoordinate'))
     args.update(binds(g,'rock_pitted_mossy','Rock'))
     args.update(binds(g,'mud_forest','Leaf'))
     from river_fields import road_distance
@@ -175,7 +180,83 @@ float FarLine=smoothstep(178.,284.,abs(p.y));
 float nearTrail=(1.-smoothstep(245.,285.,abs(p.y)))*smoothstep(159.,172.,abs(p.y));
 exposed=lerp(exposed,pebble*(1.-.189*tracks),path*nearTrail);
 float3 distanceColour=lerp(face,leaf,woods)*(.72+.279*stone+.632*wind);
-return lerp(distanceColour,exposed,min(1.,.837+FarLine*.173)*(1.-smoothstep(22.,44.,p.z)));
+// Soft alluvial strata and steep, coarse brushwork. Project in two
+// tilted planes and warp both by the other. Avoid stretching single
+// projected texels into long silver lines down a whole valley.
+float2 a0=float2(dot(p.xy,float2(.799,.602))-.174*p.z,
+                  .772*p.z+dot(p.xy,float2(-.289,.383)));
+float2 b0=float2(p.y-.414*p.x+.143*p.z,p.z*.821-.399*p.x-.158*p.y);
+float2 wash=a0+1.64*sin(.073*b0+.924)+.617*cos(.333*b0-.036*a0);
+float2 slide=b0+.996*cos(.109*a0-.714)+.46*sin(a0*.461+b0*.218);
+float scratch=Texture2DSample(Rock,RockSampler,wash*float2(.039,.031)+float2(.117,.344)).r;
+float facet=Texture2DSample(Rock,RockSampler,slide*float2(.049,.027)+float2(.124,.835)).r;
+float outer=smoothstep(248.,299.,length(p.xy-float2(31.,0.)));
+float broad=saturate(.487+.211*cos(.047*slide.x-.123*wash.y+.813*scratch)
+      +.169*cos(.084*wash.x+.132*slide.y+4.71*facet)
+      +.174*sin(.118*wash.x-.046*slide.y-2.14*scratch)
+      +.153*cos(.307*slide.x+.146*wash.y+1.46*facet));
+float pit=Texture2DSample(Leaf,LeafSampler,.157*wash+.14*float2(scratch,facet)).r;
+float chip=Texture2DSample(Rock,RockSampler,.214*slide+.149*float2(facet,wind)).g;
+// A shared scalar channel ties shaded terrain to the individual boughs.
+// U is positive on paths and the inner hills. The apron is below water.
+float stand=smoothstep(-5.71,-5.26,U.x)*(1.-smoothstep(-3.98,-3.83,U.x));
+float needle=saturate(-U.x-4.);
+float fin=step(-13.02,U.x)*(1.-step(-11.98,U.x));
+float daylight=saturate(-12.-U.x);
+float contact=U.x<-7.98?saturate(-8.02-U.x):0.;
+float shadow=smoothstep(.027,.867,contact);
+float mass=saturate(.21+.747*broad+.312*(facet-.413)+.561*(cloud-.47)+.341*(chip-.47));
+float breakout=saturate(.132+.61*(1.-abs(N.z))+.524*mass+.326*(rake.r-.4)-.84*wind-.29*(1.-broad));
+float lead=clamp(.319+.515*mass+.181*(facet-.428)+.541*(chip-.448),.081,.921);
+float3 cliff=lerp(float3(.036,.046,.043),float3(.212,.194,.163),lead*lead);
+float glen=Texture2DSample(Leaf,LeafSampler,.077*wash+.156*float2(scratch,facet)).r;
+float firShade=saturate((glen-.026)*4.31+1.42*wind+.376*mass+1.56*pit);
+float3 grove=lerp(float3(.013,.026,.022),float3(.072,.107,.061),firShade*firShade);
+float3 brokenRidge=lerp(grove,cliff,smoothstep(.462,.867,breakout))*(.727+.381*lead+.39*(scratch-.42));
+float3 rootColour=float3(.008,.016,.013)+.291*grove;
+float3 canopyColour=lerp(rootColour,grove*.741+float3(.002,.005,.002),smoothstep(.12,.961,needle));
+brokenRidge=lerp(brokenRidge,rootColour,.956*shadow);
+brokenRidge=lerp(brokenRidge,canopyColour,stand);
+// A curled brow reads through the mist. Keep the crevices cool and
+// let the rock between them open towards the sky. Extra grit breaks
+// the long, vertical facets when seen almost head on from the bell.
+float brow=smoothstep(.476,.86,abs(N.z)+.116*mass);
+float sameSide=dot(float2(.794,-.608),N.xy);
+// Warp between strata to avoid parallel streaks on steep slopes.
+struct FBianStone
+{
+    float pool(float2 q)
+    {
+        float2 cell=floor(q),f=frac(q);
+        float4 e=frac((cell.x+float4(0,1,0,1))*.107817);
+        float4 k=frac((cell.y+float4(0,0,1,1))*.276769);
+        float4 v=(e*41.39+k*53.71+1.138);
+        v=frac((e+v)*(k+v)*(e+k+.418));
+        f=f*f*(3.-2.*f);
+        return lerp(lerp(v.x,v.y,f.x),lerp(v.z,v.w,f.x),f.y);
+    }
+};
+FBianStone strataInk;
+float grain0=strataInk.pool(.071*slide+.038*wash);
+float grain1=strataInk.pool(.132*wash+.15*grain0);
+float cutLine=p.z*.926+.072*p.x-.153*p.y+2.221*grain0+1.243*grain1;
+float splitLayer=strataInk.pool(float2(.294*wash.x,.746*cutLine))-.5;
+float slip=strataInk.pool(float2(.536*slide.x,.268*slide.y)+.27*splitLayer)-.5;
+float veins=saturate(.461+.641*splitLayer+.51*slip+.31*(grain0-.5)+.431*(grain1-.5)+.543*(chip-.41));
+float crease=smoothstep(.253,.947,veins+.493*(rake.r-.531));
+float3 rib=lerp(float3(.028,.036,.033),float3(.251,.237,.192),
+                 saturate(.246+.371*lead+.211*sameSide+.183*(crease-.491)));
+rib=lerp(rib,grove,.683*brow);
+rib*=(.41+.36*mass+.426*daylight)*(.644+.738*veins);
+float bareRib=smoothstep(.197,.772,breakout+.381*splitLayer+.242*slip+.461*(grain0-.5));
+brokenRidge*=.598+.426*veins+.409*grain0;
+brokenRidge=lerp(brokenRidge,rib,lerp(.357*bareRib,.573,fin));
+float climb=max(outer*smoothstep(1.,13.,p.z),
+                max(stand,fin)*step(1.,p.z));
+climb=max(climb,smoothstep(0.,.36,contact)*smoothstep(1.,8.,p.z)*outer);
+float inner=smoothstep(214.,259.,length(p.xy-float2(31.,0.)))*smoothstep(5.,16.,p.z);
+float3 hills=lerp(distanceColour,exposed,min(1.,.837+FarLine*.173)*(1.-smoothstep(22.,44.,p.z))*(1.-inner));
+return lerp(hills,brokenRidge,climb);
 
 """,'Mist behind the western peaks',**args)
     g.output('SPECULAR',.11)
@@ -188,7 +269,14 @@ float2 c=Texture2DSample(R,RSampler,float2(p.y-.063*p.x,-p.z)*.342).rg*2.-1.;
 float2 g=Texture2DSample(M,MSampler,p.xy*.488).rg*2.-1.;
 float3 ridge=float3(a.x*w.z+b.x*w.y,-a.y*w.z+c.x*w.x,-b.y*w.y-c.y*w.x);
 float3 detail=lerp(ridge,float3(g.x,-g.y,0.),.65*smoothstep(.64,.886,abs(N.z)));
-return normalize(N+.45*detail*(1.-smoothstep(22000.,39000.,distance(P,Eye))));
+float farGround=smoothstep(247.,312.,length(p.xy-float2(31.,0.)))*smoothstep(4.,32.,p.z);
+float2 strata=Texture2DSample(R,RSampler,p.xy*.053+p.z*float2(.013,-.024)).rg*2.-1.;
+float2 boulder=Texture2DSample(R,RSampler,
+ float2(dot(p.xy,float2(.811,.51))-.32*p.z,.693*p.z+dot(p.xy,float2(-.214,.457)))*float2(.083,.065)).rg*2.-1.;
+float3 split=float3(.71*boulder.x,.17*boulder.x,.884*boulder.y);
+float3 ridgeBump=.371*split+.481*float3(strata,0.);
+ridgeBump-=N*dot(N,ridgeBump);
+return normalize(N+.45*detail*(1.-smoothstep(22000.,39000.,distance(P,Eye)))+farGround*ridgeBump);
 """,'Eroded hillside stone and softened mud',P=args['P'],N=args['N'],Eye=g.get('CameraPositionWS'),R=args['RockN'],M=args['LeafN'])
     g.result('ROUGHNESS',1,'return lerp(.521,.881,smoothstep(.47,2.4,Lane));','Damp by the forest paths',Lane=args['Lane'])
     g.finish()
@@ -283,11 +371,15 @@ return U.x*U.x*float3(.783,.426,-.132)*motion;
 
 
 if __name__=='__main__':
-    rain_cover.prepare()
-    rain_cover.prepare(True)
-    court()
-    western_flank()
-    mountains()
-    sedge()
-    for material in ('ElmSpray','Kerria','FirSpray'):
-        sprays(material, material=='FirSpray')
+    import unreal as u
+    if '-DistantOnly' in u.SystemLibrary.get_command_line():
+        mountains()
+    else:
+        rain_cover.prepare()
+        rain_cover.prepare(True)
+        court()
+        western_flank()
+        mountains()
+        sedge()
+        for material in ('ElmSpray','Kerria','FirSpray'):
+            sprays(material, material=='FirSpray')

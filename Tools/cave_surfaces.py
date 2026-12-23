@@ -36,7 +36,7 @@ def mural(stem):
     g=Graph(stem)
     body=g.tex(key,'COLOR',False)
     g.output('BASE_COLOR',body)
-    silk=stem in ('SnowInSummer','StudySheets','Egrets')
+    silk=stem in ('SnowInSummer','StudySheets','Egrets','WashingDay')
     g.result('ROUGHNESS',1,'return .73+.18*Pg.r;','Powdered pigment',Pg=body)
     g.output('SPECULAR',.13)
     g.result('EMISSIVE_COLOR',3,'return Pigment*'+('.061;' if silk else '.133;'),
@@ -47,8 +47,11 @@ def mural(stem):
     g.finish()
     u.log(f'BIAN painting {stem} {t.blueprint_get_size_x()} x {t.blueprint_get_size_y()} {sig}')
 
-def strata(interior=False):
-    g=Graph('IncenseStone' if interior else 'CliffBand',normal_world=True)
+def strata(interior=False,enclosed=False,spur=False):
+    import raincuts
+    open_air=not (interior or enclosed)
+    surface='MossySpur' if spur else 'IncenseStone' if interior else 'BeddedStone' if enclosed else 'CliffBand'
+    g=Graph(surface,normal_world=True)
     args=dict(P=g.get('WorldPosition'),N=g.get('VertexNormalWS'))
     args.update(binds(g,'rock_face','Slab'))
     args.update(binds(g,'rock_pitted_mossy','Flake'))
@@ -90,7 +93,103 @@ float ink=Texture2DSample(Flake,FlakeSampler,gull).r;
 mineral*=lerp(1.,.66+1.21*ink+.71*grove,gate);
 mineral*=lerp(float3(1.,.873,.794),float3(.758,.98,1.026),saturate(.318+.687*grove+.198*N.z));
 float3 earth=lerp(float3(.027,.041,.019),tuft*float3(.51,.65,.231),.45+.38*saturate(age*3.49));
-return lerp(mineral,earth,growth*.956)*(.789+.292*N.z+.381*nest);
+// On the drier retaining walls of the eastern approach, leave mineral
+// veins breaking the moss even where the fan turns up to meet a ledge.
+float court=smoothstep(-183.,-166.,p.x)*smoothstep(-153.,-141.,p.y)*(1.-smoothstep(-38.,-27.,p.y));
+float rain=saturate(.702*grove+.668*scar+.559*age+.53*nest);
+float bare=smoothstep(.051,.406,.42-.8*rain+.32*ink+.15*abs(sin(layer*2.+grove)));
+float slope=saturate(growth-.321*bare-.384*(1.-saturate(N.z))-.19*saturate(.1-ink));
+growth=lerp(growth,slope,court);
+mineral*=lerp(float3(1.,1.,1.),float3(.814,.864,.899)*(.742+.974*grove+.69*age),court);
+"""+raincuts.tint('mineral','Liver')+"""
+// Wet scars cut across the uniform bedding. Dry, south-facing caps
+// carry patches of ochre and bare stone, not a continuous turf layer.
+float sun=saturate(N.x*.5+N.y*.286+.316);
+float shallow=smoothstep(.15,.53,.17*sun+.34*chip+.509*seep-.53*grove);
+float rooted=saturate(growth*(1.123-.357*shallow)+.22*drag-.24*fracture-.171*span);
+earth*=float3(.897,.873,.899)*(.689+.81*drip);
+return lerp(lerp(mineral,granite,.827),earth,rooted*.924)*(.776+.276*N.z+.381*nest);
+"""
+    if spur:
+        if not open_air:
+            raise ValueError('The exposed spur cannot use the indoor climate.')
+        # The light field was sampled from the displaced collision geometry.
+        # A blind cleft is darker than an open ledge under the same sky.
+        args['ScreeUV']=g.get('TextureCoordinate')
+        common+="""
+float openness=saturate(ScreeUV.x);
+float breakage=saturate(ScreeUV.y);
+float blind=smoothstep(.24,.88,1.-openness);
+float3 wetColour=float3(.723,.759,.786);
+"""
+        finish=finish[:finish.index('return lerp(lerp(mineral,granite')]+"""
+float darkGaps=smoothstep(.49,.976,1.-openness+.37*breakage);
+float2 trail=float2(.164*p.y+.061*p.x+.055*p.z,.062*p.z-.037*p.y-.022*p.x);
+float film=Texture2DSample(Liver,LiverSampler,trail+float2(.078*drip,.106*seep)).g;
+float mapStone=smoothstep(.284,.771,.69*chip+.311*drip+.267*seep-.276*film);
+float friable=saturate(.181+.43*mapStone+.851*breakage+.191*fracture);
+float3 sunFace=lerp(granite*float3(.581,.671,.812),granite*float3(1.117,1.046,.89),friable);
+float cap=saturate(.73*rooted+.447*N.z+.383*brook+.179*blind+.58*film-.436*breakage);
+float bracken=smoothstep(.179,.836,cap);
+float3 carpet=lerp(earth*.716,tuft*float3(.557,.617,.277),.47*mapStone+.361*drip);
+float3 body=lerp(sunFace,carpet,.95*bracken);
+float pool=1.-smoothstep(2.1,7.31,abs(p.y+70.61)+.96*drip-.66*seep);
+float trickle=saturate(.733*pool+.34*blind+.289*drag+.16*breakage);
+float3 wet=lerp(float3(1.,1.,1.),wetColour,trickle);
+float crestTint=1.-.197*breakage-.43*darkGaps-.118*trickle;
+float chalk=smoothstep(.624,.945,.327*seep+.26*chip+.312*drip+.444*salt+.183*mapStone);
+float3 veinLight=float3(.571,.482,.377)*chalk*max(.0,N.z+.337)*.288;
+return (body*wet*crestTint+veinLight)*(.274+.739*openness)*(.912+.154*N.z);
+"""
+    if enclosed:
+        # The first texture coordinate is measured against the other
+        # stones, so dimming is strongest where two masses really meet.
+        args['Cover']=g.get('TextureCoordinate')
+        common+="""
+float sky=saturate(Cover.x);
+float hue=saturate(Cover.y);
+float tide=Texture2DSample(Flake,FlakeSampler,
+    float2(.312*p.y-.239*p.x+.077*p.z,-layer*.214+age*.211)).g;
+float flow=(p.x*.37+p.y*.319)+.043*layer+.145*tide+.171*scar+.062*sin(3.46*p.z-.248*p.x);
+float wedge=layer*.543+.329*tide+.138*sin(flow*3.13)+.254*scar;
+float gateH=saturate(.183+.414*sin(flow*4.1+age*5.87+layer*.13)+.464*hue+.69*nest);
+float gateV=saturate(.214+.664*cos(3.14*layer+scar*3.98)+.884*tide);
+float splitH=abs(frac(wedge)-.5);
+float splitV=abs(frac(flow+floor(wedge+.5)*.294)-.5);
+float seep=1.-saturate(splitV*7.364);
+float faceDepth=(1.-smoothstep(.003,.017+.048*scar,splitH))*gateH;
+float crack=max(faceDepth,(1.-smoothstep(.0,.006+.019*scar,splitV))*gateV);
+float under=1.-smoothstep(.01,.462,sky+.115*hue-.16*scar);
+"""
+        finish="""
+float3 moss=Texture2DSample(Liver,LiverSampler,sheet*2.56).rgb*w.z+
+            Texture2DSample(Liver,LiverSampler,xz*2.53).rgb*w.y+
+            Texture2DSample(Liver,LiverSampler,yz*2.65).rgb*w.x;
+float rough=saturate((.033+scar)*2.271);
+float dapple=saturate(.32*hue+.64*tide+.74*age+.31*nest);
+float3 dry=lerp(float3(.438,.478,.597),float3(1.031,.862,.687),smoothstep(.319,.813,dapple));
+mineral*=dry*(.674+.763*rough)*(.734+.349*hue);
+float3 leaf=lerp(float3(.016,.037,.012),moss*float3(.477,.691,.183),.39+.34*rough);
+float stain=saturate(.32*nest+.938*tide+.756*age+seep*.16+.279*N.z+.416*(1.-sky)+.19*scar);
+float blend=smoothstep(.572,.959,stain+.09*dapple);
+float crust=smoothstep(.712,.863,nest+.442*dapple+.32*rough);
+float3 rock=lerp(lerp(mineral,leaf,.826*blend),float3(.246,.226,.157),crust*.281);
+float salt=smoothstep(.683,1.16,hue+.627*age+.321*tide+.088*sin(36.*wedge+5.*tide));
+rock=lerp(rock,rock*float3(1.72,1.63,1.48)+float3(.035,.035,.039),salt*.577);
+float wet=saturate(.137+.65*under+.384*seep+.54*blend);
+float iron=.27*(1.-smoothstep(.015,.25,splitH))*gateH;
+rock=lerp(rock,rock*float3(.839,.63,.454),iron);
+return rock*(.238+.751*pow(max(.0,sky),1.15))*(.773+.24*saturate(N.z)+.261*hue)
+    *(1.-.724*crack)*(1.-wet*.234);
+"""
+    if open_air:
+        common+=raincuts.beds('Flake')+"""
+// A fragmented wall seen across a ravine is much wider than one
+// texture repeat. Turn the grain and weather different faces unevenly.
+float2 crosscut=float2((drip-.44)*.282,(chip-.5)*.259);
+float2 crossPitch=float2(.294*sin(.184*p.y+.054*p.z),-.238*cos(.241*p.x-.413*p.y));
+xz=xz+crosscut+crossPitch+.097*float2(p.z,p.x);
+yz=yz-crosscut+crossPitch+.113*float2(-p.z,-p.y);
 """
     g.result('BASE_COLOR',3,common+"""
 float3 vein=Texture2DSample(Slab,SlabSampler,xy).rgb*w.z+
@@ -99,10 +198,15 @@ float3 vein=Texture2DSample(Slab,SlabSampler,xy).rgb*w.z+
 float dip=saturate(.72*scar+1.04*age);
 float3 ochre=lerp(float3(.587,.69,.72),float3(1.43,1.261,1.11),dip);
 float band=1.-.277*pow(saturate(.5+.5*sin(layer*16.+scar*2.82)),6.);
+"""+("""
+band=lerp(1.,band,saturate(.61*down+.43*brook));
+""" if open_air else "")+"""
 float3 mineral=(.014+vein*.889)*ochre*(.729+1.28*scar)*band;
 """+finish,'Irregular sedimentary bedding',**args)
     g.result('ROUGHNESS',1,common+"""
-return clamp(.403+.287*growth+.477*scar+.103*soot,.418,.972);
+float dry=.403+.287*growth+.477*scar+.103*soot;
+"""+("dry-=.124*drag*sheer;\n" if open_air else "")+"""
+return clamp(dry,.418,.972);
 """,'Waterline',**args)
     g.result('NORMAL',3,common+"""
 float2 a=(Texture2DSample(SlabN,SlabNSampler,xy).xy*2.-1.)*w.z;
@@ -111,6 +215,7 @@ float2 c=(Texture2DSample(SlabN,SlabNSampler,yz).xy*2.-1.)*w.x;
 float2 s=Texture2DSample(FlakeN,FlakeNSampler,joint).xy*2.-1.;
 float3 stone=float3(a.x+b.x,-a.y-c.x,-c.y-b.y);
 float3 v=stone+.452*float3(-s.x,-s.x,-s.y);
+"""+("v+=wallGroove;\n" if open_air else "")+"""
 return normalize(N+.941*(v-dot(v,N)*N));
 """,'Spalling face',**args)
     g.finish()
@@ -317,23 +422,37 @@ return normalize(float3(.052*ripples+.136*head*wake,.038*slope+.041*trim,1.));""
     g.output('SPECULAR',.366)
     g.finish()
 
-if '-Lights' in u.SystemLibrary.get_command_line():
+if '-SpurOnly' in u.SystemLibrary.get_command_line():
+    strata(spur=True)
+elif '-RainCuts' in u.SystemLibrary.get_command_line():
+    from precinct_floor import western_flank
+    western_flank()
+    strata()
+elif '-Lights' in u.SystemLibrary.get_command_line():
     devotional_light()
 elif '-Verses' in u.SystemLibrary.get_command_line():
     mural('Egrets')
     rill()
     pour()
+elif '-QuartersOnly' in u.SystemLibrary.get_command_line():
+    mural('CloudQuarters')
+elif '-WashOnly' in u.SystemLibrary.get_command_line():
+    mural('WashingDay')
 elif '-SheetsOnly' in u.SystemLibrary.get_command_line():
     mural('StudySheets')
 elif '-WaterOnly' in u.SystemLibrary.get_command_line():
     spring()
+elif '-Footings' in u.SystemLibrary.get_command_line():
+    strata(False,True)
 elif '-Scarp' in u.SystemLibrary.get_command_line():
     strata(False)
     spring()
 else:
-    for name in ('SnowInSummer','TwoHawsers','HeavenlyMusicians','StudySheets','Egrets'):
+    for name in ('SnowInSummer','TwoHawsers','HeavenlyMusicians','StudySheets','Egrets','WashingDay','CloudQuarters'):
         mural(name)
     for inner in (True,False):strata(inner)
+    strata(spur=True)
+    strata(False,True)
     rill()
     pour()
     devotional_light()

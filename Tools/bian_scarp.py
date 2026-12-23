@@ -133,7 +133,8 @@ def shoulder():
         q=V((u(-176.976,-176.741),y,21.923 if outside else 22.637))
         k=2.844 if outside else 1.49
         knuckle(m,q,u(.986,1.387),u(.677,1.13),k)
-    return faces(m)
+    from broken_beds import carve
+    return carve(faces(m))
 
 def torrents():
     m=Kit('FallsSpring')

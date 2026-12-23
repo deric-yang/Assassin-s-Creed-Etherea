@@ -9,7 +9,7 @@ CATEGORIES=['衣装','兵刃','证物','信札','珍玩','异物']
 # Sale prices in small string money. The grocer accepts one lot per item.
 MARKET={'CloudSilk':5,'GoldKnife':4,'Firefly':3}
 START=['Heron','Reed','OldJian','ReedDagger']
-RESPONSES=['Mare','ClayPrint','EarCup']
+RESPONSES=['Mare','ClayPrint','EarCup','MoonHares']
 
 
 def bundle():

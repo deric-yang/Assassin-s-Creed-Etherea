@@ -92,7 +92,7 @@ namespace BianCase
             W.Hoop({0.,0.,9.832*S},2.456,.141,Seam);
         }
     }
-    static void Rope(FHandwork& W,const FFinish& Hemp)
+    static void Rope(FHandwork& W,const FFinish& Hemp,double Open)
     {
         // Three-strand cut lashings. One end has a clean diagonal; the
         // other flares into separate fibres where several strokes missed.
@@ -104,33 +104,108 @@ namespace BianCase
                 const double T=U*9.09;
                 return FVector((3.76+2.41*FMath::Cos(T))*Side,1.417*FMath::Sin(1.68*T)*Side,7.34*FMath::Sin(T*.781)+3.68*(U-.5));
             };
-            auto Twist=[&](double U,double Theta)
+            // Carry the normal plane along the rope. A fixed up vector
+            // makes the braid turn inside out at the crown of the loop.
+            constexpr int Samples=184,Ring=24;
+            TArray<FVector> Lay[3];
+            FVector Prev=FVector::ZeroVector,Out=FVector::ZeroVector;
+            for(int K=0;K<=Samples;K++)
             {
-                auto Axis=(Centre(U+.002)-Centre(U-.002)).GetSafeNormal();
-                auto Across=Axis.Cross(FVector::YAxisVector).GetSafeNormal();
-                auto Knot=Across.Cross(Axis);
-                const double A=Theta+44.*U*Side;
-                return Centre(U)+.61*(Across*FMath::Cos(A)+Knot*FMath::Sin(A));
-            };
-            for(int I=0;I<3;I++)
+                const double U=double(K)/Samples;
+                const auto Axis=(Centre(U+.001)-Centre(U-.001)).GetSafeNormal();
+                Out=K==0?Axis.Cross(FVector::YAxisVector).GetSafeNormal():
+                    FQuat::FindBetweenNormals(Prev,Axis).RotateVector(Out);
+                const FVector Transverse=Axis.Cross(Out);
+                // Unwind the pitch over the last half centimetre so a
+                // knife cuts right across all three ends in a single plane.
+                for(int I=0;I<3;++I)
+                {
+                    const double T=Rad(I/3.)+(U>.962?42.328+44.*(U-.962)*(1.-.5*(U-.962)/.038):44.*U)*Side;
+                    Lay[I].Add(Centre(U)+.561*(Out*FMath::Cos(T)+Transverse*FMath::Sin(T)));
+                }
+                Prev=Axis;
+            }
+            const int32 Start=W.P.Num();
+            for(int I=0;I<3;++I)
             {
-                const double Angle=Rad(I/3.);
-                for(int K=0;K<128;K++)
-                    W.Rod(Twist(K/128.,Angle),Twist((K+1)/128.,Angle),.621,.621,I==1?Dark:I==2?Grain:Hemp,7,false);
-                const auto D=(Twist(1.,Angle)-Twist(.993,Angle)).GetSafeNormal();
-                W.Rod(Twist(1.,Angle),Twist(1.,Angle)+D*.65,.64,.61,Hemp);
-                if(Side<0.)for(int Q=0;Q<8;Q++)
-                    W.Rod(Twist(1.,Angle),Twist(1.,Angle)+D*(1.17+.191*Q)+Polar(.793,Rad(Q*.375),.254),.29,.079,Grain,6);
+                const auto& Line=Lay[I];
+                const FFinish Straw=(I==1?Dark.Tone(1.46f):I==2?Grain:Hemp).Tone(1.24f);
+                const int32 First=W.P.Num();
+                FVector Across=FVector::ZeroVector,PreviousTangent=FVector::ZeroVector;
+                for(int K=0;K<=Samples;K++)
+                {
+                    const FVector Tangent=K==Samples?Prev:(Line[K+1]-Line[FMath::Max(0,K-1)]).GetSafeNormal();
+                    if(K==0)Across=(Line[0]-Centre(.0)).GetSafeNormal();
+                    else Across=FQuat::FindBetweenNormals(PreviousTangent,Tangent).RotateVector(Across);
+                    const FVector B=Tangent.Cross(Across).GetSafeNormal();
+                    Across=B.Cross(Tangent);
+                    PreviousTangent=Tangent;
+                    const int32 Row=W.P.Num();
+                    for(int J=0;J<Ring;J++)
+                    {
+                        const double T=Rad(double(J)/Ring)+K*.123;
+                        const FVector Normal=Across*FMath::Cos(T)+B*FMath::Sin(T);
+                        const double Gauge=(J%3?.596:.577)+.008*FMath::Sin(K*.242+I*7.91+J*5.11);
+                        const auto Paint=Straw.Tone((J%3?.996f:.627f)+float((J+I)%4)*.043f);
+                        W.Put(Line[K]+Normal*Gauge,Normal,Paint);
+                    }
+                    if(K>0)for(int J=0;J<Ring;J++)
+                    {
+                        const int32 C=Row+J,D=Row+(J+1)%Ring;
+                        W.Faces.Append({C-Ring,C,D,C-Ring,D,D-Ring});
+                    }
+                }
+                const auto Root=(Line[0]-Line[1]).GetSafeNormal();
+                const auto Tip=Line.Last();
+                const int32 Last=W.P.Num()-Ring;
+                for(int J=0;J<Ring;J++)
+                {
+                    const int32 Next=(J+1)%Ring;
+                    W.Triangle(Line[0],W.P[First+J],W.P[First+Next],Root,Straw);
+                    W.Triangle(Tip,W.P[Last+J],W.P[Last+Next],Prev,Side<0.?Dark:Grain.Tone(1.42f));
+                }
+                const FVector B=Prev.Cross(Out);
+                if(Side>0.)
+                {
+                    for(int J=-2;J<=2;++J)
+                    {
+                        const auto C=Tip+Prev*.024+Out*(J*.146);
+                        W.Rod(C-B*(.312+.016*J),C+B*(.378-.026*J),.019,.012,Dark,5);
+                    }
+                }
+                else for(int Q=0;Q<11;Q++)
+                {
+                    const auto Offset=Out*FMath::Sin(Rad(Q*.382))+B*FMath::Cos(Rad(Q*.382));
+                    const auto Rootlet=Tip+.361*Offset;
+                    const auto End=Rootlet+Prev*(.79+.119*Q+.107*I)+Offset*(.36+.033*Q);
+                    W.Rod(Rootlet-Prev*.124,End,.195,.05,Q%3==0?Grain:Straw,6);
+                    if(Q%2==0)W.Rod(End,End+Prev*.293+Out*.205,.054,.011,Grain,5);
+                }
+            }
+            // Turn the free tails of the two knots towards the light.
+            // The binding, central seed and lower bights stay fixed.
+            if(Open>0.)
+            {
+                const auto Heel=Centre(.877);
+                for(int J=Start;J<W.P.Num();J++)
+                {
+                    const double K=Open*FMath::SmoothStep(1.2,6.75,W.P[J].Z);
+                    const auto Turn=FQuat(FVector::YAxisVector,K*.418*Side)*FQuat(FVector::XAxisVector,-K*(Side>0.?1.237:.712));
+                    W.P[J]=Heel+Turn.RotateVector(W.P[J]-Heel);
+                    W.N[J]=Turn.RotateVector(W.N[J]);
+                }
             }
         }
         for(int I=0;I<5;I++)W.Rod({-3.,0.,I*.58-1.},{3.,0.,I*.58-1.},.349,.348,I%2?Hemp:Grain);
-        W.Oval({1.317,1.099,.0},{.31,.45,1.017},Dark,12,6,FQuat(FVector::YAxisVector,.81));
+        W.Oval({1.317,1.099,.0},{.49,.267,1.017},FFinish(0x332a1b),16,8,FQuat(FVector::YAxisVector,.81));
+        W.Wire({{.625,1.18,-.64},{1.001,1.374,-.28},{1.622,1.39,.337},{1.955,1.147,.706}},
+            .068,Grain,5);
     }
-    void Game(FHandwork& W,const FBianArticle& A)
+    void Game(FHandwork& W,const FBianArticle& A,double Phase)
     {
         const FFinish Dye(A.Dye,.057f,.638f),Silk(0xDAB374),Rim(0xBD944F,.496f,.344f),Dark(0x422E29);
         if(A.Form==TEXT("Shoes"))Lace(W,A);
-        else if(A.Form==TEXT("Knot"))Rope(W,Dye);
+        else if(A.Form==TEXT("Knot"))Rope(W,Dye,Phase);
         else if(A.Form==TEXT("Ball"))Football(W,Dye);
         else if(A.Form==TEXT("Comb"))
         {
@@ -169,6 +244,33 @@ namespace BianCase
             W.Hoop({0.,0.,.811},4.019,.237,Dark);
             W.Hoop({0.,0.,3.02},2.524,.176,Rim);
             W.Hoop({0.,0.,5.615},.79,.143,Silk);
+            // A perforated boxwood lip: the names sit above the hole and
+            // the former coach's rule fits round its much smaller outlet.
+            const FFinish Boxwood(0xe6be78,.07f,.634f);
+            W.Turn(FVector::ZeroVector,{{.53,.53,5.622},{2.46,2.46,5.417},{2.317,2.317,5.742},
+                {.517,.517,5.742},{.53,.53,5.622}},Boxwood,48);
+            W.Turn(FVector::ZeroVector,{{.511,.511,-5.386},{.523,.523,-5.501},{1.689,1.689,-5.501},
+                {1.731,1.731,-5.395}},Boxwood,42);
+            for(double S:{-1.,1.})
+            {
+                const bool Under=S<0.;
+                const FString Words=Under?TEXT("对着孔认一句自己最怕的话"):TEXT("邓教头石师傅脚夫陈十一屠户樊四");
+                const double Z=Under?-5.524:5.768,R=Under?1.108:1.624;
+                const double Size=Under?.563:.62;
+                for(int J=0;J<Words.Len();J++)
+                {
+                    const double T=Rad(double(J)/Words.Len());
+                    const FVector At(R*FMath::Sin(T),-S*R*FMath::Cos(T),Z);
+                    Glyph(W,Words[J],At,{Size,0.,0.},{0.,-Size*S,0.},J?Dark:FFinish(0x922e23));
+                }
+                W.Hoop({0.,0.,Z},Under?.554:2.235,.061,Rim,44);
+                W.Oval({0.,-S*(Under?1.48:2.102),Z},FVector(.061),FFinish(0xb53623),8,5);
+            }
+            for(int J=0;J<7;++J)
+            {
+                const double T=.49+J*.154;
+                W.Rod(Polar(3.127,T,4.38),Polar(2.891,T,4.961),.087,.122,Dark.Tone(.64f+J*.17f),6);
+            }
             for(int K=0;K<12;K++)
             {
                 auto T=Rad(K/12.);

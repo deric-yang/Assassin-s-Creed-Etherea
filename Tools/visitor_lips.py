@@ -47,12 +47,12 @@ def spoken(row):
     letters=lazy_pinyin(script,errors='ignore',strict=False)
     at=np.array([p[1] for p in pairs])-row['start']
     assert len(letters)==len(at),(script,letters,at)
-    return letters,np.maximum(at,0.),'clock'
+    return letters,np.maximum(at,0.)/row.get('rate',1.),'clock'
 
 
 def prepare(verify):
     rows=list(recordings())
-    assert len(rows)==766
+    assert len(rows)==787
     bank=bytearray(b'VER1'+struct.pack('<HH',FPS,len(rows)))
     detail={}
     for row in rows:

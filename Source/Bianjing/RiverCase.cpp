@@ -28,6 +28,93 @@ const FBianArticle* FRiverJournal::Selected()const
 {
     return Listing.IsValidIndex(Row)?Find(Listing[Row]):nullptr;
 }
+namespace
+{
+    struct FStudyPose
+    {
+        const TCHAR *Key,*Hands,*Note;
+        double Yaw,Tilt,Zoom,Speed;
+    };
+    const FStudyPose* PoseFor(const FBianArticle* Article)
+    {
+        if(!Article || (Article->Kind!=2 && Article->Key!=TEXT("ClayPrint")))return nullptr;
+        static const FStudyPose Scenes[]={
+            {TEXT("ClayPrint"),TEXT("验掌印"),TEXT("釉里有一弯白月，藏在拇指下方。"),.0,90.,1.369,1.05},
+            {TEXT("TwoInks"),TEXT("迎光"),TEXT("正中那篇给考官。拿灯照纸边，从「绣儿」逆时针读。"),2.1,5.1,1.119,1.114},
+            {TEXT("Splice"),TEXT("并看断口"),TEXT("一道齐，一道乱。两边都有人下过刀。"),-4.,-2.,1.085,1.064},
+            {TEXT("RougeBills"),TEXT("合看双账"),TEXT("胭脂换来的白米，十二笔都记在小遇名下。"),-1.2,-5.,1.18,.887},
+            {TEXT("CopperRub"),TEXT("合拢白边"),TEXT("钱眼两边，合成一个反写的「还」。"),0.,-3.6,1.074,1.084},
+            {TEXT("ReverseScript"),TEXT("翻到夹页"),TEXT("右页是老旦的词。倒过来，换作女儿唤娘。"),1.3,-3.,1.18,.843},
+            {TEXT("GourdCap"),TEXT("翻看塞底"),TEXT("孔边那一圈字比人名更旧。像有人用指腹读了许多年。"),.0,90.,1.612,1.025}
+        };
+        for(const auto& Scene:Scenes)if(Article->Key==Scene.Key)return &Scene;
+        return nullptr;
+    }
+}
+
+const TCHAR* FRiverJournal::Riddle()const
+{
+    if(const auto* V=PoseFor(Selected()))return bStudy?TEXT("复原"):V->Hands;
+    return nullptr;
+}
+const TCHAR* FRiverJournal::Reading()const
+{
+    if(bTurningOver && Turned>=.721 && Selected())
+    {
+        const auto& Clue=Selected()->Key;
+        if(Clue==TEXT("ClayPrint"))return TEXT("提梁经年磨得发亮。八个孩子按过掌纹，只有这枚做成了印。");
+        if(Clue==TEXT("ReverseScript"))return TEXT("「娘，你往台下看。」散了场，她还这么唤她。");
+        if(Clue==TEXT("GourdCap"))return TEXT("从朱字起，教头、师傅、脚夫、屠户。谁都等过一声彩。");
+        if(Clue==TEXT("CopperRub"))return TEXT("「半文」刻在纸背。谁肯只收半文，就把船撑到对岸？");
+        if(Clue==TEXT("TwoInks"))return TEXT("翻回去，才看得清兄长留给妹妹的那一句。");
+        if(Clue==TEXT("RougeBills"))return TEXT("账皮外只题货物，两个封面都没写账归谁管。");
+        if(Clue==TEXT("Splice"))return TEXT("绳眼里卡着一颗瓜子。哪一头曾系着卖瓜人的船？");
+    }
+    if(Selected() && Selected()->Key==TEXT("ClayPrint"))return FRiverPrimer::Note(Primer);
+    if(const auto* V=PoseFor(Selected()))return V->Note;
+    return nullptr;
+}
+void FRiverJournal::Study(ARiverEaves& H)
+{
+    const auto* A=Selected();
+    const auto* V=PoseFor(A);
+    if(!V)return;
+    bStudy=!bStudy;bAlign=true;bDirty=true;bDrag=false;bTurningOver=false;
+    AlignStart=Fold;
+    BeforeStudy=FVector(Yaw,Tilt,Zoom);
+    const bool Hard=A->Form==TEXT("Knot") || A->Form==TEXT("Cap") || A->Key==TEXT("ClayPrint");
+    AfterStudy=bStudy?FVector(V->Yaw,V->Tilt,V->Zoom):FVector(Hard?-21.:-5.,Hard?-13.:-3.,1.);
+    if(H.Player->Sound)
+        H.Player->Sound->Theatre(Hard?"Handle":"PaperPull",H.Player->GetActorLocation(),.31f);
+}
+void FRiverJournal::ReadAlong(float Dt)
+{
+    const double Goal=bTurningOver?1.:0.;
+    if(Turned!=Goal)
+    {
+        Turned=FMath::Clamp(Turned+(bTurningOver?1.:-1.)*Dt*1.818,0.,1.);
+        bDirty=true;
+    }
+    const double End=bStudy?1.:0.;
+    if(Fold==End){bAlign=false;return;}
+    const auto* V=PoseFor(Selected());
+    if(!V)return;
+    Fold=FMath::Clamp(Fold+(bStudy?1.:-1.)*Dt*V->Speed,0.,1.);
+    if(bAlign)
+    {
+        // Even a second press midway starts where the object is. A drag
+        // cancels the framing, never the underlying movement of the leaf.
+        const double U=FMath::SmoothStep(.0,1.,FMath::Abs(Fold-AlignStart)/FMath::Max(1.e-6,FMath::Abs(End-AlignStart)));
+        auto Move=[&](double Initial,double Target)
+        {return FMath::UnwindDegrees(Initial+FMath::UnwindDegrees(Target-Initial)*U);};
+        Yaw=Move(BeforeStudy.X,AfterStudy.X);
+        Tilt=Move(BeforeStudy.Y,AfterStudy.Y);
+        Zoom=FMath::Lerp(BeforeStudy.Z,AfterStudy.Z,U);
+        if(Fold==End)bAlign=false;
+    }
+    bDirty=true;
+}
+
 bool FRiverJournal::Show(ARiverEaves& H,bool History)
 {
     if(!bReady || !H.Player || H.Selected!=INDEX_NONE)return false;
@@ -41,6 +128,8 @@ bool FRiverJournal::Show(ARiverEaves& H,bool History)
     P.GetCharacterMovement()->StopMovementImmediately();
     P.ConsumeMovementInputVector();
     const bool Beginning=!bMenu;
+    if(History)FoldMirror();
+    if(History && Air!=INDEX_NONE){Air=INDEX_NONE;Profile.Reset();}
     bDiary=History;bMenu=true;bDrag=bReview=false;
     if(bDiary && Beginning && Tales.IsValidIndex(Trail))Book=Trail;
     Echo.Reset();
@@ -52,7 +141,10 @@ bool FRiverJournal::Show(ARiverEaves& H,bool History)
 }
 void FRiverJournal::Hide()
 {
+    FoldMirror();
+    if(Air!=INDEX_NONE){Air=INDEX_NONE;Profile.Reset();}
     bMenu=bDrag=bReview=false;
+    Glean.bOpen=Glean.bPicture=Glean.bSeal=false;
     Echo.Reset();
     if(Mannequin)Mannequin->SetVisibility(false);
 }
@@ -138,6 +230,15 @@ void FRiverJournal::Turn(ARiverEaves& H,int Delta)
         H.Player->Sound->Cue("Rustle");Linger=Time+.225f;
     }
 }
+void FRiverJournal::Listen(ARiverEaves& H,int32 Id)
+{
+    if(Air==Id)return;
+    // Keep drawing the previous lit face until Display stages the new bead.
+    // Clearing the key here made the wheel disappear on the input frame.
+    Air=Id;
+    Flash=0.f;bDirty=true;
+    if(H.Player->Sound)H.Player->Sound->Cue("Handles");
+}
 void FRiverJournal::Use(ARiverEaves& H)
 {
     if(!bMenu)return;
@@ -160,6 +261,7 @@ void FRiverJournal::Use(ARiverEaves& H)
     }
     else if(const auto* A=Selected())
     {
+        if(A->Key==TEXT("MoonHares")){Listen(H,(Air+1)%6);return;}
         if(A->Key==TEXT("EarCup") && Verses)
         {
             for(int32 I=1;I<=9;++I)if(Verses&(1<<((LeafVerse+I)%9)))
@@ -205,6 +307,22 @@ bool FRiverJournal::KeyEvent(ARiverEaves& H,ARiverController& Controller,const F
     }
     if(K==EKeys::F9 || K==EKeys::F11 || K==EKeys::F12 || K==EKeys::Tilde)return false;
     const bool Back=K==EKeys::Escape || K==EKeys::Gamepad_FaceButton_Right || K==EKeys::BackSpace;
+    if(!bDiary && Press && (K==EKeys::G || K==EKeys::Gamepad_Special_Right))
+    {
+        FoldMirror();
+        if(Glean.bOpen)Glean.Close(H);else Glean.Open(H);
+        return true;
+    }
+    if(Glean.bOpen)
+    {
+        if(Press && (Sat || Rum || K==EKeys::Tab || K==EKeys::Gamepad_FaceButton_Top))
+        {
+            Glean.Close(H);
+            if(!Sat)Show(H,true);
+        }
+        else Glean.Input(H,K,Press,Key);
+        return true;
+    }
     if(Press && Back && bReview){bReview=false;return true;}
     if(Press && (Back || (Sat && !bDiary) || (Rum && bDiary)))
     {
@@ -255,6 +373,36 @@ bool FRiverJournal::KeyEvent(ARiverEaves& H,ARiverController& Controller,const F
     if(Key && (K==EKeys::A || K==EKeys::Left || K==EKeys::Gamepad_DPad_Left || K==EKeys::Gamepad_LeftShoulder))Tab(H,-1);
     if(Key && (K==EKeys::D || K==EKeys::Right || K==EKeys::Gamepad_DPad_Right || K==EKeys::Gamepad_RightShoulder))Tab(H,1);
     if(bDiary)return true;
+    if(Press && (K==EKeys::Q || K==EKeys::Gamepad_Special_Left))
+    {
+        if(const auto* A=Selected())
+        {
+            if(Turned==0.)
+                About=A->Key==TEXT("WellSeal")?ETurn::Stamp:
+                    bStudy && A->Key==TEXT("ReverseScript")?ETurn::Role:
+                    bStudy && (A->Key==TEXT("GourdCap") || A->Key==TEXT("ClayPrint"))?ETurn::End:ETurn::Over;
+            bTurningOver=!bTurningOver;bDrag=false;
+            if(H.Player->Sound)H.Player->Sound->Cue("Rustle");
+        }
+        return true;
+    }
+    if(Press && (K==EKeys::R || K==EKeys::Gamepad_FaceButton_Left))
+    {
+        if(Selected() && Selected()->Kind<2)
+        {
+            if(bFitting)FoldMirror();
+            else bFitting=true;
+            Detail(H,true);
+            if(H.Player->Sound)H.Player->Sound->Cue("Rustle");
+        }
+        else if(Selected() && Selected()->Key==TEXT("MoonHares"))Listen(H,INDEX_NONE);
+        else if(Selected() && Selected()->Key==TEXT("WellSeal") && Glean.Count(*this)==Glean.Leaves)
+        {
+            Glean.Index=0;Glean.Open(H);Glean.Input(H,EKeys::F,true,true);
+        }
+        else Study(H);
+        return true;
+    }
     if(Press && (K==EKeys::RightMouseButton || K==EKeys::Home || K==EKeys::Gamepad_RightThumbstick))Detail(H,true);
     if(K==EKeys::LeftMouseButton)bDrag=Args.Event!=IE_Released;
     if(K==EKeys::MouseX && bDrag)Revolve(-Args.AmountDepressed*.723,0.,1.);
@@ -277,14 +425,26 @@ bool FRiverJournal::KeyEvent(ARiverEaves& H,ARiverController& Controller,const F
 void FRiverJournal::Detail(ARiverEaves& H,bool Reset)
 {
     const auto* A=Selected();
+    if(bFitting && (!A || A->Kind>1))FoldMirror();
+    if(Air!=INDEX_NONE && (!A || A->Key!=TEXT("MoonHares"))){Air=INDEX_NONE;Profile.Reset();}
     if(Reset)
     {
         Zoom=1.;bEnhanced=false;
+        bStudy=bAlign=false;Fold=.0;bTurningOver=false;Turned=.0;
         const bool Letter=A && (A->Form==TEXT("Sheet") || A->Form==TEXT("Ledger"));
         Yaw=Letter?-5.:A && A->Kind==1?-22.:-21.;
         Tilt=Letter?-3.:A && A->Kind==1?2.:-13.;
         // Start above the shallow pieces so the motif inside can be seen.
+        if(A && A->Key==TEXT("MoonHares")){Tilt=-71.;Yaw=0.;}
         if(A && A->Key==TEXT("Petal"))Tilt=-43.;
+        if(A && A->Key==TEXT("WellSeal")){Tilt=-25.;Yaw=0.;}
+        if(bFitting && A)
+        {
+            Yaw=A->Kind==0?-27.:24.;
+            Tilt=-11.;
+            bTurningOver=A->Kind==1;
+            Turned=bTurningOver?1.:0.;
+        }
         if(A && A->Key==TEXT("EarCup")){Tilt=-52.;Yaw=-26.;}
         if(A && A->Key==TEXT("CraneCup"))Tilt=-24.;
     }
@@ -298,8 +458,9 @@ void FRiverJournal::Detail(ARiverEaves& H,bool Reset)
 void FRiverJournal::Revolve(double Side,double Up,double Scale)
 {
     if(!Selected())return;
+    if(FMath::Abs(Side)+FMath::Abs(Up)+FMath::Abs(Scale-1.)>.00001)bAlign=false;
     Yaw=FMath::UnwindDegrees(Yaw+Side);
-    Tilt=FMath::UnwindDegrees(Tilt+Up);
+    Tilt=bFitting?FMath::Clamp(Tilt+Up,-59.,59.):FMath::UnwindDegrees(Tilt+Up);
     Zoom=FMath::Clamp(Zoom*Scale,.52,3.25);
     if(FMath::Abs(Side)+FMath::Abs(Up)+FMath::Abs(Scale-1.)>.00001)bDirty=true;
 }

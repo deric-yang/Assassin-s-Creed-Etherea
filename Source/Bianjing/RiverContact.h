@@ -8,12 +8,30 @@ struct FRiverContact
     FVector Target=FVector::ZeroVector;
     FVector Hinge=FVector::ZeroVector;
     FVector Pad=FVector::ZeroVector;
+    // Bone axes vary by model. The static hull is measured in bind space,
+    // relative to the wrist. The back cover supplies the contact plane.
+    struct FPadSample
+    {
+        float X,Y,Z,Fore;
+        double Along(const FVector& Palm,const FVector& Change) const
+        {
+            return X*(Palm.X+Fore*Change.X)+Y*(Palm.Y+Fore*Change.Y)+Z*(Palm.Z+Fore*Change.Z);
+        }
+        FVector Bent(const FQuat& Wrist,const FQuat& Sleeve) const
+        {
+            const FVector V(X,Y,Z);
+            return FMath::Lerp(Wrist.RotateVector(V),Sleeve.RotateVector(V),double(Fore));
+        }
+    };
+    TConstArrayView<FPadSample> ContactHull;
+    FVector PaperNormal=FVector::ZeroVector;
     FQuat Attitude=FQuat::Identity;
-    float Weight=0.f;
+    float Weight=0.f,LeanIn=0.f;
     bool bAim=false,bArc=false,bStream=false;
 
     void Lead(FVector Location,FVector Plane,FQuat Rotation,float Strength,bool bViaArc=false,FVector Contact=FVector::ZeroVector)
     {
+        ContactHull={};
         Target=Location;Hinge=Plane;Attitude=Rotation;Pad=Contact;
         Weight=Strength;bAim=true;bArc=bViaArc;bStream=false;
     }
@@ -45,6 +63,7 @@ struct FRiverContact
     }
     void Grip(FVector Location,FVector Offset,float Strength)
     {
+        ContactHull={};
         Target=Location;Pad=Offset;
         Weight=Strength;bAim=false;bArc=false;bStream=false;
     }

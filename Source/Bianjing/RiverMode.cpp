@@ -1,6 +1,7 @@
 #include "RiverMode.h"
 #include "RiverTimber.h"
 #include "RiverVotive.h"
+#include "RiverRetrieval.h"
 #include "RiverSpire.h"
 #include "RiverSteel.h"
 #include "RiverGarden.h"
@@ -1401,7 +1402,10 @@ void ARiverRunner::UpdatePose(float Dt)
         const float Clutch=Percussion?FMath::SmoothStep(.52f,.95f,M->Hands[0].Weight):Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):Station.Left;
         const auto* Printer=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Print ? Fair->Prints.Get() : nullptr;
         const float Work=Printer?FMath::SmoothStep(.0f,.48f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):.0f;
-        const float Corner=Printer?Work*Printer->Pinch:Mode==ERunnerMove::Votive && Votive?Votive->Grip:0.f;
+        float Corner=Printer?Work*Printer->Pinch:Mode==ERunnerMove::Votive && Votive?Votive->Grip:0.f;
+        if(Mode==ERunnerMove::Courtyard && Eaves && Eaves->Current()==ERiverVisit::Parcel)
+            if(const auto* Case=Eaves->Journal.Here(Eaves->Selected);Case && Case->bPaper)
+                Corner=float(RiverFind::FHandling(*Case,*Eaves).Corners());
         const float Block=Printer?Work*Printer->Grip:0.f;
         const auto Ritual=Mode==ERunnerMove::Courtyard && Eaves?Eaves->Current():ERiverVisit::None;
         const bool Carry=Mode==ERunnerMove::Offer || Mode==ERunnerMove::Retrieve || Mode==ERunnerMove::ReturnKite ||

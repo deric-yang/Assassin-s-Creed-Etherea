@@ -2,6 +2,12 @@
 #include "RiverMode.h"
 #include "RiverEaves.h"
 #include "RiverMotion.h"
+#include "RiverRobe.h"
+#include "RiverVeil.h"
+#include "Misc/FileHelper.h"
+#if WITH_EDITOR
+#include "RiverLaneSteps.h"
+#endif
 #include "RiverRitual.h"
 #include "RiverSound.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -16,6 +22,7 @@
 #include "Engine/GameViewportClient.h"
 #include "InputKeyEventArgs.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
 #include "RiverAssets.h"
 #include "Sound/SoundBase.h"
@@ -24,7 +31,40 @@ void ARiverProbe::EavesShow(float Dt)
 {
     if(!P->Eaves){Finish(false,TEXT("Eaves unavailable"));return;}
     auto& Hall=*P->Eaves;
+    if(Name.Contains(TEXT("Earshot"))){HearNeighbours();return;}
+    if(Name.Contains(TEXT("QuietRooms"))){QuietRooms(Dt);return;}
     if(Name.Contains(TEXT("EastWind"))){ScoreRoute(Dt);return;}
+    if(Name.Contains(TEXT("Cabinet"))){PrimerProof(Dt);return;}
+    if(Name.Contains(TEXT("Intervals"))){HearWheel(Dt);return;}
+    if(Name.Contains(TEXT("Footings")))
+    {
+        if(Seconds<1.5f)return;
+        struct FLedge {const TCHAR* Mesh;FVector Places[3];};
+        static const FLedge Checks[]={
+            #include "RiverFootings.inl"
+        };
+        // Check what the pawn actually touches. An old box, a duplicate
+        // in the map or the HISM default collision setting can all mask it.
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(MeasureLedges),false,P);
+        int32 Correct=0;
+        for(const auto& Block:Checks)
+            for(const auto& StandOn:Block.Places)
+            {
+                const FVector Position=StandOn*100.;
+                FHitResult Hit;
+                const bool Solid=GetWorld()->LineTraceSingleByChannel(Hit,Position+FVector(0.,0.,48.),
+                        Position-FVector(0.,0.,54.),ECC_Pawn,Query);
+                auto* Wall=Cast<UStaticMeshComponent>(Hit.GetComponent());
+                const FString Actual=Wall?GetNameSafe(Wall->GetStaticMesh()):TEXT("air");
+                const double Delta=Solid?FMath::Abs(Hit.ImpactPoint.Z-Position.Z):102.;
+                Peak(TEXT("ledge_cm"),Delta);
+                if(Actual==Block.Mesh && Delta<.75)++Correct;
+                else UE_LOG(LogTemp,Warning,TEXT("BIAN footing %s %s -> %s %.3f"),
+                    Block.Mesh,*Position.ToCompactString(),*Actual,Delta);
+            }
+        Peak(TEXT("ledges"),Correct);
+        Finish(Correct==18 && UE_ARRAY_COUNT(Checks)==6,TEXT("Measured GLB faces on the six masonry aprons"));return;
+    }
     if(Name.Contains(TEXT("Recital")))
     {
         auto& R=Hall.Recital;
@@ -33,7 +73,7 @@ void ARiverProbe::EavesShow(float Dt)
         const bool Hear=FParse::Param(FCommandLine::Get(),TEXT("RecitalTest"));
         if(!RouteAction)
         {
-            if(R.Seconds.Num()!=766 || R.Porches.Num()!=71 || R.Lines.Num()!=111 || R.Poses.Num()!=766 ||
+            if(R.Seconds.Num()!=787 || R.Porches.Num()!=83 || R.Lines.Num()!=120 || R.Poses.Num()!=787 ||
                !J.bReady || !J.bIsolated || J.Tales[0].Cast.Num()<2)
             {Finish(false,TEXT("Visitor index or anchors unavailable"));return;}
             if(Name.Contains(TEXT("Assets")))
@@ -49,6 +89,39 @@ void ARiverProbe::EavesShow(float Dt)
                     Trait(TEXT("recital_assets"));
                 }
             }
+            // Count actual identities. A sample total does not detect a voiceless
+            // pilgrim if that pilgrim's recording was mapped onto a neighbour.
+            TSet<int32> OnStage,InStreet;
+            for(const auto& Station:Hall.Sites)
+            {
+                if(Station.Person==INDEX_NONE)continue;
+                if(!Hall.People.IsValidIndex(Station.Person))
+                {Finish(false,TEXT("Dangling conversation"));return;}
+                OnStage.Add(Station.Person);
+                if(Station.Work!=ERiverVisit::Tutor && Station.Work!=ERiverVisit::Rumour &&
+                   !R.Seconds.Contains(R.Lines.FindRef(Station.Story)))
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("BIAN inspect opening %s person %d"),*Station.Tag,Station.Person);
+                    Finish(false,TEXT("Missing first words"));return;
+                }
+            }
+            for(const auto& Por:R.Porches)
+            {
+                if(!Hall.People.IsValidIndex(Por.Person) || !R.Seconds.Contains(Por.Key) ||
+                    InStreet.Contains(Por.Person) || OnStage.Contains(Por.Person))
+                {Finish(false,TEXT("Misplaced courtyard recording"));return;}
+                InStreet.Add(Por.Person);
+            }
+            for(int32 Who=0;Who<Hall.People.Num();++Who)
+            {
+                const auto& N=Hall.People[Who];
+                if(!OnStage.Contains(Who) && !InStreet.Contains(Who))
+                    UE_LOG(LogTemp,Warning,TEXT("BIAN no recording for %d %s %s %s"),Who,*N.Type,*N.Job,*N.At.ToCompactString());
+            }
+            Trait(TEXT("cast_spoken"),OnStage.Num());
+            Trait(TEXT("voices_assigned"),OnStage.Num()+InStreet.Num());
+            if(OnStage.Num()+InStreet.Num()!=Hall.People.Num())
+            {Finish(false,TEXT("Incomplete voice cast"));return;}
             Trait(TEXT("conversations"),R.Lines.Num());
             Trait(TEXT("porches"),R.Porches.Num());
             Trait(TEXT("indexed"),R.Seconds.Num());
@@ -927,7 +1000,11 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Devas"),{-114.,-49.,4.72},{-124.,-49.4,5.48},75.f},
             {TEXT("Dragon"),{-116.,-50.,4.5},{-106.,-50.,5.5},68.f},
             {TEXT("Gilt"),{-116.,-86.24,10.98},{-116.,-95.,12.42},64.f},
-            {TEXT("GiltWest"),{-121.32,-90.41,10.83},{-115.,-96.,12.6},71.f},
+            {TEXT("Bays"),{-116.,-84.421,11.03},{-116.,-92.342,17.062},85.f},
+            {TEXT("MoonWell"),{-115.99,-89.,13.41},{-116.,-89.071,18.852},82.f},
+            {TEXT("Overhead"),{-116.,-45.41,4.59},{-116.,-50.17,9.3},74.f},
+            {TEXT("MatBorder"),{-116.13,-84.173,10.948},{-116.,-89.101,9.354},72.f},
+            {TEXT("GiltWest"),{-121.32,-93.492,10.83},{-116.55,-96.49,12.23},71.f},
             {TEXT("Ravine"),{-132.54,-66.78,24.611},{-162.,-70.21,13.93},67.f},
             {TEXT("FirLine"),{-142.13,-92.07,32.61},{-146.16,-76.48,14.91},72.f},
             {TEXT("CliffPath"),{-148.244,-110.84,38.426},{-176.21,-87.668,18.872},62.f},
@@ -951,6 +1028,13 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Oil"),{-178.582,-81.37,16.995},{-181.132,-78.83,16.845},69.f},
             {TEXT("Drum"),{-160.5,-88.,16.9},{-165.,-94.,17.35},66.f},
             {TEXT("Weave"),{-114.81,-84.7,10.63},{-118.,-93.46,11.7},77.f},
+            {TEXT("WestMusic"),{-123.,-50.,5.21},{-128.,-50.,8.922},62.f},
+            {TEXT("EastCrane"),{-109.,-50.,5.6},{-103.66,-50.,8.5},65.f},
+            {TEXT("CloudBirds"),{-116.,-49.3,5.176},{-116.,-56.72,8.391},63.f},
+            {TEXT("AmberDeer"),{-116.,-50.1,5.283},{-116.,-43.58,8.3},66.f},
+            {TEXT("GateStone"),{-111.7,-48.2,7.604},{-116.,-50.,3.19},83.f},
+            {TEXT("PoleStar"),{-116.411,-45.46,4.632},{-116.,-54.,5.248},78.f},
+            {TEXT("SevenPools"),{-114.977,-87.266,10.38},{-116.,-90.76,10.343},88.f},
             {TEXT("GateRitual"),{-117.17,-44.02,4.6},{-116.,-52.,6.37},78.f},
             {TEXT("ScriptureYard"),{-121.41,-122.66,18.22},{-127.,-124.62,17.6},72.f},
             {TEXT("Books"),{-115.,-129.4,17.75},{-119.1,-138.2,17.38},77.f},
@@ -966,6 +1050,15 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Grounds"),{-49.,-99.,22.},{-78.,-127.,2.},72.f},
             {TEXT("College"),{-72.,-107.,2.21},{-72.,-125.,4.42},79.f},
             {TEXT("Pupils"),{-72.539,-130.817,3.023},{-71.985,-125.801,2.41},82.f},
+            {TEXT("BenchInk"),{-77.324,-124.954,2.608},{-77.739,-125.658,2.096},59.f},
+            {TEXT("RiddleTray"),{-66.409,-125.015,2.832},{-65.691,-125.638,2.128},54.f},
+            {TEXT("TeacherEye"),{-72.038,-124.874,3.28},{-72.,-130.309,3.592},72.f},
+            {TEXT("PineStone"),{-71.207,-132.239,2.952},{-72.439,-141.634,2.718},65.f},
+            {TEXT("Strings"),{-89.133,-133.735,2.643},{-91.418,-133.393,2.141},71.f},
+            {TEXT("PavilionDoor"),{-90.249,-130.626,2.916},{-91.826,-131.592,2.736},77.f},
+            {TEXT("ThroughStudy"),{-86.159,-128.424,2.803},{-89.629,-133.189,2.882},81.f},
+            {TEXT("LectureSpan"),{-79.136,-123.187,4.375},{-70.418,-127.586,2.664},87.f},
+            {TEXT("QuestionMat"),{-74.984,-131.723,3.217},{-71.822,-127.674,1.381},65.f},
             {TEXT("ReaderMat"),{-73.844,-125.563,2.19},{-75.134,-124.842,2.096},57.f},
             {TEXT("Gloss"),{-70.674,-125.089,2.319},{-68.78,-124.89,2.284},54.f},
             {TEXT("Answer"),{-76.786,-128.563,2.542},{-78.066,-127.39,2.222},64.f},
@@ -992,6 +1085,18 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Mallet"),{-125.152,-93.281,10.76},{-127.443,-94.512,10.217},77.f},
             {TEXT("LotBook"),{-119.264,-47.055,4.555},{-122.369,-44.126,4.342},71.f},
             {TEXT("Sandal"),{-117.763,-52.843,4.778},{-121.437,-55.797,4.386},74.f},
+            {TEXT("Washday"),{-157.278,-46.162,8.183},{-159.935,-46.16,7.948},79.f},
+            {TEXT("Flax"),{-158.653,-47.744,8.478},{-159.933,-46.331,7.866},82.f},
+            {TEXT("Dormer"),{-150.981,-47.639,8.537},{-149.068,-44.036,7.851},73.f},
+            {TEXT("Patchwork"),{-149.644,-46.339,8.061},{-149.426,-44.026,7.927},75.f},
+            {TEXT("Laundry"),{-149.515,-45.424,7.725},{-149.149,-44.05,7.163},52.f},
+            {TEXT("Cloak"),{-161.019,-47.535,8.252},{-159.932,-46.291,7.892},75.f},
+            {TEXT("FiveTastes"),{-154.194,-46.191,8.213},{-151.554,-46.187,7.977},76.f},
+            {TEXT("Slats"),{-150.532,-47.976,8.259},{-151.561,-46.155,7.87},71.f},
+            {TEXT("Millet"),{-158.138,-47.633,8.244},{-157.556,-46.863,7.652},61.f},
+            {TEXT("Pickles"),{-157.599,-47.227,8.065},{-157.453,-46.9,7.669},69.f},
+            {TEXT("Meal"),{-158.116,-44.308,8.753},{-155.609,-46.861,7.691},77.f},
+            {TEXT("Silence"),{-156.078,-48.279,8.403},{-159.976,-46.754,7.995},76.f},
             {TEXT("Bedside"),{-160.096,-48.251,8.411},{-162.758,-45.812,7.683},73.f},
             {TEXT("Apothecary"),{-157.413,-52.865,8.425},{-161.424,-55.68,8.156},78.f},
             {TEXT("Daily"),{-158.118,-94.125,16.863},{-157.039,-96.715,16.53},78.f},
@@ -1060,8 +1165,46 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Field6"),{132.32,219.7,1.82},{142.43,226.92,2.6},72.f}
         };
         static_assert(UE_ARRAY_COUNT(Music)==6*6);
-        const bool Album=Name.Contains(TEXT("Airs"));
-        const TConstArrayView<FGlassPlate> Tour=Album?MakeArrayView(Music):
+        static const FGlassPlate Crags[]={
+            {TEXT("Tiles"),{-148.244,-110.84,38.426},{-176.21,-87.668,18.872},62.f},
+            {TEXT("Shore"),{-59.,-53.,49.},{-131.,-95.,8.},68.f},
+            {TEXT("Shelf"),{-88.61,-123.57,13.4},{-105.58,-129.38,10.47},61.f},
+            {TEXT("Crossing"),{-95.63,-116.77,6.71},{-111.82,-123.59,13.9},69.f},
+            {TEXT("Cleft"),{-97.16,-129.62,9.63},{-105.9,-139.,8.98},68.f},
+            {TEXT("Ledge"),{-98.46,-143.65,12.38},{-103.84,-140.51,12.638},68.f},
+            {TEXT("Below"),{-91.27,-69.12,5.04},{-96.48,-86.317,5.659},64.f},
+            {TEXT("Wall"),{-132.42,-43.307,4.07},{-149.8,-43.83,6.23},69.f},
+            {TEXT("Lofty"),{-168.45,-111.812,35.38},{-155.2,-137.5,28.97},62.f},
+            {TEXT("Embankment"),{-140.2,-29.,14.},{-154.4,-40.12,4.806},75.f},
+            {TEXT("Piers"),{-138.29,-51.27,6.245},{-144.11,-45.701,5.91},71.f},
+            {TEXT("ThresholdRock"),{-113.24,-32.89,3.4},{-111.28,-41.57,2.296},71.f},
+            {TEXT("EastShale"),{-96.981,-115.32,9.02},{-107.113,-129.121,9.132},59.f},
+            {TEXT("NorthBank"),{-132.3,-54.4,18.7},{-140.73,-77.53,12.46},63.f},
+            {TEXT("WesternBrow"),{-161.091,-83.842,20.541},{-209.361,-75.827,45.294},74.f},
+            {TEXT("UpperBank"),{-167.236,-59.851,31.787},{-194.562,-65.732,38.341},78.f},
+            {TEXT("DistantEaves"),{-190.51,-74.905,49.191},{-224.384,-84.619,53.394},76.f},
+            {TEXT("KnollRim"),{-195.527,-110.551,44.197},{-214.883,-107.493,43.839},76.f},
+            {TEXT("HillTrain"),{-198.553,-120.034,69.726},{-261.73,-356.98,57.27},71.f},
+            {TEXT("EastFold"),{-122.716,-126.676,38.515},{-184.449,-81.137,34.75},68.f},
+            {TEXT("Knoll"),{-198.088,-89.267,47.393},{-212.027,-111.564,46.351},78.f},
+            {TEXT("FromBell"),{-159.958,-90.331,16.883},{-179.4,-73.397,31.731},77.f},
+            {TEXT("FromRock"),{-169.351,-88.582,24.963},{-195.412,-85.173,41.444},83.f},
+            {TEXT("Downstream"),{-157.07,-64.94,15.138},{-185.69,-70.069,28.862},70.f},
+            {TEXT("Hills"),{-145.17,-74.419,37.918},{-217.111,-96.01,38.8},71.f},
+            {TEXT("Scriptorium"),{-71.392,-133.279,3.487},{-77.844,-122.911,7.922},83.f},
+            {TEXT("Truss"),{-116.348,-88.213,11.713},{-108.513,-92.207,19.833},75.f},
+            {TEXT("HighBell"),{-165.34,-89.369,17.113},{-163.162,-98.343,22.184},82.f},
+            {TEXT("Scholars"),{-54.113,-98.63,19.247},{-82.551,-126.307,6.445},62.f}
+        };
+        static const FGlassPlate Finds[]={
+#include "RiverFieldLens.inl"
+        };
+        static_assert(UE_ARRAY_COUNT(Finds)==FGleanBook::Leaves);
+        const bool Field=Name.Contains(TEXT("FolioViews"));
+        const bool Masonry=Name.Contains(TEXT("Masonry"));
+        // "CloudStairStudy" spans two room names and contains "airS".
+        const bool Album=Name.Contains(TEXT("Airs"),ESearchCase::CaseSensitive);
+        const TConstArrayView<FGlassPlate> Tour=Field?MakeArrayView(Finds):Masonry?TConstArrayView<FGlassPlate>(Crags):Album?MakeArrayView(Music):
             (Up?MakeArrayView(Towers):MakeArrayView(Rooms));
         const bool Glide=Name.Contains(TEXT("Glide"));
         const float Hold=Glide?5.5f:(Album?2.83f:2.06f);
@@ -1086,7 +1229,7 @@ void ARiverProbe::EavesShow(float Dt)
             // A lens confined to a single room never spawns the distant pupils.
             // Full tours must still have brought both populations into range.
             Finish(Picked>0 && Hall.Images.Num()==6 && Hall.Sites.Num()>=80 &&
-                (Up || Album || Hall.Loaded>(Solo?0:41)),Album?
+                (Field || Up || Masonry || Album || Hall.Loaded>(Solo?0:41)),Album?
                 TEXT("Six consecutive scenes in each of six musical districts"):
                 TEXT("Temple and college photographic survey"));return;
         }
@@ -1145,7 +1288,13 @@ void ARiverProbe::EavesShow(float Dt)
     if(Name.Contains(TEXT("Visit")) || Name.Contains(TEXT("Glass")))
     {
         const bool Mirror=Name.Contains(TEXT("Glass"));
-        const bool Full=Name.Contains(TEXT("All"));
+#if WITH_EDITOR
+        const bool Greeting=Name.Contains(TEXT("Greetings"));
+#else
+        constexpr bool Greeting=false;
+#endif
+        const bool Portraits=Name.Contains(TEXT("Portraits"));
+        const bool Full=Greeting || Portraits || Name.Contains(TEXT("All"));
         const bool Dispute=Name.Contains(TEXT("Debate"));
         const bool Solo=Name.Contains(TEXT("Only"));
         struct FOrder{const TCHAR* Key;int32 Option;};
@@ -1158,7 +1307,8 @@ void ARiverProbe::EavesShow(float Dt)
             {TEXT("Willow"),-1},{TEXT("Reading"),-1},{TEXT("Wheel"),0},{TEXT("Tablet"),0},{TEXT("Pines"),0},{TEXT("Pilgrim"),1},
             {TEXT("Glaze"),0},{TEXT("Cups"),0},{TEXT("Carousel"),0},
             {TEXT("Turnspit"),0},{TEXT("Castnet"),0},{TEXT("Mender"),0},{TEXT("Reaper"),1},{TEXT("Minnow"),-1},
-            {TEXT("Silkworm"),0},{TEXT("Bamboo"),1},{TEXT("Pitchpot"),0},{TEXT("SpringKite"),0}
+            {TEXT("Silkworm"),0},{TEXT("Bamboo"),1},{TEXT("Pitchpot"),0},{TEXT("SpringKite"),0},
+            {TEXT("LeafDrum"),0},{TEXT("CutProof"),0},{TEXT("Sightline"),1}
         };
         const int32 Count=Full?Hall.Sites.Num():(Mirror?1:int32(UE_ARRAY_COUNT(Tour)));
         if(Index>=Count)
@@ -1169,6 +1319,16 @@ void ARiverProbe::EavesShow(float Dt)
             Peak(TEXT("wardrobe"),Hall.Loaded);
             int32 Missing=0;for(const auto& N:Hall.People)if(N.Missing)++Missing;
             Trait(TEXT("missing"),Missing);
+#if WITH_EDITOR
+            if(Name.Contains(TEXT("Petal")) && (TreadLog.Num()<20 || !FFileHelper::SaveStringArrayToFile(TreadLog,
+                *(RootFolder/TEXT("Catch.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)))
+            {Finish(false,TEXT("No record of drawer contact"));return;}
+            if(Greeting && (TreadLog.Num()<20 || !FFileHelper::SaveStringArrayToFile(TreadLog,
+                *(RootFolder/TEXT("Greeting.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)))
+            {Finish(false,TEXT("No record of introductions"));return;}
+#endif
+            if(Portraits && (Traits.FindRef(TEXT("portraits"))!=42 || Traits.FindRef(TEXT("silent_greeting"))))
+            {Finish(false,TEXT("Check speaker close-ups and audio"));return;}
             const bool Journeys=Hall.Aid==3 && Hall.Seal==3 && Hall.InkPage==3 && Hall.Petition==3;
             Finish(Hall.Visits>0 && !Missing && (Mirror||Solo||Dispute||Full||Journeys) &&
                (!Mirror || (Hall.Reflections>12 && Hall.Costume==2)) && !Traits.FindRef(TEXT("visit_blocked")) &&
@@ -1177,6 +1337,10 @@ void ARiverProbe::EavesShow(float Dt)
         const auto* S=Full?&Hall.Sites[Index]:Hall.Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==Tour[Index].Key;});
         if(!S){Finish(false,TEXT("Undeclared station"));return;}
         if((Solo && !Name.Contains(S->Tag)) || (Dispute && S->Tag!=TEXT("Lecturer"))){++Index;return;}
+        if(Portraits && S->Person==INDEX_NONE){++Index;return;}
+        if(Greeting && (S->Person<0 || (S->Work!=ERiverVisit::Talk &&
+           S->Work!=ERiverVisit::Prodigal && S->Work!=ERiverVisit::Scribe && S->Work!=ERiverVisit::Towpath)))
+        {++Index;return;}
         const FString Title=S->Tag+FString::FromInt(Index);
         auto Stuck=[&](const TCHAR* Why){
             UE_LOG(LogTemp,Display,TEXT("BIAN inaccessible %s %s %s mode=%d at=%s"),*S->Tag,Why,*P->Note,
@@ -1198,12 +1362,79 @@ void ARiverProbe::EavesShow(float Dt)
             {Stuck(TEXT("unable to enter"));return;}
             RouteStep=2;return;
         }
+#if WITH_EDITOR
+        if(Greeting)
+        {
+            const auto& Guest=Hall.People[S->Person];
+            if(!Guest.Body || !Guest.Motion){Finish(false,TEXT("No one to greet"));return;}
+            const auto* Body=Guest.Body;
+            const auto& Turn=Guest.Motion->Greeting;
+            const auto Feet=Body->GetComponentLocation();
+            const auto Yaw=Body->GetComponentRotation().Yaw+90.;
+            const auto Bearing=(S->Mark-Feet).Rotation().Yaw;
+            const double Delta=FMath::FindDeltaAngleDegrees(Yaw,Bearing);
+            if(TreadLog.IsEmpty())TreadLog.Add(TEXT("name,t,exit,arc,frac,delta,left_x,left_y,left_z,left_knee,left_min,right_x,right_y,right_z,right_knee,right_min"));
+            FString Line=FString::Printf(TEXT("%s,%.4f,%.4f,%.4f,%.6f,%.5f"),*S->Tag,double(Hall.Act),RouteStep==5?double(Hall.Act-T):-1.,Turn.X,Turn.Y,Delta);
+            const auto Forward=FRotator(0.,Yaw,0.).Vector();
+            for(int I:{0,1})
+            {
+                const FVector Hip=Body->GetSocketLocation(I?"thigh_r":"thigh_l")-Feet;
+                const FVector Bend=Body->GetSocketLocation(I?"calf_r":"calf_l")-Feet;
+                const FVector Ankle=Body->GetSocketLocation(I?"foot_r":"foot_l")-Feet;
+                const auto Point=FMath::ClosestPointOnSegment(Bend,Hip,Ankle);
+                const auto Ahead=FVector::DotProduct(Bend-Point,Forward);
+                const auto Pair=BianStreet::Soles(Guest.Type,false);
+                const auto& Base=Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+                auto Skin=[&](FName Bone)
+                {
+                    return Base.GetBoneAbsoluteTransform(Body->GetBoneIndex(Bone)).Inverse()*Body->GetSocketTransform(Bone);
+                };
+                const auto Calf=Skin(I?"calf_r":"calf_l"),Foot=Skin(I?"foot_r":"foot_l"),Toe=Skin(I?"ball_r":"ball_l");
+                double Bottom=999.;
+                for(const auto& V:Pair.Shape[I])
+                {
+                    const FVector Pin(V.X,V.Y,V.Z);
+                    const double H=Foot.TransformPosition(Pin).Z;
+                    Bottom=FMath::Min(Bottom,H+(Calf.TransformPosition(Pin).Z-H)*V.Shin+
+                        (Toe.TransformPosition(Pin).Z-H)*V.Toe-Feet.Z);
+                }
+                Line+=FString::Printf(TEXT(",%.4f,%.4f,%.4f,%.4f,%.4f"),Ankle.X,Ankle.Y,Ankle.Z,Ahead,Bottom);
+            }
+            TreadLog.Add(Line);
+            if(RouteStep==2 && Hall.Act>=1.33f && Hall.Act<1.47f)
+            {
+                Peak(TEXT("facing_delta"),FMath::Abs(Delta));
+                if(FMath::Abs(Delta)>32.){Finish(false,TEXT("Speaker looking away"));return;}
+            }
+            if(Hall.Act>.28f)Plate(0,Title+TEXT("Turn"));
+            if(Hall.Act>.64f)Plate(0,Title+TEXT("Meeting"));
+            if(Hall.Act>1.32f)Plate(0,Title+TEXT("Facing"));
+            if(RouteStep==5 && T>.69f)Plate(0,Title+TEXT("Back"));
+        }
+#endif
         if(RouteStep==5)
         {
             if(P->Mode==ERunnerMove::Free){RouteStep=0;++Index;return;}
             if(T>4.)Stuck(TEXT("unable to leave"));return;
         }
         if(P->Mode!=ERunnerMove::Courtyard){Stuck(TEXT("early return"));return;}
+        if(Portraits)
+        {
+            if(Hall.Act<1.07f)return;
+            if(RouteStep==2)
+            {
+                const auto& R=Hall.Recital;
+                if(R.Last.IsEmpty() || !R.Reading(R.Last))
+                {
+                    Trait(TEXT("silent_greeting"));
+                    UE_LOG(LogTemp,Warning,TEXT("BIAN silent greeting %s %s"),*Title,*R.Last);
+                }
+                Trait(TEXT("portraits"));RouteStep=3;
+            }
+            Plate(0,Title);
+            if(Hall.Act<1.66f)return;
+            P->Use();RouteStep=5;MarkSeconds=Seconds;return;
+        }
         if(Name.Contains(TEXT("Hands")) && Hall.Act>1.16f)
         {
             const auto* Skin=P->GetMesh();
@@ -1219,6 +1450,22 @@ void ARiverProbe::EavesShow(float Dt)
                 const auto Actual=Hand.TransformPosition(Bind.RotateVector(M.Pad));
                 const FVector Expected=M.Target+M.Attitude.RotateVector(M.Pad);
                 const auto Error=FVector::Dist(Actual,Expected);
+#if WITH_EDITOR
+                if(S->Work==ERiverVisit::Secret && Name.Contains(TEXT("Petal")))
+                {
+                    if(TreadLog.IsEmpty())TreadLog.Add(TEXT("t,hand,seal,err,sx,sy,sz,wx,wy,wz,px,py,pz,cx,cy,cz,mx,my,mz,lx,ly,lz"));
+                    FString Row=FString::Printf(TEXT("%.4f,%d,%d,%.4f"),double(Hall.Act),I,Hall.Seal,Error);
+                    auto Record=[&](FVector Q){Row+=FString::Printf(TEXT(",%.4f,%.4f,%.4f"),Q.X,Q.Y,Q.Z);};
+                    const auto& X=Skin->GetComponentTransform();
+                    Record(Skin->GetSocketTransform(I?"upperarm_r":"upperarm_l",RTS_Component).GetLocation());
+                    Record(Hand.GetLocation());
+                    Record(Actual);
+                    Record(Expected);
+                    Record(X.InverseTransformPosition(Hall.ThirdPetal->GetComponentTransform().TransformPosition({-9.8,-3.93,.41})));
+                    Record(X.InverseTransformPosition(Hall.Uncovered->GetComponentLocation()));
+                    TreadLog.Add(Row);
+                }
+#endif
                 const FVector In=Hand.TransformVectorNoScale(Bind.RotateVector(-FVector::UpVector));
                 const double Dot=Hall.Spring.Kind==FRiverSpring::Kite?-In.Z:In.X*(I?1.:-1.);
                 Peak(*(S->Tag+TEXT("_cm")),Error);
@@ -1238,10 +1485,21 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(RouteStep==2)
         {
-            if(Hall.Act<1.47f)return;
+            if(Hall.Act<1.47f || (S->Work==ERiverVisit::Wells && Hall.Listening.Busy()))return;
+            if(S->Work==ERiverVisit::Outing && Hall.Spring.Kind==FRiverSpring::Pipes && Hall.Choices.IsEmpty() && Hall.Act<7.f)return;
             if(!Full)Plate(Seconds-Dt*.1f,Title+TEXT("Open"));
             int32 Which=Full?(Hall.Choices.Num()?0:-1):Tour[Index].Option;
+            // Visiting twice without the intermediate step must offer
+            // directions instead of duplicating the quest reward.
+            if(Solo && ((S->Work==ERiverVisit::Prodigal && Hall.Petition==1) ||
+                        (S->Work==ERiverVisit::Scribe && Hall.InkPage==1) ||
+                        (S->Work==ERiverVisit::Medic && Hall.Aid==1)))
+            {
+                if(!Hall.Choices.IsEmpty() || Hall.Speech.IsEmpty()){Stuck(TEXT("missing reminder"));return;}
+                Trait(TEXT("reminder"));Which=-1;
+            }
             if(Solo && S->Work==ERiverVisit::Prayer)Which=1;
+            if(Solo && S->Work==ERiverVisit::Bowl && Name.Contains(TEXT("Boil")))Which=1;
             if(Solo && S->Work==ERiverVisit::Spice && !Name.Contains(TEXT("Smoke")))Which=0;
             if(S->Work==ERiverVisit::Scriptorium)
             {
@@ -1264,6 +1522,13 @@ void ARiverProbe::EavesShow(float Dt)
             if(Hall.Act>1.89f)Plate(0,Title+TEXT("Reach"));
             if(Hall.Act>2.389f)Plate(0,Title+TEXT("Bind"));
             if(Hall.Act>2.872f)Plate(0,Title+TEXT("Rest"));
+        }
+        if(Solo && S->Work==ERiverVisit::Bowl)
+        {
+            if(Hall.Act>=2.57f)Plate(0,TEXT("Sip"));
+            if(Hall.Act>=3.27f)Plate(0,TEXT("Lower"));
+            if(Hall.Act>=4.7f)Plate(0,TEXT("Hostess"));
+            if(Hall.Act<5.1f)return;
         }
         if(Hall.Act<2.21f)return;
         if(RouteStep==3)
@@ -1315,6 +1580,16 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(Mirror)
         {
+            // The player first reaches for the jar. Pigment registers at
+            // 0.51 s of each stroke, not when its dialogue choice is pressed.
+            if(Hall.Costume && T>.72f && P->Robe && P->Veil)
+            {
+                const auto& CP=P->GetMesh()->GetCustomPrimitiveData().Data;
+                if(!CP.IsValidIndex(9) || CP[8]!=P->Robe->Swatch || CP[9]!=P->Veil->StyleId ||
+                   ((T<1.46f || T>2.28f) && CP[9]!=Hall.Costume))
+                {Stuck(TEXT("The bronze counter recoloured the garment or dropped its pigment"));return;}
+                Trait(TEXT("independent_dyes"));
+            }
             Plate(MarkSeconds+1.f,TEXT("Plum"));
             if(T>1.49f && Hall.Costume==1)P->ResponseThree();
             Plate(MarkSeconds+3.11f,TEXT("Kohl"));

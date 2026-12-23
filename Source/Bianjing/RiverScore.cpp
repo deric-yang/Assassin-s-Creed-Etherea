@@ -34,6 +34,13 @@ int32 URiverSound::District(const FVector& M)
 void URiverSound::OpenScore()
 {
     bListen=FParse::Param(FCommandLine::Get(),TEXT("ScoreTest"));
+#if WITH_EDITOR
+    // For editing across multiple takes, record voices and foley separately
+    // from the six long music beds. Never enable this during ordinary play.
+    bFieldTake=FParse::Param(FCommandLine::Get(),TEXT("RiverTake")) &&
+               FParse::Param(FCommandLine::Get(),TEXT("RiverMix")) &&
+               FParse::Param(FCommandLine::Get(),TEXT("RiverFieldOnly"));
+#endif
     for(const TCHAR* Name:Tunes)
     {
         auto* Clip=River::Asset<USoundBase>(FString(TEXT("Score/SW_"))+Name);
@@ -55,7 +62,15 @@ void URiverSound::OpenScore()
 void URiverSound::PlayDistrict(const FVector& M,float Dt)
 {
     if(Band.IsEmpty())return;
-    const int32 Goal=District(M);
+    // The listening wheel borrows these same voices and cursors. Turn
+    // away from the specimen and crossfade back to the actual ward.
+    const auto* Eaves=P->Eaves.Get();
+    const int32 Selection=Eaves && Eaves->Journal.bMenu && !Eaves->Journal.bDiary?
+        Eaves->Journal.Air:INDEX_NONE;
+    const bool Chosen=Band.IsValidIndex(Selection);
+    const bool Returning=bWheel && !Chosen;
+    bWheel=Chosen;
+    const int32 Goal=Chosen?Selection:District(M);
     if(Approaching!=Goal){Approaching=Goal;Dwell=0.f;}
     Dwell+=Dt;
     // A narrow collar tolerates a short cut across a boundary. A player who
@@ -64,7 +79,7 @@ void URiverSound::PlayDistrict(const FVector& M,float Dt)
     {
         const bool Fringe=District(M+FVector(2.25,0,0))==Refrain || District(M-FVector(2.25,0,0))==Refrain ||
                           District(M+FVector(0,2.25,0))==Refrain || District(M-FVector(0,2.25,0))==Refrain;
-        if(Refrain==INDEX_NONE || Dwell>=(Fringe?2.12f:.716f))
+        if(Chosen || Returning || Refrain==INDEX_NONE || Dwell>=(Fringe?2.12f:.716f))
         {
             if(Refrain==INDEX_NONE)
             {
@@ -76,6 +91,7 @@ void URiverSound::PlayDistrict(const FVector& M,float Dt)
                 ++Changes;
                 Passage=0.f;
             }
+            FadeLength=Chosen || Returning?2.386f:4.86f;
             Refrain=Goal;
             for(auto& Track:Scores)Track.Origin=Track.Gain;
             if(bListen)UE_LOG(LogTemp,Display,TEXT("BIAN tune %s at %.2f %.2f change %d"),Tunes[Goal],M.X,M.Y,Changes);
@@ -84,14 +100,13 @@ void URiverSound::PlayDistrict(const FVector& M,float Dt)
 
     // Interpolate on the unit sphere, including mid-fade reversals. Resetting
     // an interrupted fade to one outgoing track would cut off the earlier room.
-    Passage=FMath::Min(1.f,Passage+Dt/4.86f);
+    Passage=FMath::Min(1.f,Passage+Dt/FadeLength);
     const float Alpha=FMath::SmoothStep(0.f,1.f,Passage);
     const float Theta=FMath::Acos(FMath::Clamp(Scores[Refrain].Origin,0.f,1.f));
     const bool Settled=Theta<.001f || Passage>=1.f;
     const float Led=Settled?1.f:FMath::Sin(Theta*Alpha)/FMath::Sin(Theta);
     const float Behind=Settled?0.f:FMath::Sin(Theta*(1.f-Alpha))/FMath::Sin(Theta);
     Enter=FMath::Min(4.f,Enter+Dt);
-    const auto* Eaves=P->Eaves.Get();
     const auto* Company=P->Crowd.Get();
     const bool Reply=(Company && (Company->SpeechTime>0.f || Company->Breeze.Active() || Company->WaitingForReply())) ||
                      (Eaves && Eaves->Recital.Active());
@@ -101,7 +116,7 @@ void URiverSound::PlayDistrict(const FVector& M,float Dt)
         (Eaves && Mode==ERunnerMove::Courtyard && (Eaves->Current()==ERiverVisit::Music || Eaves->Current()==ERiverVisit::Harp));
     const bool Pages=P->bHelp || P->bMap || (Eaves && Eaves->Journal.bMenu);
     float Duck=(Rhythm?.169f:(Reply?.327f:(Mode==ERunnerMove::Courtyard?.492f:
-        (Pages || Mode==ERunnerMove::Cuju)?.735f:1.f)));
+        ((Pages && !Chosen) || Mode==ERunnerMove::Cuju)?.735f:1.f)));
     if(P->bTitle)Duck*=.773f;
     Ceiling=FMath::FInterpTo(Ceiling,Duck,Dt,Duck<Ceiling?5.17f:1.34f);
     const float Master=Ceiling*FMath::SmoothStep(.33f,3.61f,Enter);
@@ -109,6 +124,9 @@ void URiverSound::PlayDistrict(const FVector& M,float Dt)
     {
         auto& S=Scores[I];
         S.Gain=S.Origin*Behind+(Refrain==I?Led:0.f);
+#if WITH_EDITOR
+        if(bFieldTake)continue;
+#endif
         auto* C=Band[I].Get();
         if(!IsValid(C))continue;
         if(C->IsPlaying())S.Cursor=FMath::Fmod(S.Cursor+Dt,S.Duration);

@@ -185,13 +185,16 @@ void FRiverRecital::Step(ARiverEaves& H,float Dt)
         if(H.Player->Crowd && H.Player->Crowd->SpeechTime>0)H.Player->Crowd->ClearHearing(.09f);
     }
     if(H.Exit>=0.f || H.Tutor.Page()){if(!Last.IsEmpty())Hush();return;}
-    if(H.Act<.247f)return;
+    if(H.Act<.247f || (H.Current()==ERiverVisit::Outing && H.Act<H.Spring.SpeakAfter))return;
     FString Key;
     switch(H.Current())
     {
     case ERiverVisit::Tutor: Key=H.Tutor.Read().Recording;break;
     case ERiverVisit::Rumour: Key=H.Journal.Recording;break;
     case ERiverVisit::Quill: // Handwritten across the water.
+    case ERiverVisit::Wells:
+    case ERiverVisit::Cabinet:
+    case ERiverVisit::Imprint:
     case ERiverVisit::Trace: // The player reads an inscription.
     case ERiverVisit::Parcel: break;
     default:
@@ -199,7 +202,7 @@ void FRiverRecital::Step(ARiverEaves& H,float Dt)
         else if(H.Current()==ERiverVisit::Kiln && H.Speech.StartsWith(TEXT("听仔细啦")))Key=TEXT("D070");
         break;
     }
-    if(Key!=Last || Press!=H.Clicks)
+    if(Key!=Last || (Press!=H.Clicks && H.Current()!=ERiverVisit::Outing))
     {
         Press=H.Clicks;
         Speak(H,Key);
@@ -240,6 +243,8 @@ void FRiverRecital::Dress(FVisitor& N,int32 Index)
 {
     if(!N.Expression.Fit(N.Body->GetSkeletalMeshAsset(),Index+391))return;
     ++Fitted;
+    const auto* Mesh=N.Body->GetSkeletalMeshAsset();
+    N.Eyes=FMath::Clamp(N.Expression.Sightline(*Mesh,N.Type)*N.Size,104.,185.);
     auto* Clothes=Styles.Find(N.Type);
     if(!Clothes || Clothes->IsEmpty())return;
     // Equal bodies should not line a school desk in identical clothes.

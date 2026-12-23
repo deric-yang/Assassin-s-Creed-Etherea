@@ -71,12 +71,40 @@ namespace BianCase
         W.Box({.0,.0,-.141},{5.391,5.391,.143},Blue);
         if(Hand)
         {
-            W.Oval({.0,-1.,-.346},{2.627,2.348,.183},Sun);
-            for(int I=-2;I<=2;I++)
+            // A single small left palm, in the same proportions as the
+            // relief on leaf six. Positive Y is up when the stamp is inverted.
+            auto Point=[](double U,double V,double Depth=-.376){return FVector(U*46.2,V*46.2,Depth);};
+            W.Oval(Point(.0,-.019),{2.39,2.146,.158},Sun,30,6);
+            W.Oval(Point(-.002,-.039),{2.06,2.10,.162},Sun,28,6);
+            for(const auto& F: {FVector4(-.037,.001,-.019,.051),FVector4(-.015,.009,-.008,.072),
+                FVector4(.008,.012,.005,.078),FVector4(.032,.008,.016,.067),FVector4(.036,-.033,.042,.033)})
             {
-                const double X=I*1.284;
-                W.Oval({X,2.105-.29*I*I,-.349},{.576,2.263-.091*I*I,.164},Sun,19,5,
-                    FQuat(FVector::ZAxisVector,-I*.129));
+                const FVector D(F.Z,F.W,.0);
+                const bool Thumb=F.W<.045;
+                W.Oval(Point(F.X+F.Z*.5,F.Y+F.W*.5),{Thumb?.676:.457,D.Size()*23.1+.339,.131},
+                    Sun,23,5,FQuat(FVector::ZAxisVector,-FMath::Atan2(F.Z,F.W)));
+            }
+            W.Wire({Point(-.034,-.014,-.489),Point(-.004,-.005,-.529),Point(.014,-.008,-.523),
+                Point(.023,-.019,-.521)},.059,Ink);
+            const FFinish Shell(0xF6F4D4,.156f,.326f);
+            auto Crescent=[&](double R)
+            {
+                const double T=2.913+2.827*R;
+                return Point(.015+.021*FMath::Cos(T),-.043+.021*FMath::Sin(T),-.542);
+            };
+            for(int K=0;K<16;++K)
+            {
+                const double A=K/16.,B=(K+1.)/16.;
+                W.Rod(Crescent(A),Crescent(B),.036+.192*FMath::Sin(UE_DOUBLE_PI*A),
+                    .036+.192*FMath::Sin(UE_DOUBLE_PI*B),Shell,9);
+            }
+            W.Oval(Point(-.021,-.042,-.541),{.127,.127,.061},Shell);
+            for(int I:{-1,1})
+            {
+                W.Box({I*4.948,.0,-.326},{.038,4.995,.054},Sun);
+                W.Box({.0,I*4.948,-.326},{4.995,.038,.054},Sun);
+                W.Box({I*4.722,I*4.719,-.348},{.198,.194,.049},Sun);
+                W.Box({I*4.722,-I*4.719,-.348},{.198,.194,.049},Sun);
             }
             W.Hoop({.0,.0,7.07},2.713,1.491,Glaze,24,Front());
             W.Hoop({.0,.0,7.07},2.716,.373,Sun,24,Front());

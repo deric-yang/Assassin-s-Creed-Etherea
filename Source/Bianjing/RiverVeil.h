@@ -17,6 +17,8 @@ public:
     void Sheathe();
     void Lower(){Lift=Present=0.;}
     void Paint(int32 Style);
+    UProceduralMeshComponent* Bracer() const{return Rails.Get();}
+    UProceduralMeshComponent* Fleck() const{return Edge.Get();}
     virtual void TickComponent(float Dt,ELevelTick Ty,FActorComponentTickFunction* Fn) override;
     int32 Changes=0,StyleId=0,Sounds=0,Steps=0;
     double Travel=0.,Flutter=0.,Strain=0.;

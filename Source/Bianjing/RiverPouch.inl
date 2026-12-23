@@ -3,6 +3,7 @@
         void Pouch(const ARiverEaves& E,UTexture2D* Rice,UTexture2D* Mist)
         {
             const auto& J=E.Journal;
+            if(J.Glean.bOpen){Gleanings(E,Rice,Mist);return;}
             const float Deck=(H-900.f)*.5f;
             const float Right=W-591.f,Left=(W-1600.f)*.21f+55.f;
             const float Top=Deck+59.f;
@@ -21,6 +22,8 @@
             }
             if(!J.bDiary)
             {
+                if(J.bIsolated || (J.bWritable && !J.bRecovered))
+                    Text(TEXT("G　拾遗笺"),Left+315,Top+13,21,Brass,1,0,205,true,36);
                 Text(FString::Printf(TEXT("共 %d 件　　 钱 %d 文"),J.Satchel.Num(),J.Change),
                     Right-62,Top+17,18,Parchment,0,1,360,true,29);
                 const float Spacing=FMath::Min(Limit/7.f,133.f);
@@ -46,7 +49,7 @@
                 // the actual silhouette of the specimen over the ink wash.
                 if(E.Specimen && E.Specimen->GetResource() && J.Profile==J.Selected()->Key)
                 {
-                    const float A=FMath::Min(607.f,Limit-263.f);
+                    const float A=FMath::Min(J.bFitting?557.f:607.f,Limit-263.f);
                     const auto Start=XY(CX-A*.5f,CY-A*.5f+18);
                     FCanvasTileItem Tile(Start,E.Specimen->GetResource(),XY(A,A),FLinearColor::White);
                     Tile.BlendMode=SE_BLEND_Additive;
@@ -255,7 +258,48 @@
                     Paragraph(FRiverVerse::Stanza(J.LeafVerse),Y+75,19.5f,36,17,Soot());
                     Command=CountPoems>1?TEXT("回车　翻读下一首"):TEXT("回到曲水席，可续新笺");
                 }
+                if(A->Key==TEXT("MoonHares"))
+                {
+                    constexpr const TCHAR* Airs[]={TEXT("一　桥下两桨　·　汴河"),TEXT("二　市声渐远　·　街市"),
+                        TEXT("三　满场花　·　瓦舍"),TEXT("四　墨未干　·　书院"),TEXT("五　一龛微雨　·　山寺"),
+                        TEXT("六　天尽头　·　郊野")};
+                    const bool Listening=J.Air>=0 && J.Air<UE_ARRAY_COUNT(Airs);
+                    Text(Listening?Airs[J.Air]:TEXT("汴京六调"),L,Y+152,21,Soot(),1,0,Width);
+                    for(int32 I=0;I<6;++I)
+                    {
+                        const float X0=L+I*43.f;
+                        Swipe(X0,Y+212,31.f,I==J.Air?5.1f:2.6f,I==J.Air?Rubric():Bark(.54f),I%4);
+                    }
+                    Command=Listening?TEXT("回车　下一调　　 R　听回此地"):TEXT("回车　拨轮试听");
+                }
+                if(A->Key==TEXT("WellSeal"))
+                {
+                    const int32 Collected=J.Glean.Count(J);
+                    Command=Collected==J.Glean.Leaves?TEXT("Q　看印底　　R　钤下城印"):TEXT("Q　看印底　　 回车　细看");
+                    Text(FString::Printf(TEXT("拾遗笺　　%d ／ %d"),Collected,J.Glean.Leaves),L,Y+109,19.6f,Rubric(),1,0,Width);
+                    Paragraph(Collected==J.Glean.Leaves?TEXT("印底的朱纹，与掌心的纹路一一相合。"):TEXT("一座城，还少几笔。按 G 翻开拾遗笺。"),
+                        Y+160,17.4f,32,19,Bark());
+                }
                 if(A->Kind==1 && J.Equipped(*A))Command=TEXT("已配在身");
+                if(const TCHAR* Act=J.Riddle())
+                {
+                    if(J.bStudy && J.Fold>=.91)
+                    {
+                        const auto* Found=J.Reading();
+                        if(Found)Paragraph(Found,Y+(A->Key==TEXT("ClayPrint")?41:126),17.5f,32,19,Bark());
+                    }
+                    const bool Reversed=J.bStudy && A->Key==TEXT("ReverseScript");
+                    const TCHAR* Opposite=Reversed?(J.bTurningOver?TEXT("老旦"):TEXT("小旦")):TEXT("翻面");
+                    Command=FString::Printf(TEXT("R　%s　　Q　%s　　回车　%s"),Act,Opposite,
+                        A->Key==TEXT("ClayPrint")?(J.bEnhanced?TEXT("收回"):TEXT("细看")):TEXT("异闻"));
+                }
+                if(Clothes)
+                {
+                    const FString Action=J.bFitting?TEXT("R　看原物"):A->Kind==0?TEXT("R　试穿"):TEXT("R　试佩");
+                    Command=Action+TEXT("　　 ")+Command;
+                    if(J.bFitting)
+                        Text(TEXT("试衣镜"),Left+324,Top+663,17.3f,Parchment,1,0,125,false,32);
+                }
                 if(J.Flash>0)Command=J.Status;
                 if(!J.bWritable && !J.bIsolated)
                     Text(TEXT("旧档未能读写，本次进度暂存于此行。"),L,Top+549,15,Rubric(),0,0,Width);
@@ -271,8 +315,10 @@
                 Paragraph(Tips[J.Page],Upper+235,18.1f,34,19,Soot());
                 Text(TEXT("且待有缘"),Left+3,Top+190,24,Alpha(Letter,.74f),1,0,214,false,127);
             }
-            Controls(TEXT("左右　分类　　 上下　选物　　 左键拖动　旋转　　 滚轮　缩放　　 右键　复位"),
-                TEXT("N　翻阅异闻　　 回车　使用或细看"));
+            Controls(J.bFitting?TEXT("左右　分类　　 上下　换物　　 左键拖动　转身　　 滚轮　缩放　　 右键　复位"):
+                TEXT("左右　分类　　 上下　选物　　 左键拖动　旋转　　 滚轮　缩放　　 右键　复位"),
+                J.bFitting?TEXT("Q　看另一面　　 放大后上下拖动　看眉眼与衣角　　 回车　换上"):
+                A && J.Riddle()?TEXT("N　翻阅异闻　　 回车　查阅此卷"):TEXT("Q　翻面　　 N　翻阅异闻　　 回车　使用或细看"));
         }
         void Lead(const ARiverRunner& P)
         {

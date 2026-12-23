@@ -29,7 +29,8 @@
                 }
             }
             const float Len=Text(Title,L-4,Head,48,BlackTea,1,0,348.f,false,55);
-            Stamp(E.Current()==ERiverVisit::Quill?TEXT("诗"):Note?TEXT("阅"):(Tutor?TEXT("辩"):(!E.Choices.IsEmpty()?TEXT("问"):TEXT("记"))),L+Len+21,Head+48,29,Op);
+            Stamp(E.Current()==ERiverVisit::Wells?TEXT("听"):E.Current()==ERiverVisit::Imprint?TEXT("刊"):E.Current()==ERiverVisit::Cabinet?TEXT("印"):
+                  E.Current()==ERiverVisit::Quill?TEXT("诗"):Note?TEXT("阅"):(Tutor?TEXT("辩"):(!E.Choices.IsEmpty()?TEXT("问"):TEXT("记"))),L+Len+21,Head+48,29,Op);
             if(Note)
                 Text(FString::Printf(TEXT("第 %d 问"),E.Tutor.Folio()),R,Head+39,17,Red,0,1,129);
             else if(!Sub.IsEmpty())Text(Sub,R,Head+40,16.8f,Red,0,1,Span-Len-61,false,33);
@@ -141,6 +142,19 @@
                     Text(TEXT("离席后 N　异闻"),R,Foot,15.5f,Brown,0,1,147);
                 }
             }
+            else if(E.Current()==ERiverVisit::Wells)
+            {
+                Text(E.Listening.Busy()?TEXT("循着木纹往上看"):E.Listening.bRead?
+                    TEXT("离席后 B　珍玩中试听汴京六调"):TEXT("由西往东　·　依实物拨齿"),
+                    L,Foot+8,16.f,Red,0,0,Span);
+            }
+            else if(E.Current()==ERiverVisit::Cabinet || E.Current()==ERiverVisit::Imprint)
+            {
+                const bool AtDesk=E.Current()==ERiverVisit::Imprint;
+                Text(AtDesk && Folio.Primer>0?TEXT("校样可改　·　两处留印"):
+                    Folio.Satchel.Contains(TEXT("ClayPrint"))?TEXT("离席后 B　行囊中可翻看青釉手印"):TEXT("天王殿　·　琵琶下有残笺"),
+                    L,Foot+8,16.f,Red,0,0,Span);
+            }
             else if(E.Current()==ERiverVisit::Quill)
             {
                 if(E.Verse.State==FRiverVerse::Read)
@@ -155,5 +169,6 @@
             }
             Swipe(L-10,Foot+40,Span+25,2.f,Bark(.58f*Op),3);
             if(N)Text(TEXT("数字键选择　　回车确认"),L,Foot+57,15.6f,BlackTea,0,0,310);
-            Text(E.Current()==ERiverVisit::Quill?TEXT("E　离席"):E.Current()==ERiverVisit::Parcel?TEXT("E　起身"):TEXT("E　告辞"),R,Foot+57,16.5f,Red,0,1,123);
+            Text((E.Current()==ERiverVisit::Cabinet || E.Current()==ERiverVisit::Imprint)?TEXT("E　收手"):
+                 E.Current()==ERiverVisit::Wells?TEXT("E　起身"):E.Current()==ERiverVisit::Quill?TEXT("E　离席"):E.Current()==ERiverVisit::Parcel?TEXT("E　起身"):TEXT("E　告辞"),R,Foot+57,16.5f,Red,0,1,123);
         }

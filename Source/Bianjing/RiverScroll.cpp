@@ -359,6 +359,7 @@ void ARiverRunner::ShowHelp()
     if(bFraming || !CanLook())return;
     if(bMap)Scroll.Close(*this);
     bLeaning=bQuitConfirm=false;
+    bGuideLeaves=false;
     bHelp=!bHelp;
 }
 void ARiverRunner::ClearUI()
@@ -375,6 +376,7 @@ void ARiverRunner::Recenter()
 }
 void ARiverRunner::PreviousPlace()
 {
+    if(bHelp){bGuideLeaves=!bGuideLeaves;return;}
     if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->TurnNote(-1);return;}
     if(!bMap || Scroll.bBare)return;
     if(Scroll.bRoofPage)Scroll.StepRoof(-1);
@@ -383,6 +385,7 @@ void ARiverRunner::PreviousPlace()
 }
 void ARiverRunner::NextPlace()
 {
+    if(bHelp){bGuideLeaves=!bGuideLeaves;return;}
     if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->TurnNote(1);return;}
     if(!bMap || Scroll.bBare)return;
     if(Scroll.bRoofPage)Scroll.StepRoof(1);

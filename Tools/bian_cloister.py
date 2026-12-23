@@ -71,6 +71,8 @@ def circle(m,p,r):
     m.melon('Jade',p+Y*.093,.143,.088,.143,13)
 
 def gate(m):
+    from bian_doorheads import quarters
+    quarters(m)
     # Complement the four existing statues. The south pair receives oil
     # and petitions, the far pair stores the fresh incense for the next watch.
     for j,key in enumerate(('Sandal','Lacquer','Divine','EastOil')):
@@ -189,7 +191,7 @@ def nave(m):
         q=V((-116.+s*5.459,-99.993,13.81))
         for r in (-1.,1.):
             p=q+X*r*.993
-            scroll(m,p,X,1.547,5.37,(['一切有为法','如梦幻泡影','如露亦如电','应作如是观'])[int(s>0)*2+int(r<0)],'Woad')
+            scroll(m,p+Z*.847,X,1.547,5.37,(['一切有为法','如梦幻泡影','如露亦如电','应作如是观'])[int(s<0)*2+int(r<0)],'Woad')
         for j in range(2):
             pos=q+X*s*(3.153+j*1.536)-Y*.014
             lantern(m,pos+Z*4.188,3.42+j*.557,1.314,'Paper')
@@ -348,18 +350,8 @@ def dorm(m):
                     for t in (-1.,1.):m.ring('Reserve',c+Y*t*.237,.193,.014,23,Y)
     for x in (-159.,-151.):
         curtains(m,(x,-48.618,11.626),-X,5.,4.481,'DrySilk' if x<-155. else 'Woad',.146)
-    # Waiting bowls, lay out chopsticks before rice comes from the kitchen.
-    q=table(m,'Table')
-    mat(m,q,5.934,.968,'OldLacquer','Hemp')
-    for j in range(6):
-        d=1 if j%2 else -1
-        p=q+X*(j-2.5)*.925+Z*.043
-        cup(m,p+Y*d*.113,.156,'Hare','Hemp' if j==0 else None)
-        cup(m,p-X*.278-Y*d*.09,.093,'Glaze',None)
-        for i in range(2):
-            o=p+X*(.218+i*.027)+Z*.011
-            m.rod('Bamboo',o-Y*.199,o+Y*.169,.007,6,.004)
-        mat(m,(p.x,p.y+d*1.015,6.806),.781,.774,'Hare')
+    from bian_meals import washday
+    washday(m)
     for x in (-153.415,-158.413,-161.721):
         lantern(m,(x,-46.923,12.252),1.862,.852,'Paper')
     scroll(m,(-151.471,-43.32,9.367),-X,1.435,3.375,'一粥一饭','Woad')

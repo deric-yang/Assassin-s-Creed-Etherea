@@ -24,7 +24,7 @@ struct FRiverSpring
     static FTransform Frame(int I);
     int32 Kind=INDEX_NONE,Turns=0,Calls=0,Hits=0,Shots=0,Height=0,Tunes=0;
     int32 Drops=0,Slips=0;
-    float FloatHeight=0.f;
+    float FloatHeight=0.f,SpeakAfter=0.f;
     struct Fingers
     {
         float Left=0.f,Right=0.f,Thread=0.f,Arrow=0.f;

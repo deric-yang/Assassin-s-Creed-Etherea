@@ -1,6 +1,10 @@
 #include "RiverJournal.h"
 #include "RiverEaves.h"
 #include "RiverJoinery.h"
+#include "RiverCurios.h"
+#include "RiverMode.h"
+#include "RiverSteel.h"
+#include "Materials/MaterialInterface.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -61,17 +65,53 @@ void FRiverJournal::Display(ARiverEaves& H)
             Fill->SetLightColor(Colour);
             Fill->RegisterComponent();
             Fill->SetWorldLocation(Here+Offset);
+            return Fill;
         };
         Light({-68.,82.,91.},78.f,{1.f,.852f,.681f});
         Light({82.,62.,-17.},48.f,{.687f,.822f,1.f});
         Light({84.,-91.,63.},177.f,{1.f,.662f,.35f});
         Light({-69.,-31.,-83.},21.f,{.617f,.814f,1.f});
+        ReadLamp=Light({4.,66.,12.},0.f,{1.f,.586f,.233f});
     }
-    if(Profile!=A->Key || !Mannequin)
+    if(ReadLamp)
+    {
+        const float Warm=A->Key==TEXT("TwoInks")?float(FMath::SmoothStep(.0,1.,Fold)):0.f;
+        ReadLamp->SetIntensity(283.f*Warm);
+    }
+    if(bFitting)
+    {
+        if(A->Kind<2 && H.Player && H.Player->Robe && H.Player->Steel.IsValid() && H.Player->Steel->Sword)
+        {
+            InMirror(H,*A);return;
+        }
+        FoldMirror();
+    }
+    const bool Morph=Riddle() && A->Key!=TEXT("GourdCap") && A->Key!=TEXT("ClayPrint");
+    const bool Lines=A->Key==TEXT("WellSeal") && Glean.Count(*this)==Glean.Leaves;
+    if(Profile!=A->Key || !Mannequin || (Morph && Fold!=Drawn) || StagedAir!=Air || Lines!=bPalmLines)
     {
         River::FHandwork Model;
-        River::Effigy(*A,Model);
+        if(Morph && Fold>0.)
+        {
+            const double U=FMath::SmoothStep(0.,1.,Fold);
+            if(A->Form==TEXT("Knot"))BianCase::Game(Model,*A,U);
+            else BianCase::Paper(Model,*A,U);
+        }
+        else if(A->Form==TEXT("MoonWheel"))FRiverListening::Carve(Model,1,true,Air);
+        else River::Effigy(*A,Model);
         if(Model.P.IsEmpty())return;
+        bPalmLines=Lines;
+        if(Lines)
+        {
+            // Raised cinnabar, clear of the two brass letters and their border.
+            const River::FFinish Vermilion(0xEA6734,.133f,.37f);
+            Model.Wire({{-4.34,3.01,-.361},{-3.1,2.744,-.361},{-.58,2.893,-.361},{.729,3.265,-.361},
+                        {2.041,3.867,-.361},{3.916,4.141,-.361}},.109,Vermilion);
+            Model.Wire({{-4.192,-3.775,-.361},{-3.159,-3.353,-.361},{-2.42,-3.233,-.361},
+                        {-.56,-3.116,-.361},{1.714,-2.81,-.361},{3.88,-2.17,-.361}},.109,Vermilion);
+            Model.Wire({{.547,-3.931,-.361},{1.5,-2.841,-.361},{2.864,-2.589,-.361},
+                        {4.099,-2.942,-.361}},.078,Vermilion);
+        }
         const FBox Bounds(Model.P);
         // Keep the full diagonal inside the turntable as a bulky piece
         // turns across its corners. Use actual vertices for long, thin items.
@@ -94,12 +134,18 @@ void FRiverJournal::Display(ARiverEaves& H)
             Lens->ShowOnlyComponent(Mannequin);
         }
         else Model.Apply(Mannequin);
-        Profile=A->Key;
+        if(A->Form==TEXT("Robe") && H.WovenSample)
+            Mannequin->SetMaterial(0,H.WovenSample);
+        Profile=A->Key;Drawn=Fold;StagedAir=Air;
     }
     Mannequin->SetVisibility(true);
     const FQuat Q=FQuat(FVector::XAxisVector,FMath::DegreesToRadians(Tilt))*
         FQuat(FVector::ZAxisVector,FMath::DegreesToRadians(Yaw));
-    Mannequin->SetWorldLocationAndRotation(Here,Q);
+    const auto Axis=(About==ETurn::End || About==ETurn::Stamp)?FVector::XAxisVector:
+                    About==ETurn::Role?FVector::YAxisVector:FVector::ZAxisVector;
+    const double Arc=About==ETurn::Stamp?FMath::DegreesToRadians(115.):UE_DOUBLE_PI;
+    const FQuat HalfTurn(Axis,Arc*FMath::SmoothStep(.0,1.,Turned));
+    Mannequin->SetWorldLocationAndRotation(Here,HalfTurn*Q);
     Lens->FOVAngle=float(FMath::RadiansToDegrees(2.*FMath::Atan(.31/Zoom)));
     Lens->CaptureScene();
     ++Captures;

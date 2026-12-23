@@ -1,4 +1,6 @@
 #include "RiverEaves.h"
+#include "RiverKeepsakes.h"
+#include "RiverRetrieval.h"
 #include "RiverJournal.h"
 #include "RiverMode.h"
 #include "RiverSound.h"
@@ -41,9 +43,32 @@ void FRiverJournal::Begin(ARiverEaves& H)
         const auto* C=Here(H.Selected);
         if(!C)return;
         const auto* Item=Find(C->Key);
+        if(!GUsingNullRHI)
+        {
+            if(!ParcelLamp)
+            {
+                ParcelLamp=NewObject<UPointLightComponent>(&H);
+                H.AddInstanceComponent(ParcelLamp);
+                ParcelLamp->SetupAttachment(H.GetRootComponent());
+                ParcelLamp->SetMobility(EComponentMobility::Movable);
+                ParcelLamp->SetVisibility(false);
+                ParcelLamp->SetCastShadows(false);
+                ParcelLamp->SetLightColor(FLinearColor(1.f,.812f,.626f));
+                ParcelLamp->SetIntensityUnits(ELightUnits::Candelas);
+                ParcelLamp->SetSourceRadius(24.f);
+                ParcelLamp->SetAttenuationRadius(153.f);
+                ParcelLamp->SetVolumetricScatteringIntensity(.0f);
+                ParcelLamp->SetIndirectLightingIntensity(.0f);
+                ParcelLamp->SetIntensity(0.f);
+                ParcelLamp->RegisterComponent();
+            }
+            const FVector Bounce=FRotator(0.,C->Facing,0.).RotateVector({-32.,-25.,89.});
+            ParcelLamp->SetWorldLocation(C->Origin+Bounce);
+            ParcelLamp->SetVisibility(true);
+        }
         if(C->bChest)
         {
-            H.Speech=TEXT("搭扣已生了绿锈，轻轻一推便松开了。匣盖下压着一角褪色的布。");
+            H.Speech=RiverFind::Trunk(C->Key).Message;
             H.Choices={TEXT("掀开匣盖")};H.Aside=TEXT("藏珍");
         }
         else
@@ -254,6 +279,12 @@ void FRiverJournal::Direct(ARiverEaves& H,int Which,int32 Person)
 void FRiverJournal::Update(ARiverEaves& H,float Dt)
 {
     if(!bReady)return;
+    if(ParcelLamp && ParcelLamp->IsVisible())
+    {
+        if(H.Current()==ERiverVisit::Parcel)
+            ParcelLamp->SetIntensity(2.38f*H.Blend());
+        else ParcelLamp->SetVisibility(false);
+    }
     Time+=Dt;Flash=FMath::Max(0.f,Flash-Dt);
     if(Obtained>0.f && H.Selected==INDEX_NONE && !bMenu)
     {
@@ -285,12 +316,7 @@ void FRiverJournal::Update(ARiverEaves& H,float Dt)
             HintAge=1.8f;
         }
         C.bClose=Close;
-        if(C.bChest && C.Lid)
-        {
-            C.Raise=FMath::Min(1.f,Held?C.Raise+Dt*1.36f:0.f);
-            if(C.Raise<1.f || Viewing)
-                C.Lid->SetRelativeRotation(FRotator(-98.*FMath::SmoothStep(0.f,.92f,C.Raise),0.,0.));
-        }
+        RiverFind::FHandling(C,H).Update(C,H);
         if(C.Relic)C.Relic->SetVisibility(C.bChest?(Viewing && C.Raise>.34f):(!Held || Viewing));
         if(C.Shine)
         {
@@ -306,5 +332,10 @@ void FRiverJournal::Update(ARiverEaves& H,float Dt)
         }
     }
     HintAge=FMath::Max(0.f,HintAge-Dt);
-    if(bMenu && !bDiary && bDirty)Display(H);
+    if(bMenu && Glean.bOpen)Glean.Age+=Dt;
+    else if(bMenu && !bDiary)
+    {
+        ReadAlong(Dt);
+        if(bDirty || (bFitting && Time>=NextMirror))Display(H);
+    }
 }

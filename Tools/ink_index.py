@@ -19,7 +19,8 @@ BASIS = (CAMERA, "Source/Bianjing/RiverSpire.h", "Design/city.json",
 def silhouettes():
     stems = ("Precinct", "Falls", "Cloisters", "CloudSpur", "Gorge", "Ridge",
              "TerraceWays", "CaveShell", "CupStream", "CupStudio", "Apricots",
-             "HangingFern", "Scree", "TemplePine", "WildAzalea", "RockFern", "Trace")
+             "HangingFern", "Headwaters", "OrchardRidge", "Cypress", "SpringGrove",
+             "CourtShrine", "Sunward", "CloudHall", "Scree", "TemplePine", "WildAzalea", "RockFern", "Trace")
     towers = tuple(base + part for base in ("Sutra", "Incense", "Tide", "Votive")
                    for part in ("Crown", "Ring"))
     return tuple(sorted(f.relative_to(ROOT).as_posix()
@@ -32,7 +33,8 @@ BLOB = tuple(f"Content/River/Scroll/T_{name}.uasset" for name in PAINTS)
 SOURCE = tuple(f"SourceAssets/Handscroll/{name}.png" for name in (*PAINTS, "Survey"))
 FILES = BASIS + SOURCE + BLOB + ("Design/Survey/City.txt",)
 PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims", "RoofIndex", "Scroll", "Verse", "Journal", "Reeds", "Traces"))
-PINS += ("Source/Bianjing/RiverScroll.inl", "Content/River/Data/Parcels.json", "Content/River/Data/Reeds.json")
+PINS += ("Source/Bianjing/RiverInkRegister.inl", "Source/Bianjing/RiverRoofIndex.inl",
+         "Source/Bianjing/RiverScroll.inl", "Content/River/Data/Parcels.json", "Content/River/Data/Reeds.json")
 
 
 def sha(path):
@@ -113,6 +115,29 @@ def stamp(name, reference):
     MANIFEST.write_bytes((json.dumps(body, indent=2, ensure_ascii=False)+"\n").encode())
 
 
+def posed_survey(previous, ref):
+    """Keep a painting after a cast turn, but never after a footprint change."""
+    prior = json.loads(MANIFEST.read_text("utf-8"))
+    cast = "Source/Bianjing/RiverSpring.cpp"
+    if sha(previous) != prior["plate"]["basis"][cast]:
+        raise ValueError("Need the exact previous Spring source for comparison")
+    changed = {k for k in FILES if sha(ROOT/k) != prior["files"].get(k)}
+    if set(prior["files"]) != set(FILES) or changed != {cast}:
+        raise ValueError("The earlier survey must agree in every other respect")
+    # Only a literal yaw of a person may change. World coordinates, yaw of
+    # buildings, occupations, scales, path lengths and headings stay locked.
+    yaw = re.compile(r'(?m)^([ \t]*(?:Face=)?Guest\(TEXT\("\w+"\),TEXT\("\w+"\),'
+                     r'[+-]?[\d.]+,[+-]?[\d.]+,)[+-]?\d+(?:\.\d*)?(?=,)')
+    def placed(path):
+        return yaw.subn(r"\1<facing>", path.read_text("utf-8"))
+    if placed(previous) != placed(ROOT/cast):
+        raise ValueError("More than a facing angle changed. Redraw from the new survey.")
+    if (ref != capture(ref["probe"]) or ref["probe"] == prior["plate"]["probe"] or
+            ref["size"] != prior["plate"]["size"] or ref["points"] != prior["plate"]["points"]):
+        raise ValueError("Run a new survey using the same camera and control points")
+    return ref
+
+
 def registered_art():
     record = json.loads(MANIFEST.read_text("utf-8"))
     before = record["files"]
@@ -125,6 +150,8 @@ def registered_art():
 
 
 def verify():
+    from map_fit import check_registration
+    check_registration()
     record = registered_art()
     if record.get("pins") != pin_revision():
         raise SystemExit("Map index changed. Review the layout, rebuild and run Tools/survey.ps1 -RefreshPins.")
@@ -138,7 +165,11 @@ if __name__ == "__main__":
     how.add_argument("--prepare", type=Path)
     how.add_argument("--accepted")
     how.add_argument("--refresh-pins")
+    parser.add_argument("--prior-cast", type=Path,
+                        help="After a fresh survey and visual check, verify that only cast yaw changed")
     args = parser.parse_args()
+    if args.prior_cast and not args.refresh_pins:
+        parser.error("Use --prior-cast with --refresh-pins")
     note = ROOT/"QA/SurveyStamp.json"
     if args.capture:
         ref = capture(args.capture)
@@ -164,8 +195,19 @@ if __name__ == "__main__":
     elif args.refresh_pins:
         # A clean checkout has the signed-off plate but no local QA folder.
         # Do not allow a new chart pass to approve changes to the actual art.
-        record = registered_art()
-        stamp(args.refresh_pins, record["plate"])
+        if args.prior_cast:
+            ref = posed_survey(args.prior_cast, json.loads(note.read_text("utf-8")))
+            # Keep the last artwork and replace only its orthographic proof.
+            proof_img = ART/"Survey.png"
+            original = proof_img.read_bytes()
+            try:
+                proof_img.write_bytes((ROOT/"Saved/Checks"/ref["probe"]/"Survey.png").read_bytes())
+                stamp(args.refresh_pins, ref)
+            except BaseException:
+                proof_img.write_bytes(original)
+                raise
+        else:
+            stamp(args.refresh_pins, registered_art()["plate"])
         verify()
     elif args.accepted:
         ref = json.loads(note.read_text("utf-8"))

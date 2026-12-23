@@ -30,6 +30,7 @@ struct FRiverRecital
     void Step(ARiverEaves& H,float Dt);
     void Hush();
 private:
+    friend class ARiverProbe;
     int32 Visit=-1,Press=-1,Reader=INDEX_NONE;
     float Elapsed=0.f,Remaining=0.f,Next=3.8f;
     TWeakObjectPtr<UAudioComponent> Audio;

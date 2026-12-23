@@ -1,7 +1,8 @@
         void NeedleOnChart(const ARiverRunner& R,const FVector2D& Actor,float Time)
         {
             const float X=Actor.X,Y=Actor.Y;
-            const auto Direction=FRiverScroll::Site(R.GetActorForwardVector())-FRiverScroll::Site(FVector::ZeroVector);
+            const FVector Here=R.GetActorLocation()*.01;
+            const auto Direction=FRiverScroll::Site(Here+R.GetActorForwardVector())-FRiverScroll::Site(Here);
             const float Angle=FMath::Atan2(Direction.Y,Direction.X);
             const auto Needle=[&](float D,float A){return Actor+FVector2D(D*FMath::Cos(Angle+A),D*FMath::Sin(Angle+A));};
             const float Radius=16.f+FMath::Sin(Time*2.85f)*2.f;
@@ -117,7 +118,7 @@
             ShadeMargin(true);ShadeMargin(false);
             Seal(58,42,33);
             Text(TEXT("上河图记"),110,32,30,Letter,1,0,280,true,127);
-            Compass(W-206.,56.);
+            Compass(W-206.,56.,R);
             Text(TEXT("汴 京"),W-61,42,19,Parchment,1,1,135,true,133);
             Text(TEXT("飞檐图"),Mid,31,29,Letter,1,.5f,227,true,145);
             Brushstrokes(Mid-86,87,176,Parchment);

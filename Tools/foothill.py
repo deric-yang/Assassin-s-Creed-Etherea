@@ -20,7 +20,7 @@ def ridge(x,y):
 
 def terrace():
     # Plinth extents include a margin for interpolation across the terrain mesh.
-    plots=[(-226.,-81.,49.5,16.,14.,'CloudHall',.99),
+    plots=[(-226.,-81.,49.5,16.,14.,'Sunward',.99),
            (-213.,-110.,42.31,10.,12.,'CourtShrine',1.129),
            (-190.,-37.,19.41,12.,12.,'CourtShrine',.931),
            (-246.,108.,36.39,13.,15.,'CloudHall',.761)]
@@ -64,7 +64,7 @@ def arrange(s):
     s.put('OrchardRidge',(0,0,0),folder='Horizon/Ridge',shadow=False)
     for x,y,h,w,d,key,size in plots:
         a=rng.uniform(-13.64,11.179)
-        if key=='CloudHall':a=6.01 if y>0 else -9.134
+        if key in ('CloudHall','Sunward'):a=6.01 if y>0 else -9.134
         s.put(key,(x,y,h-.17),a,(size,size,size*rng.uniform(.86,1.171)),'Horizon/High town',shadow=False)
     for i in range(202):
         x=rng.uniform(-255.,-148.)

@@ -11,6 +11,19 @@
 // This optional path captures the rendered game viewport only. It is excluded
 // from packaged games and has no access to the desktop, system audio or a mic.
 // The non-real-time audio mixer and the picture advance in game time together.
+namespace
+{
+    // Only raw video frames belong here. The take index, stereo mix, reports
+    // and encoded deliverables stay next to the other project captures.
+    FString PictureFolder(const FString& Checks,const FString& Tag)
+    {
+        if(!FParse::Param(FCommandLine::Get(),TEXT("RiverTempFrames")))return Checks;
+        const FString Base=FPlatformMisc::GetEnvironmentVariable(TEXT("TEMP"));
+        if(Base.IsEmpty() || FPaths::IsRelative(Base))return {};
+        return FPaths::ConvertRelativePathToFull(Base/TEXT("BianjingFrames")/Tag);
+    }
+}
+
 void ARiverProbe::PrepareTake()
 {
     const TCHAR* Cmd=FCommandLine::Get();
@@ -26,14 +39,16 @@ void ARiverProbe::PrepareTake()
     FParse::Value(Cmd,TEXT("TakeFor="),TakeLength);
     TakeStart=FMath::Clamp(TakeStart,0.,258.);
     TakeLength=FMath::Clamp(TakeLength,.1,259.-TakeStart);
-    FString Target=RootFolder/TEXT("Picture.bgra");
+    const FString Folder=PictureFolder(RootFolder,Name);
+    if(Folder.IsEmpty() || !IFileManager::Get().MakeDirectory(*Folder,true))return;
+    FString Target=Folder/TEXT("Picture.bgra");
     // A unique probe name keeps earlier sessions intact.
     if(IFileManager::Get().FileExists(*Target))
     {
         UE_LOG(LogTemp,Error,TEXT("BIAN picture exists, choose another take name"));
         return;
     }
-    TakeFile.Reset(IFileManager::Get().CreateFileWriter(*Target));
+    TakeFile.Reset(IFileManager::Get().CreateFileWriter(*Target,FILEWRITE_NoReplaceExisting));
     if(!TakeFile)return;
     TakeCall=UGameViewportClient::OnViewportRendered().AddUObject(this,&ARiverProbe::WritePicture);
     PictureIndex=TEXT("frame,clock,world,mark,x,y,z,yaw,pitch,fov\n");
@@ -75,7 +90,7 @@ void ARiverProbe::WritePicture(FViewport* In)
     if(Pictures%120==0)
     {
         uint64 Total=0,Free=0;
-        if(FPlatformMisc::GetDiskTotalAndFreeSpace(RootFolder,Total,Free) && Free<uint64(Bytes)*128+uint64(12)*1024*1024*1024)
+        if(FPlatformMisc::GetDiskTotalAndFreeSpace(PictureFolder(RootFolder,Name),Total,Free) && Free<uint64(Bytes)*128+uint64(12)*1024*1024*1024)
         {
             UE_LOG(LogTemp,Error,TEXT("BIAN insufficient disk reserve for picture sequence"));
             bBadFrame=true;

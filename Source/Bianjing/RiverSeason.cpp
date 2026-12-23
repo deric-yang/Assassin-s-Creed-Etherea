@@ -48,6 +48,9 @@ void ARiverSeason::BeginPlay()
     bEvening=FParse::Param(FCommandLine::Get(),TEXT("LampHour"));
     TimeOfDay=bEvening?1.f:0.f;
     SharedWeather=LoadObject<UMaterialParameterCollection>(nullptr,TEXT("/Game/River/Surfaces/MPC_Weather.MPC_Weather"));
+    // Let the cool air stay on the river. At the height of the pine
+    // stands the second saddle should still be visible through the rain.
+    if(Haze)Haze->SetFogHeightFalloff(.239f);
     if(bEvening)SetHour(1.f);
     UE_LOG(LogTemp,Display,TEXT("BIAN weather evening=%d sun=%d sky=%d clouds=%d fog=%d lens=%d lampPools=%d"),
         int32(bEvening),!!Sun,!!Sky,!!Ceiling,!!Haze,!!Lens,Lanterns.Num());

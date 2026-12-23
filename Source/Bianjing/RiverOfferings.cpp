@@ -17,6 +17,63 @@ namespace
     const FFinish Brass(0xc39a53,.66f,.35f),Dark(0x37251e),Cord(0x9a3926),
         Lacquer(0x913a24,.12f,.26f),Gold(0xffd18a,.48f,.3f),Bamboo(0xd8ae66);
     const FVector Upright(0,0,1);
+    void CarveLeaf(FHandwork& H,const FTransform& Frame,bool Polished)
+    {
+        const FFinish Oxide(0x254039,.51f,.48f),Cast(0x845a32,.58f,.38f);
+        const auto Metal=Polished?FFinish(0xc48945,.47f,.29f):FFinish(0x577567,.50f,.47f);
+        const auto Edge=Polished?Gold:Brass.Tone(.72f);
+        const auto R=Frame.GetRotation();
+        auto At=[&](double X,double Z,double Relief){return Frame.TransformPosition(FVector(X,-Relief,Z));};
+        H.Box(At(0.,0.,-.12),{17.13,.51,9.98},Oxide,R);
+        for(int I:{-1,1})
+        {
+            H.Box(At(0.,9.17*I,.61),{16.92,.24,.43},Cast,R);
+            H.Box(At(I*16.38,0.,.57),{.29,.27,9.49},Cast,R);
+            for(int K:{-1,1})H.Oval(At(I*15.45,K*7.77,.73),{.49,.36,.49},Edge,8,4,R);
+        }
+        // Chase a plump central lotus petal and two narrow turned leaves.
+        for(int Wing=-1;Wing<=1;++Wing)
+        {
+            auto P=[&](double T,double U)
+            {
+                const double Fold=FMath::Pow(FMath::Max(.0001,FMath::Sin(T*UE_DOUBLE_PI)),.69);
+                const double X=Wing*(1.2+T*13.46)+U*Fold*(Wing?4.34:7.89);
+                const double Z=-8.62+(Wing?14.75:17.31)*T-U*Wing*Fold*2.56;
+                const double Y=(Wing?.68:1.84)+Fold*(.35+(Wing?.59:.81)*(1.-U*U));
+                return At(X,Z,Y);
+            };
+            for(int Row=0;Row<14;++Row)
+            {
+                const double A=Row/14.,B=(Row+1)/14.;
+                for(int J=-5;J<5;++J)
+                {
+                    const double C=J/5.,D=(J+1)/5.;
+                    H.Quad(P(A,C),P(A,D),P(B,D),P(B,C),R.RotateVector({0.,-1.,0.}),
+                        Metal.Tone((Wing?.72f:1.f)*(J%2?.93f:1.f)));
+                }
+                for(double U:{-1.,1.})H.Rod(P(A,U),P(B,U),.19,.19,Edge,5,false);
+                if(Wing || !Polished)H.Rod(P(A,0.),P(B,0.),.17,.13,Edge,5,false);
+            }
+        }
+        if(!Polished)return;
+        // The fourth string ends halfway up the instrument. At a grazing
+        // angle the inlay catches the lamp before the writing appears.
+        H.Oval(At(0.,-2.66,3.04),{3.29,.32,3.36},Dark,14,6,R);
+        H.Oval(At(0.,-2.71,3.29),{2.79,.23,2.88},Bamboo,14,6,R);
+        H.Box(At(0.,2.64,3.05),{.97,.38,3.64},Dark,R);
+        H.Quad(At(-2.79,-1.85,3.489),At(2.79,-1.85,3.489),At(.92,1.78,3.45),
+            At(-.92,1.78,3.45),R.RotateVector(-FVector::YAxisVector),Bamboo);
+        for(double I:{-1.,1.})H.Rod(At(2.79*I,-1.85,3.491),At(.921*I,1.78,3.47),.115,.083,Gold,7);
+        for(int J=0;J<4;++J)
+        {
+            const double X=(J-1.5)*.453;
+            H.Rod(At(X,-4.41,3.68),At(X,J==3?.0:5.76,3.68),.117,.073,J==3?Cord:Gold,6);
+            H.Rod(At(0.,3.27+.71*J,3.18),At(J%2?-1.74:1.74,3.27+.71*J,3.18),.16,.29,Gold,7);
+        }
+        H.Box(At(0.,-4.43,3.57),{1.93,.2,.26},Lacquer,R);
+        H.Hoop(At(-9.8,.41,2.19),2.24,.48,Gold,19,R*FQuat(FVector::ForwardVector,UE_DOUBLE_HALF_PI));
+        H.Oval(At(-9.8,.41,2.08),{1.84,1.66,1.84},Brass,14,7,R);
+    }
     void Lots(FHandwork& H,FVector C)
     {
         H.Turn(C,{{0,0,-10},{4.4,4.4,-10},{5.1,5.1,-9},{5.45,5.45,10},{4.94,4.94,10},{4.94,4.94,3.},{0,0,3}},Lacquer,22);
@@ -150,27 +207,47 @@ void ARiverEaves::Articles()
     Cup=Drink.Make(this,RootComponent);
     InkPad=Leaf.Make(this,RootComponent);
     for(auto* P:{Sticks.Get(),Crane.Get(),Cup.Get(),InkPad.Get()})P->SetVisibility(false);
-    Chest.Box({0,0,0},{19.,8.,7.},Lacquer);
-    Chest.Box({0,-1,7.3},{17.,7.2,.5},Dark);
-    Chest.Box({0.,6.,16.5},{18.,1.,9.2},Brass,FQuat(FVector::ForwardVector,-.37));
-    Chest.Box({0.,-.7,9.8},{12.,6.,1.7},0xe4cca2);
-    Chest.Box({0.,-.7,11.69},{1.,6.4,.39},Cord);
+    FHandwork Petals,Slide,Lid;
+    using Lily=River::Ritual::FLotus;
+    const Lily StartLock(0.);
+    for(int J:{-2,-1,1,2})CarveLeaf(Petals,StartLock.Rail(J,Lily::Radius),false);
+    CarveLeaf(Slide,FTransform::Identity,true);
+    const auto Mount=Lily::Centre();
     for(int I:{-1,1})
     {
-        Chest.Box({I*15.,0.,0.},{.86,8.5,7.4},Brass);
-        Chest.Box({I*15.,6.,16.5},{.89,1.32,9.33},Lacquer,FQuat(FVector::ForwardVector,-.37));
-        Chest.Box({I*18.5,0.,0.},{.7,8.14,7.6},Brass);
-        Chest.Hoop({I*14.9,-8.71,.85},2.16,.35,Brass,12,FQuat(FVector::ForwardVector,UE_DOUBLE_HALF_PI));
-        for(int J:{-1,1})Chest.Oval({I*14.9,-8.89,J*4.4},{.55,.47,.6},Gold);
+        Petals.Box(Mount+FVector(16.21*I,-285.6,-.21),{.89,12.34,10.36},Lacquer);
+        Petals.Box(Mount+FVector(12.1*I,-287.,-7.97),{1.68,14.1,.74},Brass);
     }
-    Chest.Box({0.,-8.3,1.},{2.36,.73,3.59},Brass);
-    Chest.Box({0.,-8.82,1.17},{.7,.64,1.21},Dark);
-    Chest.Box({0.,20.,-8.7},{23.,33.,2.51},Dark);
-    Chest.Box({0.,-13.27,-8.7},{23.,.47,1.36},Brass);
-    Chest.Box({0.,23.,-20.1},{10.6,19.,12.5},Dark);
+    Petals.Box(Mount+FVector(0.,-274.,-.68),{16.01,.41,9.99},Dark);
+    Petals.Make(this,RootComponent);
+    ThirdPetal=Slide.Make(this,RootComponent);
+    ThirdPetal->SetWorldTransform(StartLock.Catch());
+    // Lacquer rails, folded wish, pivoting lid and a long sliding tongue.
+    Chest.Box({0.,0.,-4.86},{14.8,8.3,1.44},Dark);
+    Chest.Box({0.,0.,.15},{14.31,8.,4.23},Lacquer);
+    Chest.Box({0.,-1.,4.24},{13.,7.,.46},Dark);
+    Chest.Box({0.,-.7,5.09},{10.04,5.35,.52},0xd9be8b);
+    Chest.Box({0.,-.7,5.69},{.85,5.55,.19},Cord);
+    for(int J=0;J<3;++J)Chest.Box({0.,-6.21,4.71+J*.36},{10.18,.12,.081},0xf0ddb3);
+    Chest.Box({6.,-2.,5.67},{1.41,1.41,.119},Lacquer);
+    Lid.Box({0.,-7.98,.0},{14.68,8.76,.75},Lacquer);
+    Lid.Box({0.,-8.16,-.83},{12.73,7.6,.12},Bamboo);
+    for(int I:{-1,1})
+    {
+        Lid.Box({12.*I,-8.,.17},{.71,8.79,.76},Brass);
+        Lid.Rod({I*7.,0.,0.},{I*12.8,0.,0.},1.03,1.03,Brass);
+        Chest.Box({I*12.,0.,-.5},{.66,8.36,5.86},Brass);
+        Chest.Box({I*14.4,0.,-.44},{.58,8.24,5.74},Brass);
+        Chest.Hoop({I*11.93,-8.76,.98},1.96,.31,Brass,12,FQuat(FVector::ForwardVector,UE_DOUBLE_HALF_PI));
+        for(int J:{-1,1})Chest.Oval({I*12.,-8.68,J*3.6},{.46,.38,.5},Gold);
+    }
+    Chest.Box({0.,-8.39,.87},{2.22,.67,3.18},Brass);
+    Chest.Box({0.,-9.07,.91},{.61,.38,1.02},Dark);
+    Chest.Box({0.,14.66,-5.17},{10.89,18.41,1.06},Dark);
     Uncovered=Chest.Make(this,RootComponent);
-    Uncovered->SetWorldLocation({-11600.,-9838.,969.});
-    Uncovered->SetVisibility(false);
+    Uncovered->SetWorldLocation(StartLock.Tray());
+    LacquerLid=Lid.Make(this,RootComponent);
+    LacquerLid->SetWorldTransform(StartLock.Lid());
     if(auto* Ink=River::Asset<UStaticMesh>(TEXT("Kit/SM_StoneRecord")))
     {
         LedgerInk=River::Movable<UStaticMeshComponent>(this,RootComponent);
@@ -403,11 +480,23 @@ void ARiverEaves::Ritual()
     }
     if(Seal==3 && LedgerInk && !LedgerInk->IsVisible() &&
        (Current()!=ERiverVisit::Scriptorium || Act-Start>.53f))LedgerInk->SetVisibility(true);
-    if(Seal>=2 && Uncovered)
+    if(Seal>=2 && ThirdPetal && Uncovered && LacquerLid && LockNotes<3)
     {
-        const double U=FMath::SmoothStep(.16,.78,double(Age-Unseal));
-        Uncovered->SetVisibility(U>.03);
-        Uncovered->SetWorldLocation({-11600.,-9801.-45.*U,968.});
+        const double Since=Age-Unseal;
+        const River::Ritual::FLotus Lock(Since);
+        ThirdPetal->SetWorldTransform(Lock.Catch());
+        Uncovered->SetWorldLocation(Lock.Tray());
+        LacquerLid->SetWorldTransform(Lock.Lid());
+        static constexpr double Beats[]={.32,.89,1.913};
+        if(Since>=Beats[LockNotes])
+        {
+            if(Unseal>=0.f && Player->Sound)
+            {
+                if(LockNotes<2)Player->Sound->Theatre(LockNotes?"Burnish":"Handle",Lock.Tray(),LockNotes?.32f:.28f);
+                else Player->Sound->Theatre("Fortune",Lock.Tray(),.39f);
+            }
+            ++LockNotes;
+        }
     }
     if(NewTie && bRed && Age-TieAt>=.84f)
     {

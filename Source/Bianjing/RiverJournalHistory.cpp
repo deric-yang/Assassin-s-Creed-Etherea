@@ -346,6 +346,12 @@ void ARiverProbe::JournalHistory(float Dt)
     {
         if(J.Timed() || H.Selected!=INDEX_NONE || (T.Found() && !T.Now().bEnd)){Blocked(TEXT("Interrupted story"));return;}
         if(T.Found())J.Retell(H,I);
+        const TCHAR* const Opening[]={TEXT("CallingCard"),TEXT("Roll"),TEXT("TableMirror"),
+            TEXT("Coin"),TEXT("PromptBook"),TEXT("CricketFlask")};
+        if(I>=int32(UE_ARRAY_COUNT(Opening)) ||
+           !T.Cast.ContainsByPredicate([&](const FBianActor& U){return H.People[U.Guest].Exhibit==Opening[I];}))
+        {Blocked(TEXT("Lost opening exhibit"));return;}
+        Trait(TEXT("exhibits"));
         if(Slot)J.Satchel.Add(T.Clue);else J.Satchel.Remove(T.Clue);
         Trait(TEXT("routes"));
         ++Index;return;
@@ -402,6 +408,15 @@ void ARiverProbe::JournalHistory(float Dt)
         for(const auto& Speaker:T.Cast)
         {
             const auto& Stop=T.Point(Speaker);
+            const auto Prop=H.People[Speaker.Guest].Exhibit;
+            if(!Prop.IsNone())
+            {
+                if(T.Now().bEnd){Blocked(TEXT("Exhibit held after resolution"));return;}
+                for(const auto& Page:T.Route)
+                    if(T.Scenes.FindChecked(Page).Gifts.Contains(Prop.ToString()))
+                    {Blocked(TEXT("Evidence still in both hands"));return;}
+                if(Prop=="StageGong")Trait(TEXT("gongs"));
+            }
             if(!H.Sites[Speaker.Site].Mark.Equals(Stop.Stand,1.) ||
                FMath::Abs(FVector::Distance(H.People[Speaker.Guest].At,Stop.Stand)-Stop.Distance)>.1)
             {Blocked(TEXT("Move"));return;}

@@ -124,6 +124,13 @@ def make(r):
     align = json.loads(p.read_text(encoding='utf8'))['alignment'] if p.is_file() else {}
     wave, hz = mono(raw)
     data,info = edit(key,wave,hz,align,src['Mandarin'])
+    # Children's lines are performed by adults. Alter the tempo of the
+    # selected take before deriving lips, durations and Unreal sound waves.
+    rate = {'D115':114,'D116':114,'D120':114,'P073':116,'P075':112,'P079':114}.get(key)
+    if rate:
+        data = signal.resample_poly(data,100,rate)
+        info.update(duration=round(len(data)/FREQ,4),rate=rate/100,
+                    peak=round(float(np.max(np.abs(data))),5))
     wav = OUT / ('VO_'+key+'.wav')
     sf.write(wav,data,FREQ,subtype='PCM_16')
     return dict(key=key,take=src['Id'],voice=r['Voice'],text=r['Mandarin'],

@@ -8,6 +8,15 @@ import numpy as np
 
 root=Path(__file__).resolve().parents[1]
 
+def frames(folder, report):
+    if report.get('tempFrames'):
+        base = Path(os.environ['TEMP'])
+        if not base.is_absolute():
+            raise ValueError('Expected an absolute temporary directory')
+        return base/'BianjingFrames'/folder.name/'Picture.bgra'
+    return folder/'Picture.bgra'
+
+
 def validate(name):
     if not re.fullmatch('[A-Za-z0-9_-]+',name): raise ValueError(name)
     folder=root/'Saved/Checks'/name
@@ -19,7 +28,7 @@ def validate(name):
     assert w%2==0 and h%2==0 and 24<=fps<=60 and abs(fps*meta['pictureStep']-1.)<1e-5
     start=meta['pictureStart']
     length=count/fps
-    pic=folder/'Picture.bgra'
+    pic=frames(folder,meta)
     track=folder/'Output.wav'
     assert pic.stat().st_size==w*h*count*4
     rows=list(csv.DictReader((folder/'Picture.csv').open(encoding='utf-8-sig')))
@@ -38,6 +47,7 @@ def validate(name):
     report=dict(probe=name,size=[w,h],frames=count,offset=start,seconds=length,fps=fps,
             maxDriftSeconds=float(sync),trackSeconds=span,trackRate=rate,
             peak=float(np.max(np.abs(signal))),rms=float(np.sqrt(np.mean(signal**2))),
+            fieldOnly=bool(meta.get('fieldOnly',False)),tempFrames=bool(meta.get('tempFrames',False)),
             sampledMedian=float(np.median(sample)))
     (folder/'Take.json').write_text(json.dumps(report,indent=2))
     print(json.dumps(report),flush=True)
@@ -67,7 +77,7 @@ def transcode(name,crf=15,cut=None,nvenc=False):
                   '-b:v','0','-spatial-aq','1','-aq-strength','6']
     subprocess.run([exe,'-loglevel','error','-hide_banner','-nostdin','-y',
             '-f','rawvideo','-pixel_format','bgra','-video_size',f'{w}x{h}',
-            '-framerate',str(r['fps']),*extra,'-i',str(folder/'Picture.bgra'),
+            '-framerate',str(r['fps']),*extra,'-i',str(frames(folder,r)),
             '-ss','%.8f'%r['offset'],'-i',str(folder/'Output.wav'),
             '-map','0:v:0','-map','1:a:0','-t','%.7f'%r['seconds'],
             '-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',

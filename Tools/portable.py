@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = 'Manifest_NonUFSFiles_Win64.txt'
 CREDITS = ('Sources', 'Marcellus', '100STYLE-CC-BY-4', 'OFL-LXGWWenKai-Medium',
            'OFL-MaShanZheng-Regular', 'OFL-ZhiMangXing-Regular', 'Quaternius1', 'Quaternius2')
+PAGES = ('LanternBridge', 'Scholars', 'Vigil', 'Peony', 'Fitting', 'Tomorrow')
 COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.utoc',
           'global.ucas', 'global.utoc')
 
@@ -20,6 +21,9 @@ def staged(folder):
     if not {'Bianjing.exe', 'Bianjing/Binaries/Win64/Bianjing.exe'} <= names:
         raise ValueError('Missing Win64 launchers')
     names.update([RUNTIME, 'Manifest_UFSFiles_Win64.txt', 'Walk.txt'])
+    if (folder / 'Daybook.html').is_file():  # Legacy builds shipped only Walk.txt.
+        names.add('Daybook.html')
+        names.update('Views/' + image + '.jpg' for image in PAGES)
     names.update('Credits/' + item + '.txt' for item in CREDITS)
     names.update('Bianjing/Content/Paks/' + item for item in COOKED)
     if any(n.casefold().startswith('bianjing/local/') or n.casefold().endswith('.gguf') for n in names):

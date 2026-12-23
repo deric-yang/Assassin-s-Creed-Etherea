@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "probe": "heronEavesFolioViews137a",
+  "paintings": "Original images generated for Bianjing with OpenAI image generation. Prompts beside originals.",
+  "photographs": "Original in-engine Bianjing field views. UE 5.8.4, 1280 x 720, without HUD. Unedited PNGs.",
+  "field_lens": "68eb91315bb348d28f618f4548764b5a3a4a40601288d28d8bcac91554050471",
+  "positions": "ec717abfab05c3787ab19120f0ad27b3d6c628758d198a059361551daa4d3e33",
+  "prints": {
+    "Gleanings": {
+      "sha256": "bdc348ca537c49c6a36000ecde3d14e7107be567755462ae99a0f99547043a2f",
+      "size": [
+        1536,
+        1024
+      ],
+      "prompt_sha256": "f4816cebcb3c1fc7de54ba15bd1eb9712141d5f1c7fce52769867a7feb7e8469"
+    },
+    "HandCity": {
+      "sha256": "da7b32ceda872c806ba4af182c2441939ebb35048d170cc91365cb353284de02",
+      "size": [
+        1536,
+        1024
+      ],
+      "prompt_sha256": "e0dd86b3775175be0283f7b2cea64930b07103597e1ab6c7d2d49d2b42479ae7"
+    }
+  },
+  "views": [
+    {
+      "key": "WellSeal",
+      "title": "一寸街",
+      "region": 0,
+      "sha256": "a0a0b56200a1044b4b49c7db5b8ff23594242bf71bb2aba6d0a872f6a1dea3e5"
+    },
+    {
+      "key": "RougeBills",
+      "title": "双面红",
+      "region": 0,
+      "sha256": "e1cdd751278b1e653d2c37a773995008030c2842b997d44214ff8c3e8167e49e"
+    },
+    {
+      "key": "ReverseScript",
+      "title": "倒着唱",
+      "region": 1,
+      "sha256": "4611bcf96f37a92a5284e1e666bb2b9a63e85d9ebb20e78bca8d6251aae954fc"
+    },
+    {
+      "key": "GourdCap",
+      "title": "会叫的木头",
+      "region": 1,
+      "sha256": "0633e457646894943bfbe5c66702a64a00d35db5453d8a45083f8726b9d37fef"
+    },
+    {
+      "key": "CopperRub",
+      "title": "半轮月",
+      "region": 2,
+      "sha256": "9902b3ecd49198b5ea806eecf2b10bba6ca44f1627867d82c1f91cc0fa8ac0d7"
+    },
+    {
+      "key": "BankMantle",
+      "title": "鱼儿上肩",
+      "region": 2,
+      "sha256": "649ecf9c2987cc0838be984b1d28865cc12356744a080b77c13671da79f88de5"
+    },
+    {
+      "key": "BoatSong",
+      "title": "歇一声",
+      "region": 2,
+      "sha256": "95f98b9cd196e3539118f9a4b1365bad3a416d4d53ed39a219f4f2d3caffd760"
+    },
+    {
+      "key": "SleeveNote",
+      "title": "茶渍",
+      "region": 3,
+      "sha256": "51ccf4f18336d250c2f6cb85ad540c4fba7cb147e05916b310cdaab37aea1e2c"
+    },
+    {
+      "key": "CraneCup",
+      "title": "青天倒",
+      "region": 3,
+      "sha256": "9336f2c2c9ba1561f55b1f5f2f28203d2f4f33900dcd92b5545add4f5d032221"
+    },
+    {
+      "key": "TwoInks",
+      "title": "回锋",
+      "region": 3,
+      "sha256": "48a20ac6e6550470e7cca53ff746032d16838fe58c05aa0eb6135ddbac5cf2cf"
+    },
+    {
+      "key": "PlumVase",
+      "title": "只容一枝",
+      "region": 4,
+      "sha256": "ffa08d246ba7f65d9101ec1788c1df4df9cb80a653835dca961977f94d85ef35"
+    },
+    {
+      "key": "TowerPoem",
+      "title": "铃舌",
+      "region": 4,
+      "sha256": "8127d7bfdeb1b257e92dcb699e1439fe0484e1e81a8180c7bde08eabd7cd4cb8"
+    },
+    {
+      "key": "Splice",
+      "title": "瓜子",
+      "region": 4,
+      "sha256": "4f25472d2f73ea62f0a291fdf49397aeb85eade86ba27ce2bd011ee0ecbb97ce"
+    },
+    {
+      "key": "MarshBlade",
+      "title": "问水",
+      "region": 4,
+      "sha256": "037e9d8a5e6edc3ee35a7a1790a42c76d47d9d086e6023dcbfc38a11ae0dcae2"
+    },
+    {
+      "key": "Puppet",
+      "title": "小胡旋",
+      "region": 5,
+      "sha256": "3cd33f68d105dda29141f81a6f896f5aea63278497033452627c7322b180b6b5"
+    },
+    {
+      "key": "Mallard",
+      "title": "回首",
+      "region": 5,
+      "sha256": "35555f5197e044a0956bd6b8108c17f3847ff3674e1d5f2474fdb89e1c6a34ba"
+    },
+    {
+      "key": "RedFish",
+      "title": "放生",
+      "region": 5,
+      "sha256": "af8166313c6731e703c429742f07762d8d9a834d00afb5069d3198fd57f0bd95"
+    }
+  ]
+}

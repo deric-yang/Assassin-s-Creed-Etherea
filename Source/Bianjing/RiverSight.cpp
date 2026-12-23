@@ -1,5 +1,7 @@
 #include "RiverMode.h"
 #include "RiverCrowd.h"
+#include "RiverEaves.h"
+#include "RiverSteel.h"
 #include "Components/StaticMeshComponent.h"
 
 // The chase camera can be below the apex of an approaching umbrella.
@@ -29,6 +31,20 @@ void ARiverController::UpdateHiddenComponents(const FVector& ViewLocation,TSet<F
 {
     Super::UpdateHiddenComponents(ViewLocation,Hidden);
     const auto* P=Cast<ARiverRunner>(GetPawn());
+    // A letter and a long case are read over the wearer's shoulder.
+    // As the eye passes the hilt, clip only the stowed equipment from
+    // that eye. Never change the weapon actor, its pose or shadow state.
+    if(P && GetViewTarget()==P && P->Mode==ERunnerMove::Courtyard && P->Eaves &&
+       P->Eaves->Current()==ERiverVisit::Parcel && P->Eaves->Blend()>.886f &&
+       P->Steel.IsValid() && !P->Steel->IsDrawn())
+    {
+        const FBianCache* Case=P->Eaves->Journal.Here(P->Eaves->Selected);
+        if(Case && (Case->bPaper || Case->Key==TEXT("MarshBlade")))
+        {
+            TInlineComponentArray<UPrimitiveComponent*> Gear(P->Steel.Get());
+            for(const auto* Component:Gear)Hidden.Add(Component->GetPrimitiveSceneId());
+        }
+    }
     if(!P || GetViewTarget()!=P || !P->Crowd || P->bFraming || P->bTitle ||
        (P->Mode!=ERunnerMove::Free && P->Mode!=ERunnerMove::Climb && P->Mode!=ERunnerMove::Vault))
     { Shielded.Reset();return; }

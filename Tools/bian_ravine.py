@@ -118,7 +118,115 @@ def faces(m):
         y=u(-101.513,-78.18)
         if -94.49<y<-89.33:continue
         slate(m,V((u(-177.491,-176.22),y,u(23.17,24.217))),u(.524,1.29),u(.7,1.07),u(.878,1.66),u(-.416,.384),u(-.133,.237))
+    headwall(m)
     return m
+
+def headwall(m):
+    """Build overlapping shelves into the upper field. The roots of the
+    blocks are checked against the existing bank, before any new rock is
+    added. Nothing near the first lip of the waterfall can move."""
+    from mathutils.bvhtree import BVHTree
+    from stone_shelter import joint
+    ref=BVHTree.FromPolygons(m.v,m.f,all_triangles=False)
+    rnd=random.Random(76382)
+    u=rnd.uniform
+    placed=0
+    contacts=missed=0
+    begin=len(m.v)
+    m.part='Steps below the upper forest'
+    for i in range(187):
+        if i<80:
+            y=-105.46+i*.673+u(-.134,.156)
+            t=u(.924,.965)
+        else:
+            y=u(-102.09,-57.177)
+            t=u(.643,.95)
+        if abs(y+70.51)<3.523:continue
+        x,y,z=strip(t,y)
+        if z<30.7:continue
+        z-=u(.042,.766)
+        hit=ref.ray_cast(V((-161.,-y,z)),-X,41.1)[0]
+        if hit is None:continue
+        # An overhanging lip, a broad break and one or two thinner beds.
+        # Adjacent bands follow the same dip, with their own split faces.
+        p=V((hit.x,y,z))
+        a=u(1.122,2.566)
+        b=min(u(1.167,2.923),abs(y+70.51)-2.604)
+        h=u(1.781,3.663)
+        az=.274*sin(y*.481)+u(-.225,.226)
+        tilt=-.126+.082*cos(y*.213)+u(-.036,.041)
+        q=p-X*a*.318+Z*h*.419
+        number=rnd.choice([1,2,2,3])
+        last=None
+        for j in range(number):
+            start=len(m.v)
+            poly=len(m.f)
+            uv=len(m.uv)
+            group=len(m.group[m.part])
+            slate(m,q,a,b,h,az,tilt,14,rag=.065)
+            # Check triangle contact after displacing the surfaces.
+            for k in range(start,len(m.v)):
+                c=V(m.v[k]);c+=joint(*c)*.911
+                m.v[k]=tuple(c)
+            block=BVHTree.FromPolygons(m.v[start:],[tuple(k-start for k in f) for f in m.f[poly:]])
+            if not ((last and block.overlap(last)) or block.overlap(ref)):
+                # This lens slipped off the face. Discard it before it
+                # can receive another bed, a small tree or a fern root.
+                del m.v[start:],m.f[poly:],m.index[poly:],m.uv[uv:],m.smooth[poly:]
+                del m.group[m.part][group:]
+                missed+=1
+                break
+            contacts+=1
+            last=block
+            q-=Z*h*.704
+            q+=X*u(-.274,.21)+Y*u(-.31,.297)
+            a*=u(.946,1.31);b*=u(.793,1.096)
+            h*=u(.623,.921)
+            if q.z-h<27.59:break
+        if last:placed+=1
+    print('Headwall contacts',contacts,'slabs attached after displacement, rejected',missed,flush=True)
+    assert min(p[2] for p in m.v[begin:])>23.6
+    assert placed>80
+    print('Headwall',placed,'groups',len(m.v)-begin,'vertices',flush=True)
+
+def snagline(m,terrain):
+    from bian_woodland import crown
+    m.part='Young stand in the lee of the upper ledges'
+    anchors=[]
+    rnd=random.Random(830819)
+    u=rnd.uniform
+    for j in range(140):
+        # Small stands on the brows. Omit trees in the clefts to keep
+        # the skyline open above the spring and across the roofs.
+        y=u(-104.71,-53.96)
+        if abs(y+70.56)<3.649:continue
+        t=rnd.choice([.711,.821,.846,.894,.912,.947,.954])
+        x,y,z=strip(t,y)
+        p=terrain.ray_cast(V((x+u(-.139,.72),-y,58.1)),-Z,29.074)[0]
+        if p is None:continue
+        p.y=-p.y
+        if any((p-a).length_squared<12.3 for a in anchors):continue
+        anchors.append(p)
+        s=u(.524,.924)*(1.18 if j%5 else 1.381)
+        if p.z>41.5:s*=.634
+        d=ray(u(-1.29,1.41))
+        e=Z.cross(d)
+        bend=u(-.68,.76)
+        tree=[p-Z*.539*s,p+Z*.387*s+d*.187*s,p+Z*1.364*s+d*.517*s,
+              p+Z*2.593*s+d*.564*s+e*.31*bend*s,p+Z*3.455*s+d*.411*s+e*.744*bend*s]
+        m.pipe('Bark',tree,[r*s for r in (.218,.181,.151,.113,.068)],8)
+        for i in range(6):
+            a=tree[2+(i//3)]
+            r=ray(i*2.411+.141*j)
+            v=Z.cross(r)
+            elbow=a+(r*u(.54,.929)+v*u(-.42,.41)-Z*.192)*s
+            top=elbow+(r*u(.128,.658)+Z*u(.424,.757))*s
+            m.pipe('Bark',[a,elbow,top],[.094*s,.069*s,.038*s],5)
+            crown(m,3119+j*47+i,top,.832*s,'FirSpray',5,True,True)
+        crown(m,77033+j,tree[-1],1.082*s,'FirSpray',9,True,True)
+        if len(anchors)==34:break
+    assert len(anchors)>21
+    print('Ravine forest',len(anchors),'anchored stems',flush=True)
 
 def drape(ground):
     m=Kit('HangingFern')
@@ -129,6 +237,8 @@ def drape(ground):
     # colony takes a new contact so the entire fan follows a broken seam.
     from mathutils.bvhtree import BVHTree
     terrain=BVHTree.FromPolygons(ground.v,ground.f,all_triangles=False)
+    snagline(m,terrain)
+    m.part='Joint ferns'
     def strike(y,z):
         pt=terrain.ray_cast(V((-164.,-y,z)),-X,29.)[0]
         if pt is None or abs(y+70.23)<1.293 and z<35.67:return None

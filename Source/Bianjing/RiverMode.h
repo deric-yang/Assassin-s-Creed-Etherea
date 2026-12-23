@@ -235,7 +235,7 @@ public:
     float AirTime=0.f;
     ERunnerMove Mode=ERunnerMove::Free;
     bool bCrossedGallery=false;
-    bool bSurveyed=false, bDove=false, bMap=false, bHelp=false, bClear=false;
+    bool bSurveyed=false, bDove=false, bMap=false, bHelp=false, bGuideLeaves=false, bClear=false;
     bool bStride=false,bSlow=false,bQuitConfirm=false;
     FExpression Expression;
     float Clock=0, NoteTime=0,MoveTime=0,MoveDuration=0, MoveLift=0, LandingTime=0, ConfirmTime=0;

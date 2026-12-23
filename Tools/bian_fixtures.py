@@ -82,7 +82,7 @@ def stool(m,c,r=.31,tint='DrySilk'):
         q=V(c)+ray(tau*i/12)*.72*r
         m.rod('Oak',q+Z*.073,q+Z*.338,.019,6)
 
-def fold(m,key,painting_name=None,n=6,dye='Woad',positive=False,verse=()):
+def fold(m,key,painting_name=None,n=6,dye='Woad',positive=False,verse=(),medallion=None):
     x,y,z,w,d,h=BENCH[key] if key in BENCH else VOWS[key]
     m.part=key
     wider=w>d
@@ -112,6 +112,7 @@ def fold(m,key,painting_name=None,n=6,dye='Woad',positive=False,verse=()):
             for k in range(10):
                 p=e+normal*.063+u*(k-4.5)*(size-.126)*.092
                 m.beam('Oak',p-Z*h*.367,p+Z*h*.367,.018)
+        if medallion:medallion(m,i,e+normal*.095,u,normal,size,h)
         back=e-normal*.056
         m.beam('Sealed',back-u*(size*.5-.057),back+u*(size*.5-.057),.011,h*.776)
         if verse and i<len(verse):

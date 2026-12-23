@@ -1,7 +1,9 @@
 #include "RiverJournal.h"
+#include "RiverTestimony.h"
 #include "RiverAssets.h"
 #include "RiverMode.h"
 #include "RiverEaves.h"
+#include "RiverKeepsakes.h"
 #include "RiverRobe.h"
 #include "RiverSteel.h"
 #include "RiverSound.h"
@@ -191,6 +193,7 @@ void FRiverJournal::Open(ARiverEaves& H)
     Blade=TEXT("OldJian");
     if(bWritable)OpenFile(FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("Folio"),TEXT("Crossing.json")));
     if(Satchel.Contains(TEXT("ClayPrint")))H.Seal=3;
+    if(!GUsingNullRHI)H.WovenSample=River::Asset<UMaterialInterface>(TEXT("People/NightHeron/M_ThreadSample"));
     bReady=true;
     for(int32 I=0;I<Tales.Num();++I)
     {
@@ -236,7 +239,7 @@ void FRiverJournal::Layout(ARiverEaves& H)
         const FVector Stand=PositionOf(P)*.01;
         C.Origin=(Stand+FRotator(0,C.Facing,0).Vector()*P[4]->AsNumber()+FVector(0,0,P[5]->AsNumber()))*100.;
         const auto* V=Find(C.Key);
-        H.Site(ERiverVisit::Parcel,TEXT("Seek")+C.Key,C.bChest?FString(TEXT("旧木匣")):V->Name,
+        H.Site(ERiverVisit::Parcel,TEXT("Seek")+C.Key,C.bChest?FString(RiverFind::Trunk(C.Key).Title):V->Name,
             C.bChest?FString(TEXT("开匣")):TEXT("细看")+V->Name,
             Stand.X,Stand.Y,Stand.Z,C.Facing,V->Story,INDEX_NONE,128.);
         MakeCache(H,C);
@@ -265,6 +268,8 @@ void FRiverJournal::Relocate(ARiverEaves& H)
         S.Mark=Point.Stand;S.Face=Point.Facing;
         N.At=Point.Stand+FRotator(0,Point.Facing,0).Vector()*Point.Distance;
         N.Angle=Point.Facing+180.;
+        N.Witness=FName(*A.Key);
+        N.Exhibit=River::Testimony::Exhibit(T,N.Witness);
     }
     Direct(H,Trail);
 }
@@ -277,7 +282,7 @@ bool FRiverJournal::Reward(ARiverEaves& H,const FString& Key)
     if(Obtained<=0.f || Receipt.IsEmpty())Receipt=TEXT("收入行囊　")+Item->Name;
     else Receipt+=TEXT("、")+Item->Name;
     Obtained=3.87f;
-    if(H.Player->Sound)H.Player->Sound->Cue("Rustle");
+    if(H.Player->Sound && H.Current()!=ERiverVisit::Parcel)H.Player->Sound->Cue("Rustle");
     return true;
 }
 
@@ -348,6 +353,7 @@ void FRiverJournal::Persist()
     Data->SetStringField(TEXT("amulet"),Charm);
     Data->SetNumberField(TEXT("cash"),Change);
     Data->SetNumberField(TEXT("verses"),Verses);
+    Data->SetNumberField(TEXT("primer"),Primer);
     if(Tales.IsValidIndex(Trail) && !Guide.IsEmpty())
     {
         Data->SetStringField(TEXT("trail"),Tales[Trail].Key);
@@ -473,6 +479,11 @@ bool FRiverJournal::Restore()
     if(Data->HasField(TEXT("verses")) && (!Data->TryGetNumberField(TEXT("verses"),Mask) ||
        !FMath::IsFinite(Mask) || Mask<0. || Mask>511. || int32(Mask)!=Mask ||
        (Mask>0. && !Seen.Contains(TEXT("EarCup")))))return false;
+    double Result=0.;
+    if(Data->HasField(TEXT("primer")) && (!Data->TryGetNumberField(TEXT("primer"),Result) ||
+       !FMath::IsFinite(Result) || Result<0. || Result>4. || int32(Result)!=Result ||
+       (Result>0. && !Seen.Contains(TEXT("ClayPrint")))))return false;
+    Primer=int32(Result);
     Verses=int32(Mask);
     LeafVerse=INDEX_NONE;
     for(int32 Id=0;Id<9;++Id)if(Verses&(1<<Id)){LeafVerse=Id;break;}

@@ -33,11 +33,36 @@ namespace BianCase
             else W.Faces.Append({A,D,B});
         }
     }
-    void Paper(FHandwork& W,const FBianArticle& A)
+    // Cut a single printed character at X==0. The same two halves are
+    // pressed round the coin hole, cast on the mould and rubbed on paper.
+    // Use a true clipped outline, not two separate complete impressions.
+    void SplitMark(FHandwork& W,double Y,double Gap,double Size,bool Rear,bool Mirrored,const FFinish& Ink)
     {
+        FHandwork Seal;
+        Glyph(Seal,TEXT('还'),FVector(0.,Y,0.),FVector(Mirrored?-Size:Size,.0,.0),FVector(.0,.0,Size),Ink);
+        const FVector Normal(0.,Rear?-1.:1.,0.);
+        for(double Side:{-1.,1.})for(int32 I=0;I<Seal.Faces.Num();I+=3)
+        {
+            FVector Points[4];
+            int Count=0;
+            for(int J=0;J<3;++J)
+            {
+                const auto A=Seal.P[Seal.Faces[I+J]];
+                const auto B=Seal.P[Seal.Faces[I+(J+1)%3]];
+                if(A.X*Side>=0.)Points[Count++]=A;
+                if(A.X*B.X<0.)Points[Count++]=FMath::Lerp(A,B,A.X/(A.X-B.X));
+            }
+            for(int K=0;K<Count;++K)Points[K].X+=Side*Gap;
+            for(int K=2;K<Count;++K)W.Triangle(Points[0],Points[K-1],Points[K],Normal,Ink);
+        }
+    }
+    void Paper(FHandwork& W,const FBianArticle& A,double Phase)
+    {
+        if(A.Key==TEXT("CopperRub") || A.Key==TEXT("TwoInks") || A.Key==TEXT("RougeBills") ||
+           A.Key==TEXT("ReverseScript")){Evidence(W,A,Phase);return;}
         const FFinish Cloth(A.Dye,.064f,.717f),Linen(0xE8D6B1),Ink(0x312A2A),Silk(0xAF9160),Stamp(0x942A16);
         const bool Thread=A.Form==TEXT("Ledger"),Tall=A.Key==TEXT("TowerPoem"),Short=A.Key==TEXT("OldTicket");
-        const bool InkBack=A.Key==TEXT("TwoInks") || A.Key==TEXT("RedList");
+        const bool InkBack=A.Key==TEXT("RedList");
         const bool Fold=A.Key==TEXT("TwinnedLetter");
         const double Width=Tall?4.97:Short?6.36:9.64;
         const double Height=Short?9.34:Tall?17.3:13.91;
@@ -78,17 +103,7 @@ namespace BianCase
             Line(A.Name,-6.31,Top+.223,10.079,1.948,Ink);
             W.Box({-6.31,Top+.173,-2.031},{1.046,.069,.98},Stamp);
             Glyph(W,TEXT('藏'),{-6.31,Top+.259,-2.031},{1.814,0,0},{0,0,1.65},Linen);
-            if(A.Key==TEXT("RougeBills"))
-            {
-                Line(TEXT("胭脂一盒"),4.84,Top+.058,2.5,1.343,Silk);
-                Line(TEXT("欠米半碗"),-5.14,-Top-.062,7.2,1.971,Linen);
-            }
-            else if(A.Key==TEXT("ReverseScript"))
-            {
-                for(int K=0;K<7;K++)
-                    W.Wire({{2.71+K*.041,.07,13.64},{2.03,.21,15.56},{3.21,.07,16.26},{3.17,-.27,17.4}},.062,Linen);
-                W.Oval({2.,.219,15.56},FVector(.45),Stamp);
-            }
+
         }
         else
         {
@@ -97,24 +112,7 @@ namespace BianCase
                 W.Box({(Width-.634)*I,Top,0.},{.052,.031,Height-.64},Cloth);
                 W.Box({0.,Top,(Height-.64)*I},{Width-.64,.031,.054},Cloth);
             }
-            const bool Rub=A.Key==TEXT("CopperRub");
-            if(Rub)
-            {
-                for(double S:{-1.,1.})
-                {
-                    for(int K=0;K<32;K++)
-                    {
-                        const double U=Rad(K/64.-.25),V=Rad((K+1)/64.-.25);
-                        const FVector C(1.18*S,Top+.071,.0);
-                        auto Arc=[&](double Angle){return C+FVector(S*6.74*FMath::Cos(Angle),0.,6.74*FMath::Sin(Angle));};
-                        W.Triangle(C,Arc(U),Arc(V),{0.,1.,0.},Ink.Tone(.75f+Rand.FRand()*.33f));
-                        W.Rod(Arc(U),Arc(V),.16,.16,Cloth);
-                    }
-                }
-                Glyph(W,TEXT('还'),{4.24,Top+.125,0.},{4.82,0.,0.},{0.,0.,4.2},Linen);
-                Glyph(W,TEXT('还'),{-4.24,Top+.125,.0},{-4.82,0.,0.},{0.,0.,4.2},Linen);
-            }
-            else if(!A.Letter.IsEmpty())
+            if(!A.Letter.IsEmpty())
             {
                 FString S;
                 for(TCHAR C:A.Letter)if(C>=0x3400 && C<=0x9FFF)S.AppendChar(C);
@@ -127,16 +125,51 @@ namespace BianCase
             }
             else if(A.Key==TEXT("Roll"))
             {
+                // Twelve households are named. A cutter has tested two
+                // more cells in chalk on the back and left them empty.
+                static const TCHAR* Households[]={
+                    TEXT("赵二"),TEXT("陈元保"),TEXT("陆四"),TEXT("金阿郎"),
+                    TEXT("宋月"),TEXT("张贵"),TEXT("李成"),TEXT("钱桂"),
+                    TEXT("沈五"),TEXT("方七"),TEXT("吴春生"),TEXT("何大平")};
+                for(int I=0;I<=12;I++)
+                    W.Box({8.16-I*1.36,Top+.056,-.19},{.021,.029,8.91},Cloth);
+                for(double Z:{8.74,7.49,-9.13})
+                    W.Box({.0,Top+.061,Z},{8.16,.032,.042},Cloth);
                 for(int I=0;I<12;I++)
                 {
-                    W.Box({7.56-I*1.324,Top+.056,0.},{.021,.029,10.91},Cloth);
-                    Line(TEXT("义士同行名册"),7.011-I*1.324,Top+.062,9.813-1.304*(I%3),.91,Ink);
+                    const double X=7.48-I*1.36;
+                    Line(Households[I],X,Top+.107,5.81,1.311,Ink);
+                    W.Oval({X,Top+.123,8.133},{.143,.028,.129},Stamp);
+                    if(I%3!=2)W.Oval({X,Top+.098,-7.39},{.436,.019,.634},Stamp.Tone(.9f+I*.04f));
                 }
+                for(int I=0;I<4;I++)
+                    Glyph(W,TEXT("义士碑样")[I],{4.5-3.*I,Top+.115,10.89},{2.28,.0,.0},{.0,.0,2.44},Ink);
+                for(int I:{-1,1})
+                {
+                    const double X=-3.61;
+                    W.Box({X+2.41*I,-Top-.063,-.65},{.043,.037,6.75},Cloth);
+                    W.Box({X,-Top-.063,-.65+6.75*I},{2.45,.039,.044},Cloth);
+                }
+                W.Box({-3.61,-Top-.064,-.65},{.058,.035,7.06},Cloth);
+                W.Box({-3.61,-Top-.063,4.16},{2.71,.038,.056},Cloth);
             }
             else
             {
                 Line(Short?FString(TEXT("牡丹棚壹席")):A.Name,1.174,Top+.071,Height-3.69,2.02,Ink);
                 Line(Short?FString(TEXT("娘")):FString(TEXT("汴京")),-2.83,Top+.091,1.521,1.461,Cloth);
+                if(Short)
+                {
+                    W.Hoop({-2.93,Top+.041,5.07},2.19,.107,Stamp.Tone(1.44f),34,Front());
+                    // Groups of five old tally marks on the ticket back.
+                    for(int I=0;I<17;++I)
+                    {
+                        const double X=-4.147+(I%5)*1.017,Z=5.72-(I/5)*3.371;
+                        const auto Ocra=I<14?Silk.Tone(.67f):Cloth;
+                        if(I%5==4)W.Rod({X-4.65,-Top-.16,Z-1.27},{X-.57,-Top-.16,Z+1.09},.091,.046,Ocra,5);
+                        else W.Rod({X,-Top-.14,Z-1.07},{X+.24,-Top-.135,Z+1.14},.068,.118,Ocra,5);
+                    }
+                    Line(TEXT("后排"),3.08,-Top-.117,6.19,2.01,Ink);
+                }
             }
             W.Box({2.18,-Top-.052,0.},{.06,.045,Height-.081},Silk.Tone(1.61f));
             W.Box({1.912,-Top-.05,0.},{.021,.048,Height-.1},Silk);

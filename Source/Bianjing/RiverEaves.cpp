@@ -1,5 +1,6 @@
 #include "RiverEaves.h"
 #include "RiverRitual.h"
+#include "RiverRetrieval.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
 #include "RiverSound.h"
@@ -32,6 +33,8 @@ void ARiverEaves::Open(ARiverRunner& Hero)
     Spring.Open(*this);
     Verse.Open(*this);
     Journal.Open(*this);
+    Primer.Open(*this);
+    Listening.Open(*this);
     Recital.Open(*this);
 }
 
@@ -46,6 +49,8 @@ void ARiverEaves::Tick(float Dt)
     PeopleStep(Dt);
     Chimes.Tick(*this,Dt);
     Harvest.Tick(*this,Dt);
+    Primer.Tick(*this,Dt);
+    Listening.Step(*this,Dt);
     Ritual();
     Recital.Step(*this,Dt);
     Journal.Update(*this,Dt);
@@ -99,7 +104,18 @@ bool ARiverEaves::Visit()
     Highlight=0;Act=0.f;Exit=-1.f;Growth=0.f;Start=-99.f;
     TableApproach=0.f;IncenseSide=0.f;InspectDetail=0;
     Aside.Reset();
-    Player->BeginMove(ERunnerMove::Courtyard,3600.f,S->Mark+FVector(0,0,
+    FVector Footing=S->Mark;
+    // The mark is the approach, the last pace sets the knee a hand's
+    // breadth from the joinery. Collision remains enabled throughout.
+    if(S->Work==ERiverVisit::Parcel)
+        if(const auto* C=Journal.Here(Selected))
+        {
+            Footing=C->Origin-FRotator(0.,C->Facing,0.).Vector()*(C->bChest?71.5:60.);
+            // The bamboo at the bell house stands immediately south
+            // of the box. Take a half-step around the cluster.
+            if(C->Key==TEXT("Mallard"))Footing+=FVector(-5.6,-29.5,.0);
+        }
+    Player->BeginMove(ERunnerMove::Courtyard,3600.f,Footing+FVector(0,0,
         Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+2.15));
     Player->NoteTime=0;
     if(S->Work==ERiverVisit::Tutor)Tutor.Enter();
@@ -136,7 +152,9 @@ void ARiverEaves::Depart()
     // Give it time to return, without slowing a normal conversation.
     const float Height=Spring.Kind==FRiverSpring::Kite?
         FMath::SmoothStep(142.f,1488.f,Spring.FloatHeight):0.f;
-    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.86f:.84f+3.63f*Height);
+    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.86f:Current()==ERiverVisit::Wells?2.512f:.84f+3.63f*Height);
+    if((Current()==ERiverVisit::Talk || Current()==ERiverVisit::Scribe) && People.IsValidIndex(Focal) &&
+       People[Focal].Motion && People[Focal].Motion->Greeting.X!=0.)Player->MoveDuration=Exit+1.08f;
     if(Current()==ERiverVisit::Quill)Player->MoveDuration=Exit+Verse.Back();
     if(Current()==ERiverVisit::Rumour)Journal.Fade(*this);
 }
@@ -186,10 +204,19 @@ void ARiverEaves::ActStep(float Dt)
             TableApproach=FMath::Min(1.f,TableApproach+Dt*.887f);
         }
     }
+    if(Spot.Work==ERiverVisit::Bowl && Exit<0.f)
+    {
+        // Keep the tea maker in shot when she speaks. A second question
+        // can interrupt the sip without jumping to the other camera.
+        const float Taste=(InspectDetail==1 && Act-Start<2.12f)?1.f:0.f;
+        TableApproach=FMath::FInterpConstantTo(TableApproach,Taste,Dt,1.18f);
+    }
     const float T=FMath::SmoothStep(0.f,.74f,FMath::Min(Act,Exit<0?Act:Exit));
     if(Act<.95f)
     {
-        const FRotator Look(0.,Spot.Face,0.);
+        FRotator Look(0.,Spot.Face,0.);
+        if(Spot.Work==ERiverVisit::Parcel)
+            if(const auto* C=Journal.Here(Selected))Look.Yaw=(C->Origin-Player->Destination).Rotation().Yaw;
         const FVector Next=FMath::Lerp(Entry,Player->Destination,double(T));
         FHitResult Hit;
         Player->SetActorLocationAndRotation(Next,FQuat::Slerp(Approach.Quaternion(),Look.Quaternion(),T),true,&Hit);
@@ -201,6 +228,7 @@ void ARiverEaves::ActStep(float Dt)
     // Sample the devices once, before the actor solves its hands this
     // frame. Contact sockets and render meshes must see the same phase.
     if(Spot.Work==ERiverVisit::Outing)Spring.Tick(*this,Dt);
+    if(Spot.Work==ERiverVisit::Cabinet)Primer.Tick(*this,Dt);
     if(Spot.Work==ERiverVisit::Quill)Verse.Tick(*this);
     if(Exit<0.f && Act>.94f)Visited.Add(Spot.Tag);
     if(Spot.Work==ERiverVisit::Mirror && Player->Veil && Start>=0.f && Act-Start>.51f)
@@ -264,10 +292,14 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
     const FVector Towards=FRotator(0,Place.Face,0).Vector();
     FVector Target=Place.Mark+Towards*208.+FVector(0,0,151.);
     if(People.IsValidIndex(Focal))Target=People[Focal].At+FVector(0,0,155.);
+    if(Work==V::Wells)Target=FMath::Lerp(Target,FRiverListening::Centre(Listening.Sheet),
+        FMath::SmoothStep(.461,2.681,double(Act)));
+    if(Work==V::Cabinet)Target=FRiverPrimer::Pivot()+FVector(90.,.0,167.);
+    if(Work==V::Imprint)Target=FRiverPrimer::Frame()+FVector(.0,-9.,184.);
     if(Work==V::Mirror)Target=FVector(8873,-520,133);
     const FTransform L=Player->GetMesh()->GetComponentTransform();
     if(Work==V::Harp)Target.Z+=148.;
-    if(Work==V::Secret)Target=FVector(-11600.,-9847.,969.);
+    if(Work==V::Secret)Target=River::Ritual::FLotus::Centre()+FVector(0.,-304.,0.);
     if(Work==V::Parcel)if(const auto* Chest=Journal.Here(Selected))Target=Chest->Origin+FVector(0,0,38.);
     if(Work==V::Trace)if(const auto* Situated=Journal.AtTrace(Selected))
         Target=Situated->Trace.Origin+Situated->Trace.Yaw.RotateVector(Situated->Detail().Focus);
@@ -286,6 +318,7 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
         Spring.Hands(*this,M,Reach);return;
     }
     M.Look(Target,B*.78f,Dt);
+    if(Work==V::Cabinet){Primer.Touch(*this,M,Reach);return;}
     if(Winch){Harvest.Hands(*this,M,Reach);return;}
     if(Work==V::Music){Chimes.Hands(*this,M,Reach);return;}
     if(Work==V::Mirror && T<1.43f)
@@ -331,7 +364,9 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
     }
     else if(Prayer || IsLot || Work==V::Quill || Work==V::Scribe || Work==V::Ink || Work==V::Seal || Work==V::Bowl)
     {
-        const double Lift=FMath::SmoothStep(.0f,.54f,T)*(1.f-FMath::SmoothStep(.74f,1.66f,T));
+        const float Raise=Work==V::Bowl?T-.496f:T;
+        const double Lift=(Work==V::Bowl && InspectDetail!=1)?0.:
+            FMath::SmoothStep(.0f,.54f,Raise)*(1.f-FMath::SmoothStep(.74f,1.66f,Raise));
         const double Shake=IsLot?FMath::Sin(T*27.)*Lift:0.;
         const FVector Pin(0,30.+(IsLot?0.:Work==V::Bowl?-7.*Lift:Lift*10.),
             (Prayer?133.:IsLot?117.:Work==V::Bowl?122.:110.)+Lift*(Prayer?14.:Work==V::Bowl?24.:13.)+5.*Shake+FMath::Sin(Act*2.4)*.78);
@@ -368,10 +403,31 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
         {
             // Keep the sleeves by the knees, clear of the copper drawer.
             const float Crouch=FMath::SmoothStep(.69f,1.43f,Act)*B;
-            const double Press=A*FMath::SmoothStep(.0f,.48f,T);
-            M.Hands[0].Cradle(0,FVector(23.,27.,61.),FRiverContact::BowlPad(0),Crouch,-.61,.09,-.23);
-            M.Hands[1].Cradle(1,FVector(-16.+9.*Press,34.+26.*Press,66.-14.*Press),FRiverContact::BowlPad(1),
-                Crouch,-.41,.18,-.34);
+            if(Work==V::Parcel)
+            {
+                if(const auto* Case=Journal.Here(Selected))RiverFind::FHandling(*Case,*this).Arms(M,L,Crouch);
+            }
+            else
+            {
+                M.Hands[0].Cradle(0,FVector(23.,27.,61.),FRiverContact::BowlPad(0),Crouch,-.61,.09,-.23);
+                // Follow the boss from the right edge of the petal towards
+                // the centre. Let go as the latch takes over and clear the
+                // drawer before it reaches the visitor's sleeve.
+                const bool Freed=Seal>=2 && Unseal>=0.f;
+                // Eaves ticks after Player. Use the same instant as the
+                // copper rail, which will advance later in this frame.
+                const double Time=Freed?Age+Dt-Unseal:T;
+                const double Grip=FMath::SmoothStep(.014,.303,Time)*(1.-FMath::SmoothStep(.553,.886,Time));
+                const River::Ritual::FLotus Lock(Freed?FMath::Min(Time,.56):0.);
+                const FVector Pin=L.InverseTransformPosition(Lock.Pin());
+                const double Tap=Freed?0.:2.6*FMath::Square(FMath::Sin(Time*17.));
+                const FVector Touch=Pin+FVector(-.21,-.039-Tap,.11);
+                const FVector Rest(-15.,32.,54.);
+                const double Ahead=FMath::SmoothStep(.0,.29,Time)*(1.-FMath::SmoothStep(.61,.989,Time));
+                M.Hands[1].Cradle(1,FMath::Lerp(Rest,Touch,Grip),FVector(-15.48,2.23,-.15),
+                    Crouch,-.74-.62*Ahead,.4,-.29);
+                M.Hands[1].LeanIn=float(Ahead*Crouch);
+            }
         }
         else M.Hands[1].Cradle(1,FVector(-10.,46.,143.),FRiverContact::BowlPad(1),A*Reach,.37);
     }

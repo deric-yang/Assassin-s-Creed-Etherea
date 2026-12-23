@@ -154,6 +154,7 @@ namespace
 #include "RiverScroll.inl"
 #include "RiverRice.inl"
 #include "RiverLeaves.inl"
+#include "RiverGlean.inl"
 #include "RiverPouch.inl"
 #include "RiverAfterword.inl"
         void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks,UTexture2D* Artwork)

@@ -134,13 +134,27 @@ namespace
             const FVector Pad=Arm.RefTip.GetRotation().UnrotateVector(Mark.Pad);
             const double Blend=FMath::SmoothStep(.73,1.,double(Mark.Weight));
             FVector Corrected=Goal;
-            for(int32 Pass=0;Pass<7;++Pass)
+            const bool Reading=!Mark.ContactHull.IsEmpty();
+            for(int32 Pass=0;Pass<(Reading?11:7);++Pass)
             {
                 const auto Palm=Pose[Arm.Tip]*Pose[Arm.Lower]*Pose[Arm.Upper]*Arm.Root;
-                const FVector Miss=Contact-Palm.TransformPosition(Pad);
+                FVector Miss=Contact-Palm.TransformPosition(Pad);
+                if(Reading)
+                {
+                    // Retain the sliding target along the cover. Along its
+                    // normal the first part of the hand to arrive sets the
+                    // depth, including after the anatomical wrist limit.
+                    const FVector& In=Mark.PaperNormal;
+                    const FVector Local=Arm.RefTip.GetRotation().RotateVector(Palm.GetRotation().UnrotateVector(In));
+                    const FQuat Sleeve=Palm.GetRotation()*Pose[Arm.Tip].GetRotation().Inverse();
+                    const FVector Delta=Arm.RefB.GetRotation().RotateVector(Sleeve.UnrotateVector(In))-Local;
+                    double PeakDot=-DBL_MAX;
+                    for(const auto& Point:Mark.ContactHull)PeakDot=FMath::Max(PeakDot,Point.Along(Local,Delta));
+                    Miss+=In*(Mark.Pad.Dot(Local)-PeakDot);
+                }
                 if(Miss.SizeSquared()<.0001)break;
                 Corrected+=Miss*.734;
-                const FVector Target=Goal+(Corrected-Goal).GetClampedToMaxSize(8.*Blend);
+                const FVector Target=Goal+(Corrected-Goal).GetClampedToMaxSize((Reading?14.:8.)*Blend);
                 Arm.Solve(Pose,Target,Orientation,Pole,FVector::ZeroVector,true,Roll);
             }
         }
@@ -296,6 +310,61 @@ namespace
             }
         }
     }
+    // The two students at the rear and three praying visitors turn away from
+    // what they were doing. The moving foot opens the stance first. The other
+    // one keeps its previous world yaw while the body catches up to it.
+    // From the kneel, take the right shoulder down and forward towards
+    // the catch. The pelvis and both supporting feet remain planted.
+    void Incline(FCompactPose& Pose,double Fraction)
+    {
+        for(FName Bone:{FName("spine_01"),FName("spine_02")})
+        {
+            const auto Joint=FRiverLimb::Lookup(Pose,Bone);
+            if(Joint.GetInt()<0)continue;
+            const auto Base=FRiverLimb::Absolute(Pose,Pose.GetParentBoneIndex(Joint)).GetRotation();
+            const FQuat Lower=FQuat(FVector::XAxisVector,-.167*Fraction)*
+                FQuat(FVector::ZAxisVector,-.086*Fraction)*FQuat(FVector::YAxisVector,-.041*Fraction);
+            Pose[Joint].SetRotation((Base.Inverse()*Lower*Base*Pose[Joint].GetRotation()).GetNormalized());
+        }
+    }
+    void Answer(FCompactPose& Pose,const FVector2D& Turn)
+    {
+        const double Arc=Turn.X,Along=Turn.Y;
+        if(Along<=.0001 || Along>=.9999 || FMath::Abs(Arc)<.001)return;
+        const int32 Steps=FMath::Clamp(FMath::CeilToInt(FMath::Abs(Arc)/43.),2,4);
+        const int32 Lead=Arc>0.?1:0;
+        const double T=Along*Steps;
+        FRiverLimb Feet[2];
+        if(!Feet[0].Read(Pose,"foot_l") || !Feet[1].Read(Pose,"foot_r"))return;
+        const auto Hip=FRiverLimb::Lookup(Pose,"pelvis");
+        if(Hip.GetInt()<0)return;
+        const double Settle=FMath::SmoothStep(.0,.64,T)*FMath::SmoothStep(.0,.64,Steps-T);
+        const double Weight=FMath::Sin(T*UE_DOUBLE_PI)*(Lead?1.:-1.);
+        const FVector Balance(2.3*Weight*Settle,0.,-2.06*Settle-.74*Weight*Weight);
+        const auto Base=FRiverLimb::Absolute(Pose,Pose.GetParentBoneIndex(Hip));
+        Pose[Hip].AddToTranslation(Base.InverseTransformVectorNoScale(Balance));
+        for(int32 I:{0,1})
+        {
+            double Planted=0.,Lift=0.;
+            for(int32 Beat=I==Lead?0:1;Beat<Steps;Beat+=2)
+            {
+                const double U=FMath::SmoothStep(.014,.986,T-Beat);
+                Planted=FMath::Lerp(Planted,FMath::Min(double(Steps),Beat+1.5),U);
+                Lift+=4.*U*(1.-U);
+            }
+            const double Relative=FMath::DegreesToRadians(Arc/Steps*(Planted-T));
+            const auto& Foot=Feet[I];
+            const FQuat Open(FVector::ZAxisVector,Relative);
+            const FVector Position=Open.RotateVector(Foot.End.GetLocation())+
+                FVector((I?-1.:1.)*.68*Lift,.88*Lift,4.96*Lift);
+            const FVector Ahead=FQuat(FVector::ZAxisVector,.62*Relative).RotateVector(
+                FVector(I?-.12:.12,1.,.08));
+            const auto Pole=FMath::Lerp(Foot.Pole(),Ahead,.86*Settle);
+            FRiverLimb Leg;
+            if(Leg.Read(Pose,I?"foot_r":"foot_l"))
+                Leg.Solve(Pose,Position,Open*Foot.End.GetRotation(),Pole);
+        }
+    }
     struct FRiverPoseProxy final : FAnimInstanceProxy
     {
         explicit FRiverPoseProxy(URiverMotion* Owner):FAnimInstanceProxy(Owner){}
@@ -319,6 +388,7 @@ namespace
         FRiverContact Hands[2];
         float WristGuard=0.f;
         FVector2D Attention=FVector2D::ZeroVector;
+        FVector2D Greeting=FVector2D::ZeroVector;
         bool bCanopy=false;
         virtual void PreUpdate(UAnimInstance* Instance,float Dt) override
         {
@@ -350,6 +420,7 @@ namespace
             }
             if(Mate)TM=M->NormalizedStep*Mate->GetPlayLength();
             Hands[0]=M->Hands[0];Hands[1]=M->Hands[1];WristGuard=M->WristGuard;
+            Greeting=M->Greeting;
             Attention=M->Attention;
             bCanopy=M->bCanopy;
             CanopyTime=M->CanopyTime;
@@ -439,6 +510,8 @@ namespace
                     for(FCompactPoseBoneIndex J:Output.Pose.ForEachBoneIndex())Rendered[J.GetInt()]=Output.Pose[J];
                 }
                 if(Lane)Lane->Apply(Output.Pose);
+                if(Greeting.X!=0.)Answer(Output.Pose,Greeting);
+                if(Hands[1].LeanIn>0.f)Incline(Output.Pose,Hands[1].LeanIn);
                 Follow(Output.Pose,Attention);
                 if(bCanopy)GripStave(Output.Pose,CanopyTime);
                 if(LineTime>=0.f)Dismount(Output.Pose,LineTime);

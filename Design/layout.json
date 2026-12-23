@@ -58717,6 +58717,384 @@
    "dress": false
   },
   {
+   "name": "RotatingArchive",
+   "p": [
+    -121.56,
+    -127.46,
+    17.539
+   ],
+   "size": [
+    2.068,
+    0.8566,
+    3.078
+   ],
+   "mat": "Timber",
+   "yaw": 0.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "RotatingArchive",
+   "p": [
+    -121.56,
+    -127.46,
+    17.539
+   ],
+   "size": [
+    2.068,
+    0.8566,
+    3.078
+   ],
+   "mat": "Timber",
+   "yaw": 45.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "RotatingArchive",
+   "p": [
+    -121.56,
+    -127.46,
+    17.539
+   ],
+   "size": [
+    2.068,
+    0.8566,
+    3.078
+   ],
+   "mat": "Timber",
+   "yaw": 90.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "RotatingArchive",
+   "p": [
+    -121.56,
+    -127.46,
+    17.539
+   ],
+   "size": [
+    2.068,
+    0.8566,
+    3.078
+   ],
+   "mat": "Timber",
+   "yaw": 135.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "ArchiveRoof",
+   "p": [
+    -121.56,
+    -127.46,
+    19.244
+   ],
+   "size": [
+    2.288,
+    2.288,
+    0.418
+   ],
+   "mat": "Tile",
+   "yaw": 22.5,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "ArchiveSpindle",
+   "p": [
+    -121.56,
+    -127.46,
+    20.794
+   ],
+   "size": [
+    0.322,
+    0.322,
+    3.558
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "PrinterFrame",
+   "p": [
+    -58.539,
+    -121.195,
+    1.365
+   ],
+   "size": [
+    2.49,
+    0.136,
+    2.7
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Scholar_Bed",
+   "p": [
+    -71.7,
+    -144.58,
+    0.28900000000000003
+   ],
+   "size": [
+    10.744,
+    3.521,
+    0.548
+   ],
+   "mat": "Stone",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Scholar_Pine",
+   "p": [
+    -74.81,
+    -144.709,
+    1.9300000000000002
+   ],
+   "size": [
+    0.433,
+    0.387,
+    2.734
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Scholar_Bed",
+   "p": [
+    -95.116,
+    -131.502,
+    0.3615
+   ],
+   "size": [
+    2.704,
+    8.433,
+    0.693
+   ],
+   "mat": "Stone",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Scholar_Pine",
+   "p": [
+    -95.162,
+    -128.59,
+    2.075
+   ],
+   "size": [
+    0.433,
+    0.387,
+    2.734
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -125.0,
+    -138.983,
+    17.305
+   ],
+   "size": [
+    0.566,
+    4.4799999999999995,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 90,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -125.0,
+    -127.14,
+    17.305
+   ],
+   "size": [
+    0.566,
+    4.4799999999999995,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": -90.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -111.0,
+    -138.983,
+    17.305
+   ],
+   "size": [
+    0.566,
+    4.4799999999999995,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 90,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -111.0,
+    -127.14,
+    17.305
+   ],
+   "size": [
+    0.566,
+    4.4799999999999995,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": -90.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -79.53,
+    -133.74,
+    2.5549999999999997
+   ],
+   "size": [
+    0.566,
+    4.4799999999999995,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 90.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -64.47,
+    -133.74,
+    2.5549999999999997
+   ],
+   "size": [
+    0.566,
+    4.4799999999999995,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 90.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -52.264,
+    -122.338,
+    1.3199999999999998
+   ],
+   "size": [
+    0.566,
+    3.371,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 180.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -52.264,
+    -131.875,
+    1.3199999999999998
+   ],
+   "size": [
+    0.566,
+    2.262,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 180.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -91.236,
+    -127.62,
+    2.5549999999999997
+   ],
+   "size": [
+    0.566,
+    2.262,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 0.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Reading_Shelves",
+   "p": [
+    -84.23,
+    -134.417,
+    2.5549999999999997
+   ],
+   "size": [
+    0.566,
+    2.262,
+    2.61
+   ],
+   "mat": "Timber",
+   "yaw": 180.0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
    "name": "Study_Reading",
    "p": [
     -78.1,
@@ -58971,7 +59349,7 @@
   {
    "name": "Study_Fold",
    "p": [
-    -53.703,
+    -53.968,
     -123.091,
     0.447
    ],
@@ -59159,6 +59537,24 @@
     1.728,
     0.813,
     0.794
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_Mist",
+   "p": [
+    -90.956,
+    -132.192,
+    1.586
+   ],
+   "size": [
+    0.57,
+    0.535,
+    0.672
    ],
    "mat": "Timber",
    "yaw": 0,
@@ -59483,6 +59879,114 @@
     6.04,
     1.038,
     0.783
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_Washing",
+   "p": [
+    -159.935,
+    -46.187,
+    7.864
+   ],
+   "size": [
+    0.307,
+    3.445,
+    2.128
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_Patch",
+   "p": [
+    -151.554,
+    -46.187,
+    7.8515
+   ],
+   "size": [
+    0.322,
+    3.445,
+    2.103
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_Bundle",
+   "p": [
+    -151.639,
+    -44.04,
+    7.177
+   ],
+   "size": [
+    1.508,
+    0.826,
+    0.754
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_Rack",
+   "p": [
+    -149.572,
+    -44.02,
+    7.8635
+   ],
+   "size": [
+    2.481,
+    0.803,
+    2.127
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_InnerSeat",
+   "p": [
+    -155.852,
+    -45.785,
+    7.0165
+   ],
+   "size": [
+    5.428,
+    0.452,
+    0.433
+   ],
+   "mat": "Timber",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": false
+  },
+  {
+   "name": "Study_OuterSeat",
+   "p": [
+    -155.852,
+    -47.629,
+    7.0165
+   ],
+   "size": [
+    5.428,
+    0.452,
+    0.433
    ],
    "mat": "Timber",
    "yaw": 0,

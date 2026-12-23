@@ -22,6 +22,7 @@ struct FExpression
     FVector2D SentLook=FVector2D::ZeroVector;
     float NextLook=0.f;
     bool Fit(USkeletalMesh* Mesh,int32 Person);
+    double Sightline(const USkeletalMesh& Mesh,const FString& Type);
     float Lid(int32 Person,float Now);
     bool Attend(USkeletalMeshComponent* Skin,int32 Person,const FVector& Target,float Now,bool bEngaged);
     void Courier(USkeletalMeshComponent* Skin,float Now,const FVector& Goal,bool bEngaged);

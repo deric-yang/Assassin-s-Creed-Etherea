@@ -7,9 +7,11 @@ namespace BianCase
     using River::FFinish;
     using River::FHandwork;
     void Glyph(FHandwork& W,TCHAR Character,FVector C,FVector Right,FVector Up,const FFinish& Ink);
-    void Paper(FHandwork& W,const FBianArticle& A);
+    void SplitMark(FHandwork& W,double Y,double Gap,double Size,bool Rear,bool Mirrored,const FFinish& Ink);
+    void Evidence(FHandwork& W,const FBianArticle& A,double U);
+    void Paper(FHandwork& W,const FBianArticle& A,double U=.0);
     void Garment(FHandwork& W,const FBianArticle& A);
-    void Game(FHandwork& W,const FBianArticle& A);
+    void Game(FHandwork& W,const FBianArticle& A,double U=.0);
     void Animal(FHandwork& W,const FBianArticle& A);
     void Shrine(FHandwork& W,const FBianArticle& A);
     void EarCup(FHandwork& W);

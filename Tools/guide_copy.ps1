@@ -6,6 +6,12 @@ if(!(Test-Path -LiteralPath "$folder/Bianjing.exe")){throw "Missing game in $fol
 $notes=Join-Path $folder 'Credits'
 New-Item -ItemType Directory -Force -Path $notes | Out-Null
 Copy-Item -LiteralPath "$root/Docs/Walk.txt" -Destination "$folder/Walk.txt" -Force
+Copy-Item -LiteralPath "$root/Docs/Daybook.html" -Destination "$folder/Daybook.html" -Force
+$views=Join-Path $folder 'Views'
+New-Item -ItemType Directory -Force -Path $views | Out-Null
+foreach($page in 'LanternBridge','Scholars','Vigil','Peony','Fitting','Tomorrow'){
+    Copy-Item -LiteralPath "$root/Docs/Views/$page.jpg" -Destination "$views/$page.jpg" -Force
+}
 Copy-Item -LiteralPath "$root/Docs/WorkshopCredits.txt" -Destination "$notes/Sources.txt" -Force
 Copy-Item -LiteralPath "$root/Content/River/Type/OFL.txt" -Destination "$notes/Marcellus.txt" -Force
 foreach($family in 'LXGWWenKai-Medium','MaShanZheng-Regular','ZhiMangXing-Regular'){

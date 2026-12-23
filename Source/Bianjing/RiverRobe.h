@@ -13,6 +13,10 @@ public:
     explicit URiverRobe(const FObjectInitializer& Init);
     void Fit();
     void Tailor(const FString& Style);
+    // While trying on a piece, only the cabinet camera sees this follower.
+    // Never write trial dyes to the real wearer or persist the selection.
+    UPROPERTY(Transient) TObjectPtr<class USkeletalMeshComponent> DressForm;
+    bool bDisplayTrain=false;
     int32 Swatch=0;
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> LeftShoulder;
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> RightShoulder;
@@ -57,5 +61,6 @@ private:
     double Time=0.,LastStep=0.,Tuck=0.,Climbing=0.,Immersion=0.;
     bool bPlaced=false,bDrawn=false;
     void Integrate(const FFit& Pose,double Dt,bool bReset,const struct FRiverHemFloor& SurfaceFloor);
+    void Recut();
     void Drape(const FFit& Pose);
 };

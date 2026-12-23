@@ -19,6 +19,8 @@ public:
     void Footfall(const FVector& At,float Speed,bool bLanding);
     void Sweep(const FVector& At,float Power);
     void LowerRamp(const FVector& At);
+    enum class ETouch : uint8 { Page, Broom, Beads };
+    void Contact(ETouch Source,const FVector& At);
     void Theatre(FName Key,const FVector& At,float Gain);
     int32 Drums=0,Kicks=0,Reprises=0,Flashes=0,CrowdBursts=0,Net=0;
     void DrawWater(const FVector& At,bool bOpening);
@@ -44,6 +46,21 @@ private:
     UPROPERTY() TObjectPtr<class USoundAttenuation> Playhouse;
     UPROPERTY() TObjectPtr<class USoundAttenuation> NearWater;
     UPROPERTY() TObjectPtr<UAudioComponent> WhiteWater;
+    void OpenScenery();
+    void Waterways(const FVector& Here,float Duck);
+    UPROPERTY() TObjectPtr<USoundAttenuation> Rapids;
+    UPROPERTY() TObjectPtr<USoundAttenuation> CloseWork;
+    UPROPERTY() TArray<TObjectPtr<UAudioComponent>> Springs;
+    float Flow[4]{};
+    float LocalCeiling=1.f;
+    int32 Rooms=0;
+    struct FSoundBag
+    {
+        int32 Previous=-1,Second=-1,Count=0,Choices=0,Repeats=0;
+        double Until=0.;
+    };
+    FRandomStream Yard{120187};
+    FSoundBag Taps[3];
     int32 LastHub=-1,OlderHub=-1;
     int32 PreviousStroke=-1;
     int32 Blade=-1,OldBlade=-1;
@@ -67,5 +84,9 @@ private:
     TArray<FStrain> Scores;
     int32 Refrain=INDEX_NONE, Approaching=INDEX_NONE, Changes=0;
     float Dwell=0.f, Passage=0.f, Enter=0.f, Ceiling=1.f;
-    bool bListen=false;
+    float FadeLength=4.86f;
+    bool bListen=false,bWheel=false;
+#if WITH_EDITOR
+    bool bFieldTake=false;
+#endif
 };

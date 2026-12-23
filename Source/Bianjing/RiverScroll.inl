@@ -79,12 +79,13 @@
         }
         // North is -Y on the ground. Axonometric foreshortening means
         // the two projected meridians need not be perpendicular on paper.
-        void Compass(float X,float Y)
+        void Compass(float X,float Y,const ARiverRunner& R)
         {
             const FVector2D Centre(X,Y);
-            const FVector2D Origin=FRiverScroll::Site(FVector::ZeroVector);
-            const FVector2D Axis=(FRiverScroll::Site(FVector(0.,-1.,0.))-Origin).GetSafeNormal();
-            const FVector2D East=(FRiverScroll::Site(FVector(1.,0.,0.))-Origin).GetSafeNormal();
+            const FVector Here=R.GetActorLocation()*.01;
+            const FVector2D Origin=FRiverScroll::Site(Here);
+            const FVector2D Axis=(FRiverScroll::Site(Here+FVector(0.,-1.,0.))-Origin).GetSafeNormal();
+            const FVector2D East=(FRiverScroll::Site(Here+FVector(1.,0.,0.))-Origin).GetSafeNormal();
             const FVector2D Across(-Axis.Y,Axis.X);
             auto Draw=[&](FVector2D U,FVector2D V,FLinearColor Tint,float Width){
                 Line(X+U.X,Y+U.Y,X+V.X,Y+V.Y,Tint,Width);
@@ -625,7 +626,7 @@
             ShadeMargin(false);
             Seal(58,42,33);
             Text(TEXT("上河图记"),110,32,30,Letter,1,0,280,true,127);
-            Compass(W-206.,56.);
+            Compass(W-206.,56.,R);
             Text(TEXT("汴 京"),W-61,42,19,Parchment,1,1,135,true,133);
             const int Before=Scroll.Adjacent(Selected,-1),After=Scroll.Adjacent(Selected,1);
             Text(Name(Before),Mid-171,43,16,Alpha(Letter,.765f),0,1,231,true,43);
@@ -703,18 +704,40 @@
                 {TEXT("R"),TEXT("十字键下"),TEXT("回到渡头")},
                 {TEXT("Esc"),TEXT("B"),TEXT("返回，连按两次离开")}
             };
+            static const FKeyName Book[]={
+                {TEXT("B ／ I"),TEXT("按下左摇杆"),TEXT("站稳时打开行囊")},
+                {TEXT("N"),TEXT("行囊中按 Y"),TEXT("查看汴梁异闻")},
+                {TEXT("Tab"),TEXT("Y"),TEXT("切换行囊与异闻")},
+                {TEXT("上下"),TEXT("十字键上下"),TEXT("选取物件或异闻")},
+                {TEXT("左右"),TEXT("十字键左右"),TEXT("换类别或翻读异闻各折")},
+                {TEXT("回车"),TEXT("A"),TEXT("穿戴、换剑、读信或佩带异物")},
+                {TEXT("左键拖动"),TEXT("右摇杆"),TEXT("转动物件")},
+                {TEXT("滚轮"),TEXT("左右扳机"),TEXT("缩放物件")},
+                {TEXT("右键"),TEXT("按下右摇杆"),TEXT("复位")},
+                {TEXT("Q"),TEXT("视图键"),TEXT("翻面，留意背后的印记")},
+                {TEXT("R"),TEXT("X"),TEXT("细查证物，或停下听风轮")},
+                {TEXT("G"),TEXT("菜单键"),TEXT("行囊中展开或收起拾遗笺")},
+                {TEXT("Q"),TEXT("左右扳机"),TEXT("在异闻里换人")},
+                {TEXT("回车"),TEXT("A"),TEXT("循迹，在往事页重听原话")},
+                {TEXT("T"),TEXT("视图键"),TEXT("在异闻卷首寻找物迹")},
+                {TEXT("F"),TEXT("按下右摇杆"),TEXT("欣赏笺画")},
+                {TEXT("R　回车"),TEXT("X 再按 A"),TEXT("重叙已读完的异闻")},
+                {TEXT("Esc"),TEXT("B"),TEXT("合页或退出")}
+            };
+            const TConstArrayView<FKeyName> Rows=R.bGuideLeaves?MakeArrayView(Book):MakeArrayView(Controls);
             const float Left=Mid-636,Right=Mid+130,Top=H*.5f-371;
             Seal(Left,Top+11,41);
-            Text(TEXT("行路指引"),Left+67,Top,33,Letter,1,0,390,true,105);
+            Text(R.bGuideLeaves?TEXT("行囊与异闻"):TEXT("行路指引"),Left+67,Top,33,Letter,1,0,390,true,105);
+            Text(R.bGuideLeaves?TEXT("‹　行路指引　　 二 ／ 二"):TEXT("一 ／ 二　　 行囊与异闻　›"),Mid+32,Top+19,17.5f,Brass,0,.5f,470,true,74);
             Text(TEXT("汴水听澜"),Mid+638,Top+1,35,Parchment,3,1,300,true,112);
             Rect(Left,Top+80,1272,1.3f,Alpha(Parchment,.61f));
             Text(TEXT("键鼠"),Left+3,Top+103,15,Brass);
             Text(TEXT("手柄"),Left+180,Top+103,15,Brass);
-            Text(TEXT("身法与行止"),Left+396,Top+103,15,Brass);
-            for(int I=0;I<UE_ARRAY_COUNT(Controls);++I)
+            Text(R.bGuideLeaves?TEXT("翻阅与赏玩"):TEXT("身法与行止"),Left+396,Top+103,15,Brass);
+            for(int I=0;I<Rows.Num();++I)
             {
                 const float Y=Top+142+I*28.1f;
-                const auto& Row=Controls[I];
+                const auto& Row=Rows[I];
                 Text(Row.Key,Left+3,Y,16,Parchment,0,0,160,true);
                 Text(Row.Pad,Left+180,Y,15,Slate,0,0,185,true);
                 Text(Row.Action,Left+396,Y,16,Letter,0,0,320,true);
@@ -727,13 +750,25 @@
                 Text(Two,Right,Y+87,16,Letter,0,0,526,true);
                 Text(Three,Right,Y+121,16,Letter,0,0,526,true);
             };
-            Note(Top+98,TEXT("飞檐走壁"),TEXT("面向墙壁按空格，腾空时也能抓墙。"),
-                TEXT("上下攀援，左右绕角，爬到顶便可翻身。"),TEXT("按空格蹬离，或按 E 松手。"));
-            Note(Top+283,TEXT("入水逐波"),TEXT("跳入汴河，松开方向键便可浮在水面。"),
-                TEXT("游到岸边继续向前，或按空格上岸。"),TEXT("沿着河岸走，留意石阶和渡船。"));
-            Note(Top+469,TEXT("循图寻人"),TEXT("按 M 展卷。循楼阁印记登高，驱散云雾。"),
-                TEXT("点选印记可看详情，按 E 留下路引。"),TEXT("按一、二、三应答夫子，左方向键读问札。"));
+            if(R.bGuideLeaves)
+            {
+                Note(Top+98,TEXT("画中寻物"),TEXT("按 B，再按 G。左右换景，上下选笺。"),
+                    TEXT("按 R 或手柄 X 翻开实景。拾得以后，"),TEXT("按回车或手柄 A 可看原物。"));
+                Note(Top+283,TEXT("先听谁说"),TEXT("南埠最后一条船还空着一个位子。"),
+                    TEXT("按 N，翻到《空渡钱》，选石十六。"),TEXT("船家催行时，沉默也算一句回答。"));
+                Note(Top+469,TEXT("过桥以后"),TEXT("带萤火盏进闻钟阁西边的石窟。"),
+                    TEXT("从天王殿往上走，在大殿里抬一次头。"),TEXT("下山去书院，试试在竹渠放一只羽觞。"));
+            }
+            else
+            {
+                Note(Top+98,TEXT("飞檐走壁"),TEXT("面向墙壁按空格，腾空时也能抓墙。"),
+                    TEXT("上下攀援，左右绕角，爬到顶便可翻身。"),TEXT("按空格蹬离，或按 E 松手。"));
+                Note(Top+283,TEXT("入水逐波"),TEXT("跳入汴河，松开方向键便可浮在水面。"),
+                    TEXT("游到岸边继续向前，或按空格上岸。"),TEXT("沿着河岸走，留意石阶和渡船。"));
+                Note(Top+469,TEXT("循图寻人"),TEXT("按 M 展卷。循楼阁印记登高，驱散云雾。"),
+                    TEXT("点选印记可看详情，按 E 留下路引。"),TEXT("按一、二、三应答夫子，左方向键读问札。"));
+            }
             Rect(Left,Top+671,1272,1.3f,Alpha(Parchment,.6f));
-            Text(TEXT("M  展卷　　　卷中　F 看飞檐图　　L 读灯笺　　C 翻画匣"),Left,Top+700,17,Parchment,0,0,785,true);
+            Text(R.bGuideLeaves?TEXT("左右方向键　回到行路指引"):TEXT("左右方向键　行囊与异闻　　　舆图里　F 看飞檐图　L 读灯笺　C 翻画匣"),Left,Top+700,17,Parchment,0,0,785,true);
             Text(TEXT("H ／ 菜单键 ／ Esc　返回"),Mid+636,Top+700,17,Letter,0,1,460,true);
         }

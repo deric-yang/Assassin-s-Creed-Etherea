@@ -111,11 +111,12 @@ void URiverRobe::Tailor(const FString& Style)
     const int32 Colour=Style==TEXT("BankMantle")?1:Style==TEXT("CloudSilk")?2:
         Style==TEXT("ShadowCoat")?3:Style==TEXT("PaintedSleeves")?4:0;
     const auto* Player=CastChecked<ARiverRunner>(GetOwner());
-    auto* Body=Player->GetMesh();
+    auto* Body=DressForm?DressForm.Get():Player->GetMesh();
     SetCustomPrimitiveDataFloat(8,float(Colour));
     Body->SetCustomPrimitiveDataFloat(8,float(Colour));
     if(Colour==Swatch)return;
     Swatch=Colour;
+    Recut();
     FFit Now;
     Now.Read(Body);
     for(int Index:{0,1})
@@ -127,6 +128,11 @@ void URiverRobe::Tailor(const FString& Style)
             Shoulder(Work,Colour,Index);
             if(Trim)Work.Apply(Trim);
             else Trim=Work.Make(GetOwner(),Body,true);
+            if(DressForm)
+            {
+                Trim->SetVisibleInSceneCaptureOnly(true);
+                Trim->SetCastShadow(false);
+            }
             Trim->SetLightingChannels(true,true,false);
             Trim->SetWorldTransform(Now.Upper[Index]);
         }

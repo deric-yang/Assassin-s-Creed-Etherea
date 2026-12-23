@@ -28,6 +28,15 @@ public:
     int32 Tied=0,Voices=0,Seen=0,GripSamples=0;
     double MaxGap=0.,MotionSpan=0.,Extension=0.;
 private:
+    friend class ARiverProbe;
+    void Lanterns(float Dt);
+    struct FSpindle
+    {
+        double Angle=0.,Speed=0.,Lit=0.;
+        float Glow=-1.f;
+    };
+    FSpindle Arbors[20];
+    UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> Shafts;
     UPROPERTY(Transient) TObjectPtr<ARiverRunner> Player;
     UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> Bells;
     UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> Ties;
@@ -35,7 +44,7 @@ private:
     {
         bool bMade=false,bLive=false;
         FVector Node[2][18]{},Prior[2][18]{};
-        double Angle=.0,Speed=.0,Time=.0;
+        double Angle=.0,Speed=.0,Time=.0,Strike=-60.;
     };
     FStreamer Stream[4];
     int32 Court=INDEX_NONE;

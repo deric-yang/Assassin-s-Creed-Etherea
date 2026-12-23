@@ -3,6 +3,7 @@ All large storage, hanging partitions and desks have a collision footprint.
 """
 # name, centre, elevation, width, depth, height. Mantle heights denote
 # the upper surface. K is the site position and height, in survey metres.
+import primers
 S=.015
 # Feet range 0.34..0.65 m in front of the seat, on the 34 mm reed mat.
 # Both the shoe solve and the visual stool use these measures.
@@ -12,6 +13,9 @@ SEATS={(1,0),(2,0),(0,1),(1,1),(2,1)}
 LECTURE_X=(-78.1,-75.21,-68.79,-65.9)
 LECTURE_Y=(-125.62,-128.04)
 SETBACK=.905
+# Centred low beds of pine, trumpet vine and two eroded standing stones.
+# The first one is visible through the lectern, the second from the qin.
+GARDENS=[(-71.7,-144.58,S,10.744,3.521,.548),(-95.116,-131.502,S,2.704,8.433,.693)]
 BENCH={
  'Heat':(-64.61,-94.327,S,2.614,.784,.883),
  'Brazier':(-63.22,-95.211,S,.672,.638,.76),
@@ -22,7 +26,7 @@ BENCH={
  'Snow':(-77.823,-92.579,S,4.315,.325,2.217),
  'Chess':(-81.986,-94.865,S,1.335,1.334,.631),
  'Ink':(-58.539,-121.598,S,2.521,.881,.913),
- 'Fold':(-53.703,-123.091,S,2.462,.792,.864),
+ 'Fold':(-53.968,-123.091,S,2.462,.792,.864),
  'Dry':(-60.003,-125.054,S,.526,3.76,2.521),
  'Paste':(-53.53,-133.81,S,2.733,.998,1.141),
  'Type':(-59.78,-130.898,S,.594,1.676,1.313),
@@ -33,6 +37,7 @@ BENCH={
  'Spare':(-80.424,-123.206,1.25,2.009,.74,.718),
  'Cups':(-63.97,-122.514,1.25,2.007,.623,.832),
  'Stool':(-85.238,-128.954,1.25,1.728,.813,.794),
+ 'Mist':(-90.956,-132.192,1.25,.570,.535,.672),
  'Music':(-90.997,-133.808,1.25,.824,2.371,.731),
  'Compass':(-93.732,-115.41,2.45,1.971,.873,.878),
  'Stand':(-87.922,-109.387,2.45,2.061,.636,1.254),
@@ -55,6 +60,14 @@ VOWS={
  'Rice':(-162.942,-54.276,6.8,.712,2.981,.951),
  'Herbs':(-149.371,-56.294,6.8,3.114,.725,1.152),
  'Table':(-155.852,-46.707,6.8,6.04,1.038,.783),
+ # Between the curtained wall and the dresser. The passage from the
+ # kitchen to the serving side stays entirely south of the two screens.
+ 'Washing':(-159.935,-46.187,6.8,.307,3.445,2.128),
+ 'Patch':(-151.554,-46.187,6.8,.322,3.445,2.103),
+ 'Bundle':(-151.639,-44.04,6.8,1.508,.826,.754),
+ 'Rack':(-149.572,-44.02,6.8,2.481,.803,2.127),
+ 'InnerSeat':(-155.852,-45.785,6.8,5.428,.452,.433),
+ 'OuterSeat':(-155.852,-47.629,6.8,5.428,.452,.433),
  'Bedding':(-162.818,-45.847,6.8,.977,2.982,.652),
  'Sleep':(-160.284,-44.024,6.8,3.364,.858,2.37),
  'Bedding2':(-148.01,-45.749,6.8,.977,2.982,.652),
@@ -64,7 +77,21 @@ VOWS={
  'Print':(-110.698,-137.186,16.,3.19,1.227,.944),
  'Fan':(-124.521,-129.217,16.,4.254,.726,1.546),
  'Stacks':(-111.651,-129.198,16.,3.816,.827,1.715)}
+# Each bookcase is set against a solid wall. In the south study the
+# north and south walls both have doorways down the centre line.
+BOOKCASES=(
+    *((x,y,16.,90 if y< -137. else -90.,4) for x in (-125.,-111.) for y in (-138.983,-127.14)),
+    (-79.53,-133.74,1.25,90.,4),(-64.47,-133.74,1.25,90.,4),
+    (-52.264,-122.338,S,180.,3),(-52.264,-131.875,S,180.,2),
+    (-91.236,-127.62,1.25,0.,2),(-84.23,-134.417,1.25,180.,2))
 def layout(s):
+    primers.layout(s)
+    for i,(x,y,z,w,d,h) in enumerate(GARDENS):
+        s.box('Scholar_Bed',(x,y,z+h*.5),(w,d,h),'Stone',dress=False)
+        a,b=(x-3.11,y-.129) if not i else (x-.046,y+2.912)
+        s.box('Scholar_Pine',(a,b,z+h+1.367),(.433,.387,2.734),'Timber',dress=False)
+    for x,y,z,yaw,n in BOOKCASES:
+        s.box('Reading_Shelves',(x,y,z+1.305),(.566,1.109*n+.044,2.61),'Timber',yaw,dress=False)
     for i,j in sorted(SEATS):
         s.box('Study_Reading',(LECTURE_X[i],LECTURE_Y[j]+SETBACK,1.25+STOOL_TOP*.5),(.534,.423,STOOL_TOP),'Timber',dress=False)
     for name,(x,y,z,w,d,h) in (BENCH|VOWS).items():
@@ -90,13 +117,34 @@ def paths():
      Chanting=walk(9.2,(-120.577,-91.88),(-124.762,-91.99),(-124.526,-98.257),(-122.238,-99.614),
         (-117.13,-99.426),(-109.317,-99.264),(-107.574,-96.487),(-107.742,-92.352),(-110.29,-91.97)),
      Dorm=walk(6.8,(-163.264,-50),(-161.373,-51.448),(-161.332,-55.225),(-159.695,-55.149),
-        (-159.687,-52.204),(-154.237,-52.332),(-152.053,-51.952),(-152.496,-48.159),
-        (-156.873,-48.149),(-159.783,-48.133),(-160.447,-45.553),(-159.546,-48.658),(-155.55,-49.918)),
+        (-159.687,-52.204),(-154.237,-52.332),(-152.053,-51.952),(-152.423,-48.362),
+        (-156.873,-48.337),(-159.154,-48.532),(-160.79,-48.758),(-160.889,-45.553),
+        (-160.696,-48.858),(-155.55,-49.918)),
+     Robes=walk(6.8,(-155.53,-42.019),(-155.494,-44.218),(-158.859,-44.853),(-159.338,-46.184),
+        (-159.21,-48.43),(-157.83,-49.286),(-152.208,-49.32),(-150.693,-49.573),
+        (-150.819,-47.963),(-150.818,-45.367),(-149.151,-45.088),(-149.083,-46.967),(-149.369,-50.)),
+     Wheel=walk(16.,(-118.,-136.33),(-118.,-130.767),(-119.805,-129.818),(-120.109,-127.46)),
+     Proof=walk(S,(-57.82,-131.79),(-56.46,-129.023),(-56.54,-123.642),(-58.539,-122.624)),
      Woodcut=walk(16.,(-118.,-133.),(-118.,-136.189),(-124.49,-134.987),(-124.923,-130.454),
         (-119.931,-130.541),(-118.45,-126.018),(-117.768,-130.169),(-111.555,-130.593),
         (-110.366,-135.891),(-118.017,-135.832)))
 
 def place(s):
+    primers.place(s)
+    s.put('RidgeFootGardens',(0.,0.,0.),folder='North academy/Lake stones')
+    for name in ('AcademyPendents','AcademyPines'):
+        s.put(name,(0.,0.,0.),folder='North academy/Objects',limit=78.)
+    for sgn in (-1,1):
+        s.glow((-72.+sgn*1.98,-131.27,4.241),288,3.444,2867)
+        s.glow((-72.+sgn*5.78,-126.7,3.88),429,3.041,2946)
+    s.glow((-90.421,-133.856,2.986),305,2.793,2757)
+    for name in ('ThreeWells','GuardianFlower'):
+        s.put(name,(0.,0.,0.),folder='Western halls/Objects',limit=62.)
+    # Reflected light reaches the three carved roundels. The side lights
+    # follow the offsets of the irons, not the tops of the main columns.
+    for sign in (-1.,0.,1.):
+        s.glow((-116.36+sign*7.23,-88.071,16.83),589 if sign else 774,3.919,3422)
+    s.glow((-116.11,-50.84,8.061),371,3.341,2876)
     for model in ['AcademyService','AcademySnow','AcademyInk','AcademyDesks']:
         s.put(model,(0.,0.,0.),folder='North academy/Objects',limit=54.)
     s.put('SnowRoof',(-77.813,-93.504,S),90.,folder='North academy/Objects')

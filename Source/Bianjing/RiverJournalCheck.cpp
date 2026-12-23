@@ -4,8 +4,11 @@
 #include "RiverRobe.h"
 #include "RiverSteel.h"
 #include "RiverCurios.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/Crc.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "TextureResource.h"
 #if WITH_EDITOR
 #include "Misc/FileHelper.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -25,20 +28,54 @@ namespace
     }
 }
 
+// The mesh being registered says nothing about what made it through
+// the capture-only camera and the isolated bank of lights. Read the
+// same floating-point texture used by the HUD, on probe frames only.
+bool ARiverProbe::InspectCase()
+{
+    if(GUsingNullRHI)return true;
+    const auto& H=*P->Eaves;
+    const auto& J=H.Journal;
+    if(!H.Specimen || !J.Selected() || J.Profile!=J.Selected()->Key ||
+        (J.bFitting?J.TrialItem!=J.Profile:(J.StagedAir!=J.Air || !J.Mannequin || !J.Mannequin->IsVisible())))return false;
+    auto* Resource=H.Specimen->GameThread_GetRenderTargetResource();
+    TArray<FColor> Pixels;
+    if(!Resource || !Resource->ReadPixels(Pixels) || Pixels.Num()<1024)return false;
+    int Lit=0;
+    for(const auto& V:Pixels)if(V.R>17 || V.G>17 || V.B>17)++Lit;
+    const double Fraction=double(Lit)/Pixels.Num();
+    const bool Visible=Fraction>.001 && Fraction<.95;
+    if(!Visible)
+    {
+        UE_LOG(LogTemp,Error,TEXT("BIAN case lighting mismatch %s air %d samples %d / %d"),
+                       *J.Profile,J.Air,Lit,Pixels.Num());
+    }
+    else
+    {
+        Trait(TEXT("case_inspections"));
+        Peak(TEXT("case_area"),Fraction);
+        Peak(TEXT("case_edge"),1.-Fraction);
+    }
+    return Visible;
+}
+
 void ARiverProbe::JournalRoute(float Dt)
 {
     auto& J=P->Eaves->Journal;
-    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=54 || J.Tales.Num()!=6)
+    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=55 || J.Tales.Num()!=6)
     {
         Finish(false,TEXT("Journal not isolated or missing authored entries"));return;
     }
     if(Seconds<1.2f)return;
 #if WITH_EDITOR
+    if(Name.Contains(TEXT("Sittings"))){WitnessCheck();return;}
     if(Name.Contains(TEXT("Trek"))){JournalTrek(Dt);return;}
 #endif
     if(Name.Contains(TEXT("Traces"))){JournalTraces(Dt);return;}
     if(Name.Contains(TEXT("Verses"))){JournalVerses(Dt);return;}
     if(Name.Contains(TEXT("Ground"))){JournalGround();return;}
+    if(Name.Contains(TEXT("Glean"))){JournalGlean(Dt);return;}
+    if(Name.Contains(TEXT("Fittings"))){JournalFittings(Dt);return;}
     if(Name.Contains(TEXT("Gear"))){JournalGear(Dt);return;}
     if(Name.Contains(TEXT("Gifts"))){JournalGifts(Dt);return;}
     if(Name.Contains(TEXT("History"))){JournalHistory(Dt);return;}
@@ -192,6 +229,111 @@ void ARiverProbe::JournalScreen(float Dt)
     auto& J=H.Journal;
     auto Key=[&](FKey K){CabinetKey(P,K);};
     auto Miss=[&](const TCHAR* Why){Finish(false,Why);};
+    if(Name.Contains(TEXT("Examine")))
+    {
+        const float Wait=Seconds-MarkSeconds;
+        auto Next=[&](int Step){RouteStep=Step;MarkSeconds=Seconds;};
+        if(!RouteStep)
+        {
+            if(!J.Path.IsEmpty() || J.bWritable){Miss(TEXT("Writable satchel"));return;}
+            for(const auto& R:J.Tales)J.Satchel.Add(R.Clue);
+            Key(EKeys::B);Key(EKeys::R);
+            if(!J.bMenu || J.bDiary || J.bStudy || J.Riddle() || J.Page!=0 || J.Listing.Num()!=10)
+            {Miss(TEXT("Plain article responded to an exhibit command"));return;}
+            Index=0;Next(1);return;
+        }
+        if(RouteStep==1 && Name.Contains(TEXT("Only")))
+            while(J.Tales.IsValidIndex(Index) && !Name.Contains(J.Tales[Index].Clue))++Index;
+        if(Index>=J.Tales.Num())
+        {
+            Key(EKeys::Escape);
+            Peak(TEXT("studies"),Lessons.Num());
+            const bool Covered=Name.Contains(TEXT("Only"))?Lessons.Num()>0:Lessons.Num()==J.Tales.Num();
+            Finish(Covered && !J.bMenu && J.Path.IsEmpty() && !J.bWritable && J.Satchel.Num()==10,
+                TEXT("Handling the evidence, interrupting the turn, restoring, finding the story"));
+            return;
+        }
+        const FString Clue=J.Tales[Index].Clue;
+        if(RouteStep==1)
+        {
+            for(int K=0;K<10 && J.Selected() && J.Selected()->Key!=Clue;++K)Key(EKeys::Down);
+            if(!J.Selected() || J.Selected()->Key!=Clue || !J.Riddle() || J.Fold!=0. || J.bStudy || J.bAlign)
+            {Miss(TEXT("Wrong exhibit or stale study"));return;}
+            Next(2);return;
+        }
+        if(RouteStep==2)
+        {
+            if(Wait<.752f)return;
+            if(!GUsingNullRHI && J.Profile!=Clue){Miss(TEXT("First view not captured"));return;}
+            Plate(0,Clue+TEXT("Before"));
+            Next(3);return;
+        }
+        if(RouteStep==3)
+        {
+            if(Wait<.26f)return;
+            Key(Index%2?EKeys::Gamepad_FaceButton_Left:EKeys::R);
+            if(!J.bStudy || !J.bAlign){Miss(TEXT("Study did not start"));return;}
+            Next(4);return;
+        }
+        if(RouteStep==4)
+        {
+            if(Wait<.49f)return;
+            if(J.Fold<=.2 || J.Fold>=.86){Miss(TEXT("No intermediate shape"));return;}
+            Plate(0,Clue+TEXT("Bind"));
+            Next(5);return;
+        }
+        if(RouteStep==5)
+        {
+            if(Wait<.98f)return;
+            if(J.Fold!=1. || !J.Reading() || J.bAlign || !J.bStudy ||
+                (!GUsingNullRHI && (J.Profile!=Clue || (Clue!=TEXT("GourdCap") && J.Drawn!=1.))))
+            {Miss(TEXT("No completed reading"));return;}
+            Plate(0,Clue+TEXT("Read"));Next(6);return;
+        }
+        if(RouteStep==6)
+        {
+            if(Wait<1.22f)return;
+            Key(Index%2?EKeys::Q:EKeys::Gamepad_Special_Left);
+            if(!J.bTurningOver){Miss(TEXT("Half-turn key ignored"));return;}
+            Next(9);return;
+        }
+        if(RouteStep==9)
+        {
+            if(Wait<.742f)return;
+            if(J.Turned!=1.){Miss(TEXT("Incomplete half-turn"));return;}
+            Plate(0,Clue+TEXT("Over"));
+            Next(10);return;
+        }
+        if(RouteStep==10)
+        {
+            if(Wait<1.016f)return;
+            const double Scale=J.Zoom,Angle=J.Yaw;
+            Key(EKeys::MouseScrollUp);Key(EKeys::J);
+            if(J.Zoom<=Scale || J.Yaw==Angle || !J.bStudy || J.Fold!=1.)
+            {Miss(TEXT("Study locked the turntable"));return;}
+            Key(EKeys::R);Next(7);return;
+        }
+        if(RouteStep==7)
+        {
+            if(Wait<.34f)return;
+            const double Stop=J.Fold;
+            if(Stop>=1. || Stop<=.0 || J.bStudy || !J.bAlign)
+            {Miss(TEXT("Could not close the leaf"));return;}
+            Key(EKeys::R);Key(EKeys::L);
+            if(J.bAlign || !J.bStudy || J.Fold!=Stop){Miss(TEXT("Interrupted study snapped"));return;}
+            Next(8);return;
+        }
+        if(Wait<.698f)return;
+        if(J.Fold!=1. || J.bAlign || !J.bStudy || J.Turned!=0.){Miss(TEXT("Stopped study never returned"));return;}
+        Key(EKeys::RightMouseButton);
+        if(J.Fold!=.0 || J.Zoom!=1. || J.bStudy || J.bAlign){Miss(TEXT("Reset left the case open"));return;}
+        Key(EKeys::Enter);
+        if(!J.bDiary || J.Book!=Index){Miss(TEXT("Opened a different story"));return;}
+        Key(EKeys::B);
+        if(!J.bMenu || J.bDiary || !J.Selected() || J.Selected()->Key!=Clue)
+        {Miss(TEXT("Lost this article after reading"));return;}
+        Lessons.Add(Clue);++Index;Next(1);return;
+    }
     if(Name.Contains(TEXT("Witness")))
     {
         const float Wait=Seconds-MarkSeconds;
@@ -398,7 +540,7 @@ void ARiverProbe::JournalScreen(float Dt)
         const auto Fingerprint=FString::Printf(TEXT("%08X"),Hash);
         if(Lessons.Contains(Fingerprint)){Finish(false,TEXT("Repeated specimen ")+A.Key);return;}
         Lessons.Add(Fingerprint);
-        if(!GUsingNullRHI && (!J.Mannequin->IsVisible() || J.Profile!=A.Key)){Finish(false,A.Key);return;}
+        if(!InspectCase()){Finish(false,A.Key);return;}
         if(Long || Index==2 || A.Key==TEXT("BoatSong") || A.Key==TEXT("Roll") || A.Key==TEXT("Splice") ||
             A.Key==TEXT("EarCup") || A.Key==TEXT("Firefly") || A.Key==TEXT("Puppet") || A.Key==TEXT("ClayPrint"))
             Plate(0,TEXT("View")+A.Key);
@@ -422,6 +564,7 @@ void ARiverProbe::JournalScreen(float Dt)
     if(RouteStep==12)
     {
         const auto& A=J.Ware[Index];
+        if(!InspectCase()){Finish(false,TEXT("Reverse ")+A.Key);return;}
         if(Long || A.Key==TEXT("BoatSong") || A.Key==TEXT("EarCup") || A.Key==TEXT("Puppet"))Plate(0,TEXT("Back")+A.Key);
         RouteStep=13;return;
     }
@@ -432,11 +575,128 @@ void ARiverProbe::JournalScreen(float Dt)
             Key(EKeys::Escape);
             Peak(TEXT("specimens"),Lessons.Num());
             Peak(TEXT("captures"),J.Captures);
-            Finish(Lessons.Num()==54 && !J.bMenu && (GUsingNullRHI || J.Captures>107),TEXT("Real controller, every article, turntable and categories"));return;
+            Finish(Lessons.Num()==55 && !J.bMenu && (GUsingNullRHI || J.Captures>109),TEXT("Real controller, every article, turntable and categories"));return;
         }
         Key(EKeys::Down);
         RouteStep=10;return;
     }
+}
+
+void ARiverProbe::JournalFittings(float Dt)
+{
+    auto& H=*P->Eaves;
+    auto& J=H.Journal;
+    auto Key=[&](FKey K){CabinetKey(P,K);};
+    auto Next=[&](int Step){MarkSeconds=Seconds;RouteStep=Step;};
+    auto Miss=[&](const TCHAR* Why){Finish(false,FString(Why)+TEXT(" ")+FString::FromInt(Index));};
+    auto Closed=[&](){
+        return !J.bFitting && (!J.DressForm || !J.DressForm->IsVisible()) &&
+            (!J.TrialCoat || (!J.TrialCoat->IsVisible() && !J.TrialCoat->IsComponentTickEnabled() &&
+                (!J.TrialCoat->LeftShoulder || !J.TrialCoat->LeftShoulder->IsVisible()) &&
+                (!J.TrialCoat->RightShoulder || !J.TrialCoat->RightShoulder->IsVisible()))) &&
+            (!J.TrialBlade || !J.TrialBlade->IsVisible());
+    };
+    auto Original=[&](){
+        return P->Steel.IsValid() && P->Robe && J.Blade==TEXT("OldJian") && J.Dress==TEXT("Heron") &&
+            P->bNightPost && P->Robe->Swatch==0 && P->Steel->BladeId==J.Blade;
+    };
+    const double Wait=Seconds-MarkSeconds;
+    if(RouteStep==0)
+    {
+        if(!Original() || J.bWritable || !J.Path.IsEmpty()){Miss(TEXT("Need new clothes"));return;}
+        for(const auto& A:J.Ware)J.Satchel.Add(A.Key);
+        if(Name.Contains(TEXT("Court")))Stand(FVector(-6982.,-10814.,1.5),-90.f);
+        Index=0;Next(1);return;
+    }
+    if(RouteStep==1)
+    {
+        if(Wait<.7)return;
+        Key(EKeys::B);Next(2);return;
+    }
+    if(RouteStep==2)
+    {
+        if(Wait<.389)return;
+        if(!J.bMenu || !Closed() || !Original() || !InspectCase()){Miss(TEXT("First optical bench"));return;}
+        Key(EKeys::R);Next(3);return;
+    }
+    if(RouteStep>=3 && RouteStep<=5)
+    {
+        const auto* A=J.Selected();
+        if(!A || !Original() || !J.bFitting || A->Key!=J.Ware[Index].Key || A->Kind>1)
+        {Miss(TEXT("Trial changed real equipment"));return;}
+        if(Wait<.783)return;
+        if(!GUsingNullRHI)
+        {
+            const bool Train=A->Kind==0 && A->Key!=TEXT("Reed");
+            if(!J.DressForm || !J.TrialCoat || J.TrialItem!=A->Key || J.TrialCoat->IsVisible()!=Train ||
+               J.DressForm->IsVisible()!=(A->Kind==0) || (A->Kind==1 && (!J.TrialBlade || !J.TrialBlade->IsVisible())) ||
+               !InspectCase())
+            {Miss(TEXT("No trial reflection"));return;}
+            if(Train && (J.TrialCoat->MaxStrain>.116 || J.TrialCoat->MaxReach>145.))
+            {Miss(TEXT("Tailoring collapsed at the mirror"));return;}
+        }
+        // UE takes the plate at end of frame, after processing all input.
+        // Keep both the item label and its camera still until then.
+        if(RouteStep==5 && J.Zoom<2.){Miss(TEXT("Lost the cuff close-up"));return;}
+        const TCHAR* Side=RouteStep==3?TEXT("Try"):RouteStep==4?TEXT("Turn"):TEXT("Loom");
+        Plate(0,FString(Side)+A->Key);Next(RouteStep+10);return;
+    }
+    if(RouteStep>=13 && RouteStep<=15)
+    {
+        if(Wait<.09)return;
+        if(RouteStep==13){Key(EKeys::Q);Next(4);return;}
+        if(RouteStep==14)
+        {
+            if(Index==2 || Index==3 || Index==4 || Index==5 || Index==9)
+            {
+                for(int Step=0;Step<6;++Step)Key(EKeys::MouseScrollUp);
+                for(int Step=0;Step<5;++Step)Key(Index==3 || Index==9?EKeys::O:EKeys::U);
+                Next(5);return;
+            }
+        }
+        if(RouteStep==15)
+        {
+            Key(EKeys::RightMouseButton);Trait(TEXT("fitting_details"));
+        }
+        Trait(TEXT("fittings"));Key(EKeys::Down);++Index;
+        if(Index<12)Next(3);else Next(6);
+        return;
+    }
+    if(Wait<.48)return;
+    if(RouteStep==6)
+    {
+        if(!Closed() || !Original() || !InspectCase()){Miss(TEXT("The robe persisted over a story clue"));return;}
+        Key(EKeys::Up);Key(EKeys::Gamepad_FaceButton_Left);
+        Next(7);return;
+    }
+    if(RouteStep==7)
+    {
+        if(!J.bFitting || !Original()){Miss(TEXT("Could not borrow a sword"));return;}
+        Key(EKeys::N);
+        if(!J.bDiary || !Closed() || !Original()){Miss(TEXT("Left the fitting room with a sword"));return;}
+        Key(EKeys::B);Key(EKeys::Right);
+        for(int Step=0;Step<3;++Step)Key(EKeys::Down);
+        Key(EKeys::R);Next(8);return;
+    }
+    if(RouteStep==8)
+    {
+        if(!J.bFitting || !Original() || !J.Selected() || J.Selected()->Key!=TEXT("CloudSilk"))
+        {Miss(TEXT("The next mirror"));return;}
+        Key(EKeys::Enter);
+        if(J.Dress!=TEXT("CloudSilk") || P->Robe->Swatch!=2){Miss(TEXT("Wear on confirmation"));return;}
+        Key(EKeys::Down);Next(9);return;
+    }
+    if(RouteStep==9)
+    {
+        Key(EKeys::Escape);
+        if(!Closed() || P->Robe->Swatch!=2 || J.Dress!=TEXT("CloudSilk") || J.bMenu)
+        {Miss(TEXT("Dismissal replaced a confirmed coat"));return;}
+        Next(10);return;
+    }
+    Finish(J.Path.IsEmpty() && !J.bWritable && Traits.FindRef(TEXT("fittings"))==12 &&
+           Traits.FindRef(TEXT("fitting_details"))==5 && J.Satchel.Num()==55 && P->Robe->Swatch==2 &&
+           (GUsingNullRHI || Traits.FindRef(TEXT("case_inspections"))>=31),
+           TEXT("Try six coats and six blades, zoom, cancel, tab, confirm, exit"));
 }
 
 void ARiverProbe::JournalGear(float Dt)
@@ -474,6 +734,21 @@ void ARiverProbe::JournalGear(float Dt)
         Scope(Pos+FVector(74.,Rear?262.:-263.,31.),Pos+FVector(.0,.0,-1.),68.);
         if(Delta>1.181f && !Rear)Plate(0,TEXT("Front")+A.Key);
         if(Delta>1.786f)Plate(0,TEXT("Back")+A.Key);
+        if(Name.Contains(TEXT("Needle")) && Expected)
+        {
+            if(Delta>2.01f)
+            {
+                const auto& Coat=*P->Robe;
+                const FVector RearHem=Coat.Hem(0)-Coat.GetComponentLocation();
+                if(RearHem.ContainsNaN() || -RearHem.Z<42. || -RearHem.Z>107. || Coat.MaxStrain>.116)
+                {Finish(false,TEXT("Invalid drape ")+A.Key);return;}
+                Peak(*(TEXT("drop_cm_")+A.Key),-RearHem.Z);
+                const auto Point=Coat.GetComponentLocation()+FVector(0.,19.,-31.);
+                Scope(Point+FVector(18.,152.,21.),Point,55.f);
+                if(Delta>2.51f)Plate(0,TEXT("Sew")+A.Key);
+            }
+            if(Delta<2.81f)return;
+        }
         if(Delta>2.1f){RouteStep=0;++Index;}
         return;
     }

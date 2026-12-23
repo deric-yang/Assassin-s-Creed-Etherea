@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>汴水听澜 · 初游路引</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182c2a;--teal:#315553;--grey:#5c645b;--sep:#bdb6a1;--seal:#933f2b;--paper:#f3eedf;--brush:"STKaiti","KaiTi","Kaiti SC","FangSong","STSong","SimSun",serif;--book:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+html{min-height:100%;background:var(--paper)}
+body{margin:0;color:var(--ink);min-height:100vh;font:16px/1.75 var(--book);
+ background:linear-gradient(118deg,#d0d5c870,transparent 44%),linear-gradient(-25deg,#cebfa244,transparent 40%),linear-gradient(90deg,transparent 0 94%,#82785809 94%) 0 0/4px 4px}
+main{width:min(94%,1640px);margin:auto;padding:clamp(18px,4vh,49px) 0 26px}
+header,footer,.brand,.turn,.action,nav{display:flex;align-items:center}
+header,footer,.turn{justify-content:space-between;gap:20px}
+.brand{gap:15px}
+h1,h2,p,figure{margin:0}
+h1,h2,.brand,i,nav b{font-family:var(--brush);font-weight:400}
+h1{font-size:clamp(28px,2.6vw,42px);letter-spacing:.1em;line-height:1.2}
+.brand span{border-left:1px solid var(--sep);padding-left:17px;font-size:clamp(19px,1.7vw,26px);letter-spacing:.15em}
+i{display:inline-grid;place-items:center;line-height:1;font-style:normal;color:#fcf4d9;font-size:21px;background:var(--seal);box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px #f4ead7;padding:7px;transform:rotate(-2.5deg)}
+a{color:var(--teal);text-underline-offset:.34em;text-decoration-thickness:1px}
+a:hover{color:var(--seal)}
+header a{white-space:nowrap;letter-spacing:1px;font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:is(button,a):focus-visible{outline:3px solid #aa562d;outline-offset:4px}
+.deck{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(404px,1fr);gap:clamp(26px,3.2vw,60px);margin:clamp(14px,3.3vh,45px) 0 clamp(22px,3vh,43px);align-items:start}
+figure{min-width:0}
+#view{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:contain;box-shadow:0 6px 21px #3c32201a;background:#16201f}
+figcaption{display:flex;gap:1em;align-items:center;color:var(--grey);font-size:14px;letter-spacing:.03em;margin-top:14px}
+figcaption:before{content:'';display:block;width:2em;height:1px;background:var(--seal)}
+article{border-top:2px solid var(--teal);padding-top:16px;min-width:0}
+.turn{color:var(--seal);font-size:14px;letter-spacing:.13em}
+.action{gap:17px}
+.action button{font-size:22px;line-height:1;color:var(--teal);padding:2px 6px;border-bottom:1px solid transparent}
+.action button:hover{color:var(--seal);border-bottom-color:var(--seal)}
+h2{font-size:clamp(32px,2.75vw,51px);letter-spacing:.03em;margin:14px 0 11px;line-height:1.2;text-wrap:balance}
+#lead{font:clamp(18px,1.32vw,22px)/1.55 var(--brush);color:var(--teal)}
+ol{margin:clamp(14px,2.1vh,23px) 0;padding:0;list-style:none;counter-reset:step}
+li{padding-left:2em;position:relative;line-height:1.83;counter-increment:step}
+li+li{margin-top:11px}
+li:before{content:counter(step,cjk-ideographic);font:19px/1.45 var(--brush);color:var(--seal);position:absolute;top:.05em;left:0}
+kbd{white-space:nowrap;display:inline-block;border:1px solid #c0b59d;border-bottom-width:2px;margin:0 .12em;background:#fffcf192;border-radius:4px;color:var(--teal);font:600 .88em/1.38 var(--book);padding:0 .36em;min-width:1.62em;text-align:center}
+#tip{font-size:14px;line-height:1.7;color:var(--grey);border-top:1px solid var(--sep);padding-top:14px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.8vw,32px)}
+nav button{text-align:left;border-top:1px solid var(--sep);padding-top:10px;position:relative;display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+nav button[aria-current]{color:var(--seal);border-color:var(--seal);box-shadow:0 -2px var(--seal)}
+nav button:hover{color:var(--seal)}
+nav img{aspect-ratio:2.5;object-fit:cover;width:100%;display:block;filter:saturate(.75);opacity:.8}
+nav button:is([aria-current],:hover) img{filter:none;opacity:1}
+nav span{font-size:13px;letter-spacing:.12em;color:var(--grey);display:flex;align-items:center;gap:1em}
+nav b{color:var(--ink);font-size:clamp(20px,1.6vw,26px);letter-spacing:.16em;line-height:1}
+nav button:is([aria-current],:hover) :is(span,b){color:var(--seal)}
+footer{border-top:1px solid var(--sep);margin-top:25px;padding-top:14px;color:var(--grey);font-size:14px}
+footer strong{color:var(--teal);font-weight:500}
+@media(min-width:1660px){li{font-size:18px}#tip,figcaption,footer{font-size:16px}}
+@media(max-height:850px) and (min-width:960px){main{padding-top:16px}h1{font-size:30px}article{padding-top:9px}h2{font-size:32px;margin:8px 0}#lead{font-size:18px}ol{margin:12px 0}li{font-size:15px;line-height:1.65}li+li{margin-top:8px}.deck{margin:15px 0 20px}#tip{padding-top:10px}nav img{aspect-ratio:3.1}nav button{gap:8px;padding-top:8px}footer{margin-top:15px;padding-top:10px}}
+@media(max-width:959px){.deck{grid-template-columns:1fr;gap:15px;position:relative;margin-top:16px}figure{max-width:100%;margin:auto}#view{max-height:42vh;width:auto;max-width:100%;margin:auto}nav{grid-template-columns:repeat(3,1fr);gap:20px}footer{align-items:start;flex-direction:column;gap:8px}figcaption{margin-top:8px;font-size:13px}}
+@media(max-width:600px){main{width:91%}header{gap:5px}.brand{gap:8px}h1{font-size:22px}.brand span{font-size:16px;padding-left:10px;letter-spacing:0}i{font-size:17px;padding:5px}header a{font-size:13px;letter-spacing:0}h2{font-size:30px}.turn{font-size:13px}nav{gap:14px}nav span{font-size:12px;gap:.5em}nav b{font-size:18px;letter-spacing:.02em}nav img{aspect-ratio:1.72}li{padding-left:1.6em}figcaption:before{display:none}}
+@media(max-width:390px){.brand span{display:none}}
+@media print{nav,header a,.action{display:none}main{width:100%;padding:0}.deck{display:block}article{margin-top:12px}#view{max-height:33vh}}
+</style>
+<main>
+<header>
+<div class="brand"><i aria-hidden="true">汴</i><h1>汴水听澜</h1><span>初游路引</span></div>
+<a href="Walk.txt">按键与完整游记 ↗</a>
+</header>
+<div class="deck">
+<figure><img id="view" width="1920" height="1080" src="Views/LanternBridge.jpg" alt="暮色里的虹桥"><figcaption id="caption">用左右键翻阅实景，或在下方选一处。</figcaption></figure>
+<article>
+<div class="turn"><span id="mark">汴河 · 虹桥</span><div class="action"><button id="back" aria-label="上一张" title="上一张（左方向键）">←</button><button id="next" aria-label="下一张" title="下一张（右方向键）">→</button></div></div>
+<div aria-live="polite" aria-atomic="true">
+<h2 id="title">去桥下放盏灯</h2>
+<p id="lead">往茶行前的虹桥去，留意石阶下的微光。</p>
+<ol id="steps"><li>按 T 换成薄暮。</li><li>在桥边石阶下按 E 放灯。</li></ol>
+<p id="tip">更多路线见右上角的按键与完整游记。</p>
+</div>
+</article>
+</div>
+<nav id="leaves" aria-label="六处可游之地"></nav>
+<footer><div>单人离线试玩　<strong>完整解压后，双击 Windows 文件夹中的 Bianjing.exe</strong></div><div>按 <kbd>H</kbd> 看指引，连按两次 <kbd>Esc</kbd> 离城。</div></footer>
+</main>
+<script>
+'use strict';
+const entries=[
+ ["虹桥","去桥下放盏灯","LanternBridge","暮色中，一艘篷船划过虹桥，水上有几盏河灯。","初到茶行，面前就是虹桥。先听船家吆喝一声，等他把高桅放倒，看看还剩几寸能过桥。",["用 [W][A][S][D] 走到桥头，转动鼠标往桥下看。按 [T] 将白昼换成薄暮。","从桥边的石阶走到水旁。看见「放河灯」的提示后按 [E]，等手里的灯漂远。","沿两岸找齐四处灯阶。送出第四盏时，抬头看看屋檐。"],"走到水里就能游。游回岸边，向前或按 [空格] 上岸。按 [M] 展开舆图，登上望点才能拨开云雾。"],
+ ["书院","谁在替亡人写文章","Scholars","明伦堂纸窗开向庭树，学子在书案前读书。","芸窗南廊有张名帖，一股风也没有，上面的字却在走。想听实情，先找卢绣。",["按 [N] 翻开《汴梁异闻》。上下选《借名帖》，按 [Q] 换到卢绣，按 [回车] 循迹。","合卷后跟着上方的路引走到芸窗。近前按 [E]，选一句问她。若有疑问，再去西廊问魏校书。","想与夫子论辩，从学舍往北上明伦堂。在席前按 [E]，三问中任选一句，按 [Y] 可换一卷。"],"在夫子席前按 [←] 重读最近十次问答。问札只在这趟游历里保留。"],
+ ["山寺","听见泥里那一声","Vigil","天王殿的帷幔下立着两尊护法，左边有一盏灯。","山寺请人刻一块颂德碑，天王殿西阶却有人不肯点头。站到金嫂身旁，听一听那夜的大水。",["按 [N] 选《泥中有耳》，按 [Q] 找金嫂，按 [回车] 循迹。还没开雾也可以跟着路引走。","听完金嫂的话，穿过天王殿。往北进大雄宝殿，在香炉边按 [E]，再绕到佛座背后看看。","沿山廊去闻钟阁，再往西，循着瀑声找水月窟。看清壁画上那一缕细绳，再想想碑上该刻谁。"],"嫌石阶陡，按住 [左 Ctrl] 慢行。翻上高处，按 [P] 取景，再按 [F] 留影。"],
+ ["瓦舍","找一座会喷火的戏台","Peony","牡丹棚的红绸下，杂技艺人仰头喷出火光。","在河西岸听见锣鼓，往挂着双鱼灯的棚子里走。座位不分贵贱，坐得近才看得清火星。",["从茶行出发，留在虹桥的这一岸，往北过苇桥。在双鱼灯下往左进牡丹棚。","沿戏台中道或两侧看台上前，按 [E] 入座。走索、舞绸、杂耍与喷火轮番上场，按 [Esc] 离席。","到对面蹴鞠场，站到红衣球头身后，按 [E] 接球。小珠掠过金线时按 [空格] 射门。"],"想听戏棚的怪事，按 [N] 找《三更不散》。两道门各有一位见证人。"],
+ ["行囊","披短衣，换一柄剑","Fitting","行囊试穿画面中的过水短打，身后挂着一柄剑。","进城便有两身衣裳和两把剑。试衣时，往近处看，外袍下摆的补丁和袖边的磨痕都看得见。",["按 [B] 打开行囊，左右换类，上下选中「过水短打」。按 [R] 试穿，再按 [Q] 看背面。","按住鼠标左键拖动，滚轮推近，右键复位。按 [回车] 才会换上。试佩兵刃也一样。","按 [G] 翻《拾遗笺》。选一首诗，按 [R] 看藏处的实景，到地方后留意箱箧、窗台与梁柱。"],"图里是集齐后的行囊。第一次来还要自己找，城里也有人卖灯、卖刀。"],
+ ["异闻","一文钱够谁过河","Tomorrow","何船娘立在船头，举起一枚新铸的船钱。","明天才铸的钱，今天就到了何船娘手里。船上仅余一席，三个人却都说自己已经付了钱。",["按 [N] 找《空渡钱》，按 [Q] 选石十六，按 [回车] 循迹。他在西岸茶行南口。","想先看证物，在这卷的卷首按 [T]，循路引看南埠的三张船筹。回卷里用左右键挑一折，按 [回车] 重听。","船家催行时，念完这句话才开始计时。一直沉默或中途离席，也会让船开往一个确定的去处。"],"结卷后，在异闻里按 [R] 再按 [回车] 可重叙。所得物件与旧结局都会保留。"]
+];
+const $=id=>document.getElementById(id);
+const numerals='一二三四五六';
+let page=0;
+function keycap(target,s){
+ target.replaceChildren();
+ for(const part of s.split(/(\[[^\]]+\])/g)){
+   if(part[0]!=='['){target.append(part);continue}
+   const key=document.createElement('kbd');
+   key.textContent=part.slice(1,-1);
+   target.append(key);
+ }
+}
+const tabs=entries.map(([title,_,img],i)=>{
+ const tab=document.createElement('button');
+ tab.innerHTML='<img alt=""><span><b></b></span>';
+ tab.children[0].src='Views/'+img+'.jpg';
+ tab.children[1].prepend('0'+(i+1));
+ tab.querySelector('b').textContent=title;
+ tab.addEventListener('click',()=>{
+    paint(i);
+    if(window.matchMedia('(max-width:959px)').matches)window.scrollTo(0,0);
+ });
+ $('leaves').append(tab);
+ return tab;
+});
+function paint(n){
+ page=(n+entries.length)%entries.length;
+ const [place,title,img,alt,lead,directions,tip]=entries[page];
+ tabs.forEach((b,i)=>{if(i===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('view').src='Views/'+img+'.jpg';
+ $('view').alt=alt;
+ $('caption').textContent='游戏实景　·　'+alt;
+ $('mark').textContent='第'+numerals[page]+'页　／　'+place;
+ $('title').textContent=title;
+ $('lead').textContent=lead;
+ $('steps').replaceChildren(...directions.map(v=>{
+   const item=document.createElement('li');keycap(item,v);return item;
+ }));
+ keycap($('tip'),tip);
+}
+$('back').onclick=()=>paint(page-1);
+$('next').onclick=()=>paint(page+1);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.repeat)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();paint(page+(e.key==='ArrowRight'?1:-1));
+   if(tabs.includes(document.activeElement))tabs[page].focus({preventScroll:true});
+ }
+});
+paint(0);
+</script>
+</html>

@@ -45,7 +45,19 @@ namespace BianCase
                     Glyph(W,Script[I],Centre,{3.907*Stroke,.0,.0},{.0,.0,4.367},Mould?Old:Gold);
                 }
             }
-            else Glyph(W,TEXT('还'),{-4.813,Y-.062,.0},{-4.368,.0,.0},{.0,.0,4.169},Gold);
+            else
+            {
+                for(double Side:{-1.,1.})for(int I=0;I<30;I++)
+                {
+                    auto Arc=[&](int K)
+                    {
+                        const double T=Rad(K/60.-.25);
+                        return FVector(Side*(2.347+5.36*FMath::Cos(T)),Y-.096,5.383*FMath::Sin(T));
+                    };
+                    W.Rod(Arc(I),Arc(I+1),.131,.128,Mould?Old:Gold,5,false);
+                }
+                SplitMark(W,Y-.112,2.349,9.13,true,Mould,Mould?Old:Gold);
+            }
         }
         if(Mould)
         {

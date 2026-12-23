@@ -35,6 +35,9 @@ public:
     // Component yaw/pitch offsets in degrees. The eye material resolves
     // the remaining gaze against the animated head, not the capsule.
     FVector2D Attention=FVector2D::ZeroVector;
+    // Only used by a visitor turning from a book or shrine. Signed arc in
+    // degrees and fraction of the turn covered, shared with the leg solver.
+    FVector2D Greeting=FVector2D::ZeroVector;
     void Look(const FVector& World,float Strength,float Dt);
     TMap<FName,float> Pace;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> CycleB;

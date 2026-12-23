@@ -17,6 +17,16 @@ void ARiverProbe::SpringShow(float Dt)
     auto& H=Hall.Spring;
     const bool Early=Name.Contains(TEXT("Abort"));
     const bool Close=Name.Contains(TEXT("Close"));
+    const bool Spoken=FParse::Param(FCommandLine::Get(),TEXT("RecitalTest"));
+    if(Spoken && Hall.Recital.Last.StartsWith(TEXT("D1")))
+    {
+        const auto& Line=Hall.Recital.Last;
+        if(!Lessons.Contains(Line) && Hall.Recital.Reading(Line))
+        {
+            Lessons.Add(Line);
+            Trait(TEXT("voices"));
+        }
+    }
     // An early visit may end without equipment or midway through an action.
     // Returning must still initialise each activity, without a ghost prop.
     const int Sites[]={Stop::Kite,Stop::Reel,Stop::Reel,Stop::Pipes,Stop::Pipes,
@@ -65,6 +75,8 @@ void ARiverProbe::SpringShow(float Dt)
         bool Framed=!Traits.FindRef(TEXT("behind_camera"));
         for(const auto* Shape:{TEXT("swallow"),TEXT("wing"),TEXT("shaft"),TEXT("tip"),TEXT("indicator"),TEXT("carry")})
             Framed &= Traits.FindRef(FString(Shape)+TEXT("_framed"))>3 && !Traits.FindRef(FString(Shape)+TEXT("_outside"));
+        if(Spoken && (Lessons.Num()!=(Early?9:8) || Hall.Recital.Missing))
+        {Fail(TEXT("An outdoor host lost a spoken introduction or reward"));return;}
         Finish(Complete && Body && Apparatus && Framed && !P->Blocked && StartResets==P->Resets,
             TEXT("Reel, draw the birds, throw, raise a swallow and leave everything in place"));
         return;
@@ -257,6 +269,7 @@ void ARiverProbe::SpringShow(float Dt)
     };
     if(Abort)
     {
+        if(Kind==Stop::Pipes && !RouteAction && Hall.Choices.IsEmpty())return;
         if(!RouteAction && Now>1.49f && (Kind!=Stop::Reel || (H.Slack(Now)>.23 && H.Slack(Now)<.76)))
         {Press(Kind==Stop::Pipes?H.Singer():0);return;}
         if(!RouteAction || A<.53f)return;

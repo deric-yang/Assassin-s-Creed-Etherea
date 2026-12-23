@@ -1,7 +1,10 @@
 #include "RiverCurios.h"
 #include "RiverEaves.h"
+#include "RiverKeepsakes.h"
 #include "RiverAssets.h"
+#include "RiverRetrieval.h"
 #include "ProceduralMeshComponent.h"
+#include "Components/BoxComponent.h"
 
 namespace BianCase
 {
@@ -116,13 +119,21 @@ namespace BianCase
                 for(int K=0;K<6;K++)
                     W.Oval({S*(6.61+.713*FMath::Cos(Rad(K/6.))),4.008,10.071+.763*FMath::Sin(Rad(K/6.))},FVector(.341),Stud);
         }
+        const int32 Design=Straw?0:Light?1:Dark?2:Painted?3:INDEX_NONE;
         auto Hem=[&](double U,double V)
         {
             const double Angle=(.122+.339*V)+(Rad(1.)-2.*(.122+.339*V))*U;
             const double Fold=FMath::Cos(17.63*Angle+V)*(.133+.476*V);
-            const double X=FMath::Sin(Angle)*(6.271+5.172*V+Fold);
-            const double Y=FMath::Cos(Angle)*(4.396+4.153*V+Fold);
-            const double Length=Short?5.641:21.943+2.63*FMath::Square(FMath::Sin(Angle))+.831*FMath::Cos(12.611*Angle);
+            const double Flaring=Painted?1.24:Light?.878:1.;
+            const double X=FMath::Sin(Angle)*(6.271+5.172*V*Flaring+Fold);
+            const double Y=FMath::Cos(Angle)*(4.396+4.153*V*Flaring+Fold);
+            const double Back=FMath::Abs(2.*U-1.);
+            const double Arc=FMath::Min(1.,Back*2.57);
+            double Length=Short?5.641:21.943+2.63*FMath::Square(FMath::Sin(Angle))+.831*FMath::Cos(12.611*Angle);
+            if(Straw)Length=16.134-2.*Arc+.872*FMath::Cos(15.*Angle);
+            if(Light)Length=24.631-3.612*FMath::Square(Arc)+.72*Fold;
+            if(Dark)Length+=((1.-FMath::SmoothStep(0.,.149,Back))*(-5.8)+FMath::Sin(Angle)*2.4);
+            if(Painted)Length=20.424+1.655*FMath::Cos((U-.5)*UE_DOUBLE_PI*13.)+.65*Fold;
             return FVector(X,Y-1.716*V,-1.-Length*V);
         };
         for(int I=0;I<72;I++)
@@ -132,9 +143,21 @@ namespace BianCase
             {
                 const double V=K/12.,NextV=(K+1)/12.;
                 const auto C=Hem(U,V);
-                const bool Pattern=I==2 || I==69 || (K==10 && Painted);
+                const bool Pattern=I==2 || I==69 || (K==10 && Design!=INDEX_NONE);
+                const int First=W.P.Num();
                 W.Quad(C,Hem(Next,V),Hem(Next,NextV),Hem(U,NextV),{C.X,C.Y,0.},
                     Pattern?Edge:Silk.Tone(.997f-.017f*K),true);
+                if(Design!=INDEX_NONE && I>=22 && I<50)
+                {
+                    // Same four woven designs as the wearable cloth. Mark
+                    // only the outside, leaving the turned lining undecorated.
+                    const double Left=4.+Design*2.+(I-22)/28.;
+                    const double Right=Left+1./28.;
+                    W.Grain[First]={Left,V};W.Grain[First+1]={Right,V};
+                    W.Grain[First+2]={Right,NextV};W.Grain[First+3]={Left,NextV};
+                }
+                if(Design!=INDEX_NONE && K==9)
+                    W.Rod(Hem(U,V+.029),Hem(Next,V+.029),.062,.062,Edge,6,false);
                 if(I==0 || I==71)
                 {
                     const double Trim=I==0?.0:1.;
@@ -148,7 +171,8 @@ namespace BianCase
 void River::Effigy(const FBianArticle& Item,FHandwork& Out)
 {
     const auto& F=Item.Form;
-    if(F==TEXT("EarCup"))BianCase::EarCup(Out);
+    if(F==TEXT("MoonWheel"))FRiverListening::Carve(Out,1,true);
+    else if(F==TEXT("EarCup"))BianCase::EarCup(Out);
     else if(F==TEXT("Robe"))BianCase::Garment(Out,Item);
     else if(F==TEXT("Blade"))Temper(Out,Item.Key);
     else if(F==TEXT("Sheet") || F==TEXT("Ledger"))BianCase::Paper(Out,Item);
@@ -167,12 +191,21 @@ void FRiverJournal::MakeCache(ARiverEaves& H,FBianCache& C)
     using River::FFinish;
     using River::FHandwork;
     const auto* V=Find(C.Key);
-    if(!V || GUsingNullRHI)return;
-    const FFinish Elm(0x70412A),Sandal(0x914F28),Straw(0xC59352),Iron(0x383439,.572f,.421f);
-    const FFinish Brass(0xD4A35B,.574f,.269f),Ink(0x30262B),Casing(0x71342D),Pad(0xA64A32);
+    if(!V || (GUsingNullRHI && C.bChest))return;
     FHandwork Base,Lid;
-    if(C.bChest)
+    const bool Long=C.Key==TEXT("MarshBlade"),Folded=C.Key==TEXT("BankMantle");
+    FHandwork Piece;
+    if(Folded)RiverFind::RainCape(Piece);
+    else River::Effigy(*V,Piece);
+    if(Piece.P.IsEmpty())return;
+    RiverFind::Measure(C,*V,Piece);
+    if(GUsingNullRHI)return;
+    if(Long)RiverFind::SwordCase(Base,Lid,RiverFind::Trunk(C.Key));
+    else if(C.bChest)
     {
+        const auto& Box=RiverFind::Trunk(C.Key);
+        const FFinish Elm(Box.Wood),Sandal=Elm.Tone(1.36f),Iron(Box.Strap,.47f,.417f);
+        const FFinish Brass(0xD4A35B,.574f,.269f),Ink(0x30262B),Casing(Box.Enamel),Pad(Box.Silk);
         Base.Box({0.,.0,6.4},{19.623,31.42,2.291},Elm);
         Base.Box({0.,.0,18.26},{17.531,29.481,10.616},Ink);
         Base.Box({0.,.0,28.382},{17.654,29.671,1.16},Pad);
@@ -191,7 +224,11 @@ void FRiverJournal::MakeCache(ARiverEaves& H,FBianCache& C)
                 for(int K=0;K<4;K++)Base.Oval({21.15*S,20.942*D,9.013+6.614*K},FVector(.586),Brass);
                 Base.Oval({6.45*S,32.042*D,23.831},FVector(1.763),Brass);
             }
-            for(double Z:{7.614,31.273})Base.Box({.0,.0,Z},{21.461,32.847,.881},Iron);
+            for(double Z:{7.614,31.273})
+            {
+                Base.Box({.0,S*31.278,Z},{21.461,1.569,.881},Iron);
+                Base.Box({S*19.602,.0,Z},{1.859,29.719,.881},Iron);
+            }
             Base.Wire({{-6.34,32.513*S,23.838},{-6.34,35.33*S,19.718},{6.34,35.33*S,19.718},{6.34,32.513*S,23.838}},.841,Brass,10);
         }
         Base.Box({-20.83,.0,25.937},{.611,3.843,5.57},Brass);
@@ -211,44 +248,32 @@ void FRiverJournal::MakeCache(ARiverEaves& H,FBianCache& C)
         Lid.Hoop({-42.97,.0,1.784},2.191,.827,Brass,16,FQuat(FVector::YAxisVector,UE_DOUBLE_HALF_PI));
         Lid.Box({-20.84,.0,9.204},{6.841,6.841,.574},Brass,FQuat(FVector::ZAxisVector,UE_DOUBLE_PI*.25));
         Lid.Box({-20.84,.0,9.718},{5.831,5.831,.32},Ink,FQuat(FVector::ZAxisVector,UE_DOUBLE_PI*.25));
-        BianCase::Glyph(Lid,TEXT('藏'),{-20.84,.0,10.156},{.0,8.619,.0},{8.619,.0,.0},Brass);
+        BianCase::Glyph(Lid,Box.Mark,{-20.84,.0,10.156},{.0,8.619,.0},{8.619,.0,.0},Brass);
+        RiverFind::Lacquer(Base,Lid,Box);
     }
-    else
-    {
-        // A folded textile on top of a low slatted travel stand.
-        for(double S:{-1.,1.})for(double D:{-1.,1.})
-        {
-            Base.Box({11.279*S,14.32*D,13.231},{2.347,2.238,13.243},Elm);
-            Base.Box({11.279*S,14.32*D,3.18},{2.681,2.621,1.29},Iron);
-        }
-        for(double S:{-1.,1.})
-        {
-            Base.Box({11.27*S,.0,20.43},{1.943,13.87,4.131},Sandal);
-            Base.Box({.0,14.31*S,20.43},{13.27,1.941,4.131},Sandal);
-        }
-        Base.Box({.0,.0,27.711},{16.543,20.017,1.717},Elm);
-        Base.Box({.0,.0,29.638},{14.438,18.432,.531},Casing);
-        for(double S:{-1.,1.})Base.Box({.0,15.471*S,30.173},{14.431,.648,.111},Straw);
-    }
+    else RiverFind::Place(Base,C.Key);
     C.Base=Base.Make(&H,H.GetRootComponent());
     C.Base->SetWorldLocationAndRotation(C.Origin,FRotator(0.,C.Facing,0.));
+    // Keep boots outside the wood. Small ornaments, handles and tassels
+    // remain clear of traversal and of the closing camera.
+    auto* Body=River::Movable<UBoxComponent>(&H,C.Base);
+    const double Depth=C.bChest?20.6:14.9;
+    const double Width=Long?74.74:C.bChest?31.8:FMath::Clamp(FBox(Base.P).GetExtent().Y-2.4,15.,29.);
+    const double Height=C.bChest?19.85:14.872;
+    Body->SetBoxExtent({Depth,Width,Height});
+    Body->SetRelativeLocation(FVector(0.,0.,Height));
+    Body->SetCollisionObjectType(ECC_WorldDynamic);
+    Body->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Body->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
+    Body->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     if(C.bChest)
     {
         C.Lid=Lid.Make(&H,C.Base);
         C.Lid->SetRelativeLocation({20.84,0.,32.122});
     }
-    FHandwork Piece;
-    River::Effigy(*V,Piece);
-    if(Piece.P.IsEmpty())return;
-    // Orient the book face upward, so a real item fits under the closed lid.
-    const bool Flat=C.bChest || V->Form==TEXT("Sheet") || V->Form==TEXT("Ledger");
-    const FQuat Rotation=FQuat(FVector::ZAxisVector,UE_DOUBLE_HALF_PI)*FQuat(FVector::XAxisVector,Flat?1.488:.11);
-    FBox Bounds(ForceInit);
-    for(auto& P:Piece.P)Bounds+=Rotation.RotateVector(P);
-    const double Scale=FMath::Min(C.bChest?31.:25.,Bounds.GetSize().GetMax())/FMath::Max(1.,Bounds.GetSize().GetMax());
-    const FVector Lift(0.,0.,(C.bChest?29.661:30.414)+Scale*Bounds.GetExtent().Z);
+    RiverFind::ReadingLight(&H,C.Base,C.Key);
     C.Relic=Piece.Make(&H,C.Base);
-    C.Relic->SetRelativeTransform(FTransform(Rotation,Lift-Scale*Bounds.GetCenter(),FVector(Scale)));
+    C.Relic->SetRelativeTransform(C.Mounted);
     if(C.bChest)C.Relic->SetVisibility(false);
     FHandwork Gleam;
     const FFinish Light(FLinearColor(4.3f,2.721f,.694f),.031f,.55f);

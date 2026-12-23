@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RiverGlean.h"
 
 class ARiverEaves;
 class ARiverRunner;
@@ -28,7 +29,12 @@ struct FBianCache
     bool bChest=false,bClose=false;
     FVector Origin=FVector::ZeroVector;
     double Facing=0.;
-    float Raise=0.f;
+    float Raise=0.f,Handling=-1.f;
+    // Dimensions and grip landmarks are measured in chest/table space,
+    // before the item moves. These do not enter the save file.
+    FTransform Mounted=FTransform::Identity;
+    FVector Edge[2]={FVector::ZeroVector,FVector::ZeroVector};
+    bool bPaper=false;
     UProceduralMeshComponent* Base=nullptr;
     UProceduralMeshComponent* Relic=nullptr;
     UProceduralMeshComponent* Lid=nullptr;
@@ -131,11 +137,16 @@ struct FBianParting
 
 struct FRiverJournal
 {
+    FGleanBook Glean;
     TArray<FBianArticle> Ware;
     TArray<FBianCache> Caches;
     TArray<FBianTale> Tales;
     TSet<FString> Satchel;
     int32 Verses=0,LeafVerse=INDEX_NONE;
+    // 0 unknown, 1 verified hand, 2–4 chosen frontispiece.
+    int32 Primer=0;
+    int32 Air=INDEX_NONE;
+    void Listen(ARiverEaves& H,int32 Id);
     TArray<FString> Listing,Memories;
     int32 Witness=0;
     FString Echo;
@@ -149,6 +160,21 @@ struct FRiverJournal
     float Countdown=0,Duration=0,Quiet=0,Flash=0,Obtained=0;
     bool bMenu=false,bDiary=false,bDrag=false,bEnhanced=false,bReview=false;
     double Zoom=1.,Yaw=0.,Tilt=0.;
+    // Inspection is local to this page. No additional requirement is
+    // imposed on the six alternate solutions, and reading consumes nothing.
+    bool bStudy=false,bAlign=false;
+    double Fold=0.,Drawn=-1.,AlignStart=0.;
+    // A half turn in view space. Use the spine of the inverted playbook
+    // and the bore of the stopper without requiring an orbit gesture.
+    enum class ETurn:uint8 {Over,End,Role,Stamp};
+    ETurn About=ETurn::Over;
+    double Turned=0.;
+    bool bTurningOver=false;
+    FVector BeforeStudy=FVector::ZeroVector,AfterStudy=FVector::ZeroVector;
+    const TCHAR* Riddle()const;
+    const TCHAR* Reading()const;
+    void Study(ARiverEaves& H);
+    void ReadAlong(float Dt);
     int32 Captures=0,Transfers=0,Elapsed=0;
     bool bIsolated=false,bWritable=false,bReady=false;
     FString Path;
@@ -206,12 +232,26 @@ struct FRiverJournal
     void Clerk(ARiverEaves& H);
     void MakeCache(ARiverEaves& H,FBianCache& Deposit);
     void Display(ARiverEaves& H);
+    void FoldMirror();
+    void InMirror(ARiverEaves& H,const FBianArticle& Article);
+    // The wearer owns trial components, as the eaves actor owns the case.
+    // No references to the local mesh or this state are stored in a save.
+    class USkeletalMeshComponent* DressForm=nullptr;
+    class URiverRobe* TrialCoat=nullptr;
+    UProceduralMeshComponent* TrialBlade=nullptr;
+    bool bFitting=false;
+    FString TrialItem;
+    float NextMirror=0.f;
     void SetLamp(ARiverEaves& H);
     UProceduralMeshComponent* Mannequin=nullptr;
     USceneCaptureComponent2D* Lens=nullptr;
     UPointLightComponent* Lamp=nullptr;
+    UPointLightComponent* ReadLamp=nullptr;
+    UPointLightComponent* ParcelLamp=nullptr;
     bool bDirty=false;
     FString Profile;
+    int32 StagedAir=INDEX_NONE;
+    bool bPalmLines=false;
     double StageSize=0.;
     int32 DragKey=0;
     uint64 Latest=MAX_uint64;

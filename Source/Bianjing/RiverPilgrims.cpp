@@ -4,6 +4,9 @@
 #include "RiverAssets.h"
 #include "RiverMotion.h"
 #include "RiverJoinery.h"
+#include "RiverLeaves.h"
+#include "RiverSound.h"
+#include "RiverTestimony.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 
@@ -61,10 +64,11 @@ void ARiverEaves::Populate()
     Guest(TEXT("InkMaster"),TEXT("Teacher"),-56.22,-121.87,.015,-90.,.973);
     Site(V::Ink,TEXT("Copy"),TEXT("芸窗"),TEXT("研墨翻笺"),-57.82,-131.79,.015,-90.,
         TEXT("几页散纸压在端砚底下，窗外一阵风，把纸边吹了起来。"));
+    Site(V::Imprint,TEXT("CutProof"),TEXT("校样架"),TEXT("校印初字帖"),-58.539,-122.624,.015,90.,TEXT(""),INDEX_NONE,132.);
     const auto Don=Guest(TEXT("InkMaster"),TEXT("Teacher"),-89.45,-132.13,1.25,59.,1.022);
     Site(V::Talk,TEXT("Reader"),TEXT("程博士"),TEXT("请教程博士"),-88.63,-130.86,1.25,-122.,
         TEXT("记得住章句，未必解其意。明伦堂的夫子最爱听人当面驳他，去试试。"),Don);
-    Guest(TEXT("Herbalist"),TEXT("Study"),-86.73,-133.59,1.25,-90.,.94);
+    Guest(TEXT("Herbalist"),TEXT("Study"),-86.73,-133.59,1.25,-19.,.94);
     Guest(TEXT("GateClerk"),TEXT("Relay"),-83.93,-117.16,.015,0.,.96,{5.7,0.,0.});
     Guest(TEXT("Woodworker"),TEXT("Sweep"),-76.67,-111.05,.015,127.,.971);
     Guest(TEXT("Traveller"),TEXT("Study"),-62.596,-112.971,.015,118.,.941);
@@ -99,6 +103,7 @@ void ARiverEaves::Populate()
         TEXT("树上有深浅不同的红。最旧的几根，已经褪成了白色。"));
     Guest(TEXT("Embroiderer"),TEXT("Prayer"),-116.61,-89.29,9.2,-86.,1.);
     Id=Guest(TEXT("SilkDyer"),TEXT("Prayer"),-117.83,-89.45,9.2,-78.,1.04);
+    Site(V::Wells,TEXT("Sightline"),TEXT("听风轮"),TEXT("仰看莲心"),-116.,-86.997,9.2,-90.,TEXT(""),INDEX_NONE,161.);
     Site(V::Talk,TEXT("Sister"),TEXT("绣娘"),TEXT("听绣娘祈愿"),-118.82,-88.42,9.2,-46.,
         TEXT("愿我妹妹今年看得清针眼。她说，等眼睛好了，也来绣这座莲台。"),Id);
     Guest(TEXT("Cantor"),TEXT("Sutra"),-123.9,-90.98,9.2,56.,1.046);
@@ -118,6 +123,7 @@ void ARiverEaves::Populate()
         TEXT("蒲牢衔梁，撞木上还残着一层松脂。"),INDEX_NONE,168.);
     Guest(TEXT("Cantor"),TEXT("Sweep"),-158.28,-89.31,15.2,-115.,1.04);
     Guest(TEXT("Woodworker"),TEXT("Relay"),-171.7,-98.6,15.2,0.,.953,{8.,0.,0.});
+    Site(V::Cabinet,TEXT("LeafDrum"),TEXT("八面轮藏"),TEXT("转动八面轮藏"),-120.109,-127.46,16.,180.,TEXT(""),INDEX_NONE,152.);
     Site(V::Scriptorium,TEXT("Register"),TEXT("藏经楼"),TEXT("翻看山寺旧录"),-118.,-136.33,16.,-90.,
         TEXT("廊下漏雨，最旧的一册功德簿上还有一圈水印。"));
     Guest(TEXT("Cantor"),TEXT("Sutra"),-123.,-135.76,16.,34.,1.063);
@@ -214,12 +220,6 @@ namespace
                 const FVector Page(D*8.,0.,.95);
                 H.Box(Page+FVector(0.,0.,-.88),{8.15,10.4,.13},Job==TEXT("Sutra")?0x913229:0x25475a,Tilt);
                 H.Box(Page,{7.99,10.1,.79},Paper,Tilt);
-                for(int32 I=0;I<7;++I)for(int32 K=0;K<12;++K)
-                {
-                    if((I*3+K)%13==1 || (I*I+K*9)%19==3)continue;
-                    const FVector V((I-3)*1.96,K*1.37-7.83,.823);
-                    H.Box(Page+Tilt.RotateVector(V),{.25+.1*((K+I)%3),.407,.014},K==0?0x93251a:0x403327,Tilt);
-                }
             }
         }
         else if(Job==TEXT("Beads") || Job==TEXT("Prayer"))
@@ -323,6 +323,9 @@ void ARiverEaves::PeopleStep(float Dt)
         const bool Broom=N.Job==TEXT("Sweep"),Beads=N.Job==TEXT("Beads") || N.Job==TEXT("Prayer");
         const bool Lecturer=N.Job==TEXT("Tutor");
         FName Pose="Rest";float Rate=.85f;
+        const bool Statement=Focus && !N.Witness.IsNone() && Exit<0.f;
+        const float LineTime=Statement?FMath::Max(0.f,Act-(Start<0.f?.247f:Start)):0.f;
+        const float Length=Statement?Recital.Length(Journal.Recording):0.f;
         if(Courier)
         {
             const double Leg=N.Path.Size()/104.;
@@ -335,6 +338,7 @@ void ARiverEaves::PeopleStep(float Dt)
             if(R<Leg){Pose="Walk";Rate=104.f/FMath::Max(M.Nominal(Pose)*float(N.Size),42.f);}
             else Pose="Pause";
         }
+        else if(Statement)Pose=River::Testimony::Delivery(N,Speech,LineTime,Length,Rate);
         else if(Focus || Lecturer || N.Job==TEXT("Teacher"))
         {
             const double Cycle=FMath::Fmod(Focus?double(Act):T,8.81);
@@ -356,6 +360,32 @@ void ARiverEaves::PeopleStep(float Dt)
             // through the top of the table or letting the book vanish.
             Pose="ReadSeat";Rate=.88f+.096f*float(FMath::Cos(N.Phase));
         }
+        // Five people have their backs to the player while reading or praying.
+        // Let them take a few short steps to face the visitor. Reverse exactly
+        // as far as they came if the player leaves before the turn is complete.
+        M.Greeting=FVector2D::ZeroVector;
+        if(Focus && !N.Seated && !Courier &&
+           (Current()==ERiverVisit::Scribe || Current()==ERiverVisit::Talk))
+        {
+            const auto& S=Sites[Selected];
+            const auto Facing=S.Mark-At+FRotator(0.,S.Face,0.).RotateVector(FVector(0.,11.,0.));
+            const double Arc=FMath::FindDeltaAngleDegrees(N.Angle,Facing.Rotation().Yaw);
+            if(FMath::Abs(Arc)>38.)
+            {
+                auto Rise=[](double X)
+                {
+                    X=FMath::Clamp(X,0.,1.);
+                    constexpr double Edge=.148;
+                    if(X<Edge)return X*X/(2.*Edge*(1.-Edge));
+                    if(X>1.-Edge)return 1.-(1.-X)*(1.-X)/(2.*Edge*(1.-Edge));
+                    return (X-.5*Edge)/(1.-Edge);
+                };
+                const double Intro=Rise(((Exit>=0.f?Exit:Act)-.043)/1.128);
+                const double Return=Exit<0.f?0.:Rise(double(Act-Exit)/1.061);
+                M.Greeting={Arc,Intro*(1.-Return)};
+                Look.Yaw+=Arc*M.Greeting.Y;
+            }
+        }
         if(Lecturer && Focus)Look.Yaw-=22.*Blend();
         N.Body->SetWorldLocationAndRotation(At,Look-FRotator(0.,90.,0.));
         N.Body->SetCastShadow(Range<1410.);
@@ -374,31 +404,84 @@ void ARiverEaves::PeopleStep(float Dt)
         if(Lecturer && Focus)Listener=FMath::Lerp(Listener,At+FVector(121.,166.,161.),double(Blend()));
         Recital.Expression(N,I,Respond?Listener:WatchAt,Respond || Chant || Beads || N.Seated,Range);
         M.Look(Respond?Listener:WatchAt,Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
+        if(!N.Witness.IsNone())
+        {
+            const float Finish=FMath::Max(1.96f,Length*.66f);
+            const float Lift=FMath::SmoothStep(.13f,1.161f,LineTime)*(1.f-FMath::SmoothStep(Finish,Finish+1.13f,LineTime));
+            if(River::Testimony::Business(*this,N,Lift,Statement))
+            {
+                if(N.Leaf && N.Leaf->IsVisible())N.Leaf->SetVisibility(false);
+                continue;
+            }
+        }
         if(N.Tool)
         {
-            N.Tool->SetVisibility(N.Seated || N.Flinch<=0.);
+            N.Tool->SetVisibility(N.Seated || N.Flinch<=0.,true);
             if(!N.Seated && N.Flinch>0.)continue;
             FVector Palm(0.,N.Seated?31.5:30.,(N.Seated?87.:Beads?123.:Chant?117.:104.)+
                 (N.Seated?1.11:1.86)*Sine);
-            const double Width=Beads?2.8:Chant?14.52:13.2;
+            const double Width=Beads?2.8:13.2;
             FVector Origin=Palm;
             FQuat Rot=Chant?FQuat(FVector::ForwardVector,.48+.053*Sine):FQuat::Identity;
+            // Each prop keeps its own clock while out of sight. Entering a
+            // room between strokes cannot replay the previous sound.
+            bool Tap=false;
+            double Finger=0.,Settle=0.,Peel=0.,Catch=0.;
+            if(Chant)
+            {
+                const double Gap=7.14+FMath::Fmod(N.Phase*2.76,5.73);
+                const double Elapsed=FMath::Fmod(T,Gap);
+                const double Turn=FMath::SmoothStep(.508,1.494,Elapsed);
+                const int32 Sheet=int32(T/Gap)+I*7;
+                const bool Far=Range>1120. && !Focus;
+                Tap=Elapsed>=.513 && Elapsed-Dt<.513;
+                Finger=FMath::SmoothStep(.0,.446,Elapsed)*(1.-FMath::SmoothStep(.778,1.138,Elapsed));
+                Peel=FMath::SmoothStep(.446,.586,Elapsed)*(1.-FMath::SmoothStep(.586,.778,Elapsed));
+                Settle=FMath::SmoothStep(.993,1.371,Elapsed)*(1.-FMath::SmoothStep(1.652,2.113,Elapsed));
+                Catch=FMath::SmoothStep(1.371,1.457,Elapsed)*(1.-FMath::SmoothStep(1.475,1.652,Elapsed));
+                Rot=Rot*FQuat(FVector::RightVector,.025*Settle-.024*Finger);
+                River::Reading::Show(N,Sheet+int32(Far?Turn>=.5:Turn>=1.),(Far || Turn>=1.)?0.:Turn);
+            }
+            if(Beads)
+            {
+                const double Cycle=3.76+.62*FMath::Sin(N.Phase*1.22);
+                const double D=FMath::Fmod(T,Cycle);
+                double Stroke=FMath::SmoothStep(.03,.46,D)*(1.-FMath::SmoothStep(.573,1.4,D));
+                Palm.Z+=1.16*Stroke;
+                Origin=Palm;
+                Rot=FQuat(FVector::RightVector,.066*FMath::Sin(2.73*T)+.125*Stroke*FMath::Cos(10.6*D));
+                Tap=D>=.211 && D-Dt<.211;
+                Finger=Stroke;
+            }
             if(Broom)
             {
-                const double Arc=FMath::Sin(T*3.54);
-                Origin=FVector(32.*Arc,67.+4.*Sine,.44+FMath::Abs(Arc)*4.);
+                const double Speed=2.682+.331*FMath::Sin(N.Phase);
+                const double Phase=T*Speed;
+                const double Arc=-FMath::Cos(Phase);
+                const double Pass=FMath::Fmod(Phase,2.*UE_DOUBLE_PI);
+                const double Lift=FMath::Max(0.,-FMath::Sin(Phase));
+                Origin=FVector(32.*Arc,67.+4.*Sine-6.*Lift,.41+FMath::Abs(Arc)*3.72+7.*Lift);
                 Rot=FQuat::FindBetweenNormals(FVector::UpVector,(FVector(1.,24.,123.)-Origin).GetSafeNormal());
+                Tap=Pass>=.801 && Pass-Dt*Speed<.801;
             }
             N.Tool->SetRelativeLocationAndRotation(Origin,Rot);
+            if(Tap && Player->Sound)
+            {
+                using ETouch=URiverSound::ETouch;
+                Player->Sound->Contact(Chant?ETouch::Page:Broom?ETouch::Broom:ETouch::Beads,N.Tool->GetComponentLocation());
+            }
             for(int K:{0,1})
             {
                 const double D=K?-1.:1.;
-                // Meet each cover from below, following both the centre
-                // fold and the angle of the open book as it breathes.
-                FVector Pin=Palm+(Chant?Rot.RotateVector(FVector(D*Width,-1.7,3.64)):FVector(D*Width,0.,0.));
+                if(Chant)
+                {
+                    River::Reading::Support(M.Hands[K],N.Type,K,Origin,Rot,K?Settle:Finger,K?Catch:Peel);
+                    continue;
+                }
+                FVector Pin=Palm+FVector(D*Width,0.,0.);
+                if(Beads)Pin+=FVector(-D*Finger*.64,0.,D*Finger*1.21);
                 if(Broom)Pin=Origin+Rot.RotateVector(FVector(D*1.85,0.,K?91.:126.));
-                M.Hands[K].Cradle(K,Pin,FRiverContact::BowlPad(K),1.f,Beads?.89:Chant?.46:.12,
-                                        Chant?.43:.19,Chant?3.4:.22);
+                M.Hands[K].Cradle(K,Pin,FRiverContact::BowlPad(K),1.f,Beads?.89:.12,.19,.22);
             }
         }
     }

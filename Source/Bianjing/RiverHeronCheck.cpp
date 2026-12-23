@@ -1,5 +1,6 @@
 #include "RiverProbe.h"
 #include "RiverMode.h"
+#include "RiverEaves.h"
 #include "RiverMotion.h"
 #include "RiverRobe.h"
 #include "RiverVeil.h"
@@ -24,8 +25,34 @@ void ARiverProbe::HeronShow(float Dt)
     }
     if(P->Resets!=StartResets){Finish(false,TEXT("Unexpected return to quay"));return;}
     auto& R=*P->Robe;
+    // Exercise each physical pattern in existing input-only traversals.
+    // A probe may borrow a garment, but never writes a save or a reward.
+    if(Frame==1)
+    {
+        FString Id;
+        if(FParse::Value(FCommandLine::Get(),TEXT("RiverDress="),Id))
+        {
+            auto* Hall=P->Eaves.Get();
+            if(!Hall || !Hall->Journal.bReady){Finish(false,TEXT("Wardrobe unavailable"));return;}
+            auto& Journal=Hall->Journal;
+            const auto* Piece=Journal.Find(Id);
+            if(!Piece || Piece->Kind!=0){Finish(false,TEXT("Unknown coat"));return;}
+            Journal.Satchel.Add(Id);
+            if(!Journal.Wear(*Hall,Id,false) || !Journal.Equipped(*Piece) || R.Swatch<=0)
+            {Finish(false,TEXT("Pattern not fitted"));return;}
+            Peak(TEXT("pattern"),R.Swatch);
+        }
+    }
     if(R.Steps)
     {
+        if(Traits.FindRef(TEXT("pattern"))>0.)
+        {
+            if(R.MaxStrain>.116 || R.Swatch!=Traits.FindRef(TEXT("pattern")) || !P->bNightPost)
+            {Finish(false,TEXT("Stretch limit or wrong pattern"));return;}
+            if(P->Mode==ERunnerMove::Wall)Trait(TEXT("wall_samples"));
+            if(P->Mode==ERunnerMove::Swim)Trait(TEXT("swim_samples"));
+            if(P->Mode==ERunnerMove::Crest)Trait(TEXT("crest_samples"));
+        }
         Peak(TEXT("coat_motion"),R.WindMotion);
         Peak(TEXT("coat_lee"),R.Trail);
         Peak(TEXT("coat_damp"),R.Wetness);

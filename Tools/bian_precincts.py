@@ -2,7 +2,8 @@
 A single plan feeds this art pass, the collision deck, the survey and NPCs.
 """
 from bian_mesh import *
-from bian_roofs import roof,brackets
+from bian_roofs import roof
+from precinct_frame import support
 from bian_studio import oil_tip
 from bian_woodland import mount, crown, outcrops, leaf
 import precincts as pl
@@ -74,20 +75,29 @@ def base(m,x,y,z,h,r,red=False):
         m.post(k,x,y,z+v,.059,r*(1.027 if v<1 else .91),16)
     m.post('Jade' if red else 'Timber',x,y,z+h-.278,.289,r*1.118,10)
 
-def lattice(m,origin,a,width,h,temple):
+def lattice(m,origin,a,width,h,temple,hall=None):
     f=tr(*origin,a)
     def timber(k,x,t,z,b,d,height):m.box(k,f(x,t,z),(b,d,height),a)
     color='Vermilion' if temple else 'Timber'
     trim='Brass' if temple else 'Oak'
     m.part='Lattice'
-    timber('Lime' if not temple else 'OldLacquer',0,0,h/2,.175,width,h)
+    # Changing linen, reading a commentary and ringing the bronze call
+    # for different amounts of light. Keep all the old mortises.
+    pane='Madder' if temple else 'Cream'
+    field='OldLacquer' if temple else 'Lime'
+    lintel='Jade' if temple else 'Oak'
+    detail=hall in ('Dormitory','Belfry','Library')
+    if hall=='Dormitory':color,trim,pane,field,lintel='Elm','Bamboo','Hemp','Lime','Woad'
+    if hall=='Belfry':color,trim,pane,field,lintel='OldLacquer','Brass','Jade','Timber','Sealed'
+    if hall=='Library':color,trim,pane,field,lintel='Timber','Ochre','Cloud','Elm','OldLacquer'
+    timber(field,0,0,h/2,.175,width,h)
     # Recessed wainscot, double-sided panes and overlapping diamond tracery.
     n=max(1,round(width/1.22));bay=width/n
     l=.912;top=min(3.51,h-.53)
     for j in range(n):
         t=width*((j+.5)/n-.5)
         timber(color,0,t,.54,.244,bay-.049,.68)
-        timber('Cream' if not temple else 'Madder',0,t,(l+top)*.5,.196,bay-.091,top-l)
+        timber(pane,0,t,(l+top)*.5,.196,bay-.091,top-l)
         for c in (-1,1):
             timber(color,0,t+c*bay*.475,h*.49,.277,.108,h*.98)
             timber(trim,0,t+c*bay*.361,.521,.268,.027,.404)
@@ -95,9 +105,42 @@ def lattice(m,origin,a,width,h,temple):
             timber(trim,0,t,r,.268,bay*.744,.024)
         for v in (-1.,1.):
             x=v*.109
-            for i in range(3):
-                timber(color,x,t+(i-1)*bay*.217,(l+top)*.5,.048,.043,top-l)
-            for u in arc(l,top,5):timber(color,x,t,u,.051,bay-.078,.046)
+            if detail:
+                # Paper mullions, an inset fan and four staggered corner keys.
+                for i in (-1,1):
+                    timber(color,x,t+i*bay*.319,(l+top)*.5,.047,.036,top-l)
+                    timber(trim,x,t+i*bay*.271,(l+top)*.5,.042,.012,top-l)
+                for u in [l,l+.46,top-.46,top]:
+                    timber(color,x,t,u,.047,bay-.048,.042)
+                c=f(v*.132,t,(l+top)*.5)
+                wall_normal=(f(v*.173,t,(l+top)*.5)-c).normalized()
+                b0=min(bay*.244,.334)
+                if hall=='Dormitory':
+                    for j0 in (-1,1):
+                        for s in (-1,1):
+                            center=t+j0*.126*bay
+                            r=(l+top)*.5+s*.332
+                            timber(color,x,center,r,.046,bay*.294,.037)
+                            timber(color,x,center+j0*bay*.103,r+s*.116,.048,.046,.247)
+                            timber(trim,x,center+j0*bay*.063,r+s*.224,.049,bay*.123,.034)
+                    m.ring(trim,c,b0,.018,20,wall_normal)
+                    m.ring(color,c,b0*.766,.012,16,wall_normal)
+                elif hall=='Library':
+                    for j0 in range(3):
+                        r=(l+top)*.5+(j0-1)*.512
+                        for s in (-1,1):
+                            m.beam(color,f(x,t-s*b0,r-.248),f(x,t+s*b0,r+.248),.031,.034)
+                            timber(trim,x,t+s*b0*.4,r,.044,.013,.498)
+                else:
+                    for i in range(5):
+                        for s in (-1.,1.):
+                            z=(l+top)*.5-.501+i*.259
+                            m.beam(color,f(x,t,z-.116),f(x,t+s*b0,z+.141),.042,.044)
+                    timber(trim,x,t,(l+top)*.5,.046,.019,1.648)
+            else:
+                for i in range(3):
+                    timber(color,x,t+(i-1)*bay*.217,(l+top)*.5,.048,.043,top-l)
+                for u in arc(l,top,5):timber(color,x,t,u,.051,bay-.078,.046)
             for u in [l+.237,top-.255]:
                 p=[f(v*.14,t+bay*b,u+c) for b,c in [(-.356,0),(0,.219),(.356,0),(0,-.219)]]
                 for q,r in each(p,True):m.beam(trim,q,r,.029,.029)
@@ -105,7 +148,7 @@ def lattice(m,origin,a,width,h,temple):
         timber(color,0,0,h0,.333,width,t)
         timber(trim,0,0,h0+.038,.344,width,.026)
     if h-top>.93:
-        timber('Jade' if temple else 'Oak',0,0,(h+top)/2,.209,width,(h-top)*.67)
+        timber(lintel,0,0,(h+top)/2,.209,width,(h-top)*.67)
         for pos in arc(-width*.5+.12,width*.5-.12,max(1,int(width/.32))):
             timber(color,0,pos,(h+top)/2,.26,.063,h-top-.21)
 
@@ -119,16 +162,7 @@ def building(name):
     m=FittedKit('Precinct'+name)
     oak='Vermilion' if temple else 'Timber'
     roof(m,e,w,d,r,.72 if temple else .42,temple=temple,rich=True)
-    m.part='Purlins and beams'
-    for i,xx in enumerate(arc(-depth/2,depth/2,max(4,round(depth/1.166)))):
-        rise=r*(.18+.61*(1.-abs(xx)*2/depth))
-        m.beam(oak,(xx,-width*.5,e+rise-.29),(xx,width*.5,e+rise-.29),.166,.21)
-    for j,yy in enumerate(arc(-width/2,width/2,max(3,round(width/3.53)))):
-        m.box(oak,(0,yy,e-.224),(depth+.73,.264,.394))
-        m.box('Jade' if temple else 'Oak',(0,yy,e-.413),(depth+.18,.273,.065))
-        for k in (-1,1):
-            brackets(m,k*depth*.5,yy,e-.931,k,1.03 if temple else .82,temple)
-            m.beam('Cinnabar' if temple else 'Oak',(k*(depth/2-.113),yy,e-.17),(0,yy,e+r-.53),.16,.217)
+    support(m,e,w,d,r,.72 if temple else .42,width,depth,temple)
     # Hinged door leaves lie against the wall to either side of the opening.
     for a,extent,run in [(0,depth,width),(180,depth,width),(90,width,depth),(-90,width,depth)]:
         f=tr(0,0,0,a)
@@ -141,7 +175,7 @@ def building(name):
             continue
         for k in (-1,1):
             size=(run-gap)*.5
-            lattice(m,p(0,k*(size+gap)*.5,0.),a,size,e-.168,temple)
+            lattice(m,p(0,k*(size+gap)*.5,0.),a,size,e-.168,temple,name)
             base(m,*p(0,k*(gap*.5+.167),0.),e-.244,.226 if temple else .174,temple)
             base(m,*p(0,k*(run*.5-.1),0.),e-.193,.281 if temple else .216,temple)
             for offset in arc(0,size,max(1,round(size/3.122)))[1:-1]:
@@ -630,6 +664,10 @@ def candle(m,p,s=1.):
 
 def furniture(m,t,monastery):
     x,y,z,w,d,h=t
+    if not monastery and y<-101.:
+        from bian_brushroom import lesson,lectern
+        (lectern if w>2. else lesson)(m,t)
+        return
     m.part='Offering table' if monastery else 'Desk'
     k='OldLacquer' if monastery else 'Elm'
     if abs(h-3.45)<.01:
@@ -672,13 +710,7 @@ def furniture(m,t,monastery):
             m.lathe('FiredClay',(x,y+.22,z+h),[(0,.079),(.113,.124),(.184,.076),(.203,.082),(.233,.011)],24)
             m.ring('Bark',(x,y+.22,z+h+.219),.142,.014,19,Y)
             return
-        book(m,x,y,z+h+.005,90.+m.rng.uniform(-7,8),1.28,True)
-        paper(m,x+.558,y-.059,z+h+.006)
-        for i in range(3 if w<2 else 6):
-            book(m,x-.481,y+.059,z+h+.041*i,m.rng.uniform(-12,12)+90.,.996)
-        if w>2:
-            for i in (-1,1):candle(m,(x+1.339*i,y,z+h),.891)
-        return
+        raise AssertionError('unbound school desk')
     # Only the altar in the main hall has a symmetrical votive setting.
     from bian_housebook import replace_service
     if replace_service(m,t):return
@@ -713,7 +745,7 @@ def cabinet(m,x,y,z,yaw,n=3):
                 m.rod('Timber',p+Z*.336,p+Z*.379,.027,7)
                 m.rod('Cinnabar',p+Z*.143,p+Z*.172,.053,8)
     m.box('Oak',f(0,-.55*n,1.283),(.549,.066,2.559),yaw)
-def hanging(m,origin,u,w,h,dye,pledge=False):
+def hanging(m,origin,u,w,h,dye,pledge=False,stitch=False):
     # Front at u cross down. The pattern follows the pleats on both sides.
     m.part='Brocade'
     o=V(origin)
@@ -738,6 +770,9 @@ def hanging(m,origin,u,w,h,dye,pledge=False):
         t=(.31-.054*abs(i-2)) if pledge else .162
         m.rod('Brass',p,p-Z*.049,.022,6)
         m.rod('Ochre' if i%2==0 else 'Sealed',p-Z*.04,p-Z*t,.012,7,.041)
+    if stitch:
+        from bian_doorheads import altar_lace
+        altar_lace(m,at,w,h)
     # A small eight-petal rosette with a lozenge above and below.
     if not pledge:return
     m.rod('Elm',o-u*(.5*w+.147),o+u*(.5*w+.147),.038,10)
@@ -794,7 +829,7 @@ def ritual_furnishings(m):
     # lamps, fruit, and sticks actually resting inside the table burner.
     x,y,z,w,d,h=next(t for t in pl.TABLES if t[0]==-116.)
     o=V((x,y,z+h))
-    hanging(m,o+Y*(.5*d+.059)-Z*.014,X,w-.27,.812,'Sealed')
+    hanging(m,o+Y*(.5*d+.059)-Z*.014,X,w-.27,.812,'Sealed',stitch=True)
     m.box('Cinnabar',o+Y*.627-Z*.015,(w-.27,.162,.021))
     m.part='Bronze and celadon'
     for s in (-1.,1.):
@@ -851,19 +886,17 @@ def fittings(monastery):
                     for n in range(4):
                         candle(m,(x+s*(2.01+.177*n),y+1.12,z+.61),1.13+.48*n)
         ritual_furnishings(m)
-        for x in (-125.,-111.):
-            for y in (-138.983,-127.14):cabinet(m,x,y,16.,90 if y< -137. else -90.,4)
+        for layout in pl.chambers.BOOKCASES:
+            if layout[0]<-97.:cabinet(m,*layout)
         for y in (-80.8,-103.2):
             for x in (-105.2,-126.87):
                 base(m,x+.672,y,9.2,3.764,.123,True)
                 m.beam('Elm',(x-.15,y,12.83),(x+.864,y,12.83),.147,.157)
                 lantern(m,(x,y,12.81),1.182,1.104,'Paper')
     else:
-        for x in [-79.,-65.]:
-            cabinet(m,x,-133.74,1.25,90.,4)
-        for y in (-123.6,-131.95):cabinet(m,-52.48,y,.015,180,3)
+        for layout in pl.chambers.BOOKCASES:
+            if layout[0]>-97.:cabinet(m,*layout)
         for i in (-1.,1.):
-            cabinet(m,-87.75,-131.+4.37*i,1.25,-90*i,3)
             # Handscroll panels frame the open back door. Each brush
             # character is a mesh on silk with a hardwood roller and seal.
             verses=(('溪云浮砚水','庭树入书窗','问津须渡水','论道在人情') if i<0 else

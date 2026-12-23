@@ -40,6 +40,7 @@ public:
     double Reached=0.,BladeSpeed=0.,LatchError=0.;
     float Lens=0.f,Kick=0.f;
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Sword;
+    UProceduralMeshComponent* Sling() const{return Carrier.Get();}
 private:
     enum class EPhase:uint8 { Packed,Drawing,Ready,Attacking,Returning };
     EPhase State=EPhase::Packed;

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT/'Design/Voices'
 DATA = ROOT/'Content/River/Data/Visitors.json'
-GROUPS = ['hello', *('book'+str(n) for n in range(1,8)), 'tales', 'wards','porches']
+GROUPS = ['hello', *('book'+str(n) for n in range(1,8)), 'tales', 'wards','porches','outskirts']
 
 
 # Keep local captions independent of the shared body meshes.
@@ -20,7 +20,8 @@ PORCH_ROLES = """过路木匠 抱灯的母亲 提灯小女 看瓯的女子 挑�
 行商 记农时的书生 绣娘 客商 赶船的女子 渔夫 修屋木匠
 搬网人 饼师 船客 渔父 过路客 卖莲人 女童
 老妪 削篙人 借书的学子 听课的学子 改诗的学子 背书的学子 助教
-值日学子""".split()
+值日学子 绣房娘子 问蚕的孩子 送桑叶的挑夫
+试哨的小姑娘 扫竹人 卖饼郎 门吏 看投壶的孩子 摇扇女子 放鸢的婆婆 削竹匠 送线人""".split()
 
 
 def recordings():
@@ -43,8 +44,9 @@ def visitor_data():
         if k.startswith('D'):
             assert row['text'] not in heard
             heard[row['text']] = k
-    for line in (STUDIO/'Porches.txt').read_text(encoding='utf8').splitlines():
-        if not line or line.startswith('//'):
+    scripts = ['Porches.txt','Outskirts.txt']
+    for line in (s for p in scripts for s in (STUDIO/p).read_text(encoding='utf8').splitlines()):
+        if not line.startswith('P'):
             continue
         key, voice, text, role, x, y = line.split('|')
         assert key in by_key
@@ -53,9 +55,9 @@ def visitor_data():
         assert pos not in anchors
         anchors.add(pos)
         reader = int(key[1:])
-        assert 1<=reader<=len(PORCH_ROLES)==71
+        assert 1<=reader<=len(PORCH_ROLES)==83
         neighborhood[key] = dict(body=role,x=pos[1],y=pos[2],line=text,role=PORCH_ROLES[reader-1])
-    assert len(by_key)==766 and len(heard)==111 and len(neighborhood)==71
+    assert len(by_key)==787 and len(heard)==120 and len(neighborhood)==83
     return dict(seconds=by_key,utterances=heard,porches=neighborhood)
 
 
@@ -63,7 +65,7 @@ def publish(verify):
     expected = (json.dumps(visitor_data(), ensure_ascii=False, sort_keys=True, indent=1)+'\n').encode('utf8')
     if verify:assert DATA.read_bytes()==expected, DATA
     else:DATA.write_bytes(expected)
-    print('Checked 766 utterances, 111 subtitles and 71 ambient voices')
+    print('Checked 787 utterances, 120 subtitles and 83 ambient voices')
 
 
 if __name__ == '__main__':

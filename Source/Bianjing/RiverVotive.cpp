@@ -164,6 +164,7 @@ void ARiverVotive::Play(float Dt)
 void ARiverVotive::Chime(int32 I,float Volume)
 {
     const FName Keys[]={"MoonChime","ReedChime","CloudChime","ShrineBell"};
+    Stream[I].Strike=Age;
     Stream[I].Speed=.763;
     if(Player->Sound)
     {
@@ -378,6 +379,7 @@ void ARiverVotive::Tick(float Dt)
     Super::Tick(Dt);
     if(!Player || !Player->GetMesh())return;
     Age+=Dt;
+    Lanterns(Dt);
     for(int32 I=0;I<UE_ARRAY_COUNT(Courts);++I)
     {
         const FVector Origin=Latch(I);

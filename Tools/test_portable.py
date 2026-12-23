@@ -7,9 +7,10 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 
-from portable import ROOT, archive_name, staged
+from portable import PAGES, ROOT, archive_name, staged
 
 
 def digest(path):
@@ -20,7 +21,24 @@ def digest(path):
     return sha.hexdigest()
 
 
-def copy_archive(name, tag):
+def check_daybook(folder):
+    guide = folder / 'Daybook.html'
+    if not guide.exists():
+        return  # Old packages carry only the longer text guide.
+    page = guide.read_text(encoding='utf-8-sig')
+    data = json.JSONDecoder().raw_decode(page.split('const entries=', 1)[1])[0]
+    if tuple(row[2] for row in data) != PAGES or any(len(row[5]) != 3 for row in data):
+        raise ValueError('Broken introduction routes')
+    if 'href="Walk.txt"' not in page or not (folder / 'Walk.txt').read_text(encoding='utf-8-sig').startswith('汴水听澜'):
+        raise ValueError('Missing or unreadable keyboard guide')
+    for picture in PAGES:
+        with (folder / 'Views' / (picture + '.jpg')).open('rb') as stream:
+            if stream.read(2) != b'\xff\xd8':
+                raise ValueError('Missing illustration ' + picture)
+    print(len(PAGES), 'illustrated routes and Chinese text verified', flush=True)
+
+
+def copy_archive(name, tag, local_temp=False):
     if not all(re.fullmatch('[A-Za-z0-9_-]+', v) for v in [name, tag]):
         raise ValueError('Invalid build name or tag')
     build = ROOT / 'Distribution' / name
@@ -30,8 +48,10 @@ def copy_archive(name, tag):
         raise ValueError('Archive checksum differs')
     # Check against the current local stage, including the game executable.
     items = list(staged((build / 'Windows').resolve()))
-    root = ROOT / 'QA' / ('试玩 ' + tag)
-    if not root.resolve().is_relative_to((ROOT / 'QA').resolve()):
+    # A separate volume also catches accidental workspace-relative assets.
+    folder = Path(tempfile.gettempdir()) / 'BianjingTrials' if local_temp else ROOT / 'QA'
+    root = folder / ('试玩 ' + tag)
+    if not root.resolve().is_relative_to(folder.resolve()):
         raise ValueError('Unsafe test directory')
     target = root / 'Distribution' / 'Test'
     with zipfile.ZipFile(archive) as z:
@@ -47,6 +67,7 @@ def copy_archive(name, tag):
                 shutil.copyfileobj(source, out, 2**20)
             if digest(dst) != digest(src):
                 raise ValueError('File checksum differs ' + member)
+    check_daybook(target / 'Windows')
     print(len(items), 'verified files', expected, root, flush=True)
     return root
 
@@ -103,5 +124,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('name', help='Same name as portable.py')
     p.add_argument('--tag', default=datetime.now().strftime('%Y%m%d%H%M%S'))
+    p.add_argument('--temp', action='store_true', help='Use a new test folder under system temporary storage')
     args = p.parse_args()
-    play(copy_archive(args.name, args.tag))
+    play(copy_archive(args.name, args.tag, args.temp))

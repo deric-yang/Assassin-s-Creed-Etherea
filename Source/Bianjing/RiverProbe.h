@@ -31,6 +31,7 @@ private:
     UPROPERTY() TObjectPtr<ACameraActor> Inspection;
 #if WITH_EDITOR
     void JournalTrek(float Dt);
+    void WitnessCheck();
     void PrepareTake();
     void WritePicture(class FViewport* In);
     bool StopTake();
@@ -122,9 +123,15 @@ private:
     void ShelterCheck(float Dt);
     TArray<TWeakObjectPtr<AActor>> Screens;
     void ScoreRoute(float Dt);
+    void QuietRooms(float Dt);
+    void HearNeighbours();
     void EavesShow(float Dt);
+    void PrimerProof(float Dt);
+    void HearWheel(float Dt);
+    bool InspectCase();
     void JournalRoute(float Dt);
     void JournalGround();
+    void JournalGlean(float Dt);
     void JournalCast(float Dt);
     void JournalTraces(float Dt);
     void JournalHistory(float Dt);
@@ -132,6 +139,7 @@ private:
     void JournalScreen(float Dt);
     void JournalVerses(float Dt);
     void JournalGear(float Dt);
+    void JournalFittings(float Dt);
     void HarvestShow(float Dt);
     void SpringShow(float Dt);
     void BladeShow(float Dt);

@@ -390,21 +390,6 @@ def lessons(m):
             dye='OldLacquer' if i%2 else 'Reserve'
             mat(m,(x,y+.712,1.252),1.298,1.076,dye,'Hemp')
             if (i,j) in SEATS:square_seat(m,(x,y+SETBACK,1.25),dye)
-            m.part='Students'
-            p=V((x,y,2.049))
-            if i==0 and not j:
-                # His inkstone has been upset. Link the prop to the line.
-                for u in range(22):
-                    q=p+V((.623+.094*cos(u*2.43),.167+.132*sin(u*1.53),.0))
-                    m.melon('Ink',q,.038+.018*(u%3),.019+.008*(u%5),.004)
-                m.melon('Ink',p+Y*.211+X*.671,.078,.046,.009)
-                leaves(m,p-X*.382+Y*.219,1,3.,'两岸猿声',k=.619)
-            elif (i+j)%3==1:
-                cup(m,p-X*.684-Y*.112,.071,'Hare')
-            elif i==3 and not j:
-                saucer(m,p-X*.708,.101,'Porcelain')
-            elif j:
-                m.box('Celadon',p+X*.153+Y*.302,(.193,.041,.024),17.)
     q=table(m,'Spare')
     stack(m,q-X*.707,8,1.,1.3)
     rack(m,q+X*.556,.563,.646)

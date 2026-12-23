@@ -23,7 +23,7 @@ def show(a):return [a.x,a.y,a.z]
 # oar and the mooring net available on the first visible frame. Budgets
 # are per unique hull asset, shared by all instances in the fleet.
 RESIDENT=set('PassageBoat PassageBridge PassageSeat Scull Barge Ferry Tidegrain GrainLighter ClothBoat FishingDory WickerBoat HerringNet '
-             'QuayLine WharfFloor0 WharfFloor1 WharfFloor2 WaterStair WharfBeacon Pier WharfLip WharfStone'.split())
+             'QuayLine WharfFloor0 WharfFloor1 WharfFloor2 WaterStair WharfBeacon Pier WharfLip WharfStone AcademyPendents'.split())
 cache={}
 def color(name):
     if name not in cache:
@@ -40,7 +40,7 @@ def one(k,entry):
     old=past.get(k,{})
     from placement import EFFECTS
     # Silk has bounded WPO. The wood around it also uses Nanite.
-    dynamic=k in EFFECTS or entry['category']=='breeze' or k in ('StoneRecord','SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone','CloudSpur')
+    dynamic=k.startswith('RidgeFoot') or k in EFFECTS or entry['category']=='breeze' or k in ('StoneRecord','SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone','CloudSpur')
     cloth='FloatingSilk' in entry['slots']
     held=k in RESIDENT or (entry['category'] in ('college','cloister') and k!='SnowRoof')
     bound_slots=(not held or old.get('minimum_kb')==4096) and (not old.get('retired_slots') or old.get('inactive_remapped'))
@@ -126,7 +126,7 @@ def one(k,entry):
     assert sorted(live)==sorted(entry['slots']),(live,entry['slots'])
     error=max(abs(a*100-b) for a,b in zip(entry['min']+entry['max'],lo+hi))
     assert error<.4,(name,'oversize',error)
-    if k in ('SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone','CloudSpur'):
+    if k.startswith('RidgeFoot') or k in ('SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone','CloudSpur'):
         body=mesh.get_editor_property('body_setup')
         body.set_editor_property('collision_trace_flag',u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         body.set_editor_property('double_sided_geometry',True)

@@ -1,0 +1,23 @@
+// The four spring games. First words, the paper kite's alternate opening and the four wind gifts.
+D112|Sarah|线太直会绷断，太松会打结。等它垂出浅弧，转上三圈。
+D113|George|嘘，听听哪只鸟先来。
+D114|Roger|看壶口上方的红穗。穗子挪到金圈里，松手投箭。
+D115|Jessica|替我把小燕子送上去吧！起风就放线，风弱时收紧。能越过树梢么？
+D116|Jessica|看看新添的物件。等风起就放线，风弱时收紧，再放一段。
+D117|Sarah|这根红丝送你。到了燕尾坡，给纸鸢添一双穗子吧。
+D118|George|这管风哨归你啦，放到燕子背上听听。
+D119|Roger|好眼力！裁一片金箔，拿去给纸燕子点睛。
+D120|Jessica|看呀！它比塔尖上的风铃还高。
+// Position at the beginning of each neighbour's path, in metres.
+P072|Sarah|三尺红绫，抵得上我一冬的工夫。|Embroiderer|-155.9011|-207.5559
+P073|Jessica|阿姐，蚕儿也做梦么？|ReedGirl|-155.8588|-204.9253
+P074|Gavin|借个道，桑叶上还带着露水呢。|Hauler|-152.2869|-208.1401
+P075|Jessica|我一吹，它就歪着脑袋看我。|ReedGirl|-153.0683|197.3917
+P076|Matilda|扫了半日，风一来，又铺了一地。|Herbalist|-152.9148|196.4491
+P077|Gavin|要是再投进一回，算我请你吃饼。|Baker|159.8708|-187.1727
+P078|George|我瞧得分明，刚才那支擦着壶边儿了。|GateClerk|160.1531|-185.8513
+P079|Jessica|爹爹，这一回换左手！|ReedGirl|160.1019|-186.5025
+P080|Sarah|你说不紧张，怎么连扇子也拿反啦？|Hostess|163.7124|-187.1881
+P081|Matilda|线头拴在轴上，可别缠着手指。|Matron|142.4634|230.2329
+P082|Roger|削薄一点儿，尾巴才摆得开。|Woodworker|141.6493|228.1123
+P083|Sarah|那根青线留给我，明儿我要扎条鲤鱼。|SilkDyer|141.8985|231.6920

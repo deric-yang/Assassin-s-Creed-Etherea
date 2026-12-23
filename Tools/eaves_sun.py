@@ -33,7 +33,7 @@ return high*within*max(front,nativeMask);
 def wayfarer(g, zone, bind, eye):
     coord=g.make('TextureCoordinate',coordinate_index=2)
     choice=g.make('ScalarParameter',parameter_name='Pigment',default_value=0.,
-                  use_custom_primitive_data=True,primitive_data_index=8)
+                  use_custom_primitive_data=True,primitive_data_index=9)
     return g.custom(4,r"""
 float3 C=Eyes.rgb;
 // Keep the skin and cornea masks separate. Black bangs pass across the

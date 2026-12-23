@@ -28,6 +28,14 @@ $routes=[ordered]@{
     heronEavesReedsVersesHUD='30'
     heronEavesReedsCastHUD='30'
     heronEavesReedsGearHUD='30'
+    heronEavesReedsFittingsHUD='30'
+    heronEavesViewsMasonry='30'
+    heronEavesReedsGiftsCatchHUD='30 -RiverBones'
+    heronEavesReedsGleanHUD='30'
+    heronEavesReedsExamineHUD='30'
+    heronEavesCabinetHUD='30'
+    heronEavesIntervalsHUD='30 -RecitalTest -ScoreTest'
+    heronEavesVisitOnlyTeaHUD='30'
     heronEavesChimesCloseHUD='30'
     heronEavesGlassHUD='30'
     heronEavesSlateHUD='30'
@@ -35,6 +43,8 @@ $routes=[ordered]@{
     heronBankRinse='30 -RiverSeams'
     heronEavesHarvestPanorama='30'
     watchGalleryLineReady='30'
+    heronSpirePendantsMotifs='30'
+    heronEavesQuietRooms='30 -ScoreTest'
     heronSpireSilk='30 -LampHour'
 }
 foreach($key in $Include){
