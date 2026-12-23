@@ -101,6 +101,15 @@ summary{color:var(--gold);cursor:pointer}
  .rubric{left:22px}
  .shade{background:linear-gradient(90deg,#0614137d,transparent 57%),linear-gradient(0deg,var(--tier) 1%,#0b1716bb 14%,transparent 45%)}
 }
+@media(max-width:480px){
+ header{padding-inline:5vw}
+ nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:8px}
+ .region{font-size:clamp(15px,4.6vw,18px);padding:6px 0;letter-spacing:.05em;white-space:nowrap}
+ .scene em{font-size:clamp(15px,4.65vw,18px);letter-spacing:.055em;white-space:nowrap}
+ .scene{min-width:0;padding-inline:0}
+ .transport{padding-inline:5vw;column-gap:5vw}
+ #turn{gap:9px}
+}
 @media(prefers-reduced-motion:reduce){*,*:after{transition:none!important}}
 </style>
 <header>

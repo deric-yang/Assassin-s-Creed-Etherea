@@ -1,0 +1,95 @@
+<style>
+@font-face{font-family:Seal;src:url('@@SEAL@@') format('woff');font-display:swap}
+.editions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:10px 0 8px;background:linear-gradient(97deg,#162c2a,#2c4844 79%,#273f3b);color:#f1e9ce;margin-top:clamp(13px,2.3vh,26px);box-shadow:inset 0 0 0 3px #2d46436b,inset 0 0 0 4px #c4b27e44}
+.editions a{padding:3px 4px 2px;display:flex;justify-content:center;align-items:center;gap:13px;text-decoration:none;line-height:1.5;color:#f8f1df}
+.editions :is(b,span){color:inherit;text-align:center;display:block}
+.editions b{font:clamp(19px,1.4vw,24px)/1.25 Seal,var(--brush);letter-spacing:.07em}
+.editions span{font-size:13px;letter-spacing:.05em;color:#e1c598}
+.editions a+a{border-left:1px solid #e1c59858}
+.editions a:is(:hover,:focus-visible) b{color:#ffcd86;text-decoration:underline;text-underline-offset:4px}
+.editions a:focus-visible{outline-color:#f8bd6f;outline-offset:-1px}
+@media(min-width:960px) and (max-height:860px){main{padding-top:15px}.deck{margin-block:16px 18px}.editions{margin-top:12px}}
+@media(max-width:1120px){.editions a{display:grid;gap:2px}}
+@media(max-width:610px){
+ .editions{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:7px;padding:11px 3px 10px}
+ .editions a:nth-child(-n+2){grid-column:span 3;padding:0}
+ .editions a:nth-child(n+3){grid-column:span 2}
+ .editions a:nth-child(3){border:0}
+ .editions a:nth-child(n+3) span{display:none}
+ .editions b{font-size:18px}
+}
+@media(max-width:365px){.editions b{font-size:16px}}
+@media print{.editions{display:none}}
+#leaves{grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(10px,1.24vw,26px)}
+@media(max-width:959px){#leaves{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:20px}}
+@media(max-width:457px){#leaves span{font-size:11px;gap:.36em}#leaves b{font-size:16px}}
+@media(max-width:357px){#leaves span{font-size:0}#leaves b{font-size:17px}}
+@media(min-width:960px) and (max-height:755px){main{padding-block:11px}figcaption{margin-top:10px}#leaves button{gap:5px}footer{margin-top:13px;padding-top:7px}}
+.readFurther{display:inline-flex;align-items:center;gap:.82em;margin:2px .4em;vertical-align:baseline}
+.readFurther a{font-size:.88em;line-height:1.7;letter-spacing:.03em;color:#8f3d2c;white-space:nowrap;text-underline-offset:3px}
+.readFurther a:is(:hover,:focus-visible){color:#19514b}
+#quick{flex-wrap:wrap;row-gap:7px}
+@media(max-width:410px){#quick button+button{margin-left:.61em;padding-left:.61em}}
+@media(max-width:330px){#quick button+button{margin-left:.52em;padding-left:.52em}}
+</style>
+<nav class="editions" aria-label="随行各卷">
+ <a href="InkPaths.html" id="brief"><b>异闻路书</b><span>看脚程</span></a>
+ <a href="InkVoices.html" id="spoken"><b>有声路书</b><span>听原声</span></a>
+ <a href="BianAtlas.html" id="atlas"><b>汴京舆图</b><span>十处开雾</span></a>
+ <a href="SixAirs.html" id="listen"><b>汴京六调</b><span>听乐曲</span></a>
+ <a href="Views/Review.html" id="films"><b>实机选段</b><span>两部短片</span></a>
+</nav>
+<script>
+(()=>{
+ const gifts=@@RECOMMEND@@
+ function references(){
+   for(const item of passage.children){
+     if(item.querySelector('.readFurther'))continue
+     const title=item.textContent.match(/^《([^》]+)》/)?.[1]
+     if(!title)continue
+     const links=document.createElement('span')
+     links.className='readFurther'
+     function add(label,publication,position){
+       const a=document.createElement('a')
+       a.href=publication+'.html#'+position+'.'+(page+1)
+       a.textContent=label
+       a.setAttribute('aria-label',label+'《'+title+'》')
+       links.append(a)
+     }
+     const choices=Object.values(gifts)
+     const story=choices.find(row=>row[1]===title)
+     const song=choices.find(row=>row[3]===title)
+     if(story){
+       add('读路书','InkPaths',story[0])
+       add('听原声','InkVoices',story[0])
+     }
+     if(song)add('听曲','SixAirs',song[2])
+     if(title==='汴梁朝暮')add('看片','Views/Review',0)
+     if(title==='汴京舆图')add('看图','BianAtlas',0)
+     if(links.childElementCount)item.append(links)
+   }
+ }
+ new MutationObserver(references).observe(passage,{childList:true})
+ function match(){
+  const found=gifts[entries[page][2]]
+  if(!found)return
+  const [tale,name,song,air]=found
+  const brief=$('brief'),spoken=$('spoken'),listen=$('listen')
+  const leaf='.'+(page+1)
+  brief.href='InkPaths.html#'+tale+leaf
+  spoken.href='InkVoices.html#'+tale+leaf
+  listen.href='SixAirs.html#'+song+leaf
+  $('atlas').href='BianAtlas.html#0'+leaf
+  $('films').href='Views/Review.html#0'+leaf
+  brief.querySelector('span').textContent='读'+name
+  spoken.querySelector('span').textContent='听'+name
+  listen.querySelector('span').textContent=air
+  if(location.hash!=='#'+(page+1)){
+    try{history.replaceState(null,'','#'+(page+1))}catch(_){}
+  }
+ }
+ if(/^#[1-8]$/.test(location.hash))paint(Number(location.hash.slice(1))-1)
+ match()
+ new MutationObserver(match).observe($('mark'),{childList:true})
+})()
+</script>
