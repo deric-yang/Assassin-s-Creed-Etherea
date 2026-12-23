@@ -8,6 +8,21 @@ import numpy as np
 from stride_replay import replay, ROOT, R, SIGN
 from stride_audit import measure, Note, inv
 
+def within_takes(ix, times, dt):
+    # The same action can recur in different locations, with unrelated
+    # world orientations. Pairs must be adjacent in the actor's original
+    # timeline, not merely neighbours after filtering by clip and blend.
+    starts = np.r_[0, np.flatnonzero(np.diff(ix) != 1)+1]
+    lengths = np.diff(np.r_[starts,len(ix)])
+    if np.any(lengths<2):
+        raise ValueError('Incomplete take')
+    ends = np.flatnonzero(np.diff(ix)==1)+1
+    jumps = times[ix[ends]] - times[ix[ends-1]]
+    if not np.allclose(jumps,dt[ix[ends]],rtol=.004,atol=.0001):
+        raise ValueError('Nonconsecutive rows inside an action')
+    return ends,lengths
+
+
 def assess(where,name):
     folder = where/name
     result = json.loads((folder/'report.json').read_text(encoding='utf-8-sig'))
@@ -20,7 +35,12 @@ def assess(where,name):
     out={'case':name,'passed':result['pass'],'frames':m.n}
     def take(ix,tag,contact):
         sample=Note(P={k:v[ix] for k,v in m.P.items()},Q={k:v[ix] for k,v in m.Q.items()},n=len(ix))
-        rec={'frames':len(ix)}
+        ends,lengths=within_takes(ix,m.time,m.dt)
+        rec={'frames':len(ix),'takes':len(lengths),'shortest':int(lengths.min()),'pairs':len(ends)}
+        if 'GiftsCatch' in name and tag=='Gather':
+            starts=np.r_[0,lengths.cumsum()[:-1]]
+            if len(lengths)!=17 or lengths.min()<3 or not np.all(np.logical_or.reduceat(contact,starts)):
+                raise ValueError('Expected seventeen complete pickups with hand contact')
         for s,d in SIGN.items():
             arm = measure(r,sample,s,True)
             hand=m.Q['hand_'+s]
@@ -28,8 +48,8 @@ def assess(where,name):
             peak = np.zeros(len(ix))
             for bone in ['upperarm','lowerarm','hand']:
                 track = sample.Q[bone+'_'+s]
-                step = R.from_matrix(inv(track[:-1])@track[1:]).magnitude()
-                peak[1:]=np.maximum(peak[1:],np.rad2deg(step))
+                step = R.from_matrix(inv(track[ends-1])@track[ends]).magnitude()
+                peak[ends]=np.maximum(peak[ends],np.rad2deg(step))
             palm=inside[ix[contact]]
             thumb=hand[ix[contact],1,2]
             rec[s] = {k:round(float(arm[k]),3) for k in ('low','high','bad','skew','tip')}
@@ -57,9 +77,30 @@ def assess(where,name):
         t=m.time[ix]-m.time[gaze[0]]+4.23
         contact=(t>1.02)&(t<3.433)
         take(ix,'Knot'+str(i),contact)
+    if 'GiftsCatch' in name and 'Gather' not in out:
+        raise ValueError('Missing pickups')
     if name.startswith('heronSpireSilk') and sum(k.startswith('Knot') for k in out)!=4:
         raise ValueError('Expected four complete fastening sequences')
     return out
+
+def verify(rec):
+    if not __debug__:
+        raise ValueError('Run pose tests without -O')
+    assert rec['passed']
+    n=0
+    for key,item in rec.items():
+        if not isinstance(item,dict):continue
+        n+=1
+        for s in SIGN:
+            link=item[s]
+            assert not link['bad'] and not link['skew'],(key,s,link)
+            assert link['peak']<23.5,(key,s,'inspect discontinuity',link['peak_age'])
+            if 'in_min' in link:
+                assert link['in_min']>.37 and link['thumb_min']>.19,(key,s,link)
+        if key=='Roller':
+            assert not max(item['knee_bends']) and 9<item['cushion_cm']<23 and item['recover_cm']>9
+    assert n>0
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
@@ -72,17 +113,4 @@ if __name__=='__main__':
         rec=assess(where,case)
         print(json.dumps(rec,separators=(',',':')))
         if args.check:
-            assert rec['passed']
-            n=0
-            for key,item in rec.items():
-                if not isinstance(item,dict):continue
-                n+=1
-                for s in SIGN:
-                    link=item[s]
-                    assert not link['bad'] and not link['skew'],(key,s,link)
-                    assert link['peak']<23.5,(key,s,'inspect discontinuity',link['peak_age'])
-                    if 'in_min' in link:
-                        assert link['in_min']>.37 and link['thumb_min']>.19,(key,s,link)
-                if key=='Roller':
-                    assert not max(item['knee_bends']) and 9<item['cushion_cm']<23 and item['recover_cm']>9
-            assert n>0
+            verify(rec)
