@@ -19,6 +19,7 @@
 #include "GlobalRenderResources.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "TextureResource.h"
 #include "Engine/Engine.h"
 #include "Fonts/SlateFontInfo.h"
@@ -50,7 +51,12 @@ namespace
         static TSharedPtr<const FCompositeFont> Face(int Style)
         {
             auto Brush=[](const TCHAR* Name) {
-                return MakeShared<FCompositeFont>(FName("Regular"),FPaths::ProjectContentDir()/TEXT("River/Type")/Name,EFontHinting::Default,EFontLoadingPolicy::LazyLoad);
+                const FString Folder=FPaths::ProjectContentDir()/TEXT("River/Type");
+                auto Font=MakeShared<FCompositeFont>(FName("Regular"),Folder/Name,EFontHinting::Default,EFontLoadingPolicy::LazyLoad);
+                if(FCString::Strcmp(Name,TEXT("LXGWWenKai-Medium.ttf"))!=0)
+                    Font->FallbackTypeface.Typeface=FTypeface(FName("Regular"),Folder/TEXT("LXGWWenKai-Medium.ttf"),
+                        EFontHinting::Default,EFontLoadingPolicy::LazyLoad);
+                return Font;
             };
             static const auto Bold=Brush(TEXT("MaShanZheng-Regular.ttf"));
             static const auto Han=Brush(TEXT("LXGWWenKai-Medium.ttf"));
@@ -148,6 +154,8 @@ namespace
 #include "RiverScroll.inl"
 #include "RiverRice.inl"
 #include "RiverLeaves.inl"
+#include "RiverPouch.inl"
+#include "RiverAfterword.inl"
         void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks,UTexture2D* Artwork)
         {
             const float Time=Hero.TitleTime;
@@ -384,6 +392,8 @@ void ARiverHUD::DrawHUD()
     FBrush B(Canvas);
     if(P->bTitle){B.Frontispiece(*P,Calligraphy,SwordDance);return;}
     const float W=B.W,H=B.H,Mid=W*.5f;
+    if(P->Eaves && P->Eaves->Journal.Parting.bOpen){B.Afterword(*P->Eaves,RicePaper,Vapour,Painting);return;}
+    if(P->Eaves && P->Eaves->Journal.bMenu){B.Pouch(*P->Eaves,RicePaper,Vapour);return;}
     if(P->bWaitingForPrint)return;
     if(P->PrintTime>0)
     {
@@ -423,7 +433,9 @@ void ARiverHUD::DrawHUD()
     }
     const FVector V=P->GetActorLocation()*.01;
     const auto* CastList=P->Crowd.Get();
-    const bool bSpeech=CastList && CastList->SpeechTime>0 && !CastList->Subtitle.IsEmpty();
+    const auto* Voice=P->Eaves?&P->Eaves->Recital:nullptr;
+    const bool Passer=Voice && !Voice->Caption.IsEmpty() && P->Mode==ERunnerMove::Free && (!CastList || CastList->SpeechTime<=0);
+    const bool bSpeech=Passer || (CastList && CastList->SpeechTime>0 && !CastList->Subtitle.IsEmpty());
     if(P->bMap)
     {
         if(!MountSilk && FMath::Abs(B.W/B.H-1672.f/941.f)>.003f)
@@ -628,9 +640,11 @@ void ARiverHUD::DrawHUD()
         if(bIntro)B.Text(Guidance(V,*P),99,94,13,Parchment,0,0,346,true);
         if(!bLarge)
         {
-            B.Wash(W-334,38,348,51,.48f,true);
-            B.Text(TEXT("M　舆图　　 H　指引"),W-49,52,14,Letter,2,1,0,true,32);
+            B.Wash(W-486,38,501,51,.5f,true);
+            const bool Record=P->Eaves && P->Eaves->Journal.bReady;
+            B.Text(Record?TEXT("B　行囊　　N　异闻　　M　舆图　　H　指引"):TEXT("M　舆图　　 H　指引"),W-49,52,14,Letter,2,1,0,true,32);
         }
+        if(P->Eaves && P->Eaves->Journal.bReady)B.Lead(*P);
         if(P->Bookmark || P->Scroll.RoofPin!=INDEX_NONE)
         {
             const auto Mark=P->Bookmark?FAtlasEntry::Find(*P,P->Bookmark):P->Scroll.HighMark();
@@ -682,16 +696,18 @@ void ARiverHUD::DrawHUD()
     }
     if(bSpeech && (bTravel || P->Mode==ERunnerMove::Market || P->Mode==ERunnerMove::Halcyon || P->Mode==ERunnerMove::Grain || P->Mode==ERunnerMove::Tea) && !P->bClear)
     {
-        const float L=FMath::Clamp(CastList->Subtitle.Len()*31.f+264,732.f,1460.f);
+        const auto& Spoken=Passer?Voice->Caption:CastList->Subtitle;
+        const auto& Talker=Passer?Voice->Speaker:CastList->Speaker;
+        const float L=FMath::Clamp(Spoken.Len()*31.f+264,732.f,1460.f);
         B.Swipe(Mid-L*.54f,H-121,L*1.08f,76,B.Soot(.81f),9);
         B.Swipe(Mid-L*.47f,H-111,L*.94f,60,Alpha(Black,.47f),6);
         B.Wash(Mid-229,H-149,458,53,.76f,true);
-        const float Len=B.Text(CastList->Speaker,Mid,H-144,19.8f,Parchment,1,.5f,415,true,59);
+        const float Len=B.Text(Talker,Mid,H-144,19.8f,Parchment,1,.5f,415,true,59);
         for(int Sign : {-1,1})
         {
             B.Swipe(Mid+Sign*(Len*.5f+55)-33,H-128,66,2.f,Alpha(Brass,.76f),Sign+19);
             B.Field(Mid+Sign*(Len*.5f+15),H-127,2.6f,Brass,8);
         }
-        B.Text(CastList->Subtitle,Mid,H-103,21,Letter,0,.5f,L*.815f,true);
+        B.Text(Spoken,Mid,H-103,21,Letter,0,.5f,L*.815f,true);
     }
 }

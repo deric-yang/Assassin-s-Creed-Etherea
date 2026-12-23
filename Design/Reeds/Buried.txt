@@ -1,0 +1,19 @@
+// The mark is where the reader stands, in metres. The object is further along the bearing.
+// Item / encounter / X / Y / Z / facing / object distance / plinth
+TwoInks leaf -51.13 -124.37 0.015 270 0.84 0
+Splice leaf -181.32 -95.43 15.2 -90 0.97 0
+RougeBills chest 91.98 -4.14 0 -90 1.09 0
+CopperRub leaf 14.98 57.35 0 180 0.84 0
+ReverseScript chest 43.12 -88.35 0 0 1.08 0
+GourdCap leaf 44.72 -59.48 0 90 0.88 0
+BankMantle chest 17.92 177.12 0 180 1.10 0
+MarshBlade chest -172.13 -97.04 15.2 0 1.01 0
+SleeveNote leaf -74.20 -92.57 0.015 -90 0.91 0
+TowerPoem leaf -151.48 -129.89 22.10 0 0.88 0
+BoatSong chest -19.52 -195.84 0 -90 1.08 0
+CraneCup leaf -89.15 -112.23 7.93 0 0.79 0
+Puppet chest -151.91 -201.01 0 0 1.05 0
+WellSeal leaf 66.98 4.81 0 -90 0.98 0
+RedFish leaf 137.72 225.18 0 90 0.89 0
+PlumVase leaf -166.32 -49.46 6.8 -90 0.95 0
+Mallard chest -144.46 194.99 0 180 1.03 0

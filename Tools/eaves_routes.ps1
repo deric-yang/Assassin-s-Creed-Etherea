@@ -45,6 +45,7 @@ $routes=[ordered]@{
     heronCoachBywayCircuitWards='30'
     heronCoachSalt='30 -RiverBones'
     heronCoachBywayRoad='30'
+    heronSpire='30'
     heronSpireSilkPalms='60 -LampHour -RiverBones'
     heronSpireSilkOblique='30'
     heronEavesPaths='30'
@@ -55,11 +56,21 @@ $routes=[ordered]@{
     heronEavesHarvestBanks='30'
     heronEavesHarvestBanksSkew='30'
     heronEavesGuests='30'
+    heronEavesReedsHistory='30'
+    heronEavesReedsWitnessHUD='30'
+    heronEavesReedsVersesHUD='30'
+    heronEavesReedsGround='30'
+    heronEavesReedsTracesHUD='30'
+    heronEavesReedsCastHUD='30'
+    heronEavesReedsGiftsHUD='30'
+    heronEavesReedsPouchHUD='30'
+    heronEavesReedsGearHUD='30'
     heronEavesMeadowHUD='60 -RiverBones'
     heronEavesMeadowAbort='30'
     heronEavesChimes='60 -RiverBones'
     heronEavesVisitHandsAll='60 -RiverBones'
     heronEavesVisitHUD='30'
+    heronEavesVisitOnlyRegisterPilgrimHUD='30'
     heronEavesTutor='30'
     heronEavesTutorLeaves='30'
     heronEavesVisitDebateHUD='30'
@@ -75,6 +86,16 @@ if($Render){
     $routes.heronCowlWristStudy='60 -RiverBones'
     $routes.heronEavesGlassHUD='30'
     $routes.heronEavesViews='30 -LampHour'
+    $routes.heronEavesViewsBelfry='30'
+    $routes.heronEavesReedsHistoryRecallHUD='30 -RecitalTest'
+    $routes.heronEavesReedsHistoryAfterwordHUD='30 -RecitalTest'
+    $routes.heronEavesReedsAlbumHUD='30'
+    $routes.heronEavesRecitalAssetsHUD='30 -RecitalTest'
+    # Render the same mix heard by the listener to a private test file.
+    $mix='30 -ScoreTest -NoRiverShots -ini:Engine:[ConsoleVariables]:au.nrt.RenderEveryTick=0 -ini:Engine:[ConsoleVariables]:au.NeverMuteNonRealtimeAudioDevices=1 -ini:Engine:[Audio]:UseAudioThread=false -ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1 -DeterministicAudio -RiverMix'
+    $routes.heronEavesRecitalAssetsUncut="$mix -RecitalTest"
+    $routes.heronEavesEastWind=$mix
+    $routes.heronEavesEastWindSustain=$mix
     $routes.heronEavesHarvestPanorama='30'
     $routes.heronEavesHarvestCropsViews='30'
     $routes.heronEavesHarvestCropsFenceFollowViews='30'
@@ -107,7 +128,7 @@ if($Measure -and $skins.Count){
 }
 if($Lens){
     if(!$Python){$Python=Join-Path $root 'Local/py/Scripts/python.exe'}
-    foreach($loft in 'CottonLoft','SundryLoft','PrecinctBooks','Gate','Lookout','Merlon','SutraCrown','SutraRing5','SutraTurn'){
+    foreach($loft in 'CottonLoft','SundryLoft','PrecinctBooks','Gate','Lookout','Merlon','SutraCrown','SutraRing5','SutraTurn','TideCrown','TideRing5','VotiveCrown','VotiveRing5','IncenseCrown','IncenseRing5'){
         $mesh="SourceAssets/Architecture/SM_$loft.glb"
         if(!(Test-Path -LiteralPath (Join-Path $root $mesh) -PathType Leaf)){
             throw "Camera checks require local $mesh. Omit -Lens to run the install tests on their own."
@@ -122,10 +143,12 @@ foreach($key in $routes.Keys){
     $probe=$key+'QA'+$Tag
     $file=Join-Path $save "$probe/report.json"
     $w,$h=if($key -eq 'heronEavesSurvey'){3072,1728}else{1920,1080}
+    if($argsText -match '-RiverMix'){$w=960;$h=540}
+    $foley=if($argsText -match '-RiverMix'){''}else{'-RiverFoley'}
     $audio=$Render -or $key -match 'Cowl|GalleryLine|SpireSilk|Chimes|HarvestHUD|HarvestAbort|Meadow|LoftSteps|LoftCross'
     Write-Host "Checking $probe"
     & (Join-Path $PSScriptRoot 'test_game.ps1') -Name $Name -Probe $probe -Width $w -Height $h -Quiet -Hz $hz `
-        -NoAudio:(!$audio) -NoGraphics:(!$Render) -Timeout 1800 -Options "-CoreLimit=6 -RiverFoley $argsText" | Out-Null
+        -NoAudio:(!$audio) -NoGraphics:(!$Render) -Timeout 1800 -Options "-CoreLimit=6 $foley $argsText" | Out-Null
     $r=Get-Content -LiteralPath $file -Raw -Encoding UTF8 |ConvertFrom-Json
     if($r.case -cne $probe -or !$r.fixed_time_step -or $r.null_rhi -ne (!$Render) -or
        !$r.pass -or $r.resets -ne 0){throw "Unexpected run state. Inspect $file"}
@@ -192,7 +215,7 @@ foreach($key in $routes.Keys){
             throw "Not all precinct and riverside routes were walked twice in $file"
         }
     }
-    if($key -eq 'heronEavesGuests' -and ($r.guests -lt 107 -or $r.routes -lt 20 -or $r.samples -lt 3300)){
+    if($key -eq 'heronEavesGuests' -and ($r.guests -lt 107 -or $r.routes -lt 20 -or $r.samples -lt 3300 -or $r.stools -ne 5 -or $r.reading_feet -ne 10)){
         throw "Incomplete attendance or wayfinding sample in $file"
     }
     if($key -eq 'heronLoftWindowClear' -and ($r.cleared_tiles -ne 18 -or $r.jumped -ne 18 -or $r.guided_drops -or $r.offscreen -or $r.in_coat)){
@@ -241,7 +264,7 @@ foreach($key in $routes.Keys){
        $r.wooden_steps -lt 2 -or $r.repeat_last_two)){
         throw "Missing a continuous crossing in $file"
     }
-    if($key -eq 'heronEavesVisitHandsAll' -and ($r.visits -lt 45 -or $r.guests -lt 107 -or $r.wrong_palm)){
+    if($key -eq 'heronEavesVisitHandsAll' -and ($r.visits -lt 87 -or $r.guests -lt 125 -or $r.wrong_palm)){
         throw "Missing sites, people or inward contact in $file"
     }
     if($key -eq 'heronEavesChimes' -and ($r.strikes -ne 6 -or $r.listen -lt 8 -or !$r.closed -or
@@ -282,9 +305,9 @@ foreach($key in $routes.Keys){
     if($key -eq 'heronEavesSlateHUD' -and $r.high_pin -ne 1){
         throw "Missing roof guide or streetside beacon in $file"
     }
-    if($key -eq 'heronEavesChartHUD' -and ($r.bare_checks -ne 3 -or $r.pages -lt 56 -or $r.covered1 -le .75 -or
+    if($key -eq 'heronEavesChartHUD' -and ($r.bare_checks -ne 3 -or $r.pages -ne 59 -or $r.covered1 -le .75 -or
        $r.wrong_region -or $r.wrong_outskirts -or $r.covered -or
-       $r.local_hints -ne 11 -or $r.checked_hints -ne 616 -or
+       $r.local_hints -ne 11 -or $r.checked_hints -ne 649 -or
        $r.roof_routes -ne 37 -or $r.trace_checks -ne 407 -or $r.hidden_roads -lt 37 -or
        $r.covered10 -ne 0 -or $r.hidden_turns -lt 35)){
         throw "Incomplete chart, turn or fog sequence in $file"
@@ -298,6 +321,69 @@ foreach($key in $routes.Keys){
             }
             $last=$fraction
         }
+    }
+    if($key -eq 'heronSpire' -and
+       ($r.up -ne 100 -or $r.down -ne 100 -or $r.viewpoints -ne 4 -or $r.roundtrips -ne 4)){
+        throw "Check the ascent and return through each staffed tower in $file"
+    }
+    if($key -eq 'heronEavesViews' -and ($r.plates -lt 100 -or $r.readers -ne 5)){throw "Check the lecture and shrine rooms in $file"}
+    if($key -eq 'heronEavesViewsBelfry' -and $r.plates -ne 16){throw "Incomplete tower study in $file"}
+    if($key -eq 'heronEavesReedsWitnessHUD' -and ($r.leads -ne 17 -or $r.places -ne 6)){throw "Not all leads were followed in $file"}
+    if($key -eq 'heronEavesReedsVersesHUD' -and ($r.verses -ne 9 -or $r.articles -ne 5 -or $r.drift_cm_s -gt 228)){
+        throw "Missing verses or broken floating cup in $file"
+    }
+    if($key -eq 'heronEavesReedsTracesHUD' -and ($r.readings -ne 27 -or $r.fresh -ne 15 -or $r.upper -ne 8 -or $r.balance -ne 22)){
+        throw "Furnishings did not follow the current tale in $file"
+    }
+    if($key -eq 'heronEavesReedsGround' -and ($r.inspected_places -lt 61 -or $r.reading_rooms -ne 6 -or $r.invalid_places)){
+        throw "Check the placement and sightlines of the buried articles and cast in $file"
+    }
+    if($key -eq 'heronEavesReedsHistoryRecallHUD' -and $r.voices_recalled -ne 2){throw "Missing oral accounts in $file"}
+    if($key -eq 'heronEavesReedsHistoryAfterwordHUD' -and ($r.ending_art -ne 21 -or $r.opening_art -ne 6)){
+        throw "Confirm the six opening pages and the 21 earned pictures in $file"
+    }
+    if($key -like 'heronEavesReedsHistory*' -and
+       ($r.last_locations -ne 17 -or $r.recorded_endings -ne 21 -or $r.recorded_accounts -lt 42 -or $r.routes -ne 119 -or $r.scenes -ne 91 -or $r.outcomes -ne 21 -or $r.decisions -ne 673 -or
+        $r.ran_out -ne 2 -or $r.walkaway -ne 2)){throw "Incomplete state and timeout coverage in $file"}
+    if($key -eq 'heronEavesReedsCastHUD' -and ($r.actors -ne 17 -or $r.moves -ne 22 -or $r.codas -ne 6 -or $r.skipped -ne 3 -or $r.beat_clock -ne 1 -or !$r.unanswered)){
+        throw "Missing actors, relocations or timed decisions in $file"
+    }
+    if($key -eq 'heronEavesReedsGiftsHUD' -and ($r.chests -ne 7 -or $r.articles -ne 24 -or $r.balance -ne 6)){
+        throw "Check the chests and seller's balance in $file"
+    }
+    if($key -match 'Reeds(Pouch|Album)' -and ($r.specimens -ne 54 -or ($Render -and $r.captures -lt 108))){
+        throw "Inspect turntable captures in $file"
+    }
+    if($key -eq 'heronEavesReedsGearHUD' -and
+       ($r.blades -ne 6 -or $r.costumes -ne 6 -or $r.elapsed_WindBlade -lt 1)){
+        throw "Check all equipment and three chained strikes in $file"
+    }
+    if($key -like '*RecitalAssets*' -and ($r.recital_assets -ne 766 -or $r.readings_unique -ne 241 -or
+       $r.conversations -ne 111 -or $r.porches -ne 71 -or $r.visemes -ne 766 -or $r.voiced_frames -lt 200 -or
+       $r.started -ne 10 -or $r.unprompted -lt 2 -or $r.missing_waves)){
+        throw "Check local voices and face cues in $file"
+    }
+    if($key -eq 'heronEavesEastWind' -and
+       ($r.tunes -ne 6 -or $r.transitions -ne 9 -or $r.power_error -gt .002 -or $r.simultaneous -lt 3)){
+        throw "Incomplete transition or interruption checks in $file"
+    }
+    if($key -eq 'heronEavesEastWindSustain' -and
+       ($r.tunes -ne 2 -or $r.transitions -ne 2 -or $r.cue_2_starts -ne 2 -or $r.power_error -gt .002)){
+        throw "Incomplete loop and return test in $file"
+    }
+    if($argsText -match '-RiverMix'){
+        $folder=Split-Path -Parent $file
+        if(!(Test-Path -LiteralPath (Join-Path $folder 'Output.wav'))){throw "No stereo mix in $folder"}
+        if($Measure){
+            if(!$Python){$Python=Join-Path $root 'Local/py/Scripts/python.exe'}
+            & $Python (Join-Path $PSScriptRoot 'east_wind_audit.py') $folder
+            if($LASTEXITCODE -ne 0){throw "Listen to the captured game audio in $folder"}
+        }
+    }
+    if(($key -eq 'heronEavesVisitOnlyRegisterPilgrimHUD' -and
+       ($r.visits -ne 2 -or $r.margin_clear -ne 1 -or $r.margin_added)) -or
+       ($key -eq 'heronEavesVisitHUD' -and ($r.margin_added -ne 1 -or $r.margin_clear))){
+        throw "Check the archive with and without the sculptor's clues in $file"
     }
     if($key -eq 'heronEavesTutorLeaves' -and ($r.paths -ne 567 -or $r.debate_answers -ne 336 -or $r.choices -ne 2835)){throw "Incomplete question book in $file"}
     if($key -eq 'heronEavesTutor' -and ($r.turns -ne 12 -or $r.kept -ne 10 -or

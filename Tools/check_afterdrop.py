@@ -36,6 +36,10 @@ def audit():
     field=ROOT/'Design/T_RainCover.png'
     meta=json.loads((ROOT/'QA/shelter.json').read_text())
     assert meta['sha256']==hashlib.sha256(field.read_bytes()).hexdigest() and meta['passAll']
+    far=ROOT/'Design/T_HighCover.png'
+    record=json.loads((ROOT/'QA/highcover.json').read_text())
+    assert record['sha256']==hashlib.sha256(far.read_bytes()).hexdigest() and record['passAll']
+    upper=np.asarray(Image.open(far)).astype('f4')*(72./65535.)-4.
     mask=np.asarray(Image.open(field)).astype('f8')*(32./65535.)-4.
     lean=np.array([.045,-.019])
     phase=(ids.astype('d')+.5)/256.
@@ -44,30 +48,63 @@ def audit():
     height=[]
     residuals=[]
     tears=0
-    for i in range(-5,9):
-        for j in range(-6,6):
+    tier_errors=0
+    transfers=0
+    max_jump=0.
+    wraps=0
+    max_wrap_alpha=0.
+    for i in range(-12,12):
+        for j in range(-12,12):
             cell=np.array([18.*i,18.*j])
             q=cell+pos[:,:2]+pos[:,2,None]*lean
-            grid=(q+[96.,128.])*16.
-            k=grid.astype(int)
-            active=((grid>=0)&(grid<4096)).all(1)
-            z=mask[k[active,1],k[active,0]].clip(min=-1.85)
-            hit=np.column_stack([q[active]-z[:,None]*lean,z])
-            age=(24.42-z)/27.
-            predicted=pos[active]+[*cell,0]+(age-phase[active])[:,None]*velocity
+            use_far=(q[:,0]<-69.)|(q[:,0]>156.)|(abs(q[:,1])>94.)
+            addresses=np.where(use_far[:,None],(q+256.)*8.,(q+[96.,128.])*16.)
+            u,v=addresses.astype(int).T
+            z=np.where(use_far,upper[v,u],mask[v,u]).clip(min=-1.85)
+            hit=np.column_stack([q-z[:,None]*lean,z])
+            # Put the eye 1.75 m over each actual contact. Compare the instant of impact
+            # with the same world line in the next camera band, including high bells.
+            tier=np.maximum(0,np.rint((z+1.75-10.92)/3.))
+            instant=np.mod((24.42-z)/27.,1.)
+            def at(n):
+                offset=3.*n[:,None]*np.array([-.045,.019,1.])
+                age=np.mod(instant+n/9.,1.)
+                return pos+[*cell,0]+offset+(age-phase)[:,None]*velocity
+            predicted=at(tier)
+            next_band=at(tier+1)
+            transfers+=int(np.sum(tier>0))
+            # A periodic sheet really does wrap by 27 m at the bottom of
+            # its column. Both ends must be fully faded before a tier changes.
+            seam=12.42+tier*3.
+            delta_z=np.abs(predicted[:,2]-next_band[:,2])
+            wrapped=delta_z>20.
+            wraps+=int(wrapped.sum())
+            for point in [predicted,next_band]:
+                v=np.clip((np.abs(point[:,2]-seam)-9.)/2.6,0.,1.)
+                alpha=1.-v*v*(3.-2.*v)
+                max_wrap_alpha=max(max_wrap_alpha,float(alpha[wrapped].max(initial=0.)))
+            assert np.allclose(delta_z[wrapped],27.)
+            max_jump=max(max_jump,np.abs(predicted-next_band)[~wrapped].max(initial=0.))
             height.append(z)
             residuals.append(np.linalg.norm(hit-predicted,axis=1))
-            # Simulate centimetre vertex rounding at each corner in single precision.
-            verts=(points[:count]*100+np.float32([*cell,0])*100)*.01
+            # Simulate centimetre vertex rounding on all four contact corners
+            # at this height, including the phase-preserving wind translation.
+            offset=np.column_stack([cell[0]-tier*.135,cell[1]+tier*.057,tier*3.])
+            verts=(points[:count]*100+np.float32(offset[:,None,:]*100))*.01
             start=verts[:,:,:2]-delta[:count]+verts[:,:,2,None]*np.float32(lean)
-            lookup=((start+np.float32([96.,128.]))*16).astype(int)
-            tears+=int(np.any(lookup!=lookup[:,:1],axis=(1,2)).sum())
+            lookup=np.where(use_far[:,None,None],(start+256.)*8.,(start+np.float32([96.,128.]))*16.).astype(int)
+            tears+=int(np.any(lookup!=addresses[:,None,:].astype(int),axis=(1,2)).sum())
+            original=(rain[::4,:,2]*100+np.float32(offset[:,2,None]*100))*.01
+            tier_errors+=int(np.sum(np.rint((original-24.42+27.*phase[:,None])/3.)!=tier[:,None]))
     h=np.concatenate(height)
     rate=(.478+.163*np.mod(phase*149.193,1.))*8./9.
     report=dict(contacts_per_cell=count,quads=len(points),max_anchor_mm=float(err*1e3),receiver_tests=len(h),
         max_offset_mm=float(max(u.max() for u in residuals)*1e3),ground=int(np.sum(abs(h)<.07)),canal=int(np.sum(h<-1.84)),
-        elevated=int(np.sum(h>1.)),above_range=int(np.sum(h>24.39)),grid_tears=tears,events_per_m2_s=float(rate.sum()/324.))
+        elevated=int(np.sum(h>1.)),above_sheet=int(np.sum(h>24.42)),above_bell=int(np.sum(h>57.)),transfers=transfers,
+        max_jump_mm=float(max_jump*1000),wraps=wraps,max_wrap_alpha=max_wrap_alpha,tier_errors=tier_errors,grid_tears=tears,events_per_m2_s=float(rate.sum()/324.))
     print(report)
-    assert report['max_offset_mm']<.002 and not tears and not report['above_range']
+    assert report['max_offset_mm']<.002 and not tears and not tier_errors and max_jump<.000002
+    assert wraps>0 and max_wrap_alpha==0.
+    assert report['above_bell']>50 and report['above_sheet']>1000 and transfers>3000
     (ROOT/'QA/RainContacts.json').write_text(json.dumps(report,indent=2))
 if __name__=='__main__':audit()

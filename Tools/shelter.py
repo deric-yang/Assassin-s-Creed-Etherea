@@ -130,21 +130,7 @@ def checks(mask):
         true=round(tap(mask,x,y,z),4)
         actual[name]=dict(xyz=[x,y,z],height=true,allowed=[low,high],ok=low<=true<=high)
     return actual
-def bake(wide=False):
-    # The former high-detail city sheet is still used by the pavement shaders.
-    # An independent, taller sheet supplies airborne rain and the listener.
-    global LEFT,NORTH,EXTENT,HEIGHT
-    if wide:LEFT,NORTH,EXTENT,HEIGHT=-256.,-256.,512.,72.
-    ctx=gl.create_standalone_context(require=330)
-    vertex=VERTEX.replace('vec2(-96,-128))/256.',f'vec2({LEFT},{NORTH}))/{EXTENT}').replace('/32.;',f'/{HEIGHT};')
-    prog=ctx.program(vertex_shader=vertex,fragment_shader=FRAGMENT)
-    prog['shear'].value=LEAN
-    texture=ctx.texture((SIZE,SIZE),1,dtype='f4')
-    depth=ctx.depth_renderbuffer((SIZE,SIZE))
-    fbo=ctx.framebuffer([texture],depth)
-    fbo.use()
-    ctx.enable_only(gl.DEPTH_TEST)
-    fbo.clear(0,0,0,0,depth=1)
+def blockers():
     catalog=json.loads((KIT/'kit.json').read_text())
     town=Layout()
     world=Scheme(town)
@@ -157,6 +143,46 @@ def bake(wide=False):
         if key in ('CornWheel','Sill','GateTies','Hoist','Toll'):continue
         if key in EFFECTS or catalog[key]['category'] in IGNORE or o['folder'].startswith('Fen/'):continue
         shapes[key].append(pose(**o))
+    return catalog,shapes
+
+def source_id(catalog,shapes):
+    # Only include meshes actually taking part in this bake. Sort so reorganising
+    # the level with unchanged transforms does not invalidate the two atlases.
+    h=hashlib.sha256(str((SIZE,MINZ,LEAN,VERTEX,FRAGMENT)).encode())
+    for k in sorted(shapes):
+        h.update(k.encode()+b'\0')
+        if k!='Slab':h.update(catalog[k]['sha256'].encode())
+        for m in sorted(shapes[k]):h.update(m)
+    return h.hexdigest()
+
+def products(wide):
+    return (ROOT/'Design'/('T_HighCover.png' if wide else 'T_RainCover.png'),
+            ROOT/'Content/River/Data'/('HighRain.bin' if wide else 'RainHeight.bin'))
+
+def verify():
+    index=json.loads((ROOT/'Design/RainIndex.json').read_text())
+    assert source_id(*blockers())==index['blockers'],'Changed scenery. Run shelter.py --both, then rain_sheet.py in Unreal.'
+    for wide in (False,True):
+        for p in products(wide):
+            assert index[p.name]==hashlib.sha256(p.read_bytes()).hexdigest(),p
+    print('Shelter and sound agree with the current level',index['blockers'][:20])
+
+def bake(wide=False):
+    # The former high-detail city sheet is still used by the pavement shaders.
+    # An independent, taller sheet supplies airborne rain and the listener.
+    global LEFT,NORTH,EXTENT,HEIGHT
+    LEFT,NORTH,EXTENT,HEIGHT=(-256.,-256.,512.,72.) if wide else (-96.,-128.,256.,32.)
+    ctx=gl.create_standalone_context(require=330)
+    vertex=VERTEX.replace('vec2(-96,-128))/256.',f'vec2({LEFT},{NORTH}))/{EXTENT}').replace('/32.;',f'/{HEIGHT};')
+    prog=ctx.program(vertex_shader=vertex,fragment_shader=FRAGMENT)
+    prog['shear'].value=LEAN
+    texture=ctx.texture((SIZE,SIZE),1,dtype='f4')
+    depth=ctx.depth_renderbuffer((SIZE,SIZE))
+    fbo=ctx.framebuffer([texture],depth)
+    fbo.use()
+    ctx.enable_only(gl.DEPTH_TEST)
+    fbo.clear(0,0,0,0,depth=1)
+    catalog,shapes=blockers()
     total=0
     for key,places in shapes.items():
         pos,idx=cube() if key=='Slab' else glb(key,catalog[key])
@@ -189,21 +215,27 @@ def bake(wide=False):
             ('lower pier',10.13,170.8,-.3,-1.7,-.59),('watch',28.73,180.5,9.,7.397,7.61),
             ('stupa',-163,-133,24.,56.,68.),('third court',-163,-90.,16.7,21.,31.),
             ('high link',-143.,-92.,13.62,15.,23.),('garden',-80.,-101.,2.,-4.,1.07),
+            ('lamp chamber',-180.21,-93.69,16.51,23.,39.),
+            ('upper curtain',-180.48,-97.,17.,23.,39.),
+            ('moon dais',-180.49,-87.74,18.32,25.,40.),
+            ('open cliff path',-174.,-98.,16.94,14.,16.),
+            ('cup stream',-64.3,-110.,1.71,-.1,1.1),
+            ('ink screen',-77.25,-94.74,1.22,3.,5.),
+            ('bell crown',-163.,-133.,57.61,57.7,68.),
             ('sky above quay',-31.,-1.5,1.7,-.21,.21),('ferry',0.,0.,4.55,4.34,5.13)]:
             h=tap(result,x,y,z)
             samples[k]=dict(height=round(h,2),ok=lo<=h<=hi)
     else:samples=checks(result)
     for k,v in samples.items():print(k,v['height'],v['ok'])
-    target=ROOT/'Design'/('T_HighCover.png' if wide else 'T_RainCover.png')
+    target,out=products(wide)
     if all(v['ok'] for v in samples.values()):
         Image.fromarray(result).save(target)
         assert np.array_equal(np.array(Image.open(target)),result)
-        # One metre of visual height is 8 audio units. Average the middle
+        # Quantise into 256 bins for the full sheet. Average the middle
         # two of sixteen samples to reject single twigs and narrow finials.
         quadrant=result.reshape(1024,4,1024,4).transpose(0,2,1,3).reshape(1024,1024,16)
         median=np.median(quadrant,axis=2)
         audio=np.round(median/65535.*256.).clip(0,255).astype('u1')
-        out=ROOT/'Content/River/Data'/('HighRain.bin' if wide else 'RainHeight.bin')
         out.write_bytes(audio.tobytes())
     record=dict(backend=ctx.info['GL_RENDERER'],size=SIZE,extent=EXTENT,north=NORTH,left=LEFT,minz=MINZ,height=HEIGHT,
                 wind=LEAN,triangles=total,samples=samples,passAll=all(v['ok'] for v in samples.values()))
@@ -213,6 +245,14 @@ def bake(wide=False):
     (ROOT/'QA'/('highcover.json' if wide else 'shelter.json')).write_text(json.dumps(record,indent=2))
     assert record['passAll'],'Revisit the failed height samples before committing the bake'
     print('Coverage check passed',record['sha256'][:18])
+    return {'blockers':source_id(catalog,shapes),target.name:record['sha256'],out.name:record['audio']['sha256']}
 if __name__=='__main__':
     import sys
-    bake('--high' in sys.argv)
+    if '--verify' in sys.argv:verify()
+    elif '--both' in sys.argv:
+        near=bake()
+        far=bake(True)
+        assert near['blockers']==far['blockers']
+        (ROOT/'Design/RainIndex.json').write_text(json.dumps({**near,**far},indent=2)+'\n')
+        verify()
+    else:bake('--high' in sys.argv)

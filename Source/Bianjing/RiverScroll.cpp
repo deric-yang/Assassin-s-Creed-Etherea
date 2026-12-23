@@ -23,7 +23,7 @@ FString FRiverScroll::Stamp(int32 Page)
         TEXT("染"),TEXT("戏"),TEXT("鞠"),TEXT("影"),TEXT("钟"),TEXT("翠"),TEXT("漕"),TEXT("市"),
         TEXT("风"),TEXT("鲤"),TEXT("童"),TEXT("狮"),TEXT("笺"),TEXT("鹤"),TEXT("愿"),TEXT("月"),TEXT("潮"),TEXT("云"),TEXT("章"),
         TEXT("阁"),TEXT("风"),TEXT("学"),TEXT("镜"),TEXT("卦"),TEXT("殿"),TEXT("佛"),TEXT("钟"),TEXT("经"),TEXT("绡"),
-        TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影"),TEXT("禾"),TEXT("潮"),TEXT("渠"),TEXT("网"),TEXT("鱼"),TEXT("丝"),TEXT("竹"),TEXT("壶"),TEXT("燕")};
+        TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影"),TEXT("禾"),TEXT("潮"),TEXT("渠"),TEXT("网"),TEXT("鱼"),TEXT("丝"),TEXT("竹"),TEXT("壶"),TEXT("燕"),TEXT("觞"),TEXT("货"),TEXT("窟")};
     static_assert(UE_ARRAY_COUNT(Stamps)==ARiverRunner::ChartPages);
     return Stamps[FMath::Clamp(Page,0,int(UE_ARRAY_COUNT(Stamps))-1)];
 }

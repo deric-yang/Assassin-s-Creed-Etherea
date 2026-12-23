@@ -3,6 +3,7 @@ A single plan feeds this art pass, the collision deck, the survey and NPCs.
 """
 from bian_mesh import *
 from bian_roofs import roof,brackets
+from bian_studio import oil_tip
 from bian_woodland import mount, crown, outcrops, leaf
 import precincts as pl
 from math import ceil,degrees
@@ -12,9 +13,10 @@ NAMES=dict(Lectern='明伦堂',Copy='芸窗',Study='绛帐',Books='观澜阁',Te
            Devas='天王殿',Abbey='大雄宝殿',Dormitory='云水寮',Belfry='闻钟阁',Library='藏经楼')
 @lru_cache(maxsize=140)
 def letter(char):
-    font=ROOT/'Content/River/Type/MaShanZheng-Regular.ttf'
+    from carved_type import face
+    font=face(char)
     curve=bpy.data.curves.new('Plaque','FONT')
-    curve.font=bpy.data.fonts.get('Ma Shan Zheng Regular') or bpy.data.fonts.load(str(font),check_existing=True)
+    curve.font=bpy.data.fonts.load(str(font),check_existing=True)
     curve.body=char;curve.align_x='CENTER';curve.align_y='CENTER'
     curve.resolution_u=4
     ob=bpy.data.objects.new('Cast',curve)
@@ -114,7 +116,7 @@ def building(name):
     width=max(ww,dd);depth=min(ww,dd)
     if name=='Books':width,depth=ww,dd
     e=pl.elevation(name)
-    m=Kit('Precinct'+name)
+    m=FittedKit('Precinct'+name)
     oak='Vermilion' if temple else 'Timber'
     roof(m,e,w,d,r,.72 if temple else .42,temple=temple,rich=True)
     m.part='Purlins and beams'
@@ -281,13 +283,13 @@ def terraces():
 def soil(contact=False):
     m=Kit('RidgeContact' if contact else 'RidgeSoil')
     m.part='Valley and scarps'
-    rows=[[V((x,y,pl.contour(x,y))) for y in arc(-150.3,-21.56,173)] for x in arc(-182.2,-97.36,114)]
+    rows=[[V((x,y,pl.contour(x,y))) for y in arc(-150.3,-21.56,317)] for x in arc(-182.2,-97.36,207)]
     m.patch('Laurel',rows,True,True)
     if not contact:
         for column,row in enumerate(rows):
             for j,q in enumerate(row):
                 x,y,z=q
-                if j%2 or column%2 or m.rng.random()>.441 or z<1.311:continue
+                if j%4 or column%4 or m.rng.random()>.349 or z<1.311:continue
                 if any(max(a-x,x-b,c-y,y-d)<2.671 for a,b,c,d,h in pl.TERRACES.values()):continue
                 if any(min(a[0],b[0])-2.81<x<max(a[0],b[0])+2.81 and min(a[1],b[1])-2.81<y<max(a[1],b[1])+2.81 for _,a,b,_ in pl.LINKS):continue
                 r=m.rng.uniform(.394,1.64)
@@ -304,7 +306,7 @@ def soil(contact=False):
                         rim.append(q+r*V((cos(t)*k*s+.29*h,sin(t)*s*.794*k,
                                        h+sin(t+.23)*.093+noise.uniform(-.062,.062))))
                     rings.append(rim)
-                m.profile(mat,rings)
+                m.profile(mat,rings,True,True)
                 for i in range(3):
                     offset=V((m.rng.uniform(-1,1),m.rng.uniform(-1,1),.2))*r
                     # Root the ferns in the uphill joint of the rock.
@@ -373,7 +375,7 @@ def walls():
     return m
 
 def cloisters():
-    m=Kit('Cloisters')
+    m=FittedKit('Cloisters')
     for x,y,a,title in [(-49.58,-106.84,0,'汴水书院'),(-116.,-21.436,90,'叠翠寺'),
                          (-97.,-112.5,0,'问山'),(-116.,-120.59,90,'经藏')]:
         m.part=title
@@ -585,15 +587,14 @@ def book(m,x,y,z,a,s=1.,open_book=False):
         m.box('Cloud',q(0,-.051*s,.044*s),(.214*s,.052*s,.004),a)
         for i in range(4):m.box('Hemp',q((i-1.5)*.073*s,-.106*s,.021*s),(.006,.019,.048*s),a)
         return
+    from bian_studio import textleaf
     for k in [-1.,1.]:
         m.box('Cream',q(0,k*.113*s,.052*s),(.302*s,.226*s,.018*s),a)
-        for j in range(8):
-            t=(k*.113+(j-3.5)*.022)*s
-            m.box('Tea',q(0,t,.063*s),(.263*s,.001,.002),a)
-            for i in range(14):
-                if m.rng.random()<.16:continue
-                u=(i-6.5)*.0175*s
-                m.box('Ink',q(u,t+.009*s,.064*s),(.0108*s,m.rng.uniform(.004,.012)*s,.002),a)
+        key=(abs(int(x*11+y*7))+int(k>0))%10
+        u=V((sin(radians(a)),-cos(radians(a)),0.))
+        v=V((-cos(radians(a)),-sin(radians(a)),0.))
+        textleaf(m,key,q(0,k*.113*s,.064*s),u,v,.216*s,.296*s)
+
 def paper(m,x,y,z):
     m.lathe('Ink',(x,y,z),[(.0,.084),(.027,.093),(.034,.071),(.024,.063)],16,.715)
     m.melon('Tea',(x,y,z+.026),.059,.038,.006,14,4)
@@ -606,9 +607,27 @@ def paper(m,x,y,z):
         m.rod('Bamboo',q,v,.0072,6);m.rod('Charred',v,v+Z*.033,.009,6,.003)
 def candle(m,p,s=1.):
     c=V(p)
-    m.lathe('Brass',c,[(h*s,r*s) for h,r in [(0,.141),(.041,.136),(.094,.051),(.171,.031),(.216,.099),(.229,.133)]],12)
-    m.rod('Cinnabar',c+Z*.211*s,c+Z*.551*s,.064*s,12)
-    m.melon('Wick',c+Z*.624*s,.031*s,.031*s,.084*s,7,4)
+    t=.5+.5*sin(33.23*c.x+21.66*c.y+8.136*c.z)
+    h=.424+.183*t
+    m.lathe('Brass',c,[(a*s,r*s) for a,r in [(0,.123),(.016,.129),(.037,.109),
+        (.044,.118),(.053,.092),(.094,.047),(.154,.03),(.171,.044),(.18,.042),
+        (.216,.099),(.229,.133),(.239,.133),(.234,.104),(.223,.066),(.222,.014)]],20)
+    m.ring('Burnished',c+Z*.238*s,.131*s,.0048*s,20)
+    m.lathe('Cinnabar',c,[(a*s,r*s) for a,r in ((.221,.062),(.248,.063),(h-.037,.062),
+        (h-.016,.061),(h,.064),(h+.004,.053),(h-.015,.038),(h-.021,.011))],19)
+    wax=c+Z*h*s
+    # Glossy pooled wax around the wick, solid runs down one side.
+    for j in range(3):
+        a=j*2.391+t*8.9
+        d=V((cos(a),sin(a),0))
+        top=wax+d*.059*s
+        tail=top-Z*s*(.058+.094*(.5+.5*sin(3.37*j+t*21)))+d*.003*s
+        m.pipe('WickWax',[top,mid(top,tail,.52),tail],[.011*s,.007*s,.006*s],7)
+        m.melon('WickWax',tail,.007*s,.007*s,.015*s,8,4)
+    m.melon('WickWax',wax-Z*.013*s,.044*s,.044*s,.006*s,16)
+    m.rod('Ink',wax-Z*.021*s,wax+Z*.029*s,.0048*s,8)
+    oil_tip(m,wax+Z*.013*s,s*.911)
+
 def furniture(m,t,monastery):
     x,y,z,w,d,h=t
     m.part='Offering table' if monastery else 'Desk'
@@ -660,6 +679,9 @@ def furniture(m,t,monastery):
         if w>2:
             for i in (-1,1):candle(m,(x+1.339*i,y,z+h),.891)
         return
+    # Only the altar in the main hall has a symmetrical votive setting.
+    from bian_housebook import replace_service
+    if replace_service(m,t):return
     for s in (-1,1):
         for i in range(4):
             candle(m,(x+s*(w*.5-.247-i*.297),y+.22,z+h+.018),.96+.418*m.rng.random())
@@ -791,7 +813,8 @@ def ritual_furnishings(m):
         for i in range(3):
             c=o+X*(.508+i*.357)*s+Y*.302
             m.lathe('Brass',c,[(0,.086),(.068,.051),(.14,.119),(.16,.131)],14)
-            m.melon('Wick',c+Z*.192,.024,.024,.064,7,4)
+            m.rod('Ink',c+Z*.14,c+Z*.181,.008,6)
+            oil_tip(m,c+Z*.169,.91)
     for s in (-1.,1.):
         m.pipe('Burnished',[o+X*r*s+Z*v for r,v in ((.253,.23),(.354,.27),(.341,.485),(.389,.541))],.019,7,Y)
     m.lathe('Haze',o,[(.431,.234),(.458,.194)],18)
@@ -802,11 +825,12 @@ def ritual_furnishings(m):
         m.rod('WickRed',v,v+Z*.011,.008,5)
 
 def fittings(monastery):
-    m=Kit('HillFittings' if monastery else 'CollegeFittings')
+    m=FittedKit('HillFittings' if monastery else 'CollegeFittings')
     for t in pl.TABLES:
         if (t[0]<-97)==monastery:furniture(m,t,monastery)
     if monastery:
         for k,x,y,z,a,h,w in pl.FIGURES:
+            if k=='WaterMoon':continue  # the rock seat and its own mount are in bian_grotto
             m.part='Lotus dais'
             r=w*.471
             m.lathe('Vermilion',(x,y,z),[(0,r),(.172,r),(.279,r*.83),(.378,r*.79),(.523,r),(.606,r*.946)],32)
@@ -874,5 +898,7 @@ def author():
     yield cloisters()
     yield fittings(True)
     yield fittings(False)
+    from bian_housebook import addition
+    yield addition(FittedKit('StoneRecord'))
     yield mount(True)
     yield mount(False)

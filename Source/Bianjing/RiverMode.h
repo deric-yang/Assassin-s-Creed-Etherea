@@ -40,6 +40,7 @@ class ARiverController : public APlayerController
 {
     GENERATED_BODY()
 public:
+    virtual bool InputKey(const FInputKeyEventArgs& Params) override;
     virtual void UpdateHiddenComponents(const FVector& ViewLocation,TSet<FPrimitiveComponentId>& Hidden) override;
     static bool TouchesCanopy(const FTransform& Pose,double Width,double Rise,const FVector& Eye,const FVector& Focus,bool bHeld);
     TSet<int32> Shielded;
@@ -117,7 +118,7 @@ public:
     bool bAtCover=false;
     float LowPose=0.f,ClimbFromLow=0.f;
     float BoomHeight=36.f;
-    static constexpr int32 ChartPages=57;
+    static constexpr int32 ChartPages=60;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);

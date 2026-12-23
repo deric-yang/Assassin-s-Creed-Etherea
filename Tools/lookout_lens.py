@@ -65,7 +65,8 @@ def measure(folder, check):
     gate = 'GateTurn' in folder.name
     spire = 'SpireSilk' in folder.name
     if spire:
-        tree = architecture({'SutraCrown', 'SutraRing5', 'SutraTurn'})
+        from tower_forms import PREFIX
+        tree = architecture({'SutraTurn'} | {p+s for p in PREFIX for s in ('Crown','Ring5')})
     else:
         tree = architecture({'Gate', 'Lookout', 'Merlon'} if gate else {'PrecinctBooks'})
     results = {}

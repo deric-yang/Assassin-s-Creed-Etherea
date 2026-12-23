@@ -1505,7 +1505,8 @@ void ARiverRunner::ChangeCoat()
 {
     if(bMap){Scroll.Prints(*this);return;}
     if(bTitle || bHelp || bMap || bQuitConfirm || bWaitingForPrint || Mode!=ERunnerMove::Free)return;
-    WearPost(!bNightPost);
+    if(Eaves && Eaves->Journal.bReady)Eaves->Journal.Wear(*Eaves,bNightPost?TEXT("Reed"):TEXT("Heron"));
+    else WearPost(!bNightPost);
 }
 
 void ARiverRunner::MoveTies(float Dt)

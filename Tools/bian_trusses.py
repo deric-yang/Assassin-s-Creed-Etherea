@@ -56,7 +56,58 @@ def contacts(t):
                 p=top(s*A,c);b=top(s*A,d)
                 line=[p,p-Z*.298,b-Z*.298,b]
                 m.face('Tile',m.ids(line if s==1 else line[::-1]))
+    extra_contacts(m)
     return m
+
+
+def extra_contacts(m):
+    import tower_forms as towers
+    from sutra_plan import COURTS, PLINTH, LIFT
+    from precincts import PINNACLE, BASE
+    from chambers import S
+    m.part='Drying pavilion'
+    # Use the same bend and yaw as SnowRoof in bian_college.
+    x=.5*3.477
+    y=.5*5.68
+    def height(t,v):
+        tip=knot((abs(v)-.64*y)/(.36*y))
+        return S+2.996+1.02*(.47*t+.53*t*t)+(1.-t)**1.8*tip*tip*.235+.061
+    def cover(a,b):
+        t=1-abs(a)/x
+        return (min(t,(y-abs(b))/x) if abs(b)>y-.36*x else t)
+    us=[0.,.135,.30,.36,.48,.70,.88,1.]
+    lx=sorted(set(s*x*(1-t) for t in us for s in (-1,1)))
+    ly=sorted(set(s*b for b in (0.,y*.64,y*.73,y*.83,y-.36*x,y-.30*x,y-.135*x,y) for s in (-1,1)))
+    def tile(a,b):
+        z=height(cover(a,b),b)
+        if abs(b)<y-.36*x+.01:z+=.196*knot(1-abs(a)/.345)
+        return V((-77.813-b,-93.504+a,z))
+    for a,b in each(lx):
+        for c,d in each(ly):
+            ids=m.ids([tile(a,c),tile(b,c),tile(b,d),tile(a,d)])
+            m.face('Tile',ids[:3])
+            m.face('Tile',[ids[0],ids[2],ids[3]])
+    for i,site in enumerate((*COURTS,PINNACLE)):
+        for j in range(7):
+            m.part='Gallery '+str(i)+' tier '+str(j)
+            z=PLINTH+LIFT*j+(BASE if i==3 else 0.)
+            if j==6:
+                c=V((site[0],site[1],z))
+                for n,band in towers.coronet(i):
+                    course=[]
+                    for a,r in band:
+                        course.append([c+V(towers.point((0,0,site[2]),
+                            (r*cos(pi/n*(k*2+1))/cos(pi/n),r*sin(pi/n*(k*2+1))/cos(pi/n),a))) for k in range(n)])
+                    m.profile('Tile',course)
+            for ledge in towers.ledges(i,j):
+                for k in range(ledge[0]):
+                    def q(t,u):
+                        p=towers.point(site,towers.sector(ledge,k,t,u))
+                        return V((p[0],p[1],z+p[2]+.067))
+                    grid=[[q(t,u) for u in arc(0,1,12)] for t in arc(0,1,8 if j==6 else 5)]
+                    m.patch('Tile',grid)
+                    m.patch('Tile',[grid[0],[v-Z*.211 for v in grid[0]]],False,True)
+
 
 def hole_side(m,sign):
     # Split rafters inside the break, irregular noses and a patch of old wattle.

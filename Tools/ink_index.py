@@ -14,16 +14,30 @@ BASIS = (CAMERA, "Source/Bianjing/RiverSpire.h", "Design/city.json",
          "Content/River/Maps/L_Bian.umap", "Content/River/Data/Precincts.json",
          "Content/River/Data/Lofts.json", "Source/Bianjing/RiverHarvestGear.cpp",
          "Source/Bianjing/RiverSpring.cpp", "Source/Bianjing/RiverSpringGear.cpp")
+# Reimporting a tower mesh or the gorge keeps the same actor reference.
+# The map package by itself would then miss a change in skyline.
+def silhouettes():
+    stems = ("Precinct", "Falls", "Cloisters", "CloudSpur", "Gorge", "Ridge",
+             "TerraceWays", "CaveShell", "CupStream", "CupStudio", "Apricots",
+             "HangingFern", "Scree", "TemplePine", "WildAzalea", "RockFern", "Trace")
+    towers = tuple(base + part for base in ("Sutra", "Incense", "Tide", "Votive")
+                   for part in ("Crown", "Ring"))
+    return tuple(sorted(f.relative_to(ROOT).as_posix()
+                        for f in (ROOT/"Content/River/Kit").glob("SM_*.uasset")
+                        if f.stem[3:].startswith(stems + towers)))
+
+BASIS += silhouettes()
 PAINTS = ("City", "Clouds", "Locations", "SwordDance")
 BLOB = tuple(f"Content/River/Scroll/T_{name}.uasset" for name in PAINTS)
 SOURCE = tuple(f"SourceAssets/Handscroll/{name}.png" for name in (*PAINTS, "Survey"))
-FILES = BASIS + SOURCE + BLOB
-PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims", "RoofIndex"))
+FILES = BASIS + SOURCE + BLOB + ("Design/Survey/City.txt",)
+PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims", "RoofIndex", "Scroll", "Verse", "Journal", "Reeds", "Traces"))
+PINS += ("Source/Bianjing/RiverScroll.inl", "Content/River/Data/Parcels.json", "Content/River/Data/Reeds.json")
 
 
 def sha(path):
     data = path.read_bytes()
-    if path.suffix in (".h", ".cpp", ".json"):
+    if path.suffix in (".h", ".cpp", ".inl", ".json", ".txt"):
         data = data.replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()
 
@@ -81,6 +95,7 @@ def stamp(name, reference):
         raise ValueError("Re-survey the changed world before accepting this painting")
     pins = pin_revision()
     if (report["pages"] != pins["locations"] or report.get("wrong_region") or
+        report.get("checked_hints") != pins["locations"] * (len(fields)+1) or
         report.get("wrong_outskirts") or report.get("covered")):
         raise ValueError("Check site count, marker visibility and district assignments")
     roof = json.loads((ROOT/"Content/River/Data/Lofts.json").read_text("utf-8"))
@@ -88,9 +103,10 @@ def stamp(name, reference):
     if (report.get("roof_routes") != paths or report.get("trace_checks") != paths * (len(fields)+1) or
         report.get("hidden_roads", 0) < paths):
         raise ValueError("Missing roof discovery check")
-    body = dict(version=3, plate=reference, pins=pins, paint_size=check_size(ART/"City.png"),
+    body = dict(version=4, plate=reference, pins=pins, paint_size=check_size(ART/"City.png"),
                 chart=dict(probe=name, revealed=report["pages"], covered=values,
-                           hidden_turns=report["hidden_turns"], roof_paths=paths,
+                           hidden_turns=report["hidden_turns"], checked_hints=report["checked_hints"],
+                           roof_paths=paths,
                            roof_checks=report["trace_checks"]),
                 files={f: sha(ROOT/f) for f in FILES})
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
@@ -101,6 +117,7 @@ def registered_art():
     record = json.loads(MANIFEST.read_text("utf-8"))
     before = record["files"]
     stale = [f for f in FILES if not (ROOT/f).is_file() or sha(ROOT/f) != before.get(f)]
+    stale += sorted(set(before).difference(FILES))
     if stale:
         raise SystemExit("Map inputs changed: " + ", ".join(stale) +
                          ". Follow Docs/Handscroll.md before the next world release.")

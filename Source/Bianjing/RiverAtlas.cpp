@@ -480,7 +480,10 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("Silkworm"),TEXT("桑坞"),TEXT("田家　·　缫丝"),TEXT("望禾台往西，循畦间的土路上坡。"),TEXT("过一对挑灯，找开着的凉棚。"),TEXT("丝线拉直时，换手缓一缓。")},
             {TEXT("Bamboo"),TEXT("听竹涧"),TEXT("山谷　·　辨音"),TEXT("从芦湾西岸往南，到长篱尽头。"),TEXT("西行过山口，循鸟鸣声进竹林。"),TEXT("试吹三管，寻那只归鸟。")},
             {TEXT("Pitchpot"),TEXT("草市"),TEXT("百戏　·　投壶"),TEXT("北郭东岸，出村后折向东。"),TEXT("穿过两片花田，循彩旗找铜壶。"),TEXT("看准壶口，等手稳了再投。")},
-            {TEXT("SpringKite"),TEXT("燕尾坡"),TEXT("芦湾　·　放纸鸢"),TEXT("从候潮台出发，顺东岸一直往南。"),TEXT("绕到青麻田尽头，往东看。"),TEXT("高竿上挂着两只沙燕。")}
+            {TEXT("SpringKite"),TEXT("燕尾坡"),TEXT("芦湾　·　放纸鸢"),TEXT("从候潮台出发，顺东岸一直往南。"),TEXT("绕到青麻田尽头，往东看。"),TEXT("高竿上挂着两只沙燕。")},
+            {TEXT("Rill"),TEXT("曲水席"),TEXT("汴水书院　·　联句"),TEXT("循着双鹭屏前的水声，"),TEXT("找到渠首温酒的炉子。"),TEXT("学子们在下游等一句好诗。")},
+            {TEXT("Exchange"),TEXT("高行商"),TEXT("油行巷　·　行商"),TEXT("到油行巷寻卖衣裳的挑担人。"),TEXT("身上没带够钱，"),TEXT("不妨先在别处逛逛。")},
+            {TEXT("SeekSplice"),TEXT("水月窟"),TEXT("山寺　·　画壁"),TEXT("从闻钟阁往西走。"),TEXT("石阶尽处，窟中人听着水声。"),TEXT("壁画上有两股缆绳。")}
         };
         static_assert(28+UE_ARRAY_COUNT(Tales)==ARiverRunner::ChartPages);
         E.bActive=false;
@@ -494,6 +497,29 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         E.bComplete=Page==28?P.Eaves->bBench:Page==29?P.Eaves->bWillow:
             Page==48?P.Eaves->bUpstream:Page==49?P.Eaves->bFisheries:P.Eaves->Visited.Contains(L.Tag);
         E.Lines={L.First,L.Second,L.Third,S->Call.Len()?FString(TEXT("按 E "))+S->Call+TEXT("。"):FString()};
+        const auto& Journal=P.Eaves->Journal;
+        if(S->Tag==TEXT("Rill"))
+        {
+            const int32 Poems=FPlatformMath::CountBits64(uint64(Journal.Verses));
+            E.bComplete=Poems==9;
+            if(Poems)E.Lines={E.bComplete?FString(TEXT("一渠曲水，题成九首。")):FString(TEXT("同一席上，还能题出别的诗。")),TEXT("行囊里翻看照影羽觞。"),
+                FString::Printf(TEXT("杯中得诗　%d ／ 9"),Poems)};
+        }
+        if(S->Tag==TEXT("Exchange"))
+        {
+            int32 Left=0;
+            for(const auto& A:Journal.Ware)if(A.Price>0 && !Journal.Satchel.Contains(A.Key))++Left;
+            E.bComplete=!Left;
+            E.Lines.Last()=Left?FString::Printf(TEXT("待售　%d 件　　钱囊　%d 文"),Left,Journal.Change):
+                FString(TEXT("一担空空，歇脚喝茶。"));
+        }
+        if(S->Tag==TEXT("SeekSplice"))
+        {
+            // Keep the cave address even after the witness leaves or
+            // someone picks up the object. Never direct E to a lost prop.
+            E.bComplete=Journal.Satchel.Contains(TEXT("Splice"));
+            E.Lines.Last()=E.bComplete?TEXT("按 N 重读《泥中有耳》。"):TEXT("灯下留着一段旧索。");
+        }
         const auto& Gear=P.Eaves->Harvest;
         if(Page==50)E.bComplete=Gear.Watered;
         if(Page==51)E.bComplete=Gear.Released;

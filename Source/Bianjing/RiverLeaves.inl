@@ -29,7 +29,7 @@
                 }
             }
             const float Len=Text(Title,L-4,Head,48,BlackTea,1,0,348.f,false,55);
-            Stamp(Note?TEXT("阅"):(Tutor?TEXT("辩"):(!E.Choices.IsEmpty()?TEXT("问"):TEXT("记"))),L+Len+21,Head+48,29,Op);
+            Stamp(E.Current()==ERiverVisit::Quill?TEXT("诗"):Note?TEXT("阅"):(Tutor?TEXT("辩"):(!E.Choices.IsEmpty()?TEXT("问"):TEXT("记"))),L+Len+21,Head+48,29,Op);
             if(Note)
                 Text(FString::Printf(TEXT("第 %d 问"),E.Tutor.Folio()),R,Head+39,17,Red,0,1,129);
             else if(!Sub.IsEmpty())Text(Sub,R,Head+40,16.8f,Red,0,1,Span-Len-61,false,33);
@@ -74,8 +74,10 @@
                 Replies.Add(Phrases(Choice,17));
                 Rows+=Replies.Last().Num();
             }
+            const auto& Folio=E.Journal;
+            const bool Tale=E.Current()==ERiverVisit::Rumour && Folio.Tales.IsValidIndex(Folio.Colloquy);
             const float BodyTop=Head+120.f;
-            const float Bottom=Foot+(Tutor?-10.f:18.f);
+            const float Bottom=Foot+(Tale?-17.f:Tutor?-10.f:18.f);
             const float Extent=Bottom-BodyTop;
             const float Size=FMath::Min(1.f,Extent/(29.f+Speech.Num()*39.f+N*46.f+Rows*33.f));
             float Y=Say(Speech,BodyTop,21.f*Size,39.f*Size,BlackTea);
@@ -114,7 +116,44 @@
                 Text(E.Tutor.Kept()?TEXT("Y　换题　　左方向键　翻阅问札"):TEXT("Y　另换三问"),L,Foot,15.8f,Brown,0,0,357);
                 Text(FString::Printf(TEXT("已答 %d 问"),E.Tutor.Turns),R,Foot,15.8f,Red,0,1,141);
             }
+            if(Tale)
+            {
+                const auto& TaleBook=Folio.Tales[Folio.Colloquy];
+                const auto& Scene=TaleBook.Now();
+                if(Folio.Timed())
+                {
+                    const float Remaining=FMath::Clamp(Folio.Countdown/Folio.Duration,0.f,1.f);
+                    Swipe(L-4,Foot-8,Span+13,5.41f,Bark(Op*.24f),4);
+                    Swipe(L-4,Foot-8,(Span+13)*Remaining,5.41f,Red,3);
+                    Text(TEXT("告辞或未答，皆作默然"),L,Foot+4,15.3f,Red,0,0,343.f);
+                    Text(Folio.Quiet>0.f?TEXT("听罢起计"):FString::Printf(TEXT("余 %d 息"),FMath::CeilToInt(Folio.Countdown)),
+                        R,Foot+4,16.3f,Red,0,1,155.f);
+                }
+                else
+                {
+                    if(!N && Y<Foot-133)
+                    {
+                        Swipe(L-9,Y-3,Span+17,1.6f,Bark(Op*.41f),3);
+                        Text(Scene.bEnd?TEXT("后记"):TEXT("下回"),L,Y+15.f,20.f,Red,1);
+                        Say(Phrases(Scene.Hint,20),Y+54.f,18.1f,30.f,Brown);
+                    }
+                    Text(Scene.bEnd?TEXT("这一折已记入异闻"):Scene.Title,L,Foot,16.2f,Red,0,0,Span-161);
+                    Text(TEXT("离席后 N　异闻"),R,Foot,15.5f,Brown,0,1,147);
+                }
+            }
+            else if(E.Current()==ERiverVisit::Quill)
+            {
+                if(E.Verse.State==FRiverVerse::Read)
+                    Text(TEXT("离席后 B　珍玩中翻看羽觞题诗"),L,Foot+8,16.f,Red,0,0,Span);
+                else if(!N)
+                    Text(TEXT("静候羽觞靠岸"),L,Foot+8,16.f,Red,0,0,Span);
+            }
+            else if(E.Current()==ERiverVisit::Parcel || E.Current()==ERiverVisit::Peddler)
+            {
+                if(!Folio.Receipt.IsEmpty())Text(Folio.Receipt,L,Foot+8,16.f,Red,0,0,Span-161);
+                Text(TEXT("离席后 B　行囊"),R,Foot+8,15.5f,Brown,0,1,151);
+            }
             Swipe(L-10,Foot+40,Span+25,2.f,Bark(.58f*Op),3);
             if(N)Text(TEXT("数字键选择　　回车确认"),L,Foot+57,15.6f,BlackTea,0,0,310);
-            Text(TEXT("E　告辞"),R,Foot+57,16.5f,Red,0,1,123);
+            Text(E.Current()==ERiverVisit::Quill?TEXT("E　离席"):E.Current()==ERiverVisit::Parcel?TEXT("E　起身"):TEXT("E　告辞"),R,Foot+57,16.5f,Red,0,1,123);
         }

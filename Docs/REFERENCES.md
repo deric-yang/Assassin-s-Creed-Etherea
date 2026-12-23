@@ -128,7 +128,7 @@ LAFAN1 and other no-derivative motion sets were excluded. The three additional u
 用户 2026-12-18 的新要求指定中文游戏界面与对白，优先于早期的英文显示约定。资源名、路径、标识和测试日志仍使用英文。绘画学习资料及截图均在 Research，未打入项目。
 
 - 底本 SourceAssets/Handscroll/Bian.png 由 OpenAI 图像工具为本作生成，1672 × 941，原始记录见 Commission.txt。以新创作的汴河两岸、虹桥及勾栏等为题材。画面不可当成历史地图。对照用户提供的三张截图研究留白、书法和图面层次。未取用对方游戏中的地图像素、标识或字形。
-- Tools/brush_sources.py 从各项目取得未改动的原始字体和 SIL OFL 1.1。逐文件地址及 SHA-256 均在 SourceAssets/Script/*/Receipt.json。Tools/ink_names.py 对志莽行书进行排版，以 FreeType 栅格轮廓与合成的飞白生成 T_Locations 的 85 个字。各字体及许可证保留在 Content/River/Type。Tools/guide_copy.ps1 另把许可抄入随包 Credits。
+- Tools/brush_sources.py 从各项目取得未改动的原始字体和 SIL OFL 1.1。逐文件地址及 SHA-256 均在 SourceAssets/Script/*/Receipt.json。Tools/ink_names.py 对志莽行书进行排版，以 FreeType 栅格轮廓与合成的飞白生成 T_Locations 的 138 个字。各字体及许可证保留在 Content/River/Type。Tools/guide_copy.ps1 另把许可抄入随包 Credits。
 - [霞鹜文楷 Medium](https://github.com/lxgw/LxgwWenKai) 用于正文与对白，[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 用于题签，[Zhi Mang Xing](https://github.com/google/fonts/tree/main/ofl/zhimangxing) 用于行书地名。Tools/ink_check.py 检查游戏汉字覆盖和许可、字库哈希。两款标题字库缺少间隔号时整行回到文楷。
 - 现有中文配音对应中文文稿来自 Design/cast.tsv、Design/encounters.tsv，姓名行当由 Design/neighbours.tsv 提供。Tools/lanes_zh.py 删去录音指示再写入角色与问答数据。
 
@@ -199,7 +199,7 @@ Tools/heron_bind.py 校正 T 姿势、指向、膝踝位置，配合 heron_shape
 
 《汴水听澜》中的汴水书院、西山寺院、含章塔、手腕短刃与各处签文均为游戏虚构。对话从救济饥邻、旧桥与天命谈起，不作为宋代人物言行或寺观制度的史料。各院建筑和连通方式按玩家的通行、视线和屋面路线设计。
 
-- **人物和造像**　夫子、僧侣和五尊像分别由 Tripo 生成。人物另做骨架与绑定，造像按建筑内部的台座大小重新安排。任务编号、模型摘要、生成与绑定记录见 [eaves_people.json](../Design/eaves_people.json)。本机制作资料保留原始 GLB 与返回记录。公开工程使用加工后的资源。
+- **人物和造像**　夫子、僧侣和六尊像分别由 Tripo 生成。人物另做骨架与绑定，造像按建筑内部的台座大小重新安排。任务编号、模型摘要、生成与绑定记录见 [eaves_people.json](../Design/eaves_people.json)。本机制作资料保留原始 GLB 与返回记录。公开工程使用加工后的资源。
 - **东城旧窑**　竹箸、瓷瓯、试音木槌、马灯与釉马的模型由 [RiverChimes.cpp](../Source/Bianjing/RiverChimes.cpp) 构建。四句四声小调和窑师家的故事为本作虚构。[cup_music.py](../Tools/cup_music.py) 按瓷器的振动模式叠加微失谐的分音，生成宫、商、徵各四条短音。无外部采样。由 [audio.py](../Tools/audio.py) 导入。采用现代定音，未考证宋代音律。
 - **动作和衣饰**　舞绸以两支手柄的位置和姿态约束表演者双臂。河灯、纸鸢、红绡、钟槌等分别指定持物位置与掌面。沿用上文列出的动作资料，增加滑行时的重心变化与落地时的屈膝。暗色面巾、袖内短刃、脸部旧伤和妆饰根据本作既有侠客重新制作。手腕机械声、沉脚、签筹、钟声、布料声由 [eaves_audio.py](../Tools/eaves_audio.py) 合成。
 - **画卷和开场**　先从场景中取得轴测底图，再用 OpenAI 图像工具重新绘成淡设色画卷、绘制云层和题图。取材自本作场景与主角，另参考用户提供的构图与服装示例。图印、文字和揭雾范围由游戏绘制。原始图片在 [Handscroll](../SourceAssets/Handscroll) 下，更新步骤见[舆图制作说明](Handscroll.md)。
@@ -209,4 +209,8 @@ Tools/heron_bind.py 校正 T 姿势、指向、膝踝位置，配合 heron_shape
 - **瓦面与面容**　瓦缝的地衣取自本工程已导入的 Poly Haven [Lichen Rock](https://polyhaven.com/a/lichen_rock) 漫反射图（CC0）。[spring.py](../Tools/spring.py) 将岩面纹理和瓦片局部坐标结合，控制苔斑、湿痕、瓦垄和粗糙度。眼部以侠客模型的原始几何为依据，按深度区分鬓发、眼皮、眼白与旧伤。保留面部磨痕和铜镜试妆在同一材质中，见 [heron_age.py](../Tools/heron_age.py) 和 [eaves_sun.py](../Tools/eaves_sun.py)。
 - **对话画笺**　原创插画《汴水独钓》以 OpenAI 图像生成工具制作。松针入右上，页脚画舟、桥、汴京民居和细塔，纸心留给台词。美术原件 `SourceAssets/Handscroll/Fisher.png`，1024 × 1536，SHA-256 为 `cd32d94f699ef89374d487d51c43f63eabc952a56267228af820b1be6e007013`。用 `./Tools/ue.ps1 -Script brush_paper.py` 导入 [T_Fisher](../Content/River/Scroll/T_Fisher.uasset)。纸边、墨刷、朱印、题头、正文和选项由游戏实时绘制。
 - **书院问答**　《明伦问札》的七卷、三选一问题与 336 条答辞见[原稿](../Design/Disputes)与[编排说明](Academy.md)。现在完全使用本地预写对白。旧版选装的运行库、模型许可留在 [Licenses](Licenses) 供历史核对。
+- **屋里与山外**　[空间与情节考据](../Design/ThroughTheScreen.md)按场景列出馆藏、建筑记述和访谈。汴河船难图、窟顶飞天与榻后雪屏用 OpenAI 图像生成工具绘制，见[制作记录及校验值](../Design/Chambers.json)。山窟水月像由 Tripo 生成，和夫子、知客、四天王与大殿坐像同记在[委制登记](../Design/eaves_people.json)。纸页和柜签另以本作所附字体绘制。山石由[分层岩壁](../Tools/bian_scarp.py)和[湿润岩面](../Tools/cave_surfaces.py)共同构成。
+- **六卷异闻**　[手稿](../Design/Reeds)逐折记录地点、当事人的原话、可说的话、时限和离场去处。[编排脚本](../Tools/reeds.py)把不同人对同一场面的叙述和可选分支连在一起。结局与六张卷首的笺画用 OpenAI 图像生成工具绘制。见[画稿](../SourceAssets/Prints/Afterword)、[构图和校验值](../Design/Afterword.json)。每张底稿有四个画面，游戏按结局取对应一格。六处随故事改换的陈设用[木作脚本](../Tools/bian_postcards.py)造型。固定家具进入关卡，二十七份留物由[当日剧情](../Source/Bianjing/RiverTraces.cpp)选择。[初见、细看与证人](../Design/Reeds/Traces.txt)另记。另见[物件小传](../Design/Reeds/Relics.txt)与[器物造型](../Source/Bianjing/RiverCurios.cpp)。
+- **六调和人声**　六首原创配乐的节拍和配器见[乐谱与录制](../Design/EastWind.md)、[分轨说明](../Design/Voices/Score.json)与[单音采样登记](../Design/Voices/Instruments.json)。使用 CC0 录音与合成音色。新增明伦堂七卷与开场、异闻、山寺书院等地访谈及过路乡音由 ElevenLabs 合成，保留[文本、角色与音频制作记录](../Design/Voices)，无在线播放。游戏以 [Visitors.json](../Content/River/Data/Visitors.json) 查找语句，实时使用 [Veranda.bin](../Content/River/Data/Veranda.bin) 驱动口形。画面与语音均为创作演绎。
+- **曲水席**　故宫博物院藏[文徵明《兰亭修禊图卷》](https://www.dpm.org.cn/collection/paint/228662.html)以水岸串起几组人物。[黄宸《曲水流觞图卷》藏品说明](https://www.dpm.org.cn/collection/paint/233205.html)记载屏风后温酒的童子。两件作品年代均晚于故事借用的风物。[渠岸](../Tools/cup_banks.py)、[书席模型](../Tools/bian_verses.py)、[题句](../Source/Bianjing/RiverVerse.cpp)和[漆杯](../Source/Bianjing/RiverCurios.cpp)为此处创作。用 OpenAI 图像工具生成[双鹭屏原画](../SourceAssets/Prints/Chambers/Egrets.png)，生成说明见[画稿记录](../Design/Chambers.json)。
 - **渲染管线**　[Windows 首启清单](../Build/Windows/PipelineCaches/Crossing_Bianjing_PCD3D_SM6.spc)取自本作十四条实机路线。使用 Unreal Engine 5.8.4 的稳定着色器键和 `ShaderPipelineCacheTools expand` 合并。参考 Epic 的[捆绑渲染管线缓存制作流程](https://dev.epicgames.com/documentation/unreal-engine/manually-creating-bundled-pso-caches-in-unreal-engine)，以本地引擎的 `PipelineFileCache.cpp` 和 `ShaderPipelineCache.cpp` 校验采集开关。重采步骤见[试玩复核](Verification.md#重采首启渲染管线)。

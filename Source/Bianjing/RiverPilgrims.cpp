@@ -1,4 +1,5 @@
 #include "RiverEaves.h"
+#include "Components/PointLightComponent.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
 #include "RiverMotion.h"
@@ -42,10 +43,13 @@ void ARiverEaves::Populate()
     int J=0;
     for(double Y:{-125.62,-128.04})for(double X:{-78.1,-75.21,-68.79,-65.9})
     {
-        const TCHAR* K[]={TEXT("Traveller"),TEXT("SilkDyer"),TEXT("Woodworker"),TEXT("Hauler"),
-           TEXT("Potter"),TEXT("Baker"),TEXT("Embroiderer"),TEXT("Traveller")};
-        const double H[]={.93,.98,.96,.91,.967,.951,1.,.895};
-        const auto Id=Guest(K[J],J==2 || J==7?TEXT("Listen"):TEXT("Study"),X,Y+.804,1.25,-90.+(-72.-X)*1.7,H[J]);
+        const TCHAR* K[]={TEXT("Runner"),TEXT("Traveller"),TEXT("GateClerk"),TEXT("InkMaster"),
+           TEXT("Herbalist"),TEXT("InkMaster"),TEXT("Musician"),TEXT("Runner")};
+        const double H[]={.941,.96,.97,.94,.97,.96,1.014,.882};
+        const bool Sat=J!=0 && J!=3 && J!=7;
+        const auto Id=Guest(K[J],J==2 || J==7?TEXT("Listen"):TEXT("Study"),X,Y+(Sat?.905:.804),
+            1.25,Sat?-90.:-90.+(-72.-X)*1.7,H[J]);
+        People[Id].Seated=Sat;
         if(J==0)Site(V::Scribe,TEXT("Poem"),TEXT("陆简"),TEXT("借阅诗笺"),X,Y+2.14,1.25,-90.,
             TEXT("糟了！先生让我们抄一联诗。我才抄完上联，墨便洒了。"),Id,129.);
         if(J==3)Site(V::Talk,TEXT("Page"),TEXT("季真"),TEXT("问学子在读什么"),X,Y+2.14,1.25,-90.,
@@ -63,9 +67,9 @@ void ARiverEaves::Populate()
     Guest(TEXT("Herbalist"),TEXT("Study"),-86.73,-133.59,1.25,-90.,.94);
     Guest(TEXT("GateClerk"),TEXT("Relay"),-83.93,-117.16,.015,0.,.96,{5.7,0.,0.});
     Guest(TEXT("Woodworker"),TEXT("Sweep"),-76.67,-111.05,.015,127.,.971);
-    Guest(TEXT("Potter"),TEXT("Study"),-64.38,-106.71,.015,110.,.891);
-    Guest(TEXT("SilkDyer"),TEXT("Listen"),-65.37,-105.6,.015,-52.,1.);
-    Guest(TEXT("Traveller"),TEXT("Relay"),-57.93,-112.39,.015,90.,.941,{-1.,8.,0.});
+    Guest(TEXT("Traveller"),TEXT("Study"),-62.596,-112.971,.015,118.,.941);
+    Guest(TEXT("SilkDyer"),TEXT("Listen"),-66.752,-113.206,.015,55.,1.);
+    Guest(TEXT("Runner"),TEXT("Relay"),-57.93,-112.39,.015,90.,.941,{-1.,8.,0.});
     Guest(TEXT("Matron"),TEXT("Sweep"),-88.57,-110.32,2.45,133.);
     auto Id=Guest(TEXT("Hostess"),TEXT("Host"),-67.14,-98.31,.015,90.,.99);
     Site(V::Bowl,TEXT("Tea"),TEXT("试泉亭"),TEXT("试一盏新茶"),-67.,-95.72,.015,-90.,
@@ -99,7 +103,7 @@ void ARiverEaves::Populate()
         TEXT("愿我妹妹今年看得清针眼。她说，等眼睛好了，也来绣这座莲台。"),Id);
     Guest(TEXT("Cantor"),TEXT("Sutra"),-123.9,-90.98,9.2,56.,1.046);
     Guest(TEXT("Cantor"),TEXT("Beads"),-109.88,-90.98,9.2,118.,.917);
-    Guest(TEXT("Traveller"),TEXT("Relay"),-104.98,-96.06,9.2,90.,.981,{0.,8.27,0.});
+    Guest(TEXT("Runner"),TEXT("Relay"),-106.78,-96.06,9.2,90.,.981,{0.,8.27,0.});
     Site(V::Secret,TEXT("Casket"),TEXT("莲座背面"),TEXT("查探莲座"),-116.,-99.17,9.2,90.,
         TEXT("满座莲纹之间，独有一瓣的铜色发亮。"));
     Guest(TEXT("Potter"),TEXT("Sweep"),-121.02,-97.94,9.2,39.,.988);
@@ -188,7 +192,7 @@ void ARiverEaves::Populate()
     Guest(TEXT("Baker"),TEXT("Relay"),17.5,143.78,0.,-90.,.97,{.31,-32.14,0.});
     Guest(TEXT("Merchant"),TEXT("Listen"),23.99,113.95,.137,169.,1.);
     Guest(TEXT("Fisher"),TEXT("Listen"),-12.36,168.02,-.248,-10.,.964);
-    Guest(TEXT("Traveller"),TEXT("Relay"),-16.94,90.4,0.,88.,1.037,{-.21,54.26,0.});
+    Guest(TEXT("Runner"),TEXT("Relay"),-16.94,90.4,0.,88.,1.037,{-.21,54.26,0.});
     Guest(TEXT("Hostess"),TEXT("Relay"),-16.8,163.86,0.,86.,.98,{-.36,18.7,0.});
     Guest(TEXT("ReedGirl"),TEXT("Listen"),-22.21,195.87,.137,12.,.867);
     Guest(TEXT("Matron"),TEXT("Sweep"),-26.44,193.05,.137,18.,.928);
@@ -283,11 +287,13 @@ void ARiverEaves::PeopleStep(float Dt)
         {
             ++Spun;
             auto& Skin=Wardrobe.FindOrAdd(N.Type);
+            if(!Skin)Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/Mien/SK_")+N.Type+TEXT("Mien"));
             if(!Skin)Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/SK_")+N.Type);
             if(!Skin){N.Missing=true;continue;}
             N.Body=River::Movable<USkeletalMeshComponent>(this,RootComponent);
             N.Body->AddTickPrerequisiteActor(this);
             N.Body->SetSkeletalMeshAsset(Skin);
+            Recital.Dress(N,I);
             N.Body->SetWorldScale3D(FVector(N.Size));
             N.Body->SetLightingChannels(true,false,true);
             N.Body->bEnableUpdateRateOptimizations=false;
@@ -295,7 +301,8 @@ void ARiverEaves::PeopleStep(float Dt)
             N.Body->SetAnimInstanceClass(URiverMotion::StaticClass());
             N.Motion=Cast<URiverMotion>(N.Body->GetAnimInstance());
             if(!N.Motion){N.Missing=true;continue;}
-            N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Talk","Nod","Carry","Pick","Point","Pause","Call"});
+            if(N.Seated)N.Motion->LoadLibrary(N.Type,{"ReadSeat"});
+            else N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Talk","Nod","Carry","Pick","Point","Pause","Call"});
             N.Motion->StartPhase=FMath::Frac(N.Phase);
             N.Tool=HandTool(this,N.Body,N.Job);
             ++Loaded;
@@ -343,21 +350,37 @@ void ARiverEaves::PeopleStep(float Dt)
             N.Flinch-=Dt;
             Pose="Call";Rate=.84f;
         }
+        if(N.Seated)
+        {
+            // Look away on an alarm without playing a standing flinch
+            // through the top of the table or letting the book vanish.
+            Pose="ReadSeat";Rate=.88f+.096f*float(FMath::Cos(N.Phase));
+        }
         if(Lecturer && Focus)Look.Yaw-=22.*Blend();
         N.Body->SetWorldLocationAndRotation(At,Look-FRotator(0.,90.,0.));
         N.Body->SetCastShadow(Range<1410.);
+        if(Window && Focus && Current()!=ERiverVisit::Mirror)
+        {
+            const FVector From=FRotator(0.,Sites[Selected].Face,0.).RotateVector(FVector(-76.,49.,47.));
+            Window->SetWorldLocation(At+FVector(0.,0.,151.*N.Size)+From);
+            Window->SetVisibility(true);
+            Window->SetIntensity((Lecturer?2.9f:5.68f)*Blend());
+        }
         M.Pose(Pose,Dt,Rate,.23f);
         const bool Respond=Focus || N.Flinch>0 || (Range<253. && !Broom && !Courier && !Chant);
-        const FVector WatchAt=At+Look.Vector()*49.+FVector(0,0,N.Size*(Chant?113.:Beads?102.:65.));
+        const FVector WatchAt=At+Look.Vector()*(N.Seated && !Chant?361.:49.)+
+            FVector(0,0,N.Size*(N.Seated?(Chant?84.:148.):Chant?113.:Beads?102.:65.));
         FVector Listener=Here+FVector(0,0,63);
         if(Lecturer && Focus)Listener=FMath::Lerp(Listener,At+FVector(121.,166.,161.),double(Blend()));
-        M.Look(Respond?Listener:WatchAt,Respond?.9f:(Chant || Broom || Beads)?.84f:0.f,Dt);
+        Recital.Expression(N,I,Respond?Listener:WatchAt,Respond || Chant || Beads || N.Seated,Range);
+        M.Look(Respond?Listener:WatchAt,Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
         if(N.Tool)
         {
-            N.Tool->SetVisibility(N.Flinch<=0.);
-            if(N.Flinch>0.)continue;
-            FVector Palm(0.,30.,(Beads?123.:Chant?117.:104.)+1.86*Sine);
-            const double Width=Beads?2.8:Chant?14.2:13.2;
+            N.Tool->SetVisibility(N.Seated || N.Flinch<=0.);
+            if(!N.Seated && N.Flinch>0.)continue;
+            FVector Palm(0.,N.Seated?31.5:30.,(N.Seated?87.:Beads?123.:Chant?117.:104.)+
+                (N.Seated?1.11:1.86)*Sine);
+            const double Width=Beads?2.8:Chant?14.52:13.2;
             FVector Origin=Palm;
             FQuat Rot=Chant?FQuat(FVector::ForwardVector,.48+.053*Sine):FQuat::Identity;
             if(Broom)
@@ -370,10 +393,12 @@ void ARiverEaves::PeopleStep(float Dt)
             for(int K:{0,1})
             {
                 const double D=K?-1.:1.;
-                FVector Pin=Palm+FVector(D*Width,0.,Chant?-1.9:0.);
+                // Meet each cover from below, following both the centre
+                // fold and the angle of the open book as it breathes.
+                FVector Pin=Palm+(Chant?Rot.RotateVector(FVector(D*Width,-1.7,3.64)):FVector(D*Width,0.,0.));
                 if(Broom)Pin=Origin+Rot.RotateVector(FVector(D*1.85,0.,K?91.:126.));
-                M.Hands[K].Cradle(K,Pin,FRiverContact::BowlPad(K),1.f,Beads?.89:.12,
-                                        Chant?.29:.19,Chant?.69:.22);
+                M.Hands[K].Cradle(K,Pin,FRiverContact::BowlPad(K),1.f,Beads?.89:Chant?.46:.12,
+                                        Chant?.43:.19,Chant?3.4:.22);
             }
         }
     }

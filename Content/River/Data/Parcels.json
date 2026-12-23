@@ -1,0 +1,913 @@
+{
+ "version": 1,
+ "goods": [
+  {
+   "id": "Heron",
+   "title": "夜鹭大氅",
+   "kind": 0,
+   "form": "Robe",
+   "dye": 2439500,
+   "found": "随身旧物",
+   "about": "旧靛漂成了青灰。压在腰带下的地方却还藏着裁衣时的颜色。右肩有几针绯线，针脚到一半便换了人。",
+   "effect": "长摆覆甲，迎风舒展。",
+   "letter": "",
+   "price": 0,
+   "own": true
+  },
+  {
+   "id": "Reed",
+   "title": "过水短打",
+   "kind": 0,
+   "form": "Robe",
+   "dye": 3419441,
+   "found": "随身旧物",
+   "about": "过水前先解了外氅。里衣肘下缀细甲，前襟的暗扣按船家习惯换到左边，单手也解得开。",
+   "effect": "卸下长摆，保留护肩与面巾。",
+   "letter": "",
+   "price": 0,
+   "own": true
+  },
+  {
+   "id": "BankMantle",
+   "title": "芦岸蓑衣",
+   "kind": 0,
+   "form": "Robe",
+   "dye": 4811094,
+   "found": "下游苇荡的旧船箱",
+   "about": "蓑叶先浸过桐油，再夹进竹青布里。雨淋到肩上是一阵窸窣，乍听像有一群小鱼跟着人走。",
+   "effect": "苇青外裳，披小蓑肩。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "CloudSilk",
+   "title": "霁雪行衣",
+   "kind": 0,
+   "form": "Robe",
+   "dye": 13419436,
+   "found": "油行巷行脚商",
+   "about": "春蚕吐的丝练了三回才白，裁衣人却在衣角抹上一把灶灰。他说过了桥，才不像送亲的。",
+   "effect": "素缣长衣，银扣、玄边。",
+   "letter": "",
+   "price": 5,
+   "own": false
+  },
+  {
+   "id": "ShadowCoat",
+   "title": "隔灯衣",
+   "kind": 0,
+   "form": "Robe",
+   "dye": 5582149,
+   "found": "三更不散",
+   "about": "将一整出戏的影人剪下，补在同一件衣裳上。举手时是相逢，转身便成了送别。",
+   "effect": "绛紫长衣，双层暗肩。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "PaintedSleeves",
+   "title": "两生花",
+   "kind": 0,
+   "form": "Robe",
+   "dye": 10304557,
+   "found": "三更不散",
+   "about": "戏里做女儿的缝了左袖，做母亲的缝了右袖。拆洗时才发现两个人用的是同一根线。",
+   "effect": "朱砂戏衣，金绣披肩。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "OldJian",
+   "title": "听雨",
+   "kind": 1,
+   "form": "Blade",
+   "dye": 10205123,
+   "found": "随身旧物",
+   "about": "双脊，直刃。剑格上盘着一对衔珠的小虬。鞘早失了，只好拿两枚皮扣将它背在身后。",
+   "effect": "刃长九十一厘米，三式平稳。",
+   "letter": "",
+   "price": 0,
+   "own": true
+  },
+  {
+   "id": "ReedDagger",
+   "title": "燕裁",
+   "kind": 1,
+   "form": "Blade",
+   "dye": 12162681,
+   "found": "随身旧物",
+   "about": "旧日裁绢的长剪断了一股，余下的一股削去豁口，改作短剑。剑首的燕尾仍像半把剪刀。",
+   "effect": "刃长六十八厘米，出手快，须近身。",
+   "letter": "",
+   "price": 0,
+   "own": true
+  },
+  {
+   "id": "GoldKnife",
+   "title": "赤炉",
+   "kind": 1,
+   "form": "Blade",
+   "dye": 13996626,
+   "found": "油行巷行脚商",
+   "about": "淬火时刀腹总浮出几瓣云母似的赤斑，打铁人舍不得磨去，就沿着斑纹锉成回锋。",
+   "effect": "刃长八十二厘米，宽腹单锋，连斩较快。",
+   "letter": "",
+   "price": 4,
+   "own": false
+  },
+  {
+   "id": "MarshBlade",
+   "title": "雁横汀",
+   "kind": 1,
+   "form": "Blade",
+   "dye": 9943206,
+   "found": "铜钟西廊旧匣",
+   "about": "守山人以长剑探谷中水深，铁锈到此仍有一线。剑脊上落着三只错金雁，朝着不同的方向。",
+   "effect": "刃长一百零四厘米，够得远，收招稍慢。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "FineOar",
+   "title": "渡枫",
+   "kind": 1,
+   "form": "Blade",
+   "dye": 9986627,
+   "found": "空渡钱",
+   "about": "何家用过三代的枫木船篙，最韧的一截给刨成剑。潮水的气味还在，握久了掌心像有河水渗出来。",
+   "effect": "刃长九十六厘米，木身铜箍，起势沉缓。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "WindBlade",
+   "title": "风流眼",
+   "kind": 1,
+   "form": "Blade",
+   "dye": 6205336,
+   "found": "半声彩",
+   "about": "剑格开一小孔，照着蹴鞠场的风流眼打的。拿它对月，正好能把整轮月亮收在剑上。",
+   "effect": "刃长九十四厘米，叶尖轻捷，易接下一式。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "TwoInks",
+   "title": "双墨笺",
+   "kind": 2,
+   "form": "Sheet",
+   "dye": 11897942,
+   "found": "芸窗东墙下的废纸",
+   "about": "纸边墨淡，转角处是一笔圆锋。对光看，纸背有一行倒写的小字，问的只是一颗枣。",
+   "effect": "借名帖的别解。校书先生读得懂小字。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Splice",
+   "title": "断缆双结",
+   "kind": 2,
+   "form": "Knot",
+   "dye": 12222800,
+   "found": "闻钟阁西，石窟侧龛",
+   "about": "两股绳毛倒伏的方向相反。一边刀口利落，另一边反复割了四五回，绳眼里还夹了颗瓜子。",
+   "effect": "泥中有耳的别解。请守窟人看看。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "RougeBills",
+   "title": "胭脂双账",
+   "kind": 2,
+   "form": "Ledger",
+   "dye": 10830130,
+   "found": "阿莲铜镜旁的脚箱",
+   "about": "镜面上抄着胭脂一盒，背面记了白米半碗。六十年的日子，一正一反，竟从未短过一文。",
+   "effect": "镜里春的别解。能给两边的人对账。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "CopperRub",
+   "title": "半钱背拓",
+   "kind": 2,
+   "form": "Sheet",
+   "dye": 5794402,
+   "found": "南埠东岸，芦苇边",
+   "about": "两片乌黑的半月，隔一寸白。把白纸叠过去，两个背纹恰能凑成一个反写的还字。",
+   "effect": "空渡钱的别解。可在开船前出示。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "ReverseScript",
+   "title": "反串本",
+   "kind": 2,
+   "form": "Ledger",
+   "dye": 8410219,
+   "found": "牡丹棚北的衣箱",
+   "about": "右起是老旦的词，倒转来却是小旦的。夹在当中的一根白发，发梢还系着辫绳。",
+   "effect": "三更不散的别解。班主能认出自己的笔迹。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "GourdCap",
+   "title": "葫芦塞",
+   "kind": 2,
+   "form": "Cap",
+   "dye": 9063208,
+   "found": "蹴鞠场北看台外",
+   "about": "黄杨木刻的小塞，中间直透一个细孔。齿痕有新有旧，孔边刻满了脚夫、屠户和教头的名字。",
+   "effect": "半声彩的别解。贴在耳边，能听见自己的声音。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "CallingCard",
+   "title": "卢纶的名帖",
+   "kind": 2,
+   "form": "Sheet",
+   "dye": 6451075,
+   "found": "借名帖",
+   "about": "写着一个已故学子的名字。握久了会在手心留下墨痕，横竖方正，全不似其人生前的字。",
+   "effect": "卢绣托你看守的名帖。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Roll",
+   "title": "义士碑样",
+   "kind": 2,
+   "form": "Sheet",
+   "dye": 5658964,
+   "found": "泥中有耳",
+   "about": "十二行人名，最下一行漏了个点。石匠量完尺寸，又在背后多描了两格。",
+   "effect": "记录佛窟的旧愿。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Petal",
+   "title": "昨夜的栀子",
+   "kind": 2,
+   "form": "Flower",
+   "dye": 15982274,
+   "found": "镜里春",
+   "about": "这朵花的香气来得迟。隔了一天再闻，才知道昨日谁把它戴上了头。",
+   "effect": "沈婆婆赎回的一日。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Coin",
+   "title": "明日通宝",
+   "kind": 2,
+   "form": "Coin",
+   "dye": 9471067,
+   "found": "空渡钱",
+   "about": "正面铸了明日的干支，背面只压着半个花押。一旦离开船娘的手，水汽便凝在方孔里。",
+   "effect": "接人过水的那一文。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "OldTicket",
+   "title": "牡丹棚首券",
+   "kind": 2,
+   "form": "Sheet",
+   "dye": 11554360,
+   "found": "三更不散",
+   "about": "纸角压了一枚镯印，后排座号改了十七回。最后一次，有人拿炭头写了个小小的「娘」。",
+   "effect": "第一位看客留下的票。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "OddsBook",
+   "title": "赌脚簿",
+   "kind": 2,
+   "form": "Ledger",
+   "dye": 5522996,
+   "found": "半声彩",
+   "about": "红字记输，墨字记赢。最后三页只画鞋样，鞋底磨破的地方也一寸不漏。",
+   "effect": "已经有人把走路的家当押了上去。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "RedList",
+   "title": "朱榜背面",
+   "kind": 3,
+   "form": "Sheet",
+   "dye": 11552038,
+   "found": "借名帖",
+   "about": "赭纸粗糙，拓下的是印版背面那行没能印清的字。",
+   "effect": "",
+   "letter": "魏先生手启。把我闺名刻在背面吧。若它终究印不出来，请每逢上墨时，朝这边念一声。绣拜。",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "BlankPrimer",
+   "title": "新蒙课",
+   "kind": 3,
+   "form": "Ledger",
+   "dye": 6313077,
+   "found": "借名帖",
+   "about": "前七页都是重描的两横。第八页两笔斜斜搭在了一起，墨还没干。",
+   "effect": "",
+   "letter": "今日二，明日人。阿兄先慢些写，我们还有一院子的纸。等你再能写名字，咱们换着坐，换我睡个午觉。",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "TwinnedLetter",
+   "title": "一颗枣的回信",
+   "kind": 3,
+   "form": "Sheet",
+   "dye": 11436614,
+   "found": "借名帖",
+   "about": "一张折成六角的薄笺，圆锋与方锋交替。拆开时有一颗晒干的枣核落在案上。",
+   "effect": "",
+   "letter": "阿兄问枣甜不甜。甜。为何只写一字？嘴里塞着呢。妹妹，这一句，替我也写进书里。",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "ClayLetter",
+   "title": "金嫂的欠条",
+   "kind": 3,
+   "form": "Sheet",
+   "dye": 9929072,
+   "found": "泥中有耳",
+   "about": "用旧的药纸，背面有一味安睡的方子。熬药的日子算下来，足足有十年。",
+   "effect": "",
+   "letter": "阿秀，三文钱搁在窗台上，风吹不下去。你若来取，叩门轻些，别吵了我儿。这一回我守着。",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "SleeveNote",
+   "title": "半幅家信",
+   "kind": 3,
+   "form": "Sheet",
+   "dye": 8815492,
+   "found": "试泉亭背后的石级",
+   "about": "纸上只有折线以外的一半。浸过茶的地方，字倒比别处清楚。",
+   "effect": "",
+   "letter": "父亲莫再寄钱。此地读书，饿了能在厨房背诗换饼。我已将最长的一首分作四段，够吃两日。另，母亲可安好？",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "TowerPoem",
+   "title": "铜铃里的短诗",
+   "kind": 3,
+   "form": "Sheet",
+   "dye": 6642761,
+   "found": "含章塔石栏旁",
+   "about": "纸折成狭条，原是替铜铃止响的。守塔人担心山风太大，吵醒廊下借宿的行人。",
+   "effect": "",
+   "letter": "钟声过岭还思返，塔影随云只一时。若有人问山中路，且把桥头作别枝。",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "BoatSong",
+   "title": "不唱的那一段",
+   "kind": 3,
+   "form": "Ledger",
+   "dye": 3629685,
+   "found": "北郭水车以北的匣子",
+   "about": "一册抄歪了的船歌。末页空出一行，撑篙处有半个拇指印。",
+   "effect": "",
+   "letter": "我唱春水到城根，城里人唱米千斛。合唱一声开闸了，谁知水下哪家门。末一句莫在客船唱。",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "EarCup",
+   "title": "照影羽觞",
+   "kind": 4,
+   "form": "EarCup",
+   "dye": 10037793,
+   "found": "书院曲水席，联成四句",
+   "about": "两耳如翼，杯底刻水字。将酒酌满，一对小鹭便像站在水里。席间有个孩子把杯子推过了自己的座位，说夫子罚了他三杯，他怕惊走这两只鸟。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "NameComb",
+   "title": "无字篦",
+   "kind": 4,
+   "form": "Comb",
+   "dye": 11894085,
+   "found": "镜里春",
+   "about": "木齿一面疏，一面密。原来刻姓名的地方打磨得比镜子更亮，替谁梳头，上面便像浮着谁的名字。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "SpringPowder",
+   "title": "十七岁的香粉",
+   "kind": 4,
+   "form": "Powder",
+   "dye": 12408653,
+   "found": "镜里春",
+   "about": "盒里一角脂粉，调着点青杏汁。粉快用尽了，盒盖上的姑娘却从来没换过发式。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "BabyShoe",
+   "title": "长命鞋",
+   "kind": 4,
+   "form": "Shoes",
+   "dye": 12474693,
+   "found": "空渡钱",
+   "about": "两只鞋头各绣了半只小虎。放在一起时，虎鼻子才肯露出来。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Weight",
+   "title": "空心砝码",
+   "kind": 4,
+   "form": "Weight",
+   "dye": 7693896,
+   "found": "空渡钱",
+   "about": "底下塞着一张从未兑过的当票。轻得拿不住，偏偏秤砣跟着它往下一沉。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "MuteGong",
+   "title": "缺口锣",
+   "kind": 4,
+   "form": "Gong",
+   "dye": 12289354,
+   "found": "三更不散",
+   "about": "最响的一声把边沿震出一条细细的裂。自那以后，它只肯映人，不肯发声。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "SmallShoe",
+   "title": "豆蔻的纸履",
+   "kind": 4,
+   "form": "Shoes",
+   "dye": 14401671,
+   "found": "三更不散",
+   "about": "用旧戏单折出的鞋尖。翻到鞋底，是一个尚未唱完的好字。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "ChalkBall",
+   "title": "百衲鞠",
+   "kind": 4,
+   "form": "Ball",
+   "dye": 11691328,
+   "found": "半声彩",
+   "about": "八块旧皮，三种缝法。名字写在朝里的那一面，据说鼓足气时，谁也排不出个先后。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "SparrowBoots",
+   "title": "雁影球靴",
+   "kind": 4,
+   "form": "Shoes",
+   "dye": 4274746,
+   "found": "半声彩",
+   "about": "左靴帮磨去了半指。那是故意踢歪的一脚留下的。右靴后面绣了只反着飞的燕子。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "StopWhistle",
+   "title": "收场哨",
+   "kind": 4,
+   "form": "Whistle",
+   "dye": 9667143,
+   "found": "半声彩",
+   "about": "竹皮上有七道刀痕。每收一个徒弟，教头便在上面添一道。第八道只起了个头。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "CraneCup",
+   "title": "鹤首青盏",
+   "kind": 4,
+   "form": "Cup",
+   "dye": 6136467,
+   "found": "观澜阁高处的窗下",
+   "about": "釉里浮着一片乳白，像鹤把头埋进翅膀。用它接雨，杯中那座倒塔就立起来了。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Puppet",
+   "title": "胡旋小俑",
+   "kind": 4,
+   "form": "Dancer",
+   "dye": 12473147,
+   "found": "西郊蚕舍外的木箱",
+   "about": "裙边飞起，额前的小铃比砂粒大不了多少。底下留了一行小儿的齿印。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "WellSeal",
+   "title": "小小汴京印",
+   "kind": 4,
+   "form": "Seal",
+   "dye": 6920327,
+   "found": "东水门外的台基",
+   "about": "青石方寸，印鼻作卧犬。把印文倒过来看，是桥头一圈摊贩的位置，连补锅的也在。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "RedFish",
+   "title": "木鱼戏水",
+   "kind": 4,
+   "form": "Fish",
+   "dye": 10698029,
+   "found": "东南郊纸燕亭外",
+   "about": "榆木削成的鱼背，镶两片螺钿。尾端有一个没穿透的孔，工匠好像忽然舍不得拴住它。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "PlumVase",
+   "title": "独春瓶",
+   "kind": 4,
+   "form": "Vase",
+   "dye": 7646107,
+   "found": "云水寮西墙旁",
+   "about": "瓶口只容一枝梅。颈下那一圈冰纹是烧坏了，僧人拿金粉补过，反倒像花先开了。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Mallard",
+   "title": "凫形熏炉",
+   "kind": 4,
+   "form": "Duck",
+   "dye": 6582614,
+   "found": "西南郊钟棚附近的匣子",
+   "about": "水鸟回首啄背，羽毛底下藏着三列小孔。点香后，薄烟会从翅尖往回飞。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Mare",
+   "title": "窑边枣骝",
+   "kind": 4,
+   "form": "Horse",
+   "dye": 11690816,
+   "found": "陶市窑师的谢仪",
+   "about": "四足才站稳，鬃毛却刻得像迎风。敲过三瓯的人说，尾巴里藏着一粒会响的小石子。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "ClayPrint",
+   "title": "青釉手印",
+   "kind": 4,
+   "form": "Seal",
+   "dye": 4352638,
+   "found": "藏经楼补录石师姓名",
+   "about": "底面是一只细小的手掌。记功德的人总记下银钱，这回破例还记下了掌纹。",
+   "effect": "",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "EarBell",
+   "title": "藏声铃",
+   "kind": 5,
+   "form": "Bell",
+   "dye": 10319689,
+   "found": "泥中有耳",
+   "about": "摇它听不见响。把它贴在怀里，倒能听见脚边小物件互相碰撞的声音。",
+   "effect": "佩带时靠近未拾的物件或宝箱会响一声。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "MercyJade",
+   "title": "照微玉",
+   "kind": 5,
+   "form": "Jade",
+   "dye": 5748640,
+   "found": "泥中有耳",
+   "about": "玉里有道细纹，遇见有人藏起的东西便慢慢亮起来。老人说它原是泥佛的一滴眼泪。",
+   "effect": "佩带后，二十步内的藏物会泛起金光。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "TableMirror",
+   "title": "双面镜",
+   "kind": 5,
+   "form": "Mirror",
+   "dye": 11108428,
+   "found": "镜里春",
+   "about": "一面是你，一面总比你快一步。拿它看不见前程，倒能瞧见路人在何处把一件东西落下。",
+   "effect": "佩带后，舆图会显出已解雾区域内未拾的物件。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Tomorrow",
+   "title": "明日钱模",
+   "kind": 5,
+   "form": "Coin",
+   "dye": 6723204,
+   "found": "空渡钱",
+   "about": "一文钱分两次花，今日一半，明日一半。若把它系在腰间，最后那一刻便会比平日长。",
+   "effect": "佩带后，新遇到的限时抉择多给一半时间。",
+   "letter": "",
+   "price": 0,
+   "own": false
+  },
+  {
+   "id": "Firefly",
+   "title": "萤火盏",
+   "kind": 5,
+   "form": "Cage",
+   "dye": 15117898,
+   "found": "油行巷行脚商",
+   "about": "竹篾里歇了三只灯虫，分明天寒也不肯睡。偶尔举高些，鼻尖上便多三颗小月亮。",
+   "effect": "佩带时以一圈暖光照见暗室和洞窟。",
+   "letter": "",
+   "price": 3,
+   "own": false
+  }
+ ],
+ "caches": [
+  {
+   "item": "TwoInks",
+   "chest": false,
+   "stop": [
+    -51.13,
+    -124.37,
+    0.015,
+    270.0,
+    0.84,
+    0.0
+   ]
+  },
+  {
+   "item": "Splice",
+   "chest": false,
+   "stop": [
+    -181.32,
+    -95.43,
+    15.2,
+    -90.0,
+    0.97,
+    0.0
+   ]
+  },
+  {
+   "item": "RougeBills",
+   "chest": true,
+   "stop": [
+    91.98,
+    -4.14,
+    0.0,
+    -90.0,
+    1.09,
+    0.0
+   ]
+  },
+  {
+   "item": "CopperRub",
+   "chest": false,
+   "stop": [
+    14.98,
+    57.35,
+    0.0,
+    180.0,
+    0.84,
+    0.0
+   ]
+  },
+  {
+   "item": "ReverseScript",
+   "chest": true,
+   "stop": [
+    43.12,
+    -88.35,
+    0.0,
+    0.0,
+    1.08,
+    0.0
+   ]
+  },
+  {
+   "item": "GourdCap",
+   "chest": false,
+   "stop": [
+    44.72,
+    -59.48,
+    0.0,
+    90.0,
+    0.88,
+    0.0
+   ]
+  },
+  {
+   "item": "BankMantle",
+   "chest": true,
+   "stop": [
+    17.92,
+    177.12,
+    0.0,
+    180.0,
+    1.1,
+    0.0
+   ]
+  },
+  {
+   "item": "MarshBlade",
+   "chest": true,
+   "stop": [
+    -172.13,
+    -97.04,
+    15.2,
+    0.0,
+    1.01,
+    0.0
+   ]
+  },
+  {
+   "item": "SleeveNote",
+   "chest": false,
+   "stop": [
+    -74.2,
+    -92.57,
+    0.015,
+    -90.0,
+    0.91,
+    0.0
+   ]
+  },
+  {
+   "item": "TowerPoem",
+   "chest": false,
+   "stop": [
+    -151.48,
+    -129.89,
+    22.1,
+    0.0,
+    0.88,
+    0.0
+   ]
+  },
+  {
+   "item": "BoatSong",
+   "chest": true,
+   "stop": [
+    -19.52,
+    -195.84,
+    0.0,
+    -90.0,
+    1.08,
+    0.0
+   ]
+  },
+  {
+   "item": "CraneCup",
+   "chest": false,
+   "stop": [
+    -89.15,
+    -112.23,
+    7.93,
+    0.0,
+    0.79,
+    0.0
+   ]
+  },
+  {
+   "item": "Puppet",
+   "chest": true,
+   "stop": [
+    -151.91,
+    -201.01,
+    0.0,
+    0.0,
+    1.05,
+    0.0
+   ]
+  },
+  {
+   "item": "WellSeal",
+   "chest": false,
+   "stop": [
+    66.98,
+    4.81,
+    0.0,
+    -90.0,
+    0.98,
+    0.0
+   ]
+  },
+  {
+   "item": "RedFish",
+   "chest": false,
+   "stop": [
+    137.72,
+    225.18,
+    0.0,
+    90.0,
+    0.89,
+    0.0
+   ]
+  },
+  {
+   "item": "PlumVase",
+   "chest": false,
+   "stop": [
+    -166.32,
+    -49.46,
+    6.8,
+    -90.0,
+    0.95,
+    0.0
+   ]
+  },
+  {
+   "item": "Mallard",
+   "chest": true,
+   "stop": [
+    -144.46,
+    194.99,
+    0.0,
+    180.0,
+    1.03,
+    0.0
+   ]
+  }
+ ]
+}

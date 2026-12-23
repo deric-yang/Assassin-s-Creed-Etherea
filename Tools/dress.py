@@ -32,7 +32,7 @@ def copse(group,key,rows,solid=False):
         a.set_actor_hidden_in_game(True)
         setp(c,visible=False,affect_distance_field_lighting=False,visible_in_ray_tracing=False)
         c.set_cast_shadow(False)
-    elif key in ('Shale','Limestone'):
+    elif key in ('Shale','Limestone','CloudSpur'):
         assert c.get_editor_property('static_mesh').get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
         c.set_collision_profile_name('BlockAll')
         c.set_collision_enabled(u.CollisionEnabled.QUERY_AND_PHYSICS)
@@ -55,7 +55,7 @@ def copse(group,key,rows,solid=False):
 batch={}
 hulls={}
 for row in plan.things:
-    if row['folder'].startswith(('Fen/Wood','Fen/Border','Fen/Lane','Fen/Fallow','Fen/Weeds','Fen/Rushes','Fen/Orchard','Fen/Ends','Fen/Rims')):
+    if row['folder'].startswith(('Scree/','Fen/Wood','Fen/Border','Fen/Lane','Fen/Fallow','Fen/Weeds','Fen/Rushes','Fen/Orchard','Fen/Ends','Fen/Rims')):
         k=(row['folder'],row['mesh'],row['cull'],row['shadow'],row['p'][1]<0)
         batch.setdefault(k,[]).append(row)
 for row in plan.solids:
@@ -155,16 +155,16 @@ setp(cloud.static_mesh_component,affect_distance_field_lighting=False,visible_in
 
 sun.set_actor_rotation(rot(153,-31),True)
 d=sun.light_component
-setp(d,intensity=1.629,light_source_angle=11.4,atmosphere_sun_light=True,
+setp(d,intensity=3.461,light_source_angle=11.4,atmosphere_sun_light=True,
      dynamic_shadow_distance_movable_light=6100.,dynamic_shadow_cascades=3,
      shadow_bias=.47,shadow_slope_bias=.39,shadow_sharpen=.064,
      contact_shadow_length=.046,volumetric_scattering_intensity=.46)
-d.set_light_color(u.LinearColor(.613,.783,.924))
-setp(sky.light_component,intensity=1.028,real_time_capture=True,lower_hemisphere_is_black=False)
-sky.light_component.set_light_color(u.LinearColor(.72,.926,.981))
+d.set_light_color(u.LinearColor(1.,.835,.634))
+setp(sky.light_component,intensity=1.651,real_time_capture=True,lower_hemisphere_is_black=False)
+sky.light_component.set_light_color(u.LinearColor(.749,.888,.954))
 air=atmos.get_component_by_class(u.SkyAtmosphereComponent)
 setp(air,mie_scattering_scale=.024,mie_anisotropy=.651,sky_luminance_factor=u.LinearColor(.737,.869,.956,1.))
-setp(f,fog_density=.186,fog_height_falloff=.183,start_distance=373.,fog_max_opacity=.996,
+setp(f,fog_density=.152,fog_height_falloff=.183,start_distance=373.,fog_max_opacity=.996,
      fog_inscattering_luminance=u.LinearColor(.421,.562,.605,1.),
      directional_inscattering_luminance=u.LinearColor(.133,.173,.191,1.),directional_inscattering_exponent=2.12,
      enable_volumetric_fog=True,volumetric_fog_scattering_distribution=.227,volumetric_fog_distance=7199,
@@ -177,7 +177,7 @@ def control(**values):
         t.set_editor_property('override_'+k,True)
         t.set_editor_property(k,v)
 control(auto_exposure_method=u.AutoExposureMethod.AEM_MANUAL,
-        auto_exposure_apply_physical_camera_exposure=False,auto_exposure_bias=-.863,
+        auto_exposure_apply_physical_camera_exposure=False,auto_exposure_bias=-.747,
         white_temp=6780.,white_tint=.002,
         color_saturation=u.Vector4(.897,.803,.853,.861),
         color_contrast=u.Vector4(.964,.967,.962,.954),

@@ -86,6 +86,24 @@ void ARiverEaves::MakeMirror()
     Fill->SetAttenuationRadius(195.);
     Fill->SetIntensity(89.f);
     Fill->RegisterComponent();
+
+    // Bounce a little window light into the eyes without bleaching the
+    // ink-black door or the wall immediately behind the subject.
+    Window=NewObject<UPointLightComponent>(this);
+    AddInstanceComponent(Window);
+    Window->SetupAttachment(RootComponent);
+    Window->SetMobility(EComponentMobility::Movable);
+    Window->SetVisibility(false);
+    Window->SetCastShadows(false);
+    Window->SetLightingChannels(false,false,true);
+    Window->SetLightColor(FLinearColor(1.f,.871f,.73f));
+    Window->SetAttenuationRadius(261.f);
+    Window->SetIntensityUnits(ELightUnits::Candelas);
+    Window->SetSourceRadius(46.f);
+    Window->SetVolumetricScatteringIntensity(0.f);
+    Window->SetIndirectLightingIntensity(0.f);
+    Window->SetIntensity(0.f);
+    Window->RegisterComponent();
     Fill->SetWorldLocation(Centre+FVector(-7.,39.,43.));
 }
 
@@ -108,6 +126,7 @@ void ARiverEaves::CloseLens()
 {
     if(Silver)Silver->SetVisibility(false);
     if(Fill)Fill->SetVisibility(false);
+    if(Window)Window->SetVisibility(false);
 }
 
 void ARiverEaves::Lens(FMinimalViewInfo& Out)const
@@ -146,6 +165,7 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             From=Shoulder;To=Centre+FVector(14.6,0.,-1.);
             Fov=64.f;break;
         case V::Outing:Spring.Camera(*this,From,To,Fov);break;
+        case V::Quill:Verse.Camera(*this,From,To,Fov);break;
         case V::Irrigate:case V::Fishery:Harvest.Camera(*this,From,To,Fov);break;
         case V::Overlook:
         {
@@ -169,6 +189,18 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             From=K(-63.,110.+D,162.);To=K(85.,4.,143.);Fov=60.f;break;
         case V::Prayer:From=K(-56.,-143.+D,173.);To=K(6.,5.,155.);Fov=61.f;break;
         case V::Harp:From=K(-205.,76.+D,125.);To=K(97.,66.,196.);Fov=68.f;break;
+        case V::Trace:
+            if(const auto* T=Journal.AtTrace(Selected))
+                T->Trace.Frame(T->Detail(),InspectDetail?FMath::SmoothStep(.07,1.332,double(Act-TraceAt)):0.,From,To,Fov);
+            break;
+        case V::Parcel:
+            if(const auto* C=Journal.Here(Selected))
+            {
+                From=K(16.,78.+D,103.);
+                To=C->Origin+F.RotateVector({13.,16.,C->bChest?30.:37.});
+                Fov=59.f;
+            }
+            break;
         case V::Secret:From=K(9.,88.+D,103.);To=K(82.,13.,54.);Fov=63.f;break;
         case V::Bell:
         {
@@ -179,7 +211,35 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             To=K(164.-48.*U,-125.+68.*U,144.+29.*U);
             Fov=66.f+float(U)*6.f;break;
         }
-        case V::Ink:case V::Scriptorium:
+        case V::Spice:
+        {
+            // Remain on the steward until he answers. Both replies are
+            // in-world demonstrations with room on the right for the page.
+            const double I=FMath::SmoothStep(0.,1.,double(TableApproach));
+            const double B=FMath::SmoothStep(0.,1.,double(IncenseSide));
+            const FVector Above=FMath::Lerp(FVector(-15622.,-5343.,926.),FVector(-15524.,-5337.,886.),B);
+            const FVector Table=FMath::Lerp(FVector(-15622.,-5410.,770.),FVector(-15524.,-5403.,775.),B);
+            From=FMath::Lerp(From,Above+FVector(D,0.,0.),I);
+            To=FMath::Lerp(To,Table,I);
+            Fov=FMath::Lerp(Fov,76.f-8.f*float(B),float(I));
+            break;
+        }
+        case V::Scriptorium:
+        {
+            // Read the two leaves upright. The left margin has just
+            // enough room to add the sculptor's eight-character note.
+            const double I=FMath::SmoothStep(0.,1.,double(TableApproach));
+            // After the new line is dry, glide across the stitching.
+            // The small palm showing through the right leaf is easy to miss.
+            const double Pan=Seal==3 && InspectDetail==3?
+                FMath::SmoothStep(2.42,4.64,double((Exit<0.f?Act:Exit)-Start)):0.;
+            const FVector Drift(60.*Pan,12.*Pan,-21.*Pan);
+            From=FMath::Lerp(FVector(-11750.,-13667.,1848.),FVector(-11804.,-13714.,1806.),I)+Drift;
+            To=FMath::Lerp(FVector(-11750.,-13753.,1709.),FVector(-11804.,-13753.,1709.),I)+FVector(60.*Pan,12.*Pan,0.);
+            Fov=76.f-8.f*float(I)-7.f*float(Pan);
+            break;
+        }
+        case V::Ink:
         case V::Bowl:From=K(21.,112.+D,157.);To=K(61.,-7.,S.Work==V::Bowl?136.:114.);Fov=62.f;break;
         case V::Divination:
         case V::Lot:

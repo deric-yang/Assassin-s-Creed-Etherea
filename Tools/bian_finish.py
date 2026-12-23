@@ -15,6 +15,8 @@ FINISH={}
 def set_finish(keys,*a):
     for k in keys.split():FINISH[k]=a
 set_finish('KilnMoss','mud_forest',.319,.547,.014,.724)
+set_finish('RustTower','rock_face',.624,.222,.005,.319)
+set_finish('ChalkTower','rock_face',.619,.259,.007,.746)
 set_finish('FiredClay','rock_face',.624,.236,.006,.961)
 set_finish('Tile Glaze','rock_face',1.61,.217,.006,.86)
 set_finish('RiverFlag Rill','rock_face',1.581,.263,.024,.844)

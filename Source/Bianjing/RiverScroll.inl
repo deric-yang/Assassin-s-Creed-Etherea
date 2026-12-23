@@ -491,6 +491,38 @@
                     Field(A.X,A.Y,8,Black,4);Field(A.X,A.Y,6,L.bLaunched?Brass:Parchment,4);
                     if(!L.bLaunched)Field(A.X,A.Y,4,Black,4);
                 }
+            FVector2D FollowAt=FVector2D::ZeroVector;
+            FString FollowName;
+            if(R.Eaves && R.Eaves->Journal.bReady)
+            {
+                const auto& Journal=R.Eaves->Journal;
+                // A mirror is no substitute for climbing the overlook. Even
+                // highlighted items must be inside a fully surveyed region.
+                auto Locate=[&](FVector Stand,bool Route)
+                {
+                    const auto U=FRiverScroll::Site(Stand*.01);
+                    const auto V=View.Paper(U);
+                    if(!Scroll.Known(U) || Reserve.IsInside(V) || V.Y<93 || V.Y>H-97 || V.X<14 || V.X>W-14)return;
+                    if(Route)
+                    {
+                        if(!Journal.Tales.IsValidIndex(Journal.Trail))return;
+                        const auto& T=Journal.Tales[Journal.Trail];
+                        if(const auto* Who=T.Cast.FindByPredicate([&](const auto& A){return A.Key==Journal.Guide;}))
+                        {FollowAt=V;FollowName=Who->Name;}
+                        else if(T.Trace.Body==Journal.Guide){FollowAt=V;FollowName=T.Trace.Title;}
+                    }
+                    else
+                    {
+                        Field(V.X,V.Y,9,Black,4);
+                        Field(V.X,V.Y,7.64f,Brass,4);
+                        Field(V.X,V.Y,3.4f,Black,4);
+                        Field(V.X,V.Y,1.9f,Letter,6);
+                    }
+                };
+                if(Journal.Charm==TEXT("TableMirror"))for(const auto& A:Journal.Caches)
+                    if(!Journal.Satchel.Contains(A.Key))Locate(A.Origin,false);
+                if(Journal.Trail!=INDEX_NONE)Locate(Journal.Destination,true);
+            }
             auto Site=[&](int32 I)
             {
                 if(!Scroll.CanShow(I) || (I!=Selected && Scroll.Reveal(I)<.15f))return;
@@ -518,6 +550,8 @@
             {
                 NeedleOnChart(R,Actor,Time);
             }
+            FBox2D Caption(ForceInit);
+            bool bCaption=false;
             const int32 Label=Scroll.Hover?Scroll.Hover:Selected;
             if(Label)
             {
@@ -543,9 +577,48 @@
                     }
                     if(Score<DBL_MAX)
                     {
+                        Caption=FBox2D(Best-FVector2D(7,25),Best+FVector2D(L+7,28));bCaption=true;
                         Wash(Best.X,Best.Y-23,L,50,.854f,true);
                         Text(Name(Label),Best.X+L*.5f,Best.Y-17,20,Letter,1,.5f,L-28,true);
                     }
+                }
+            }
+            // Draw the selected witness last. At full-city scale several
+            // people can stand beneath one place seal. Pin the exact point
+            // and choose a clean side for the name, never lifting the fog.
+            if(!FollowName.IsEmpty())
+            {
+                const double Length=FMath::Clamp(28.*FollowName.Len()+57.,116.,226.);
+                double Cost=DBL_MAX;
+                FVector2D End=FollowAt,TextEdge=FollowAt;
+                for(double Dy:{-49.,49.,.0,-105.,105.})for(double Side:{1.,-1.})
+                {
+                    const FVector2D P=FollowAt+FVector2D(39.*Side,Dy);
+                    const FVector2D Base=P+FVector2D(Side<0.?-Length:0.,0.);
+                    const FBox2D Box(Base-FVector2D(8.,24.),Base+FVector2D(Length+8.,24.));
+                    if(Box.Min.X<16 || Box.Max.X>W-17 || Box.Min.Y<106 || Box.Max.Y>H-93 ||
+                       Box.Intersect(Reserve) || (bCaption && Box.Intersect(Caption)))continue;
+                    double Score=Box.ExpandBy(26.).IsInside(Actor)?1190.:0.;
+                    for(int32 J=1;J<Entries.Num();++J)if(Scroll.CanShow(J) && Box.ExpandBy(22.).IsInside(Resolve(J)))
+                        Score+=J==Label?672.:111.;
+                    Score+=FMath::Abs(Dy)*.144;
+                    if(Score<Cost){Cost=Score;End=P;TextEdge=Base;}
+                }
+                if(Cost<DBL_MAX)
+                {
+                    const FVector2D Stem=FollowAt+(End-FollowAt).GetSafeNormal()*5.;
+                    Line(Stem.X,Stem.Y,End.X,End.Y,Black,3.5f);
+                    Line(Stem.X,Stem.Y,End.X,End.Y,Brass,1.5f);
+                    const float X0=float(TextEdge.X),Y0=float(TextEdge.Y);
+                    Wash(X0-5,Y0-23,float(Length+10),47,.924f,true);
+                    Stamp(TEXT("寻"),X0+21,Y0,24,1.f);
+                    Text(FollowName,X0+45,Y0-15,18,Letter,1,0,float(Length)-47,true,26);
+                }
+                if(FVector2D::Distance(Actor,FollowAt)>15.)
+                {
+                    Field(FollowAt.X,FollowAt.Y,8,Black,15);
+                    Field(FollowAt.X,FollowAt.Y,6,Brass,15);
+                    Field(FollowAt.X,FollowAt.Y,4,Rubric(),15);
                 }
             }
             ShadeMargin(true);

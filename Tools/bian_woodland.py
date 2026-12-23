@@ -16,7 +16,7 @@ def leaf(m, tint, base, shaft, tilt, width):
            [(0,0),(1,0),(1,1),(0,1)])
 
 
-def crown(m,seed,c,size,hue,n=11,fir=False):
+def crown(m,seed,c,size,hue,n=11,fir=False,mountain=False):
     """Overlapping twigs with uneven spaces between the fans."""
     rnd=random.Random(seed)
     u=rnd.uniform
@@ -26,7 +26,21 @@ def crown(m,seed,c,size,hue,n=11,fir=False):
         b=d*u(.33,.69)
         b.z=u(-.29,.29) if fir else u(-.56,.57)
         joint=c+b*size
-        m.rod('Bark',c,joint,.019*size,4,.0072*size)
+        if mountain:
+            # Boughs dip under the foliage before rising to their tips.
+            # An exposed wheel of rods reads like a bare star from above.
+            side=Z.cross(d)
+            root=c-Z*.042*size+side*.053*sin(a*3.)*size
+            tip=joint-Z*.031*size
+            m.rod('Bark',root,tip,.012*size,4,.004*size)
+            braid=random.Random(seed*31+j)
+            for i in range(4):
+                stem=d*braid.uniform(.29,.572)+side*braid.uniform(-.44,.395)+Z*braid.uniform(.118,.351)
+                pt=c.lerp(joint,.043+i*.198)
+                colour='ElmSpray' if fir and (seed*7+j*5)%13==0 else hue
+                leaf(m,colour,pt,stem*size,braid.uniform(-.81,.849),size*braid.uniform(.12,.24))
+        else:
+            m.rod('Bark',c,joint,.019*size,4,.0072*size)
         count=7 if fir else 6
         for k in range(count):
             turn=(k-count*.5)*.53+u(-.21,.23)
@@ -70,8 +84,8 @@ def mount(fir):
                     m.rod('Bark',f,v,.04,5,.012)
                 scale=u(.669,1.097)*(1.3-.395*h) if fir else u(.866,1.44)
                 crown(m,13823+203*j+13*i+k,v,scale,'FirSpray' if fir else 'Kerria',
-                      9 if fir else 12,fir)
-        crown(m,733+j,trunk(1.),.96,'FirSpray' if fir else 'Kerria',17,fir)
+                      9 if fir else 12,fir,True)
+        crown(m,733+j,trunk(1.),.96,'FirSpray' if fir else 'Kerria',17,fir,True)
     return m
 
 def outcrops(m):
@@ -102,4 +116,4 @@ def outcrops(m):
                             y+ry*(t*sin(a)+z*.08),
                             top+z*high+tilt*t*rx*cos(a)+.132*ry*sin(a)+r.uniform(-.116,.116))))
             rings.append(p)
-        m.profile('Stone',rings)
+        m.profile('Stone',rings,True,True)

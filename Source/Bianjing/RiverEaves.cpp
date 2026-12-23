@@ -30,6 +30,9 @@ void ARiverEaves::Open(ARiverRunner& Hero)
     Chimes.Open(*this);
     Harvest.Open(*this);
     Spring.Open(*this);
+    Verse.Open(*this);
+    Journal.Open(*this);
+    Recital.Open(*this);
 }
 
 void ARiverEaves::Tick(float Dt)
@@ -44,6 +47,8 @@ void ARiverEaves::Tick(float Dt)
     Chimes.Tick(*this,Dt);
     Harvest.Tick(*this,Dt);
     Ritual();
+    Recital.Step(*this,Dt);
+    Journal.Update(*this,Dt);
 }
 
 void ARiverEaves::Site(ERiverVisit Kind,const FString& Key,const FString& Name,const FString& Verb,
@@ -54,7 +59,7 @@ void ARiverEaves::Site(ERiverVisit Kind,const FString& Key,const FString& Name,c
 
 const FMeeting* ARiverEaves::Nearest() const
 {
-    if(!Player || Player->Mode!=ERunnerMove::Free)return nullptr;
+    if(!Player || Player->Mode!=ERunnerMove::Free || Journal.bMenu)return nullptr;
     const FVector Foot=Player->GetActorLocation()-FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
     const FMeeting* Picked=nullptr;
     double Best=10000.;
@@ -62,6 +67,7 @@ const FMeeting* ARiverEaves::Nearest() const
     {
         const double Gap=FVector::Dist2D(S.Mark,Foot);
         if(Gap>S.Reach || Gap>=Best || FMath::Abs(S.Mark.Z-Foot.Z)>55.)continue;
+        if(Journal.Inactive(int32(&S-Sites.GetData())))continue;
         if(Gap>10.)
         {
             FCollisionQueryParams Test(SCENE_QUERY_STAT(EavesWay),false,Player);
@@ -91,6 +97,7 @@ bool ARiverEaves::Visit()
     Entry=Player->GetActorLocation();
     Approach=Player->GetActorRotation();
     Highlight=0;Act=0.f;Exit=-1.f;Growth=0.f;Start=-99.f;
+    TableApproach=0.f;IncenseSide=0.f;InspectDetail=0;
     Aside.Reset();
     Player->BeginMove(ERunnerMove::Courtyard,3600.f,S->Mark+FVector(0,0,
         Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+2.15));
@@ -98,6 +105,7 @@ bool ARiverEaves::Visit()
     if(S->Work==ERiverVisit::Tutor)Tutor.Enter();
     ++Visits;
     Reply();
+    Journal.Begin(*this);
     if(Player->Sound)Player->Sound->Cue(S->Work==ERiverVisit::Overlook?"Survey":"Rustle");
     return true;
 }
@@ -122,12 +130,15 @@ void ARiverEaves::Pick(){Select(Highlight);}
 void ARiverEaves::Depart()
 {
     if(!Sites.IsValidIndex(Selected) || Exit>=0.f)return;
+    Journal.Finish(*this);
     Exit=Player->MoveTime;
     // A high view of the kite can be more than 20 m from the shoulder.
     // Give it time to return, without slowing a normal conversation.
     const float Height=Spring.Kind==FRiverSpring::Kite?
         FMath::SmoothStep(142.f,1488.f,Spring.FloatHeight):0.f;
     Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.86f:.84f+3.63f*Height);
+    if(Current()==ERiverVisit::Quill)Player->MoveDuration=Exit+Verse.Back();
+    if(Current()==ERiverVisit::Rumour)Journal.Fade(*this);
 }
 void ARiverEaves::Release()
 {
@@ -136,7 +147,9 @@ void ARiverEaves::Release()
     Chimes.Close();
     Harvest.Close(*this);
     Spring.Close();
+    if(Current()==ERiverVisit::Quill)Verse.Close();
     CloseLens();
+    Journal.Leave(*this);
     Selected=Focal=INDEX_NONE;
     Speech.Reset();Choices.Reset();Headline.Reset();Aside.Reset();
     Exit=-1;Act=0;Highlight=0;
@@ -152,14 +165,27 @@ float ARiverEaves::Blend()const
     if(!Player || !Sites.IsValidIndex(Selected))return 0.f;
     const bool Top=Current()==ERiverVisit::Overlook;
     const float Up=FMath::SmoothStep(.03f,Top?2.54f:1.01f,Exit>=0.f?Exit:Act);
-    return Exit<0.f ? Up : Up*(1.f-FMath::SmoothStep(Exit,Player->MoveDuration,Act));
+    const float Back=Journal.Parting.bOpen?Exit+.501f:Player->MoveDuration;
+    return Exit<0.f ? Up : Up*(1.f-FMath::SmoothStep(Exit,Back,Act));
 }
 
 void ARiverEaves::ActStep(float Dt)
 {
     if(!Sites.IsValidIndex(Selected)){Player->EndMove(true);return;}
     Act=Player->MoveTime;
+    if(Journal.Parting.bOpen)Journal.Reveal(*this);
     const auto& Spot=Sites[Selected];
+    if(Spot.Work==ERiverVisit::Spice || Spot.Work==ERiverVisit::Scriptorium)
+    {
+        // Approach the table once, then slide rather than jumping
+        // between the two objects if the visitor switches answers.
+        if(InspectDetail && Exit<0.f)
+        {
+            const float Side=InspectDetail==2?1.f:0.f;
+            IncenseSide=TableApproach<=0.f?Side:FMath::FInterpConstantTo(IncenseSide,Side,Dt,.94f);
+            TableApproach=FMath::Min(1.f,TableApproach+Dt*.887f);
+        }
+    }
     const float T=FMath::SmoothStep(0.f,.74f,FMath::Min(Act,Exit<0?Act:Exit));
     if(Act<.95f)
     {
@@ -175,6 +201,7 @@ void ARiverEaves::ActStep(float Dt)
     // Sample the devices once, before the actor solves its hands this
     // frame. Contact sockets and render meshes must see the same phase.
     if(Spot.Work==ERiverVisit::Outing)Spring.Tick(*this,Dt);
+    if(Spot.Work==ERiverVisit::Quill)Verse.Tick(*this);
     if(Exit<0.f && Act>.94f)Visited.Add(Spot.Tag);
     if(Spot.Work==ERiverVisit::Mirror && Player->Veil && Start>=0.f && Act-Start>.51f)
         Player->Veil->Paint(Costume);
@@ -224,9 +251,10 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
     const float Reach=FMath::SmoothStep(StepIn?.587f:.48f,StepIn?1.102f:.99f,Act)*B;
     // Finish the last pace with the left foot forward for the one-knee
     // search. Crossing both boots during the blend would skate on stone.
-    if(Moving && Work==V::Secret)M.Pose("Walk",Dt,1.f,.14f,.354f+.926f*Act);
+    const bool Stooping=Work==V::Secret || Work==V::Parcel;
+    if(Moving && Stooping)M.Pose("Walk",Dt,1.f,.14f,.354f+.926f*Act);
     else if(Moving)M.Pose("Walk",Dt,FMath::Clamp(float(FVector::Dist2D(Entry,Player->Destination))*.0087f,.54f,1.42f),.12f);
-    else if(Work==V::Secret)
+    else if(Stooping)
     {
         const double Kneel=FMath::SmoothStep(.67,1.62,double(Act))*(Exit<0.f?1.:1.-FMath::SmoothStep(.0,.76,double(Act-Exit)));
         M.Pose("Gather",Dt,0.f,.227f,float(.301*Kneel));
@@ -240,9 +268,13 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
     const FTransform L=Player->GetMesh()->GetComponentTransform();
     if(Work==V::Harp)Target.Z+=148.;
     if(Work==V::Secret)Target=FVector(-11600.,-9847.,969.);
+    if(Work==V::Parcel)if(const auto* Chest=Journal.Here(Selected))Target=Chest->Origin+FVector(0,0,38.);
+    if(Work==V::Trace)if(const auto* Situated=Journal.AtTrace(Selected))
+        Target=Situated->Trace.Origin+Situated->Trace.Yaw.RotateVector(Situated->Detail().Focus);
     if(Work==V::Prayer)Target=River::Ritual::Tie;
     if(Work==V::Bell)Target=River::Ritual::FBell(Age-Chime,bLoud).Rope;
     if(Work==V::Incense || IsLot || Work==V::Ink || Work==V::Scribe)Target.Z-=45.;
+    if(Work==V::Quill)Target=Place.Mark+Towards*138.+FVector(.0,.0,86.);
     if(Work==V::Music)Target=Place.Mark+Towards*54.+FVector(0,0,107.);
     if(Work==V::Lantern)Target=Place.Mark+Towards*120.+FVector(0,0,157.);
     const bool Winch=Work==V::Irrigate || Work==V::Fishery;
@@ -297,7 +329,7 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
                 L.TransformPosition(Pin),FVector(FMath::SmoothStep(.51f,.93f,Reach))));
         }
     }
-    else if(Prayer || IsLot || Work==V::Scribe || Work==V::Ink || Work==V::Seal || Work==V::Bowl)
+    else if(Prayer || IsLot || Work==V::Quill || Work==V::Scribe || Work==V::Ink || Work==V::Seal || Work==V::Bowl)
     {
         const double Lift=FMath::SmoothStep(.0f,.54f,T)*(1.f-FMath::SmoothStep(.74f,1.66f,T));
         const double Shake=IsLot?FMath::Sin(T*27.)*Lift:0.;
@@ -322,7 +354,7 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
             }
         }
     }
-    else if(Work==V::Bell || Work==V::Secret || Work==V::Harp || Work==V::Spinner)
+    else if(Work==V::Bell || Stooping || Work==V::Harp || Work==V::Spinner)
     {
         const float A=FMath::SmoothStep(.0f,.59f,T)*(1.f-FMath::SmoothStep(.87f,1.56f,T));
         if(Work==V::Bell)
@@ -332,7 +364,7 @@ void ARiverEaves::Hands(URiverMotion& M,float Dt)
             for(int I:{0,1})M.Hands[I].Cradle(I,L.InverseTransformPosition(Arc.Grip(I))+FVector(I?-1.94:1.94,0.,0.),
                 FRiverContact::BowlPad(I),Grip,.47,.09,.16);
         }
-        else if(Work==V::Secret)
+        else if(Stooping)
         {
             // Keep the sleeves by the knees, clear of the copper drawer.
             const float Crouch=FMath::SmoothStep(.69f,1.43f,Act)*B;

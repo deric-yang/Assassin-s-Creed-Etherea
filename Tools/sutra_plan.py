@@ -2,6 +2,7 @@
 Each has an unbroken route from the city-side lane to its upper gallery.
 The smooth walking surfaces and the visible treads use the same stair data.
 """
+from tower_forms import PREFIX, SIDES, radius
 from math import cos,sin,radians,hypot,tan,pi,atan2,degrees
 # Local +X looks from the entrance out towards the ward.
 # Origin, bearing, distance to ward wall, cross-street offset.
@@ -105,20 +106,25 @@ def tower(t,site,base=0.):
             box('OuterRail',8.61,sign*2.839,PLINTH+.486,.165,1.402,.972,'Stone')
             for x,y,z in ((15.842,2.965*sign,0.),(7.414,2.431*sign,PLINTH)):
                 box('Lantern',x,y,z+1.061,.55,.55,2.12,'Stone')
+    # Match the screen and the masonry. The last return is the same width
+    # under each shape, including the six-sided pilgrim tower.
+    style=COURTS.index(site) if site in COURTS else 3
+    count=SIDES[style]
     # The jewel box at ground level is independent of the stairs.
     box('Reliquary',0,0,PLINTH+1.89,2.51,2.51,3.78,'Vermilion')
     for j in range(6):
         # Narrow upper storeys still clear the diagonal of every landing.
-        rad=6.635-.181*j
+        rad=radius(style,j)
         z=PLINTH+j*LIFT
-        for k in range(8):
-            a=45*k;w=2.*rad*tan(pi/8.)
+        for k in range(count):
+            a=k*360./count;w=2.*rad*tan(pi/count)
             if j==0 and k==0:
                 for sign in (-1.,1.):
                     box('Door',rad,sign*(w+3.68)*.25,z+LIFT*.5,.46,(w-3.68)*.5,LIFT,'Vermilion')
                 box('Lintel',rad,0,z+(LIFT+3.48)*.5,.46,3.68,LIFT-3.48,'Lime')
             else:
-                side('Wall',k,rad,LIFT,z+LIFT*.5,w+.144,.396,'Brick')
+                c,d=angle(a)
+                box('Wall',c*rad,d*rad,z+LIFT*.5,.396,w+.156,LIFT,'Brick',a)
     for j,a,b,z0,z1 in flights():
         # Positive lateral offset is into the central void.
         ramp('Stair',a,b,z0,z1,2*HALF)
@@ -188,8 +194,8 @@ def decorate(s,n,site):
             t=width*((j+.5)/count-.5)
             put('Coping',u-t*d,v+t*c,3.012,a,(.898,width/count/2.82,1.),105)
     put('SutraBase',0,0)
-    put('SutraRelic',0,0,PLINTH,limit=55)
-    put('SutraCrown',0,0,LOFT)
+    put(PREFIX[n]+'Relic',0,0,PLINTH,limit=55)
+    put(PREFIX[n]+'Crown',0,0,LOFT)
     put('SutraGate',length,offset)
     cope(BACK,0,2*GARDEN+.287,0)
     for sign in (-1,1):
@@ -203,7 +209,7 @@ def decorate(s,n,site):
     for j in range(STORIES-1):
         z=PLINTH+j*LIFT
         put('SutraTurn',0,0,z,limit=64)
-        put('SutraRing'+str(j),0,0,z)
+        put(PREFIX[n]+'Ring'+str(j),0,0,z)
         for i in range(4):
             a,b=quarter(i,-1.395,-1.395)
             s.glow(p(a,b,z+i*LIFT/4.+2.248),1032,4.465,2267+285*(j%2))

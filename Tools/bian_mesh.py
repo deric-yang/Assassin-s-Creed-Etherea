@@ -11,6 +11,9 @@ OUT=ROOT/'SourceAssets/Architecture'
 OUT.mkdir(exist_ok=True,parents=True)
 # These are sRGB swatches, reduced to linear for engine and glTF.
 SWATCH={
+  'Egrets':'d9c4a3','CupRill':'39676c','CupPour':'80a7a6',
+  'SilkFall':'8aa6a3','FallSpray':'c4d1c5',
+  'IncenseStone':'53463f','CliffBand':'696c59','TwoHawsers':'928164','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
   'HermitageGrass':'657436','ElmSpray':'637d3c','FirSpray':'395043','Kerria':'b67a35',
   'WetFeathers':'9ac1c8',
   'SwiftLoom':'b99c75','Tideskin':'9eaeb2',
@@ -34,8 +37,8 @@ SWATCH={
   'Peach':'d57450','Pear':'9b9f4c','Orange':'e39638','Cloud':'d0c7ac','Celadon':'789491',
   'Bark':'44372b','Moss':'586342','Willow':'5a763e','Bud':'8c9748','Laurel':'304d3b','Reed':'8f885a',
   'WheelDrip':'b7d7e6','WheelSpray':'c5d6dd','WheelFrill':'adc5cd','WheelBreath':'adbbbf',
-    'Afterdrop':'bdd3da','FiredClay':'444747','KilnMoss':'565a34','Runnel':'accad7','Beading':'bfd2e3','Crown':'cfdde6','Runoff':'d1e3ed','Spout':'c1d5dd','Pearl':'d4e7ee','Breeze':'ab994a','RiverVeil':'9cbcbc','Disturbance':'7c8788','Petition':'d4c8ad',
-  'Gritstone':'60635e','Verdure':'4b592a','Rag':'d3cbba','Sealed':'743026','Ivy':'406544','WickRed':'bf190a','Loquat':'8d652c',
+    'Afterdrop':'bdd3da','RustTower':'774231','ChalkTower':'aa9c84','FiredClay':'444747','KilnMoss':'565a34','Runnel':'accad7','Beading':'bfd2e3','Crown':'cfdde6','Runoff':'d1e3ed','Spout':'c1d5dd','Pearl':'d4e7ee','Breeze':'ab994a','RiverVeil':'9cbcbc','Disturbance':'7c8788','Petition':'d4c8ad',
+  'Gritstone':'60635e','Verdure':'4b592a','Rag':'d3cbba','Sealed':'743026','Ivy':'406544','WickRed':'bf190a','WickWax':'a83c22','OilTip':'f3a85a','Loquat':'8d652c',
   'ReedOil':'685235','Sedge':'473b2a','Cord':'39251a','SealingWax':'90211c','Tabard':'941719',
   'Elm':'483526','OldLacquer':'643027','EmberPaper':'ba3215','DrySilk':'731d18',
   'Reserve':'324c66','MotherVat':'172933','FloatingSilk':'355374',
@@ -43,6 +46,8 @@ SWATCH={
   'LotusLeaf':'5e763b','Pond':'29443e','Hare':'372020','Whisk':'c6b787','Porcelain':'bfc8b4','FreshWater':'b6d3db','Lotus':'eab7cd',
   'Tea':'6b3824','Ink':'1f2629','Foam':'b6c3bc','Mist':'a8bfbe','Rain':'adbec9','Ash':'e8bf77',
 }
+for key in ('Hemp','Madder','Woad'):SWATCH['Mounted'+key]=SWATCH[key]
+for key in ('Madder','Woad','Jade','DrySilk'):SWATCH['Tied'+key]=SWATCH[key]
 GLOW={'FlameSilk':1.165,'LagoonSilk':.925,'HoneySilk':.856,'FrostSilk':.693,'WaxLight':1.962,'HempPaper':.873,'VermilionSeal':1.31,'InkPaper':.168,'WovenGold':.79,'BambooWhite':1.77,
       'ColdPaper':.736,'ReedChar':.069,'PaperScreen':1.13,'HideLight':1.34,'HideRed':.59,'HideBlue':.396,'HideGold':1.02,'HideMist':.824,'HideHills':.62,'HideClay':.77,'HideInk':.167,'RoseBrocade':.334,'GoldCord':.217,'ScaleLight':1.66,'MoonScale':1.42,'SeaFoam':.867,'JewelPaper':1.269,'EmberPaper':2.32,'WickRed':2.9,'Amber':2.6,'Wick':6,'Lamp':1.8,'Paper':.46}
 def linear(h):
@@ -201,6 +206,13 @@ class Kit:
             group=obj.vertex_groups.new(name=k)
             group.add(indices,1.0,'REPLACE')
         return obj
+class FittedKit(Kit):
+    """Reserve wind for a free surface with documented attachments.
+    Paper, painted beams, bookbindings and trim must stay on the wood."""
+    def face(self,key,idx,uv=None,smooth=False):
+        super().face('Mounted'+key if key in ('Madder','Hemp','Woad') else key,idx,uv,smooth)
+
+
 def export_one(kit):
     obj=kit.build()
     bpy.context.view_layer.update()

@@ -171,6 +171,14 @@ void ARiverEaves::Articles()
     Uncovered=Chest.Make(this,RootComponent);
     Uncovered->SetWorldLocation({-11600.,-9838.,969.});
     Uncovered->SetVisibility(false);
+    if(auto* Ink=River::Asset<UStaticMesh>(TEXT("Kit/SM_StoneRecord")))
+    {
+        LedgerInk=River::Movable<UStaticMeshComponent>(this,RootComponent);
+        LedgerInk->SetStaticMesh(Ink);
+        LedgerInk->SetCastShadow(false);
+        LedgerInk->SetWorldLocation({-11800.,-13753.4,1709.1});
+        LedgerInk->SetVisibility(false);
+    }
     NewTie=River::Movable<UProceduralMeshComponent>(this,RootComponent);
     NewTie->SetVisibility(false);
     NewTie->SetWorldLocation(River::Ritual::Tie);
@@ -237,6 +245,19 @@ void ARiverEaves::Articles()
     if(auto* Vapor=River::Asset<UMaterialInterface>(TEXT("Surfaces/M_Sandalwood")))
     {
         FHandwork Wisps,Embers;
+        auto Plume=[&](const FVector& U,double Phase,double Height,double Width,double Growth)
+        {
+            for(int32 D=0;D<2;++D)for(int J=0;J<24;++J)
+            {
+                const FVector Across(D,1.-D,0);
+                auto P=[&](int L,double S){return U+Upright*(L*Height)+Across*(S*(Width+L*Growth));};
+                const double V=J/24.,W=(J+1)/24.;
+                const int32 B=Wisps.P.Num();
+                Wisps.Quad(P(J,-1),P(J,1),P(J+1,1),P(J+1,-1),{1.-D,-double(D),0},Bamboo);
+                Wisps.Properties[B]={Phase+.001,V};Wisps.Properties[B+1]={Phase+.999,V};
+                Wisps.Properties[B+2]={Phase+.999,W};Wisps.Properties[B+3]={Phase+.001,W};
+            }
+        };
         for(const auto& C:Braziers)for(int I=0;I<5;++I)
         {
             const double A=I*2.42;
@@ -244,16 +265,15 @@ void ARiverEaves::Articles()
             const FVector U=K+FVector(6.,3.,43.+I*6.);
             Embers.Rod(K,U,.9,.72,Cord,7);
             Embers.Oval(U,{1.,1.,1.51},FFinish(FLinearColor(7.f,1.05f,.19f)),7,4);
-            for(int32 D=0;D<2;++D)for(int J=0;J<24;++J)
-            {
-                const FVector Across(D,1.-D,0);
-                auto P=[&](int L,double S){return U+Upright*(L*5.)+Across*(S*(1.28+L*.39));};
-                const double V=J/24.,W=(J+1)/24.;
-                const int32 B=Wisps.P.Num();
-                Wisps.Quad(P(J,-1),P(J,1),P(J+1,1),P(J+1,-1),{1.-D,-double(D),0},Bamboo);
-                Wisps.Properties[B]={I+.001,V};Wisps.Properties[B+1]={I+.999,V};
-                Wisps.Properties[B+2]={I+.999,W};Wisps.Properties[B+3]={I+.001,W};
-            }
+            Plume(U,I,5.,1.28,.39);
+        }
+        // A much smaller ember marks the transition from pale ash to
+        // fresh powder on the guest hall's incense seal. The open tray
+        // and the first turn of the seal are in bian_housebook.py.
+        {
+            const FVector Coal(-15578.,-5416.2,775.1);
+            Embers.Oval(Coal,{.756,.689,.493},FFinish(FLinearColor(4.3f,.311f,.041f)),9,5);
+            Plume(Coal,6.,3.7,.753,.304);
         }
         Embers.Make(this,RootComponent);
         Smoke=Wisps.Make(this,RootComponent);
@@ -381,6 +401,8 @@ void ARiverEaves::Ritual()
         const int32 Map[]={4,3,5,1,6,2,7,0};
         Augury->SetWorldRotation(FRotator(0,(720.-45.*Map[Lot])*U,0.));
     }
+    if(Seal==3 && LedgerInk && !LedgerInk->IsVisible() &&
+       (Current()!=ERiverVisit::Scriptorium || Act-Start>.53f))LedgerInk->SetVisibility(true);
     if(Seal>=2 && Uncovered)
     {
         const double U=FMath::SmoothStep(.16,.78,double(Age-Unseal));

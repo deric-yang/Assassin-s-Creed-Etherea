@@ -120,12 +120,12 @@ def readings(key,r,step):
         at=np.delete(marks,words)
     return compact['syllables'],at,words
 
-def cues(key,r,step):
-    f=SOURCE/('VO_'+key+'.wav')
+def cues(key,r,step,*,source=SOURCE,pronunciation=None):
+    f=source/('VO_'+key+'.wav')
     assert hashlib.sha256(f.read_bytes()).hexdigest()==r['wav'],key
     audio,sr=sf.read(f)
     t,voiced,intensity,loud_db,s=vowels(audio,sr)
-    letters,at,joined=readings(key,r,step)
+    letters,at,joined=readings(key,r,step) if pronunciation is None else pronunciation
     y=peaks(t,voiced,intensity,at)
     mask=smooth(ramp(-43.,-21.,loud_db),.024)
     power=smooth(intensity,.020)

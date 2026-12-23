@@ -52,4 +52,20 @@ private:
     TArray<uint8> Heights,HighRain;
     float Enclosure=0.f;
     bool bFalling=false;
+    // These components have their own clock and never count as rain, footsteps
+    // or one-shot events. A return trip resumes where the previous fade ended.
+    struct FStrain
+    {
+        float Gain=0.f, Origin=0.f, Duration=0.f, Cursor=0.f, Silent=0.f;
+        int32 Starts=0;
+    };
+    friend class ARiverProbe;
+    static int32 District(const FVector& Metres);
+    void OpenScore();
+    void PlayDistrict(const FVector& Metres,float Elapsed);
+    UPROPERTY() TArray<TObjectPtr<UAudioComponent>> Band;
+    TArray<FStrain> Scores;
+    int32 Refrain=INDEX_NONE, Approaching=INDEX_NONE, Changes=0;
+    float Dwell=0.f, Passage=0.f, Enter=0.f, Ceiling=1.f;
+    bool bListen=false;
 };

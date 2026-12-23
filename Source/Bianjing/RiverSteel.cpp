@@ -212,7 +212,7 @@ void ARiverSteel::Advance(float Dt)
             if(Pause>0.f){Pause-=Dt;return;}
             if(Walking && CanMove()){++Finished;Guard();break;}
             const auto& F=Forms[Active];
-            At+=Dt*(Active==2?64.f:72.f);
+            At+=Dt*float(RateFactor)*(Active==2?64.f:72.f);
             const float Delta=F.Distance(At)-F.Distance(Prev);
             if(Delta>.0001f)
             {
@@ -275,11 +275,11 @@ void ARiverSteel::Ring(FName Cue)
 void ARiverSteel::Trace(const FTransform& A,const FTransform& B,float Dt)
 {
     ++HitFrames;
-    const double Speed=FVector::Dist(A.TransformPositionNoScale({0.,0.,99.1}),Point(99.1))/FMath::Max(.00001f,Dt);
+    const double Speed=FVector::Dist(A.TransformPositionNoScale({0.,0.,TipCm}),Point(TipCm))/FMath::Max(.00001f,Dt);
     BladeSpeed=FMath::Max(Speed,BladeSpeed);
     if(Player->Garden.IsValid())
     {
-        const int32 Contacts=Player->Garden->Sweep(A,B,Started);
+        const int32 Contacts=Player->Garden->Sweep(A,B,Started,TipCm);
         if(Contacts)
         {
             Impacts+=Contacts;

@@ -1,0 +1,27 @@
+"""Bake small vitreous inlays, block prints and letterpress characters.
+Uses the licensed Ma Shan Zheng outline already used for the wooden plaques.
+Run in Blender after trousseau.py. Points are planar in a one-em box.
+"""
+from pathlib import Path
+import sys, base64, struct, json
+sys.path.insert(0,str(Path(__file__).parent))
+from bian_precincts import ROOT,letter
+
+def run():
+    out=ROOT/'Content/River/Data'
+    items=json.loads((out/'Parcels.json').read_text(encoding='utf8'))['goods']
+    characters='汴京藏十两高家止归渡还好娘正反收欠米半碗十七文胭脂一盒学士十二义士同行名册明日通宝埠东绣药绢印读过一枣甜卢纶借名帖魏次来南歌春水天地三更牡丹棚壹席汴梁河上旧事山川愿'
+    for v in items:characters+=v['title']+v['letter']
+    atlas={}
+    for c in sorted(set(characters)):
+        if not '\u3400'<=c<='\u9fff':continue
+        p,t=letter(c)
+        data=struct.pack('<HH',len(p),len(t))
+        data+=b''.join(struct.pack('<hh',round(x*60000),round(y*60000)) for x,y in p)
+        data+=b''.join(struct.pack('<HHH',*tri) for tri in t)
+        atlas[c]=base64.b64encode(data).decode()
+    dest=out/'Inlay.json'
+    dest.write_bytes((json.dumps(atlas,ensure_ascii=False,indent=1)+'\n').encode())
+    print('Cast',len(atlas),'characters',dest.stat().st_size)
+
+if __name__=='__main__':run()

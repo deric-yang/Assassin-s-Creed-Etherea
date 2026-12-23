@@ -81,17 +81,17 @@ void ARiverSeason::SetHour(float A)
     if(Ceiling) Ceiling->SetScalarParameterValue(TEXT("LampHour"),A);
     if(Sky)
     {
-        Sky->SetLightColor(Colour({.72f,.926f,.981f},{.737f,.786f,1.f}));
-        Sky->SetIntensity(FMath::Lerp(1.028f,1.338f,A));
+        Sky->SetLightColor(Colour({.749f,.888f,.954f},{.737f,.786f,1.f}));
+        Sky->SetIntensity(FMath::Lerp(1.651f,1.338f,A));
     }
     if(Sun)
     {
-        Sun->SetIntensity(FMath::Lerp(1.629f,.683f,A));
-        Sun->SetLightColor(Colour({.613f,.783f,.924f},{.587f,.653f,.987f}));
+        Sun->SetIntensity(FMath::Lerp(3.461f,.683f,A));
+        Sun->SetLightColor(Colour({1.f,.835f,.634f},{.587f,.653f,.987f}));
     }
     if(Haze)
     {
-        Haze->SetFogDensity(FMath::Lerp(.186f,.227f,A));
+        Haze->SetFogDensity(FMath::Lerp(.152f,.227f,A));
         Haze->SetFogInscatteringColor(Colour({.421f,.562f,.605f},{.256f,.284f,.434f}));
         Haze->SetDirectionalInscatteringColor(Colour({.133f,.173f,.191f},{.136f,.157f,.238f}));
         Haze->SetVolumetricFogAlbedo(Colour(FLinearColor::FromSRGBColor(FColor(166,184,193)),
@@ -102,7 +102,7 @@ void ARiverSeason::SetHour(float A)
         auto& S=Lens->Settings;
         S.ColorOffset=FMath::Lerp(FVector4(.00211,.00368,.00431,0.),FVector4(.00952,.0107,.01641,0.),double(A));
         S.BloomIntensity=FMath::Lerp(.397f,.592f,A);
-        S.AutoExposureBias=FMath::Lerp(-.863f,-.216f,A);
+        S.AutoExposureBias=FMath::Lerp(-.747f,-.216f,A);
         S.bOverride_ColorGain=true;
         S.ColorGain=FMath::Lerp(FVector4(1.,1.,1.,1.),FVector4(.976,.964,1.052,1.),double(A));
     }

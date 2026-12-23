@@ -1,4 +1,5 @@
 #include "RiverSound.h"
+#include "RiverEaves.h"
 #include "RiverLoam.h"
 #include "RiverGarden.h"
 #include "RiverSpire.h"
@@ -165,6 +166,7 @@ void URiverSound::Open(ARiverRunner* Player)
             }
         }
     }
+    if(!Beds.IsEmpty() && !FParse::Param(FCommandLine::Get(),TEXT("NoDistrictMusic")))OpenScore();
 }
 int32 URiverSound::Playing() const
 {
@@ -403,6 +405,7 @@ void URiverSound::Mix(float Dt)
     if(Fade<.154f)return;
     const float Elapsed=Fade;
     Fade=0.f;
+    PlayDistrict(At*.01,Elapsed);
     const float X=At.X*.01,Y=At.Y*.01,H=At.Z*.01;
     const float Water=1-FMath::SmoothStep(7.f,29.f,FMath::Abs(X));
     const float Paper=.69f*(1-FMath::SmoothStep(5.1f,16.f,FMath::Abs(Y+33.25f)))*
@@ -431,24 +434,18 @@ void URiverSound::Mix(float Dt)
         const float Ear=H+.631f;
         auto Tap=[&](float DX,float DY)
         {
-            if(HighRain.Num()==1024*1024 && (X+DX< -69.f || X+DX>156.f || FMath::Abs(Y+DY)>94.f || Ear>26.f))
+            // Choose the atlas on the projected ray, just like the drop and its
+            // impact. Each of the four spires now has its own measured silhouette.
+            const float U=X+DX+Ear*.045f,V=Y+DY-Ear*.019f;
+            if(HighRain.Num()==1024*1024 && (U< -69.f || U>156.f || FMath::Abs(V)>94.f))
             {
-                const int32 U=FMath::FloorToInt((X+DX+Ear*.045f+256.f)*(1024.f/512.f));
-                const int32 V=FMath::FloorToInt((Y+DY-Ear*.019f+256.f)*(1024.f/512.f));
-                if(U>=0 && U<1024 && V>=0 && V<1024)
-                    return FMath::SmoothStep(.055f,.41f,float(HighRain[U+V*1024])*(72.f/256.f)-4.f-Ear);
+                const int32 I=FMath::FloorToInt((U+256.f)*2.f);
+                const int32 J=FMath::FloorToInt((V+256.f)*2.f);
+                if(I>=0 && I<1024 && J>=0 && J<1024)
+                    return FMath::SmoothStep(.055f,.41f,float(HighRain[I+J*1024])*(72.f/256.f)-4.f-Ear);
             }
-            // Above the old bake or beyond the western edge, use the
-            // same octagonal eaves as the projected rain shader.
-            if(Ear<38.012f)
-                for(const auto& Court:River::Courts)
-                {
-                    const float A=FMath::Abs(X+DX-.045f*(38.012f-Ear)-float(Court.Foot.X*.01));
-                    const float B=FMath::Abs(Y+DY+.019f*(38.012f-Ear)-float(Court.Foot.Y*.01));
-                    if(FMath::Max(A,B)<7.93f && A+B<11.215f)return 1.f;
-                }
-            const int32 I=FMath::FloorToInt((X+DX+Ear*.045f+96)*4);
-            const int32 J=FMath::FloorToInt((Y+DY-Ear*.019f+128)*4);
+            const int32 I=FMath::FloorToInt((U+96)*4);
+            const int32 J=FMath::FloorToInt((V+128)*4);
             if(I<0 || I>=1024 || J<0 || J>=1024)return 0.f;
             return FMath::SmoothStep(.055f,.41f,float(Heights[I+J*1024])*.125f-4.f-Ear);
         };
@@ -475,7 +472,8 @@ void URiverSound::Mix(float Dt)
     const auto* Company=P->Crowd.Get();
     const float Visit=Company && Company->Breeze.Active()?FMath::SmoothStep(.0f,.91f,Company->Listening):.0f;
     const float Close=Visit>.001f?Visit*float(Company->Breeze.DetailWeight()):0.f;
-    const float Voice=Company && Company->SpeechTime>.0f?.64f:1.f;
+    const bool Speaking=(Company && Company->SpeechTime>.0f) || (P->Eaves && P->Eaves->Recital.Active());
+    const float Voice=Speaking?.64f:1.f;
     const float Pages=P->Mode==ERunnerMove::Courtyard?.768f:1.f;
     const float Duck=FMath::Min(Voice,1.f-.36f*Visit)*(P->bHelp || P->bMap?.68f:Pages);
     MillMix(At,Duck);

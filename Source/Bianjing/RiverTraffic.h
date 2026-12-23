@@ -92,7 +92,7 @@ public:
     TArray<FFloatingLight> Lights;
     TArray<FMarketCart> Carts;
     TArray<UStaticMeshComponent*> Rain;
-    FIntPoint Cell=FIntPoint(MAX_int32,MAX_int32);
+    FIntVector Cell=FIntVector(MAX_int32,MAX_int32,MAX_int32);
     double Clock=0,Sailing=0;
     FRiverGrain Grain;
     FRiverHalcyon Halcyon;

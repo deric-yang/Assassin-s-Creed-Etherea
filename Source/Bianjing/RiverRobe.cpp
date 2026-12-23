@@ -520,9 +520,17 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
     Mesh->SetCustomPrimitiveDataFloat(4,float(Wetness));
     const bool Visible=P->bNightPost && Mesh->IsVisible() && !P->IsHidden();
     if(IsVisible()!=Visible)SetVisibility(Visible);
+    const bool Trim=Visible && Swatch>0;
+    if(LeftShoulder && LeftShoulder->IsVisible()!=Trim)LeftShoulder->SetVisibility(Trim);
+    if(RightShoulder && RightShoulder->IsVisible()!=Trim)RightShoulder->SetVisibility(Trim);
     if(!Visible){bPlaced=false;return;}
     FFit Present;
     Present.Read(Mesh);
+    if(Trim && LeftShoulder && RightShoulder)
+    {
+        LeftShoulder->SetWorldTransform(Present.Upper[0]);
+        RightShoulder->SetWorldTransform(Present.Upper[1]);
+    }
     if(P->Veil)
     {
         Present.WristGuard=P->Veil->Clearance();

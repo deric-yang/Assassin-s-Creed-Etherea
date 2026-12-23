@@ -40,13 +40,21 @@ def one(k,entry):
     old=past.get(k,{})
     from placement import EFFECTS
     # Silk has bounded WPO. The wood around it also uses Nanite.
-    dynamic=k in EFFECTS or entry['category']=='breeze' or k in ('SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone')
+    dynamic=k in EFFECTS or entry['category']=='breeze' or k in ('StoneRecord','SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone','CloudSpur')
     cloth='FloatingSilk' in entry['slots']
-    held=k in RESIDENT
+    held=k in RESIDENT or (entry['category'] in ('college','cloister') and k!='SnowRoof')
     bound_slots=(not held or old.get('minimum_kb')==4096) and (not old.get('retired_slots') or old.get('inactive_remapped'))
     if k in FOLIAGE and not RAW and (BRUSH or not old.get('veiled')):bound_slots=False
     if exists and bound_slots and not FORCE and old.get('sha256')==source and (old.get('applied') or RAW) and (not dynamic or old.get('non_nanite')) and (not cloth or old.get('silk_nanite')):
         return old
+    # A fresh checkout includes the baked meshes but not the local QA
+    # ledger. Interchange may keep a retired slot so old level overrides
+    # retain their indices. Trust only slots on the pre-import asset.
+    prior_slots=set(old.get('slots',[])+old.get('retired_slots',[]))
+    if exists and not old:
+        existing=u.load_asset(package)
+        prior_slots={str(s.get_editor_property('material_slot_name')) for s in existing.static_materials}
+        prior_slots={re.sub(r'_\d+$','',s).removeprefix('Mat_') for s in prior_slots}
     if not exists or FORCE or old.get('sha256',source)!=source:
         pipe=u.InterchangeGenericAssetsPipeline()
         pipe.set_editor_property('asset_name',name)
@@ -98,7 +106,7 @@ def one(k,entry):
     for i,s in enumerate(actual):
         clean=re.sub(r'_\d+$','',s).removeprefix('Mat_')
         if i not in used:
-            assert clean in old.get('slots',[])+old.get('retired_slots',[]),s
+            assert clean in prior_slots,s
             retired.append(clean)
         else:assert clean in entry['slots'],s
         translate.append(clean)
@@ -118,7 +126,7 @@ def one(k,entry):
     assert sorted(live)==sorted(entry['slots']),(live,entry['slots'])
     error=max(abs(a*100-b) for a,b in zip(entry['min']+entry['max'],lo+hi))
     assert error<.4,(name,'oversize',error)
-    if k in ('SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone'):
+    if k in ('SlopeContact','RidgeContact','FenContact','FenInlet','Shale','Limestone','CloudSpur'):
         body=mesh.get_editor_property('body_setup')
         body.set_editor_property('collision_trace_flag',u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         body.set_editor_property('double_sided_geometry',True)

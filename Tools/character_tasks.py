@@ -8,7 +8,7 @@ def save(path,obj):
     path.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
-def process(name,stage):
+def process(name,stage,fetch=True):
     folder=ROOT/'SourceAssets/Characters'/name
     def step(label,api,payload):
         record=folder/(label+'.task.json')
@@ -40,6 +40,7 @@ def process(name,stage):
         if label=='check':
             print(read(status))
             return tid
+        if not fetch:return tid
         out=folder/(label+'.glb')
         if not out.exists():
             d=tripo.download(tid,out)
@@ -69,5 +70,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('name')
     p.add_argument('stage',choices=['model','check','rig'])
+    p.add_argument('--defer-download',action='store_true',help='Save final status now. Fetch on the next invocation.')
     args=p.parse_args()
-    process(args.name,args.stage)
+    process(args.name,args.stage,not args.defer_download)

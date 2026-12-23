@@ -8,7 +8,7 @@ SHOWPIECE={'Rainbow','Reed','Rise','Merlon','Lookout','Gate','Portal','Harvest'}
 EFFECTS={'PinwheelLamp','SoundingLamp','SchoolLamp','ApricotLamp','CraneHeart','CraneSunWing','CraneShadeWing','CraneBow','CraneMask','CraneTip','CranePinLeg','CraneFarLeg','CraneThread','CraneReel','CraneTassel','CraneCup','CranePearl','CraneNest','CraneGleam','CraneShuttle',
          'PalmRubber','SunLion','LionMoon','LionCloud','LionLeaf','LionLip','LionFringe','LionCurl','LionBoot','RedStaves','LionStick','WheelPearl','PearlReed',
          'ApricotFan','SwallowFan','KingfisherFan','BirdCrown','BirdSwim','TideRill','FeastFlow','PeachRain','IndigoRain','HoneyRain','MintRain','LadleSpill','LampRipple','Vapour','Spatter','Froth','Cinders','Rain','Leaves','Ritual','Drift',
-         'FallsGallery','FallsShade','FallsGable','FallsRidge','FallsDyers','FallsWheel'}
+         'FallsGallery','FallsShade','FallsGable','FallsRidge','FallsDyers','FallsWheel','FallsSpring'}
 def axes(yaw):
     return (cos(radians(yaw)),sin(radians(yaw)))
 def local(origin,yaw,u,v,h=0):
@@ -55,6 +55,8 @@ class Scheme:
         precincts.place(self)
         import cornlands
         cornlands.place(self)
+        import posts
+        posts.place(self)
     def put(self,key,p,yaw=0,s=1,folder='Wharf',limit=0,pitch=0,roll=0,shadow=True):
         size=(s,s,s) if isinstance(s,(float,int)) else s
         self.things.append(dict(mesh=key,p=tuple(p),yaw=yaw,pitch=pitch,roll=roll,scale=size,folder=folder,cull=limit,shadow=shadow))

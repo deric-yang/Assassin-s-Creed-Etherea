@@ -19,6 +19,9 @@ public:
     void Equip(ARiverRunner* OwnerRunner);
     void Attack();
     void Toggle();
+    void Replace(const FString& Key);
+    FString BladeId=TEXT("OldJian");
+    double TipCm=99.1,RateFactor=1.;
     void Cancel();
     void Advance(float Dt);
     bool Pose(URiverMotion& Motion,float Dt);

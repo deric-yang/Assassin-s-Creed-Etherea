@@ -17,7 +17,7 @@ public:
     ARiverGarden();
     void SetOut(ARiverRunner& Hero);
     bool NearLow(const FVector& Foot,const FVector& Ahead)const;
-    int32 Sweep(const FTransform& A,const FTransform& B,int32 Stroke);
+    int32 Sweep(const FTransform& A,const FTransform& B,int32 Stroke,double ReachCm=99.1);
     virtual void Tick(float Dt) override;
     int32 Jars=0,Beds=0,Cleared=0,Smashed=0,Pruned=0,Masonry=0,Timber=0,Shed=0;
     void FootMark(bool Landing,float Speed,float Soil,bool Wet);

@@ -8,9 +8,9 @@ def relief():
     m=Kit('OrchardRidge')
     m.part='Earth'
     rows=[]
-    for x in arc(-122.,-366.,169):
+    for x in arc(-122.,-366.,329):
         row=[]
-        for y in arc(-231.,231.,294):
+        for y in arc(-231.,231.,537):
             z=earth(x,y)
             z-=31.*advance(169,231,abs(y))
             row.append(V((x,y,z)))

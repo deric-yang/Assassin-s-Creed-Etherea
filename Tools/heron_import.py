@@ -46,7 +46,7 @@ def doublet(d,installed=False):
     eye=focus(g,d['landmarks'],zone,source)
     bind=g.make('VertexInterpolator')
     g.link(g.make('PreSkinnedPosition'),bind)
-    from heron_age import travel,repairs,kicked_clay
+    from heron_age import travel,repairs,kicked_clay,soil_channel
     darn=repairs(g,bind)
     wear=travel(g,bind,zone,relief,spec)
     earth=kicked_clay(g,bind)
@@ -60,6 +60,17 @@ float l=dot(C,float3(.24,.65,.11));
 float dyed=(1.-smoothstep(.112,.237,l))*(1.-smoothstep(.015,.056,C.r-C.b))*saturate(1.+Zone.x);
 float3 indigo=C*float3(.677,.948,1.23)+float3(.0009,.0022,.0037);
 float3 albedo=lerp(C,indigo,dyed*(1.-.66*Metal.b));
+// Keep skin, belt, metal, leather boots and the old repairs unchanged.
+if(Tailor>.5)
+{
+    float3 tint=Tailor<1.5?float3(.046,.116,.066):Tailor<2.5?float3(.44,.419,.334):
+        Tailor<3.5?float3(.123,.022,.073):float3(.321,.039,.027);
+    float shoulder=smoothstep(92.,115.,Pos.z)*(1.-smoothstep(146.,153.,Pos.z));
+    float hood=smoothstep(152.,166.,Pos.z)*(1.-smoothstep(-5.,-.1,Pos.y));
+    float cut=saturate(shoulder+.78*hood)*saturate(1.-1.67*Metal.b)*step(Zone.x,1.5);
+    float level=clamp(.218+10.36*l,.17,1.8);
+    albedo=lerp(albedo,tint*level,saturate(dyed*cut)*.91);
+}
 float3 sun=dot(albedo,float3(.27,.61,.12))*float3(1.08,1.02,.91);
 float3 faded=lerp(albedo,sun,.43)+float3(.021,.018,.012)*(.24+dyed);
 albedo=lerp(albedo,faded,Wear.x*.91);
@@ -73,7 +84,7 @@ albedo*=1.-.74*Mend.g;
 albedo=lerp(albedo,float3(.278,.165,.09),Mend.b);
 float3 loess=lerp(float3(.081,.043,.020),float3(.231,.153,.086),Earth.y);
 return lerp(max(.00005,lerp(albedo*(1.-.18*Wear.x),loess,Earth.x*.92)),float3(.002,.0028,.0033)+.011*C,Locks);
-""",'Thread and raven silk',Locks=locks,Exposed=exposed,Zone=zone,Metal=spec,Wear=wear,Mend=darn,Earth=earth)
+""",'Thread and raven silk',Pos=bind,Tailor=soil_channel(g,'Tailor',8),Locks=locks,Exposed=exposed,Zone=zone,Metal=spec,Wear=wear,Mend=darn,Earth=earth)
     g.result('NORMAL',3,r"""
 float damp=Zone.x>1.5?1.:saturate(-Zone.x*.79+Eye.w*.22);
 float3 base=normalize(lerp(Relief,float3(0,0,1),damp));

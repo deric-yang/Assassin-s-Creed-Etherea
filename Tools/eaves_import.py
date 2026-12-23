@@ -30,6 +30,10 @@ def shrine(key,source):
         E.save_loaded_asset(obj)
 def install():
     cast=json.loads((ROOT/'Design/eaves_people.json').read_text())
+    only=next((arg.partition('=')[2] for arg in u.SystemLibrary.get_command_line().split() if arg.startswith('-ShrineOnly=')),None)
+    if only:
+        assert only in cast and 'actions' not in cast[only],only
+        cast={only:cast[only]}
     for key,info in cast.items():
         for job,item in info['jobs'].items():
             if 'sha256' in item:

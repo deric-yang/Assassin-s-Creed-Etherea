@@ -43,7 +43,7 @@ https://www.gdwsw.gov.cn/wsgdxxyt/content/post_27113.html
 普通话台词和部分音效由 ElevenLabs 合成。童声以成年音色为底，再调整音高和声音质感。
 侠客早期衣装与金线鹭纹由 OpenAI 图像工具辅助设计。侠客基型、骨架由 Tripo 生成。
 本版侠客着旧袍，留黑发，以面巾掩住胡茬与旧伤。面巾按动作、风力和水面实时求解。
-书院夫子、寺中僧人和五尊造像由 Tripo 生成。师生、香客与僧众有共用的体型、服饰和步态。
+书院夫子、寺中僧人和六尊造像由 Tripo 生成。师生、香客与僧众有共用的体型、服饰和步态。
 袖剑滑轨与卡扣、靴跟入土、钟声、抽签与布料声由本作合成。
 北郭水车、渔罾、田畦、山口棚架与放鸢用具由本作制作。竹鱼哨、拟鸟声、缫车和投壶声均为本作合成。
 桑坞、听竹涧、草市、燕尾坡的村民沿用本作的角色基型与动作资料。
@@ -55,6 +55,7 @@ https://www.gdwsw.gov.cn/wsgdxxyt/content/post_27113.html
 
 Quaternius 制作的 Universal Animation Library Standard 一、二集采用 CC0 1.0。
 侠客的三式剑招改编自第二集 Sword_Regular_Combo，另加低位扫击与收式。
+书院五席依第一集 Sitting_Idle_Loop 调整落座、两脚与膝弯。
 本作选取动作重新定向与编排。动作捕捉来源及原文署名详见文末。
 https://quaternius.com/packs/universalanimationlibrary.html
 https://quaternius.com/packs/universalanimationlibrary2.html
@@ -108,3 +109,13 @@ https://creativecommons.org/licenses/by/4.0/
 街坊步态另选取 100STYLE 中的长者、常步及重身步态。
 本版使用的动作资料经骨架重定向、节选混合、逐人调速、姿态校正及接触约束。
 资料提供方与表演者不代表对本作的认可或推荐。
+
+汴京六调
+桥下两桨　市声渐远　满场花　墨未干　一龛微雨　天尽头
+原创编曲，使用以下 CC0 单音录音和自制合成音色
+Pufermufin · https://freesound.org/people/Pufermufin/sounds/396868/
+Versilian Studios · https://github.com/sgossner/VCSL
+二胡 · https://github.com/sfzinstruments/aliexpress-erhu
+新增的讲席、街谈、异闻对白及四段《心经》念白由 ElevenLabs 合成，游戏内本地播放。
+《汴梁异闻》六卷及《明伦问札》七卷均为预先编写的原创故事。
+山寺窟顶、缆绳壁画、书院雪屏、双鹭屏以及异闻笺画使用 OpenAI 图像生成工具绘制。

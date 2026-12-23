@@ -31,7 +31,7 @@ float2 t=(uv*.992+.004+float2(fmod(j,2.),floor(j*.5)))*.5;
 float4 sampleA=Texture2DSample(Cut,CutSampler,t);
 return sampleA;
 ""","Cut pattern and darns",Cut=g.tex(textile_data("Selvedge"),"MASKS"),UV=g.get("TextureCoordinate"),Kind=g.get("VertexColor"))
-    from heron_age import kicked_clay
+    from heron_age import kicked_clay,soil_channel
     earth=kicked_clay(g)
     shade=g.custom(4,"""
 float2 p=UV;
@@ -59,6 +59,19 @@ float3 stitch=float3(.411,.235,.098)*(.91+map.r*2.04);
 float metal=saturate(max(border*.88,gold));
 metal*=1.-smoothstep(.17,.88,Wear.b)*.87;
 if(tag>=6.)metal*=.22;
+// Tailor is a per-wearer swatch. Retain the original weave, silvered
+// edges, turned lining, fraying and dampness across colour changes.
+if(Tailor>.5)
+{
+    float3 swatch=Tailor<1.5?float3(.042,.134,.076):
+        Tailor<2.5?float3(.58,.517,.402):Tailor<3.5?float3(.149,.031,.092):float3(.363,.049,.027);
+    float textureValue=clamp(dot(black,float3(.27,.52,.21))*9.18+.36,.35,1.68);
+    float3 band=Tailor<1.5?float3(.197,.147,.063):Tailor<2.5?float3(.021,.031,.048):
+        Tailor<3.5?float3(.009,.013,.027):float3(.252,.128,.072);
+    surface=lerp(swatch*textureValue,band*(.9+weave+map.r*8.),saturate(max(ribbon,.92*step(w,.035))));
+    if(Tailor>1.5 && Tailor<2.5)stitch=float3(.48,.51,.571)*(.72+map.r*1.9);
+    scarlet=band;
+}
 surface=lerp(surface,stitch,metal*.95);
 surface*=1.+weave+.18*Kind.g;
 surface+=float3(.024,.029,.042)*lustre*(1.-gold);
@@ -94,7 +107,7 @@ float3 clay=lerp(float3(.081,.043,.020),float3(.231,.153,.086),Earth.y);
 surface=lerp(surface,clay,.864*Earth.x);
 return float4(surface*(1.-.415*Kind.b),metal*(1.-.6*lining)*(1.-Earth.x));
 """,'Heron, fire-gilt borders and madder lining',Brocade=g.tex(path,'COLOR'),Grain=g.tex(textile_data('Scour'),'MASKS'),Wear=tatters,UV=g.get('TextureCoordinate'),
-        Kind=g.get('VertexColor'),Facing=g.make('TwoSidedSign'),N=g.make('PixelNormalWS'),View=g.make('CameraVectorWS'),Earth=earth)
+        Kind=g.get('VertexColor'),Facing=g.make('TwoSidedSign'),N=g.make('PixelNormalWS'),View=g.make('CameraVectorWS'),Earth=earth,Tailor=soil_channel(g,'Tailor',8))
     g.result('BASE_COLOR',3,'return Cloth.rgb;','Indigo',Cloth=shade)
     g.result('ROUGHNESS',1,'return lerp(.592-.19*Cloth.w+.12*Wear.b+.1*Wear.g,.387+.513*Earth.y,Earth.x)-.263*Kind.b;','Wet silk',Earth=earth,Cloth=shade,Wear=tatters,Kind=g.get('VertexColor'))
     g.result('METALLIC',1,'return Cloth.w*.54;','Couched thread',Cloth=shade)

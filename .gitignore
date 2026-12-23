@@ -6,6 +6,14 @@
 !/AGENTS.md
 !/SourceAssets/
 /SourceAssets/*
+!/SourceAssets/Prints/
+/SourceAssets/Prints/*
+!/SourceAssets/Prints/Chambers/
+/SourceAssets/Prints/Chambers/*
+!/SourceAssets/Prints/Chambers/*.png
+!/SourceAssets/Prints/Afterword/
+/SourceAssets/Prints/Afterword/*
+!/SourceAssets/Prints/Afterword/*.png
 !/SourceAssets/Handscroll/
 /SourceAssets/Handscroll/*
 !/SourceAssets/Handscroll/Survey.png

@@ -26,7 +26,7 @@ for n,key in enumerate(keys):
     minp=mathutils.Vector(map(min, zip(*pts)))
     maxp=mathutils.Vector(map(max, zip(*pts)))
     span=maxp-minp
-    scale=min(2.1/span.z,1.45/span.x)
+    scale=min(2.08/span.z,1.436/max(span.x,span.y))
     par=bpy.data.objects.new(key,None)
     sc.collection.objects.link(par)
     for m in items:
@@ -45,6 +45,6 @@ bpy.ops.object.camera_add(location=(0,-9,1.7))
 cam=sc.camera=bpy.context.object
 cam.rotation_euler=(mathutils.Vector((0,0,1.15))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.type='ORTHO'
-cam.data.ortho_scale=1.66*len(keys)
+cam.data.ortho_scale=max(2.55,1.66*len(keys))
 sc.render.filepath=str(base/'QA/Eaves'/('Study'+keys[0]+'.png'))
 bpy.ops.render.render(write_still=True)

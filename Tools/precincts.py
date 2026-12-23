@@ -5,6 +5,9 @@ import json,math
 from math import sin,cos,radians,atan2,degrees,hypot
 from pathlib import Path
 import sutra_plan as sp
+import grotto
+import chambers
+import cup_banks
 
 ROOT=Path(__file__).resolve().parents[1]
 # The two existing pilgrim lanes meet the new precincts at side doors.
@@ -21,6 +24,7 @@ TERRACES={
  'Kings':(-135.,-97.,-106.,-79.,9.2),
  'Cells':(-168.,-143.,-62.,-37.,6.8),
  'Bell':(-176.,-151.,-102.,-78.,15.2),
+ 'Grotto':grotto.LEDGE,
  'Scripture':(-136.,-104.,-145.,-122.,16.),
  'Peak':(-182.,-145.,-150.,-120.,BASE),
 }
@@ -66,12 +70,12 @@ FIGURES=[
  ('DragonKing',-107.,-46.79,3.,-155.,4.3,3.07),
  ('Lokapala',-125.,-53.21,3.,25.,4.3,3.07),
  ('ParasolKing',-107.,-53.21,3.,155.,4.3,3.07),
- ('Vairocana',-116.,-95.43,9.2,90.,5.85,6.38)]
+ ('Vairocana',-116.,-95.43,9.2,90.,5.85,6.38),grotto.IMAGE]
 TREES=[(-129.,-60.54,3.),(-100.14,-81.93,9.2),(-132.48,-124.02,16.),
        (-79.58,-114.86,.015),(-62.15,-102.56,.015),(-88.5,-143.12,.015),
        (-155.4,-82.55,15.2),(-171.5,-124.55,BASE)]
 WILLOWS=[(-101.51,-43,3.),(-132.1,-83.4,9.2),(-99.57,-102.4,9.2),(-177.,-138.,BASE),(-54.,-143.,.015),
-                  (-58.1,-95.,.015),(-78.,-94.,.015),(-147.,-59.,6.8),(-132.,-141.,16.),(-107.3,-123.73,16.)]
+                  (-58.1,-95.,.015),(-84.978,-93.164,.015),(-147.,-59.,6.8),(-132.,-141.,16.),(-107.3,-123.73,16.)]
 BURNERS=[(-120.3,-58.53,3.),(-110.5,-82.14,9.2),(-125.61,-124.43,16.),(-155.42,-99.18,15.2)]
 # Four-corner stairs of the reading tower. Its veranda is a second vista.
 READ_TOP=7.93
@@ -84,8 +88,8 @@ TABLES=[
  (-67.,-97.,.015,1.42,1.42,.8),(-156.1,-54.27,6.8,5.5,1.26,.82),
  (-118.,-137.72,16.,5.16,1.5,.93),(-165.94,-94.21,15.2,2.17,2.17,3.45),
  (-116.,-90.78,9.2,6.76,1.27,1.21)]
-for x in (-78.1,-75.21,-68.79,-65.9):
-    for y in (-125.62,-128.04):TABLES.append((x,y,1.25,1.63,.751,.79))
+for x in chambers.LECTURE_X:
+    for y in chambers.LECTURE_Y:TABLES.append((x,y,1.25,1.63,.751,.79))
 # Wall lines of the outer courtyards. Segments leave several cross-entries.
 WALLS=[
  (-97.,-148.,-49.58,-148.,.015,2.68),(-49.58,-148.,-49.58,-136.34,.015,2.68),
@@ -139,9 +143,23 @@ def blockout(s):
     for a,b in LADDERS:s.ramp('School_Step',a,b,a[2],b[2],2.22,.25,'Deck',dress=False)
     s.slab('School_Rest',-91.87,-86.82,-100.95,-98.46,5.19,.27,'Deck',dress=False)
     for x,y,z,w,d,h in TABLES:
-        s.box('Court_Desk',(x,y,z+h*.5),(w,d,h),'Timber',dress=False)
+        if x in chambers.LECTURE_X and y in chambers.LECTURE_Y:
+            # Match the solid parts in bian_precincts.furniture. Leave
+            # room under the apron for the reader's knees and shins.
+            s.box('Court_Desk',(x,y,z+h-.059),(w,d,.118),'Timber',dress=False)
+            for t in (-1,1):
+                cy=y+t*(d*.5-.11)
+                s.box('Court_Apron',(x,cy,z+h-.186),(w-.18,.095,.144),'Timber',dress=False)
+                for a in (-1,1):
+                    cx=x+a*(w*.5-.133)
+                    s.box('Court_Leg',(cx,cy,z+h*.46),(.104,.104,h*.92),'Timber',dress=False)
+        else:s.box('Court_Desk',(x,y,z+h*.5),(w,d,h),'Timber',dress=False)
     for name,x,y,z,a,h,w in FIGURES:
-        s.box('Temple_Statue',(x,y,z+(h+.6)*.5),(w*.788,w*.77,h+.6),'Stone',a,dress=False)
+        if name=='WaterMoon':
+            s.box('Temple_Statue',(x,y,z+.58),(3.38,3.823,1.16),'Stone',a,dress=False)
+            s.box('Temple_Statue',(x,y,z+(h+1.76)*.5),(2.27,2.82,h-.56),'Stone',a,dress=False)
+        else:
+            s.box('Temple_Statue',(x,y,z+(h+.6)*.5),(w*.788,w*.77,h+.6),'Stone',a,dress=False)
     # Give the raised stone curbs a walkable, low octagonal footprint.
     for beds,width,height in ((TREES,2.492,.412),(WILLOWS,2.313,.276)):
         for x,y,z in beds:
@@ -151,6 +169,9 @@ def blockout(s):
     for x,y,z in TREES:s.box('WishingTree',(x,y,z+2.45),(.63,.63,4.90),'Timber',dress=False)
     for x,y,z in BURNERS:s.box('Censer',(x,y,z+.65),(1.48,1.48,1.34),'Vermilion',dress=False)
     special(s)
+    grotto.blockout(s)
+    chambers.layout(s)
+    cup_banks.ground(s)
     # Reuse the unobstructed spiral (24 flights) at a true mountain datum.
     sp.tower(s,PINNACLE,BASE)
 
@@ -193,6 +214,8 @@ def routes():
         spiral.append(at(a,b,sp.PLINTH+sp.LIFT*i/4))
     spiral.extend([at(-4.22,-2.57,sp.LOFT),at(-4.85,-1.2,sp.LOFT),at(-4.85,1.45,sp.LOFT),at(-1.71,4.68,sp.LOFT),at(1.64,4.68,sp.LOFT),at(4.79,1.58,sp.LOFT),at(5.02,0,sp.LOFT)])
     add('Pinnacle',*spiral)
+    result.update(grotto.lanes())
+    result.update(chambers.paths())
     from cornlands import paths
     result.update(paths())
     from yardwork import walks
@@ -200,7 +223,7 @@ def routes():
     return result
 
 def export():
-    data=dict(names=sorted(routes()),routes=routes(),statues=FIGURES,trees=TREES,burners=BURNERS)
+    data=dict(names=sorted(routes()),routes=routes(),statues=FIGURES,trees=TREES,burners=BURNERS,cupCourse=cup_banks.channel())
     (ROOT/'Content/River/Data/Precincts.json').write_bytes((json.dumps(data,separators=(',',':'))+'\n').encode('utf8'))
 
 if __name__=='__main__':export()
@@ -266,6 +289,14 @@ def place(s):
                        1456 if temple else 697,8.04 if temple else 5.48,2330+143*j)
     for model in ['TerraceWays','HillFittings','CollegeFittings','RidgeSoil','CourtyardWalls','Supplications','Cloisters']:
         s.put(model,(0.,0.,0.),folder='North and west/'+model)
+    for model in ('CaveShell','CaveLamps'):
+        s.put(model,(0.,0.,0.),folder='North and west/Water Moon')
+    for x,y,h,power,radius,temp in [
+            (-181.54,-97.38,2.963,1637,5.18,3049),(-179.61,-100.86,1.95,561,4.59,2114),
+            (-180.05,-81.10,2.49,1521,5.26,2589),(-183.09,-90.15,1.883,676,3.41,2018),
+            (-178.16,-87.71,2.011,732,3.68,2063),(-180.66,-90.849,5.613,1488,5.41,4112),
+            (-174.969,-91.862,4.011,952,4.412,2198)]:
+        s.glow((x,y,grotto.FLOOR+h),power,radius,temp)
     # First light sources on either side of each choice of path.
     for mode,a,b,w in LINKS:
         dx,dy,angle,length=step(a,b)
@@ -310,16 +341,20 @@ def place(s):
         s.put('Willow0',(x,y,z+.018),leaf,k,'North and west/Willows',124.)
         s.block('Court_Willow',(x,y,z+1.88),(.621,.621,3.76))
         s.put('Thicket',(x-.44,y+.35,z),angle,t,'North and west/Willows',71.)
+    import crags
+    crags.place(s)
+    chambers.place(s)
+    cup_banks.place(s)
     x,y=PINNACLE[:2]
     def put(label,h=0,limit=0):
         s.put(label,(x,y,BASE+h),0,1,'Mountain summit',limit)
     put('SutraBase')
-    put('SutraRelic',sp.PLINTH,65)
-    put('SutraCrown',sp.LOFT)
+    put(sp.PREFIX[3]+'Relic',sp.PLINTH,65)
+    put(sp.PREFIX[3]+'Crown',sp.LOFT)
     for j in range(sp.STORIES-1):
         z=sp.PLINTH+j*sp.LIFT
         put('SutraTurn',z,76)
-        put('SutraRing'+str(j),z)
+        put(sp.PREFIX[3]+'Ring'+str(j),z)
         for i in range(4):
             u,v=sp.quarter(i,-1.395,-1.395)
             s.glow((x+u,y+v,BASE+z+i*sp.LIFT*.25+2.248),907,4.67,2215+235*(i%2))

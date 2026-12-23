@@ -1,4 +1,5 @@
 #include "RiverCrowd.h"
+#include "RiverEaves.h"
 #include "RiverWard.h"
 #include "RiverMountain.h"
 #include "RiverRevels.h"
@@ -1178,7 +1179,8 @@ void ARiverCrowd::Tick(float Dt)
         Speech->SetWorldLocation(bBarge || bDive?RenderView+(Mouth-RenderView).GetClampedToMaxSize(423.):Mouth);
     }
     Prompt=(Nearby>=0)?TEXT("E　听一听　")+Locals[Nearby].Personal:FString();
-    if(!Breeze.Active() && !bQuiet && !P->bTitle && !P->bHelp && !P->bMap && P->Clock>3 && Cooldown<=0 && SpeechTime<=0 && P->Mode==ERunnerMove::Free)
+    if((!P->Eaves || (!P->Eaves->Recital.Active() && !P->Eaves->Journal.bMenu)) &&
+       !Breeze.Active() && !bQuiet && !P->bTitle && !P->bHelp && !P->bMap && P->Clock>3 && Cooldown<=0 && SpeechTime<=0 && P->Mode==ERunnerMove::Free)
     {
         if(Passing && !Locals.IsEmpty() && Locals[0].bLoaded && FVector::Distance(Locals[0].Ground,View)<1220 && Clock-Locals[0].LastCall>39) Auto=0;
         else if(Pilot>=0 && (Passing || Auto<0))Auto=Pilot;

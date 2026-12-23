@@ -83,12 +83,12 @@ int32 ARiverGarden::Openings() const
     for(const auto& T:Targets)if(T.Gone && T.Kind==EWork::Jar && T.Hull.IsValid() && !T.Hull->IsCollisionEnabled())++Free;
     return Free;
 }
-int32 ARiverGarden::Sweep(const FTransform& A,const FTransform& B,int32 Stroke)
+int32 ARiverGarden::Sweep(const FTransform& A,const FTransform& B,int32 Stroke,double ReachCm)
 {
     if(!Player)return 0;
-    const FVector Tip(0,0,99.1);
+    const FVector Tip(0,0,ReachCm);
     const FVector Path=B.TransformPositionNoScale(Tip)-A.TransformPositionNoScale(Tip);
-    const double Travel=A.GetRotation().AngularDistance(B.GetRotation())*99.1+
+    const double Travel=A.GetRotation().AngularDistance(B.GetRotation())*ReachCm+
         FVector::Distance(A.GetLocation(),B.GetLocation());
     if(Travel>321. || Travel<.024)return 0;
     const int32 Steps=FMath::Clamp(FMath::CeilToInt(Travel/5.),1,56);

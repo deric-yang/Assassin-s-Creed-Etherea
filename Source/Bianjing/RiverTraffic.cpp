@@ -293,7 +293,12 @@ void ARiverTraffic::Weather()
     const auto* View=UGameplayStatics::GetPlayerCameraManager(this,0);
     if(!View || Rain.Num()==0)return;
     const FVector Eye=View->GetCameraLocation();
-    const FIntPoint Grid(FMath::RoundToInt(Eye.X/1800.),FMath::RoundToInt(Eye.Y/1800.));
+    // The 27 m sheet follows high galleries in three-metre steps. Translate
+    // along the rain vector, preserving the world footprint of every drop.
+    // Rain and Afterdrop advance their phase by the same vertical offset.
+    const int32 Tier=FMath::Max(0,FMath::RoundToInt((Eye.Z-1092.)/300.));
+    const FIntVector Grid(FMath::RoundToInt((Eye.X+13.5*Tier)/1800.),
+        FMath::RoundToInt((Eye.Y-5.7*Tier)/1800.),Tier);
     if(Grid==Cell)return;
     for(int32 X=Grid.X-1;X<=Grid.X+1;X++)
     for(int32 Y=Grid.Y-1;Y<=Grid.Y+1;Y++)
@@ -303,7 +308,7 @@ void ARiverTraffic::Weather()
         {
             // Coprime offsets below a half cell keep the camera covered on grid edges.
             const int32 DX=L?((L*757)%1489)-744:0, DY=L?((L*319)%1459)-729:0;
-            if(auto* Patch=Rain[Index+9*L])Patch->SetWorldLocation(FVector(X*1800+DX,Y*1800+DY,0.));
+            if(auto* Patch=Rain[Index+9*L])Patch->SetWorldLocation(FVector(X*1800+DX-13.5*Tier,Y*1800+DY+5.7*Tier,300.*Tier));
         }
     }
     Cell=Grid;

@@ -1,4 +1,4 @@
-"""Timber seven-tier galleries for the northern, southern and western lanes.
+"""Moon gallery, foundations and winding stairs for the four towers.
 Use the same winding stair centres and run lengths as the level builder.
 """
 from bian_mesh import *
@@ -98,8 +98,8 @@ def lantern(m,x,y,z,k):
 def sweep(m,j,r):
     # Each cheek is a conic ruled surface with a stronger lift near the tip.
     top=j==6
-    outer=r+(2.409 if top else 2.26)
-    inner=.106 if top else r-.438
+    from tower_forms import ledges
+    _,outer,inner,eave,rise,bend,_=ledges(0,j)[0]
     m.part='Kingfisher tiles'
     for i in range(8):
         a=pi*i/4.
@@ -107,8 +107,8 @@ def sweep(m,j,r):
         def at(t,u):
             rr=outer+(inner-outer)*t
             tip=abs(u*2-1)**4.4
-            h=(3.851 if top else 1.346)*(.336*t+.664*t*t)+.757*tip*(1.-t)**2
-            return rr*((1.-u)*v0+u*v1)+Z*(4.087+h)
+            h=rise*(.336*t+.664*t*t)+bend*tip*(1.-t)**2
+            return rr*((1.-u)*v0+u*v1)+Z*(eave+h)
         grid=[[at(t,u) for u in arc(0,1,12)] for t in arc(0,1,8 if top else 5)]
         m.patch('Tile',grid,True,False)
         m.patch('Charred',[[p-Z*.169 for p in row] for row in grid],True,True)
@@ -297,7 +297,11 @@ def altar():
         lamp(m,0.,sign*1.139,2.976,.617,'HempPaper',False,.773)
     return m
 
-def gallery(m):
+def gallery(m,style=0):
+    deck=('Deck','Deck','Grey','Charred')[style]
+    plinth=('Gritstone','Gritstone','Stone','Iron')[style]
+    column=('OldLacquer','Cinnabar','ChalkTower','RustTower')[style]
+    tie=('Vermilion','Jade','Woad','OldLacquer')[style]
     # Octagonal floorboards cut to the return stair. The wide holes are open
     # on the underside too. Do not draw a ceiling across that last landing.
     m.part='Lantern gallery'
@@ -312,13 +316,13 @@ def gallery(m):
             def slab(z):
                 return [(left or -halfwidth(a),a,z),(right or halfwidth(a),a,z),
                         (right or halfwidth(b),b,z),(left or -halfwidth(b),b,z)]
-            m.profile('Deck',[slab(-.246),slab(0)])
+            m.profile(deck,[slab(-.246),slab(0)])
     for x0,y0,x1,y1 in ((-IN,-IN+.061,IN,-IN+.061),(IN-.061,-IN,IN-.061,IN),
             (IN,IN+.061,OUT,IN+.061),(OUT+.061,-OUT,OUT+.061,IN),(-IN,-OUT-.061,OUT,-OUT-.061)):
         rail(m,(x0,y0,0),(x1,y1,0),.876)
     for i in range(8):
         f=face(i,OUTER)
-        rail(m,f(-.09,-2.543,0),f(-.09,2.543,0))
+        rail(m,f(-.09,-2.543,0),f(-.09,2.543,0),stone=style==2)
         beam(m,f,'Charred',-.168,0,-.161,.416,5.093,.279)
         beam(m,f,'Vermilion',-.098,0,-.379,.317,5.083,.181)
         beam(m,f,'Brass',-.021,0,-.484,.186,5.153,.038)
@@ -326,16 +330,16 @@ def gallery(m):
         # span is kept free of pendant lanterns for the small votive bell.
         x=-.935
         y=-(OUTER+x)*TAN
-        m.post('Gritstone',*f(x,y,0.),.264,.296,12,.226)
-        m.post('OldLacquer',*f(x,y,.207),3.149,.2,18,.169)
+        m.post(plinth,*f(x,y,0.),.264,.296,12,.226)
+        m.post(column,*f(x,y,.207),3.149,.2,8 if style==2 else 18,.169)
         for h in (.256,.328,2.985,3.129):m.post('Brass',*f(x,y,h),.046,.205,16)
         for side in (-1.,1.):
             m.beam('Vermilion',f(x,y+side*.051,2.95),f(x,y+side*.783,3.413),.131,.114)
-        beam(m,f,'Vermilion',x,0,3.467,.372,4.487,.32)
+        beam(m,f,tie,x,0,3.467,.372,4.487,.32)
         beam(m,f,'Jade',x,0,3.66,.492,4.598,.063)
         beam(m,f,'Charred',-.149,0,3.761,.261,5.072,.134)
         for d in (y,-.869,.869):joinery(m,face(i,5.294),d,3.299)
-        if i:lamp(m,*f(-.259,0.,2.8),.938,'Lamp' if i%2 else 'HempPaper',False,.65)
+        if i:lamp(m,*f(-.259,0.,2.8),.938,'Lamp' if i%2 and style!=2 else 'HempPaper',style==1,.65)
     disc(m,'Timber',3.744,4.216,5.713)
     for rr,h,dye in ((4.979,3.634,'Vermilion'),(4.305,3.63,'Timber'),(3.521,3.594,'Jade'),
                      (2.596,3.61,'Brass'),(1.617,3.578,'Timber'),(1.483,3.569,'Brass')):
@@ -346,9 +350,7 @@ def gallery(m):
     m.box('Timber',(5.871,0.,3.644),(1.489,.145,.219))
     m.box('Brass',(5.981,0.,3.523),(.237,.188,.062))
 
-def crown():
-    m=Kit('SutraCrown')
-    gallery(m)
+def bell(m):
     m.part='Bronze bell'
     for s in (-1.,1.):
         x=1.028*s
@@ -373,7 +375,14 @@ def crown():
             m.rod('Burnished',d*.616+V((0.,.57,1.536)),d*.67+V((0.,.57,1.536)),.125,8,.079)
     m.rod('Charred',(0.,.57,.863),(0.,.57,.48),.073,10)
     m.melon('Burnished',(0.,.57,.443),.129,.129,.136,12,7)
+
+def crown():
+    from bian_rings import moon_instrument,crescent
+    m=Kit('SutraCrown')
+    gallery(m)
+    moon_instrument(m)
     sweep(m,6,5.521)
+    crescent(m,Z*14.936,1.097,pi*.186)
     return m
 
 def gate():

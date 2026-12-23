@@ -18,7 +18,7 @@
 - 报告位于 `QA/Standalone/InkEaves/Saved/Checks/路线名QA时间戳/report.json`。截图也在这个目录中，运行日志在 `QA/Standalone/InkEaves`。指定数字参数 `-Tag` 可固定时间戳。重跑同一个后缀会覆盖同名结果。
 - 大范围检查会在考察点之间移位，例如 `heronLoftSteps` 逐处布置主角。`heronLoftCross` 则从同一起点连走木桥、瓦脊和步索，再从破洞进入铺子。实机剪辑用的近景机位只在特定检查中启用。
 - `-Measure` 是制作环境的额外选项。它用运行时保存的骨骼轨迹和制作时的蒙皮网格复核关节、掌面、持物、袖剑间隙和车夫的坐姿。需要 Python、NumPy、SciPy、trimesh、Pillow 和原始的 `SourceAssets/Characters/<角色>/Prepared/Flow/<角色>.glb`，角色包括 `NightHeron`、`Musician`、`Fisher`、`Woodworker`、`Hauler`。
-- 制作环境还可用 `-Lens`。九处屋洞检查近裁、兜帽上方留空、头和胸口处的遮挡。东水门、观澜阁和四处塔顶检查镜头穿模、近裁、朝前 75 厘米的视线及移动与转向速度。各来向单独计数，跨镜跳过的部分不计。需要 NumPy、SciPy、trimesh、embreex 和 `SourceAssets/Architecture` 下的原始网格。网格名见 `Tools/eaves_routes.ps1` 中的 `$Lens` 检查，屋洞、楼阁和四塔共九份。上述四条命令均可在没有原始网格的仓库副本里运行。
+- 制作环境还可用 `-Lens`。九处屋洞检查近裁、兜帽上方留空、头和胸口处的遮挡。东水门、观澜阁和四处塔顶检查镜头穿模、近裁、朝前 75 厘米的视线及移动与转向速度。各来向单独计数，跨镜跳过的部分不计。需要 NumPy、SciPy、trimesh、embreex 和 `SourceAssets/Architecture` 下的原始网格。网格名见 `Tools/eaves_routes.ps1` 中的 `$Lens` 检查，屋洞、楼阁和四塔共十五份。上述四条命令均可在没有原始网格的仓库副本里运行。
 - `cragRoofDelay` 在攀墙、横移、梁下交替和翻檐时保存衣片。`-Measure` 调用 `Tools/robe_bend.py`，读取每帧实际布面，核对腰线下 17 条经线各 10 个弯折点。手臂换力时衣角可以被风托起，检查范围止于腰下的上半片。
 - `python Tools/cart_envelope.py --check` 单独检验六条车道。需要制作时的 `SourceAssets/Architecture/kit.json`、沿街的原始 GLB、NumPy、SciPy 和 trimesh。车身、车辕、车轮、车夫和牲口用五个随朝向变化的包围盒近似，水平方向多留四厘米。逐处比对街景实例的三角面，忽略雨丝和飘叶。动画、行人和场景碰撞另在引擎内检查。
 - [明伦堂](Academy.md)按 7 卷、每卷 81 条四步路径遍历，再查每一条转题边。下列命令还可复核翻页、换题及席间操作。
@@ -41,8 +41,8 @@
 ./Tools/package.ps1 -Name InkEaves -Compiled
 ```
 
-- `-Record` 在后台实际渲染 14 条路线，包含开场过桥、试剑、屋顶、两岸、铜镜、入暮和开图。它会绕开已有的静态清单，按各次运行的日志选取相应记录。同一次烘焙的稳定键在 `Saved/Cooked/Windows/Bianjing/Metadata/PipelineCaches` 中。采集期间勿烘焙其他版本。中间文件和本次清单见 `QA/Pipelines/Slate`，个人游玩目录与显卡驱动缓存不参与打包。
-- `-Install` 更新 `Build/Windows/PipelineCaches` 下的源清单。试录一条可用 `./Tools/warmup.ps1 -Name Slate -Record -Include heronBladeChase`。不加 `-Install` 就保留原清单。若已经完整录制过，可用相同的 `-Name` 与 `-Tag` 重新合并。要包含本机模型，请在最后一条打包命令加上 `-WithLecturer`。
+- `-Record` 在后台实际渲染 20 条路线，包含开场过桥、试剑、屋顶、两岸、铜镜、入暮和开图，也经过异闻演出、留物、试装、行囊、讲席和曲水席。它会绕开已有的静态清单，按各次运行的日志选取相应记录。同一次烘焙的稳定键在 `Saved/Cooked/Windows/Bianjing/Metadata/PipelineCaches` 中。采集期间勿烘焙其他版本。中间文件和本次清单见 `QA/Pipelines/Slate`，个人游玩目录与显卡驱动缓存不参与打包。
+- `-Install` 更新 `Build/Windows/PipelineCaches` 下的源清单。试录一条可用 `./Tools/warmup.ps1 -Name Slate -Record -Include heronBladeChase`。不加 `-Install` 就保留原清单。若已经完整录制过，可用相同的 `-Name` 与 `-Tag` 重新合并。明伦堂的七卷问答与游戏一起打包。
 - 核对 `QA/Cook_InkEaves.log` 里的 `Wrote … binary PSOs`，再在实际运行的日志中查 `Opened FPipelineCacheFile` 和 `tasks for precompile`。烘焙和启动两处都需要核对。首启时的进度与显卡驱动、本机缓存、并行度有关。
 
 复查开场和过桥的帧间隔时，避免同时运行其他测试，使用新目录做首启观察。下例用同样的六核限制重复一条路线。去掉固定步长和截图，以游戏获得控制时为分界。报告 `Pace.json` 中的 `wall.ready` 统计可控阶段的真实帧间隔，单位为毫秒。
@@ -51,6 +51,49 @@
 ./Tools/test_game.ps1 -Name InkEaves -Probe grainPaceTitleTrace -Width 1920 -Height 1080 -Quiet -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -RiverTiming -NoRiverShots -RiverTitles'
 python Tools/pace_review.py InkEaves grainPaceTitleTrace
 ```
+
+## 书院、山寺与汴梁异闻
+
+读[设计手记](../Design/ThroughTheScreen.md)之前可以先玩六卷异闻。手记中有结局提示。下面只列测试条件和观察，不揭谜底。
+
+### 用同一份试玩包复核新内容
+
+在工程根目录运行。测试在 `QA/Standalone` 下另起进程，剧情用单独的进度，坏档实验只在探针的 `Saved/Checks` 下进行。带 `HUD` 的路线也能在关闭图形时检查操作。要看画面就加 `-Render`。回放与听音路线只能在渲染组中选取。
+
+```powershell
+./Tools/eaves_routes.ps1 -Name InkEaves -Include heronEavesPaths,heronEavesGuests,heronSpire,heronEavesVisitHandsAll
+./Tools/eaves_routes.ps1 -Name InkEaves -Include heronEavesReedsGround,heronEavesReedsWitnessHUD,heronEavesReedsHistory,heronEavesReedsCastHUD,heronEavesReedsTracesHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesViews,heronEavesViewsBelfry,heronEavesChartHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesReedsWitnessHUD,heronEavesReedsHistoryRecallHUD,heronEavesReedsHistoryAfterwordHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesReedsGiftsHUD,heronEavesReedsVersesHUD,heronEavesReedsGearHUD,heronEavesReedsAlbumHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesRecitalAssetsHUD,heronEavesRecitalAssetsUncut,heronEavesEastWind,heronEavesEastWindSustain
+```
+
+| 想看什么 | 复查方法 |
+| --- | --- |
+| 室内规制 | 先走过台阶、曲廊、门扇、案几和帐边，再查 `Views`。物件分组、字的朝向、主角面前的灯和衣袖遮挡另看近景 |
+| 听课的人 | `Guests` 核对五张矮凳和十只脚的支撑，检查坐着时躯干、腿、脚与桌面的间隙。另看 `ReaderMat`、`SeatSide`、`SeatBack` |
+| 四塔 | `heronSpire` 走四遍上楼和回程。`ViewsBelfry` 有每塔的轮廓、门头、供物与檐铃。飞行镜头和看得见的网格另查 `-Lens` |
+| 拾取与市价 | `Gifts` 查箱子、零钱、拒绝重复购买、重开。地上藏物的可达性由 `Ground` 另查 |
+| 佩带 | `Gear` 在场景里逐件试装、换武器、挥剑。`Album` 在测试中一次借齐全套，上下翻看，检查顶点、法线、三角形、网格差异和实时换面 |
+| 联句 | `Verses` 试中途离席、九种组合、重题和重读。看 `Stanza` 和 `Leaf` 两组图。重来只得一件羽觞 |
+| 寻人 | `Witness` 从没读过的卷里逐人循迹，检查开雾前后和重新读取。换人时不应改写案情 |
+| 分歧 | `History` 枚举可走路径，按对话中实际可选的一项推进。它加快时钟并转移地点。另用 `Cast` 从人物面前开口，查迁移、计时、收画和离席 |
+| 物迹 | `Traces` 用编排过的有效分支切换结局，到达六个物件面前按键阅读、细看并寻找当事人，再试备份、读档、重叙。逐张检查 `First`、`Close`，另用 `Cast` 检查故事的中途对话 |
+| 重听 | `Recall` 在旧折里换人和停听。`Afterword` 重看六张卷首图和二十一份结卷题记 |
+| 路过听见的话 | `RecitalAssets` 查每一条素材及嘴形，还有若干段完整说话和擦肩而过的触发。素材可加载与发音准确分别检查 |
+| 区域常曲 | `EastWind` 进出六个区域，打断正在进行的交接，再测同类小地名之间的移动。`Sustain` 跨曲尾后离开、返回。可用 [east_wind_audit.py](../Tools/east_wind_audit.py) 比对离线混音和原声波形，需制作时的音频与 Python 环境 |
+
+### 开发环境的观察
+
+- `heronEavesReedsTracesHUD104f` 跑完 27 处留物，两组取景各 27 张，重叙 15 次，核对八次局部碰撞变化。回到异闻页可以改找当事人。`heronEavesViewsOnlyHoldWeaveHemlineSelvageBrocadeWeave106a` 同机位复拍，书院束帷的结、穗、立柱与屏画没有可辨平移，垂边局部右移约 5 像素。以 1536×864 比较相隔约一秒的两帧。
+- [雨幕与落点](../Tools/shelter.py) 用建模源稿重算当前场景的遮挡，近城和全域两幅各为 4096²，另烘焙听者的低分辨率表。在含有几何源稿的制作环境中运行 `./Local/py/Scripts/python.exe Tools/shelter.py --verify`。挪过建筑或重做山体后先运行 `./Local/py/Scripts/python.exe Tools/shelter.py --both`、`./Tools/ue.ps1 -Script rain_sheet.py -Options '-CoreLimit=6'`、`./Local/py/Scripts/python.exe Tools/check_afterdrop.py`。钟阁高处每升三米沿雨线移一档，雨滴相位也跟着补偿。离视线高度 9 至 11.6 米之间渐隐，防止周期接缝突然显现。
+- 用 `./Tools/play.ps1 -Probe studyRainCheckReach106b -Offscreen -NoAudio -Width 1536 -Height 864 -Hz 30 -Options '-CoreLimit=6 -RiverQuiet'` 和 `studyRainCheckReachUncut106b` 同机位拍十处，对照组取消遮挡。运行 `./Local/py/Scripts/python.exe Tools/rain_sight.py 106b`。石窟两处、大殿的绿色标记像素在对照组为 12674、13039、18457，开启遮挡时三处均为零。钟阁里木栏外有雨，钟前留空。此脚本同时抽样环境声使用的遮挡表，不能代替试听。去掉测试着色用 `studyRainReach106b`。
+
+- 试座第一轮发现五席的脚下都有整块桌子碰撞。按桌板、枨子和四腿拆开后，正式图 `heronEavesGuests101a` 中的 125 人、20 条路线、3348 个采样点、五席、十只脚通过，捧书与听讲近景另看。试椅的计算方式和取样见[坐姿记录](../Design/Reading.json)。布边允许在软席上有少量压痕。
+- `heronEavesReedsHistory101a` 对应 119 条测试路径、673 次选择、91 折、21 种结局、两处超时、两处催促时离席及 17 个结卷后的当事人位置。这个计数包括重复经过的开头和分支测试。六项异闻各自有独立的状态与结局记录。
+- `heronEavesReedsVerses101a` 试过九首和一次重题。沿渠测得行杯距离约 9.29 米。额外简测曾把一首新诗算作重题，现同时核对诗篇逐位记录和翻回首页。常规交互 `heronEavesVisitAll101a` 另完成了 81 次近看、回应与返回。
+- 录音抽查见[六部配乐](../Design/EastWind.md)。在 `heronEavesRecitalAssetsUncut95g` 约 94 秒的离线混音中定位十句对白，与原波形的相关系数最低约 0.858。`heronEavesEastWind95h` 约 103 秒覆盖 18 个地点和九次换曲，最低约 0.852。另录了约 120 秒检查循环与重返。录音抽查仍能听到口音和个别读音差异。没有对 766 条录音逐字人工听校。
 
 ## 观察记录
 

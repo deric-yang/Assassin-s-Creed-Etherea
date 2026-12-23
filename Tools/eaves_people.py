@@ -8,7 +8,7 @@ from stride_rig import DEFS
 from stride_audit import check
 ROOT=Path(__file__).resolve().parents[1]
 CAST={'Lecturer':179,'Cantor':173}
-STATUES={'Vairocana':375,'Lokapala':369,'Lutenist':371,'ParasolKing':383,'DragonKing':365}
+STATUES={'Vairocana':375,'Lokapala':369,'Lutenist':371,'ParasolKing':383,'DragonKing':365,'WaterMoon':457}
 ACTIONS={'Rest','Walk','Talk','Nod','Pick','Point','Pause','Call','Carry'}
 def build():
     receipt={}

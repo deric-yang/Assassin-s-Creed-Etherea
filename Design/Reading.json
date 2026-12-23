@@ -1,0 +1,172 @@
+{
+  "Traveller": {
+    "fit": {
+      "knee_min_m2": 0.1812,
+      "scale": 0.96,
+      "shoe_gap_mm": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "skirt_mm": -6.0,
+      "seat_mm": 519.62,
+      "input_keys": 51
+    },
+    "model": "Traveller",
+    "bind": "r01",
+    "sha256": "392dd1f575a2aa51df9d66afca6f6a4a8bff871f214962475ebcbcb06fded635",
+    "animations": {
+      "ReadSeat": {
+        "seconds": 1.6666666666666667,
+        "frames": 101,
+        "source": "Quaternius / Sitting_Idle_Loop",
+        "operation": "Stationary foot solve and stool fit",
+        "peak": [
+          0.13,
+          78
+        ]
+      }
+    }
+  },
+  "GateClerk": {
+    "fit": {
+      "knee_min_m2": 0.1577,
+      "scale": 0.97,
+      "shoe_gap_mm": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "skirt_mm": -6.01,
+      "seat_mm": 615.43,
+      "input_keys": 51
+    },
+    "model": "GateClerk",
+    "bind": "r01",
+    "sha256": "35d3f11d67816b08a2452f4f8d13d6a05ade8d246dc116741b91dd9572e00a72",
+    "animations": {
+      "ReadSeat": {
+        "seconds": 1.6666666666666667,
+        "frames": 101,
+        "source": "Quaternius / Sitting_Idle_Loop",
+        "operation": "Stationary foot solve and stool fit",
+        "peak": [
+          0.13,
+          78
+        ]
+      }
+    }
+  },
+  "Herbalist": {
+    "fit": {
+      "knee_min_m2": 0.1585,
+      "scale": 0.97,
+      "shoe_gap_mm": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "skirt_mm": -6.0,
+      "seat_mm": 580.98,
+      "input_keys": 51
+    },
+    "model": "Herbalist",
+    "bind": "r01",
+    "sha256": "95d8f71858700e3aa6e85939235f8c71a2675b67891d232f1d8168cf2c6478c2",
+    "animations": {
+      "ReadSeat": {
+        "seconds": 1.6666666666666667,
+        "frames": 101,
+        "source": "Quaternius / Sitting_Idle_Loop",
+        "operation": "Stationary foot solve and stool fit",
+        "peak": [
+          0.13,
+          78
+        ]
+      }
+    }
+  },
+  "InkMaster": {
+    "fit": {
+      "knee_min_m2": 0.1664,
+      "scale": 0.96,
+      "shoe_gap_mm": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "skirt_mm": -6.02,
+      "seat_mm": 603.6,
+      "input_keys": 51
+    },
+    "model": "InkMaster",
+    "bind": "r01",
+    "sha256": "0d4a4da7d98d5844c5d3424ed1af810a6832a91dcc713144f7ecb0856a9881a4",
+    "animations": {
+      "ReadSeat": {
+        "seconds": 1.6666666666666667,
+        "frames": 101,
+        "source": "Quaternius / Sitting_Idle_Loop",
+        "operation": "Stationary foot solve and stool fit",
+        "peak": [
+          0.13,
+          79
+        ]
+      }
+    }
+  },
+  "Musician": {
+    "fit": {
+      "knee_min_m2": 0.1391,
+      "scale": 1.014,
+      "shoe_gap_mm": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "skirt_mm": -6.0,
+      "seat_mm": 570.23,
+      "input_keys": 51
+    },
+    "model": "Musician",
+    "bind": "r01",
+    "sha256": "33ad0873ebb163b3766e8421f6ab65d4d5d9453c07ff8fed7b14bc7704bad85b",
+    "animations": {
+      "ReadSeat": {
+        "seconds": 1.6666666666666667,
+        "frames": 101,
+        "source": "Quaternius / Sitting_Idle_Loop",
+        "operation": "Stationary foot solve and stool fit",
+        "peak": [
+          0.13,
+          78
+        ]
+      }
+    }
+  }
+}

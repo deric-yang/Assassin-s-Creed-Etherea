@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from surface_lib import *
 from spring import all_rain
+import weft
 import rain_cover
 rain_cover.prepare()
 colors,glow=materials()
@@ -78,18 +79,21 @@ return Hue*(.493+warp*attenuation+.096*sin(U.x*.78+U.y*3.19)+.351*smoothstep(.00
         g.output('ROUGHNESS',.487)
     g.finish()
 all_rain()
+weft.make()
 from tea_surfaces import make as small_wares
 small_wares()
 masonry('Lime','rock_face',319,(1.649,2.441,3.377),.273,.685)
 masonry('DeckWorld','weathered_brown_planks',194,(.974,.758,.716),.361,.455,True)
 masonry('TimberWorld','weathered_brown_planks',189,(.63,.686,.755),.293,.45)
 water()
-import peony_finish,kiln,feast_finish
+import peony_finish,kiln,feast_finish,two_kilns
 feast_finish.make()
 peony_finish.make()
 kiln.make()
+two_kilns.make()
 for key in colors:
-    if key in peony_finish.FINISHES or key in feast_finish.FINISHES or key in ('FiredClay','KilnMoss'):continue
+    if key in weft.NAMES:continue
+    if key in peony_finish.FINISHES or key in feast_finish.FINISHES or key in ('FiredClay','KilnMoss','RustTower','ChalkTower'):continue
     if key in ('LotusLeaf','Pond','Hare','Whisk','Porcelain','Lotus','FreshWater','Street','Brick','Stone','Lime','SwiftLoom','Tideskin','WetFeathers','Water','Rain','Foam','Mist','Ash','Runoff','Spout','Pearl','Afterdrop','Breeze','RiverVeil','Disturbance','Petition'):continue
     if key in glow or key in ('Timber','Charred','Vermilion','Cinnabar','Oak','Bamboo','Straw','Bark','Deck','Tile','Glaze','Grey',
                               'Sedge','Cord','ReedOil','Tabard','SealingWax','Madder','Woad','Hemp'):continue

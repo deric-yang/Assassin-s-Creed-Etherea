@@ -16,9 +16,12 @@ float2 quad=float2((frac(St.x)-.5)/.375,1.-2.*(St.y-2.*dropPart));
 float3 origin=P*.01-float3(quad*.025,0.);
 float2 lean=float2(.045,-.019);
 float2 q=origin.xy+lean*origin.z;
-float2 address=(q+float2(96.,128.))/256.;
-float hi=Texture2DSampleLevel(RainCover,RainCoverSampler,saturate(address),0.).r*32.-4.;
-if(hi>24.39 || any(abs(address-.5)>.5))return float4(0.,0.,0.,-1.);
+bool deep=(q.x< -69. || q.x>156. || abs(q.y)>94.);
+float2 address=deep ? (q+float2(256.,256.))/512. : (q+float2(96.,128.))/256.;
+float hi=deep ? Texture2DSampleLevel(HighCover,HighCoverSampler,saturate(address),0.).r*72.-4.
+              : Texture2DSampleLevel(RainCover,RainCoverSampler,saturate(address),0.).r*32.-4.;
+float tier=round((origin.z-24.42+27.*phase)/3.);
+if(any(abs(address-.5)>.5) || hi>24.42+tier*3.)return float4(0.,0.,0.,-1.);
 float ground=max(hi,-1.85);
 float speed=(.478+.163*frac(phase*149.193))*(8./9.);
 float since=frac(phase+Clock*speed-(24.42-ground)/27.)/speed;
@@ -50,12 +53,16 @@ if(dropPart<.5)
 {
     // Follow shallow roof slopes. A parapet or sudden drop is an edge,
     // never a steep launch ramp for a water ring.
-    float2 uv=(anchor.xy+anchor.z*float2(.045,-.019)+float2(96.,128.))/256.;
+    float2 q=anchor.xy+anchor.z*float2(.045,-.019);
+    bool wide=(q.x< -69. || q.x>156. || abs(q.y)>94.);
+    float2 uv=wide ? (q+float2(256.,256.))/512. : (q+float2(96.,128.))/256.;
     float dxy=1./4096.;
-    float dx=max(-1.85,Texture2DSampleLevel(RainCover,RainCoverSampler,uv+float2(dxy,0.),0.).r*32.-4.)-anchor.z;
-    float dy=max(-1.85,Texture2DSampleLevel(RainCover,RainCoverSampler,uv+float2(0.,dxy),0.).r*32.-4.)-anchor.z;
-    float2 slope=clamp(float2(dx,dy)*16.,-.65,.65);
-    slope*=1.-smoothstep(.043,.131,abs(float2(dx,dy)));
+    float dx=wide ? Texture2DSampleLevel(HighCover,HighCoverSampler,uv+float2(dxy,0.),0.).r*72.-4.
+                  : Texture2DSampleLevel(RainCover,RainCoverSampler,uv+float2(dxy,0.),0.).r*32.-4.;
+    float dy=wide ? Texture2DSampleLevel(HighCover,HighCoverSampler,uv+float2(0.,dxy),0.).r*72.-4.
+                  : Texture2DSampleLevel(RainCover,RainCoverSampler,uv+float2(0.,dxy),0.).r*32.-4.;
+    float2 grad=(max(-1.85,float2(dx,dy))-anchor.z)*(wide?8.:16.);
+    float2 slope=clamp(grad,-.65,.65)*(1.-smoothstep(.688,2.096,abs(grad)));
     float radius=(.034+.121*sqrt(a))*(.772+.313*r+.526*water);
     d.xy=quad*radius;
     d.z+=dot(d.xy,slope)*(1.-water);
@@ -92,6 +99,7 @@ float life=(dropPart<.5?.335+.104*r:(dropPart<1.5?.091+.036*u:(dropPart<2.5?.161
 float a=Drop.w/life;
 float fade=smoothstep(.011,.091,a)*(1.-smoothstep(.357,1.,a));
 float visible=smoothstep(.491,1.18,dist)*(1.-smoothstep(dropPart>1.5?5.5:8.1,dropPart>1.5?10.:15.2,dist));
+visible*=1.-smoothstep(9.,11.6,abs(p.z-Eye.z*.01));
 if(visible*fade<=.002)return 0.;
 """
 FINISH="""
@@ -128,6 +136,7 @@ return saturate(visible*alpha*fade);
 
 def make():
     rain_cover.prepare()
+    rain_cover.prepare(True)
     g=Graph('Afterdrop',two=True,fx=True)
     g.m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
     g.m.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
@@ -135,7 +144,7 @@ def make():
     g.m.set_editor_property('enable_responsive_aa',True)
     g.m.set_editor_property('output_translucent_velocity',True)
     g.m.set_editor_property('opacity_mask_clip_value',.124)
-    args=dict(P=g.get('WorldPosition'),St=g.get('TextureCoordinate'),Eye=g.get('CameraPositionWS'),RainCover=rain_cover.tex(g))
+    args=dict(P=g.get('WorldPosition'),St=g.get('TextureCoordinate'),Eye=g.get('CameraPositionWS'),RainCover=rain_cover.tex(g),HighCover=rain_cover.tex(g,True))
     from current import waves
     # Use the displaced river beneath an impact. The metre offset stays
     # constant across each quad. Falling streaks use the still-water plane.

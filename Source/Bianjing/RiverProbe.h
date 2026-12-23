@@ -120,7 +120,17 @@ private:
     double PrevTilt=0.;
     void ShelterCheck(float Dt);
     TArray<TWeakObjectPtr<AActor>> Screens;
+    void ScoreRoute(float Dt);
     void EavesShow(float Dt);
+    void JournalRoute(float Dt);
+    void JournalGround();
+    void JournalCast(float Dt);
+    void JournalTraces(float Dt);
+    void JournalHistory(float Dt);
+    void JournalGifts(float Dt);
+    void JournalScreen(float Dt);
+    void JournalVerses(float Dt);
+    void JournalGear(float Dt);
     void HarvestShow(float Dt);
     void SpringShow(float Dt);
     void BladeShow(float Dt);

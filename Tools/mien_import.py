@@ -47,7 +47,8 @@ def add(name,variant):
                   targets=morphs),indent=2))
 
 
-entries=json.loads((ROOT/'Design/mien.json').read_text())['imports']
-for name,variants in entries.items():
-    for variant in variants:add(name,variant)
-u.log('BIAN actor controls '+str(len(entries)))
+if __name__=='__main__':
+    entries=json.loads((ROOT/'Design/mien.json').read_text())['imports']
+    for name,variants in entries.items():
+        for variant in variants:add(name,variant)
+    u.log('BIAN actor controls '+str(len(entries)))

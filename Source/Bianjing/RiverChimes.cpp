@@ -362,7 +362,8 @@ bool FRiverChimes::Pick(ARiverEaves& H,int32 Which)
         if(Which==int32(Solved && !Returned))
         {
             if(Preview || Strike!=INDEX_NONE)return false;
-            Preview=4;Next=Time+.04f;
+            // Leave a breath between the potter's directions and the first note.
+            Preview=4;Next=Time+H.Recital.Length(TEXT("D070"))+.18f;
             H.Speech=FString::Printf(TEXT("听仔细啦，看木槌先敲哪只。\n%s\n往西走，屋檐下有三只盛水的瓯。"),*Score(4));
             H.Aside=TEXT("归马");
         }

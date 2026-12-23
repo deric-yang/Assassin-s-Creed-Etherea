@@ -16,7 +16,10 @@ float randomB=frac(phase*318.537);
     if key.startswith('Wheel'):
         import leat_surface
         inputs.update(Flow=leat_surface.speed(g),Orbit=leat_surface.orbit(g))
-    if move:g.result('WORLD_POSITION_OFFSET',3,seed+move,key+' motion',**inputs)
+    if move:
+        motion=inputs.copy()
+        if key=='Rain':motion['Origin']=g.get('WorldPosition')
+        g.result('WORLD_POSITION_OFFSET',3,seed+move,key+' motion',**motion)
     maskdata={**inputs,'P':g.get('WorldPosition'),'EyePos':g.get('CameraPositionWS')}
     box='''float2 uv=float2((frac(St.x)-.5)/.375,2*St.y-1.);
 float3 p=P*.01;

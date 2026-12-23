@@ -2263,6 +2263,18 @@ void ARiverProbe::Study(float Dt)
         {TEXT("Spray"),{18.034,-10.166,.449},{15.64,-9.644,-.013},64},
         {TEXT("Awning"),{73.136,2.15,1.865},{81.237,5.88,1.797},65}
     };
+    const FView RainReach[]={
+        {TEXT("LampChamber"),{-180.48,-97.004,16.94},{-180.49,-87.743,18.318},64},
+        {TEXT("Moon"),{-180.21,-93.69,16.511},{-180.49,-87.694,18.116},72},
+        {TEXT("Gilt"),{-116.,-86.24,10.98},{-116.,-95.,12.42},64},
+        {TEXT("Library"),{-77.821,-97.886,1.47},{-77.861,-94.738,1.484},71},
+        {TEXT("Cupline"),{-57.616,-107.087,2.241},{-64.332,-111.065,1.133},76},
+        {TEXT("Chime"),{-161.903,-129.252,57.631},{-163.,-132.43,57.554},65},
+        {TEXT("Tiers"),{-103.,-164.,50.213},{-163.,-133.,45.81},66},
+        {TEXT("SpirePath"),{-148.244,-110.84,38.426},{-176.21,-87.668,18.872},62},
+        {TEXT("Glen"),{-132.54,-66.78,24.611},{-162.,-70.21,13.93},67},
+        {TEXT("Piers"),{-34.03,-.98,2.12},{-8,-.46,.1},72}
+    };
     const FView Patter[]={
         {TEXT("WetFlags"),{18.421,-10.041,.67},{16.044,-9.87,.013},54},
         {TEXT("Stone"),{-29.14,.269,.646},{-26.394,.572,.011},49},
@@ -2454,6 +2466,7 @@ void ARiverProbe::Study(float Dt)
         Name.StartsWith(TEXT("studyMill"))?MakeArrayView(Mill):
         Name.StartsWith(TEXT("studyDyers"))?MakeArrayView(Dyers):
         Name.StartsWith(TEXT("studyPaper"))?MakeArrayView(Paper):
+        (Name.StartsWith(TEXT("studyRain")) && Name.Contains(TEXT("Reach")))?MakeArrayView(RainReach):
         Name.StartsWith(TEXT("studyRain"))?MakeArrayView(Weather):
         Name.StartsWith(TEXT("studyCourt"))?MakeArrayView(Court):
         Name.StartsWith(TEXT("studyWater"))?MakeArrayView(Water):MakeArrayView(Views);

@@ -96,5 +96,15 @@
         "sha256": "36367ec39a70fc7b1af78f48bff1154bcf833994baa5874bbd1302e5453642f2"
       }
     }
+  },
+  "WaterMoon": {
+    "height_cm": 457,
+    "jobs": {
+      "model": {
+        "id": "5ba407cc-a9b3-47c8-a809-26e40856336a",
+        "credits": 20,
+        "sha256": "91c4ca700fd8b5896318969ea340b34744a5cf7186dbe8ca87ed806aa0dff950"
+      }
+    }
   }
 }

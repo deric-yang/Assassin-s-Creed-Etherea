@@ -17,6 +17,7 @@ void ARiverEaves::Reply()
     switch(S.Work)
     {
         case V::Outing:Spring.Welcome(*this);break;
+        case V::Quill:Verse.Welcome(*this);break;
         case V::Music:case V::Kiln:case V::Lantern:
             Chimes.Welcome(*this);break;
         case V::Irrigate:case V::Fishery:case V::Towpath:
@@ -73,7 +74,9 @@ void ARiverEaves::Reply()
             Choices={TEXT("尝一口新茶"),TEXT("听茶博士说茶")};break;
         case V::Scriptorium:
             Choices={TEXT("读功德簿"),TEXT("查山门旧录")};
-            if(Seal>=2)Choices.Add(TEXT("替无名石匠添一笔"));break;
+            if(Seal==2)Choices.Add(TEXT("替无名石匠添一笔"));
+            if(Seal==3)Speech=TEXT("你在册页旁注「造像石师，赠子一卷」。翻过一页，有个石姓学生还愿的手印。");
+            break;
         case V::Medic:
             if(Aid==0)Choices={TEXT("帮药农找送药人"),TEXT("看看新晒的草药")};
             if(Aid==1)Speech=TEXT("往西走到塔脚，找那位守着车辙的脚夫。");
@@ -136,12 +139,21 @@ void ARiverEaves::Select(int32 Which)
     if(!Sites.IsValidIndex(Selected) || Exit>=0.f || !Choices.IsValidIndex(Which))return;
     using V=ERiverVisit;
     const auto& S=Sites[Selected];
+    if(S.Work==V::Peddler || S.Work==V::Rumour || S.Work==V::Parcel || S.Work==V::Trace)
+    {
+        Journal.Choose(*this,Which);return;
+    }
     if(S.Work==V::Tutor)
     {
         if(!Tutor.Select(Which))return;
         if(Player->Sound)Player->Sound->Cue("Rustle");
         ++Clicks;Start=Act;
         Reply();return;
+    }
+    if(S.Work==V::Quill)
+    {
+        if(Verse.Choose(*this,Which)){++Clicks;Start=Act;}
+        return;
     }
     if(S.Work==V::Outing)
     {
@@ -209,6 +221,7 @@ void ARiverEaves::Select(int32 Which)
             Speech=A?TEXT("笔锋轻提，末一捺刚好收在纸边。"):TEXT("砚底压着半句诗。「一河灯火照归人」。是明伦堂里学子丢的么？");break;
         case V::Bowl:Speech=A?TEXT("茶汤微苦，回甘时听得见窗外读书声。"):TEXT("水沸如鱼眼时，正好冲开头一盏。再急一分，沫就老了。");break;
         case V::Scriptorium:
+            InspectDetail=Which+1;
             if(A)Speech=TEXT("「刻天王像，石姓，携子寓云水寮。所酬尽施作束脩。」这里果然漏了他的名。");
             else if(B)Speech=TEXT("西廊过钟阁，东廊接书院。旧时讲经的人从含章塔下来，必经此处。");
             else {Seal=3;Speech=TEXT("你在册页旁注「造像石师，赠子一卷」。翻过一页，有个石姓学生还愿的手印。");Choices.Reset();}
@@ -219,7 +232,7 @@ void ARiverEaves::Select(int32 Which)
         case V::Wander:Aid=2;Choices.Reset();Speech=TEXT("明早第一声鸡叫我就到，劳你知会药农。");break;
         case V::Spinner:Speech=A?TEXT("竹篾一旋，檐下的影子追着你的手跑。"):TEXT("巷口来一阵风，竹哨的声音越过了屋脊。");WheelMotion=3.f;break;
         case V::Seal:Speech=TEXT("拓纸上浮出「河清」二字，旁边还有窑工按下的一枚指印。");break;
-        case V::Spice:Speech=A?TEXT("桂皮、白芷，再添几片去岁晒的橘皮。"):TEXT("这位施主自陈州来，愿故乡今年少些涝。");break;
+        case V::Spice:InspectDetail=Which+1;Speech=A?TEXT("桂皮、白芷，再添几片去岁晒的橘皮。"):TEXT("这位施主自陈州来，愿故乡今年少些涝。");break;
         case V::Valley:Speech=TEXT("钟声从云外转回来，应声的却是山门下的风铎。");Sound="ShrineBell";break;
         case V::Crane:Speech=TEXT("纸鹤顺风兜了一圈，飞过塔檐。");AirTime=Age;break;
         default:break;

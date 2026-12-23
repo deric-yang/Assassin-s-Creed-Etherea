@@ -12,6 +12,10 @@ class URiverRobe final : public UProceduralMeshComponent
 public:
     explicit URiverRobe(const FObjectInitializer& Init);
     void Fit();
+    void Tailor(const FString& Style);
+    int32 Swatch=0;
+    UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> LeftShoulder;
+    UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> RightShoulder;
     virtual void TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunction* Fn) override;
     // Transient soil only. Embroidery wear, old stains and repairs live in the material.
     void SoilBoot(int32 Foot,float Drive,bool bWet);
