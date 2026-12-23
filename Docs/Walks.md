@@ -19,6 +19,10 @@
 
 **在浏览器里**，打开随附或依下文生成的 `Distribution/Films/InkPaths.html`。每一站都能重走，左右方向键翻站，点「看全程」能看到这一卷的往返。路书默认合起答法。只想看末尾的结局，翻到最后一站再点「拆封」。舆图全幅可见，与游戏里的雾和存档互不相干。第一次来汴京，想自己找路，可以等通关后再展开。
 
+**在有声版里**，打开 `InkVoices.html`，先照着图走。点「拆封」能翻本站的实机画面。人物开口时有「听原声」，勾着「连听本站」便能听到这一站的最后一句。只想听清一句，取消勾选后拖动进度。合上这一站，声音也就停了。左右键换幅，点大图近看。末次对谈里有画外音，来自另一位当事人。最后一站可重看现场的变化。
+
+两本路书都能断网打开。想自己查案，先别拆封。有声版与游戏使用相同的合成配音。听到的是人物说话的单独声轨，城中人声、脚步和背景曲留在游戏里。
+
 ![南埠渡头的卷首](Views/Tomorrow.jpg)
 
 ## 从行走记录重印
@@ -53,3 +57,22 @@ python Tools/reed_walk.py HearHUD145 --check --readings
 数字 0 表示等候限时选择结束。每六帧和动作切换时在 `Saved/Checks/<检查名>/Footpath.csv` 留样。纸上红线来自这些足迹，采用[舆图](Handscroll.md)相同的轴测相机与高程。里程按实际移动累计，投影后不等比例。路径有时会穿过遮在前面的屋顶或树冠。
 
 导出时会复核通行距离、选择顺序、见证人、拾取、限时、前后留物、舆图登记和地名索引。若仅改过某一卷且其余五卷仍是同一版场景，可用 `python Tools/reed_walk.py HearHUD128 --replace Glass=HearHUD128b --replace Clay=HearHUD128a` 合并相应编号。城的布局或导航画有变动时，应先按[舆图流程](Handscroll.md)复核，再重走六卷。
+
+## 听对白和另存六首小曲
+
+在有声复走和路线检查完成后执行。第一条用虚幻编辑器读出工程里的声音，第二条采用与拍照时相同的编号。
+
+```powershell
+./Tools/ue.ps1 -Script reed_export.py
+python Tools/reed_voices.py HearHUD145
+```
+
+[导出脚本](../Tools/reed_export.py)读工程内的 `SoundWave`，将未混音的人声与乐曲写到本机 `Saved/Listening`。它对照配音和配乐清单逐个校验原始采样，只取异闻对白和六首区域音乐。无需另开配音服务。若本机已有对应的制作母带，也可从 `SourceAssets/Audio` 读入，仍须校验。
+
+[有声版](../Tools/reed_voices.py)须使用同批拍摄的六次完整记录，不接受无画面或混用编号。每站的对话和所选答句一一对应，结尾另外读一段证词。此时显示游戏中该结局的册页。画面只转换文件格式，配音按原采样率转为单声道。六卷全部写进 `Distribution/Films/InkVoices.html`。带走这一个文件即可。
+
+若要连同夫子、院中答话和街头闲谈一起复核，给导出命令加 `-Options '-CheckAllVoices'`。这会检查 787 条人声与六首乐曲，只在本机留下 241 条异闻人声和六首乐曲的聆听副本。封装时仍会对照[校验记录](../Design/Voices/Listening.json)复核每个用到的文件。
+
+母带和从引擎导出的样本各有校验值。更新录音的制作者持有全部母带时，先确认工程内已导入同一版本，再执行 `./Tools/ue.ps1 -Script reed_export.py -Options '-MatchMasters'`。这一步会重新写校验记录。要求母带与制作清单相符，声道、采样率和帧数与导出结果一致。逐个比对 16 位采样，只允许较响的采样向零舍入一个单位，并记录这种舍入的次数。日常导出直接按记录中的精确校验值检查。此流程能识别错用的文件，无法检查读音和表演。
+
+另印配乐册时，先分别取得日景与灯下的 `heronEavesViewsAirs` 完整画面，夜间加 `-LampHour`，需要记录换曲时加 `-ScoreTest`。将这两份 `report.json` 所在的文件夹依次作为参数传给 [airbook.py](../Tools/airbook.py)，如 `python Tools/airbook.py QA/Standalone/Eaves149/Saved/Checks/heronEavesViewsAirsQA110 QA/Standalone/Eaves149/Saved/Checks/heronEavesViewsAirsLampQA149`。在 `Distribution/Films/SixAirs.html` 听六首完整乐曲，看三十六处取景。

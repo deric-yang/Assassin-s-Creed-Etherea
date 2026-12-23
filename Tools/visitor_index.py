@@ -1,5 +1,6 @@
 """Produce the in-game dialogue lookup without shipping production metadata."""
 import json
+from functools import lru_cache
 import argparse
 from pathlib import Path
 
@@ -28,6 +29,19 @@ def recordings():
     for stem in GROUPS:
         for row in json.loads((STUDIO/(stem+'.json')).read_text(encoding='utf8')):
             yield row
+
+
+@lru_cache(maxsize=1)
+def _export_index():
+    return json.loads((STUDIO/'Listening.json').read_text(encoding='utf8'))
+
+
+def editor_digest(name, master):
+    """Bind a checked UE export to the exact edition of its source recording."""
+    record = _export_index()[name]
+    if record['master'] != master:
+        raise ValueError('Recheck Unreal audio for ' + name)
+    return record['editor']
 
 
 def visitor_data():

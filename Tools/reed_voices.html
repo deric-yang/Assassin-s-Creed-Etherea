@@ -1,0 +1,280 @@
+<style>
+dialog.hearing [hidden]{display:none!important}
+#reading[data-song]::after{content:attr(data-song);margin-left:9px;font:15px Brush,var(--serif);padding:2px 6px;background:var(--red);color:#fff1d0;vertical-align:1px}
+body:has(dialog[open]){overflow:hidden}
+dialog.hearing{width:min(1330px,97vw);max-width:97vw;max-height:95svh;padding:clamp(20px,2.3vw,36px);scrollbar-color:#846646 #ecdbb6}
+.hearing #close{width:38px;height:38px;top:12px;right:12px;font:29px/1 serif}
+.hearing h2{margin-bottom:17px;letter-spacing:.06em;font-size:clamp(25px,2.4vw,34px);padding-right:30px}
+.suite{display:grid;grid-template-columns:minmax(0,1fr) clamp(275px,26vw,368px);gap:clamp(16px,2.3vw,34px)}
+.leaf{min-width:0}
+#plate{display:block;width:100%;background:#16201f;box-shadow:0 1px 6px #180d0042;aspect-ratio:16/9;cursor:zoom-in;overflow:hidden;position:relative}
+#glass{display:block;position:relative;overflow:hidden;margin:auto;width:100%;height:100%}
+#glass img{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
+#glass.album{width:84.375%}
+#glass.album img{width:200%;height:200%}
+#plate:has(.album){background:repeating-linear-gradient(90deg,#2c3c39,#273531 2px,#213733 3px)}
+.caption{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.caption .over{padding-bottom:9px;letter-spacing:.16em;border-bottom:1px solid #bfa77e}
+.caption h3{font-size:clamp(25px,2.4vw,37px);margin:13px 0 9px}
+#words{margin:0;font:clamp(17px,1.39vw,23px)/1.75 var(--serif);text-align:justify}
+#decision{margin-top:16px;padding:0 0 1px 14px;color:#85321f;border-left:2px solid currentColor;line-height:1.53}
+#decision div:first-child{font-size:14px;letter-spacing:.12em;margin-bottom:4px;color:#79523f}
+#listenBox{margin-top:21px;font-size:15px}
+.soundLine{display:flex;align-items:center;gap:16px}
+.soundLine label{display:flex;align-items:center;cursor:pointer;user-select:none}
+#chain{width:17px;height:17px;accent-color:var(--red);margin:0 6px 0 0}
+#listen{flex-shrink:0;color:var(--white);background:var(--ink);letter-spacing:.08em;font-size:18px;line-height:2.3;padding-inline:17px;min-width:105px}
+#listen:hover:not(:disabled){text-decoration:none;background:var(--red);color:#fff4d6}
+#tune{appearance:auto;accent-color:#913927;min-width:52px;margin:2px 0;width:100%;cursor:pointer}
+#tune:focus-visible,#chain:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.clockline{display:flex;align-items:center;gap:9px;margin-top:13px;color:#605039;font:14px/1.7 Georgia,serif;font-variant-numeric:tabular-nums}
+.clockline time{flex-shrink:0}
+.leafbar,#cues{display:flex;align-items:center;gap:7px}
+.leafbar{justify-content:space-between;gap:3px;padding:10px 0 4px;font-size:15px}
+#cues button{position:relative;border-radius:50%;border:1px solid #a68961;min-width:28px;height:28px;color:#503f29;font:16px/1 Georgia,serif}
+#cues button[aria-current=true]{color:#fff1d1;border-color:var(--red);background:var(--red)}
+.leafbar>button{padding:4px 6px}
+#enlarge{font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:5px;cursor:zoom-in}
+.hearing details{border-top:1px solid #bba881;margin-top:8px;padding-top:11px}
+.hearing summary{cursor:pointer;user-select:none;color:#713221;width:fit-content}
+.hearing details p{max-width:46em}
+.hearing details[open]{padding-bottom:14px}
+#listenError{color:var(--red)}
+.hearing.large{width:min(99vw,167svh);padding:14px}
+.hearing.large h2,.large #aside,.large details,.large #enlarge{display:none}
+.large .suite{display:block}
+.large #plate{cursor:zoom-out}
+#swipe{display:none}
+.large #pan{overflow:auto;overscroll-behavior:contain;scrollbar-color:#765637 #e2cfae}
+@media(max-width:930px) and (orientation:portrait){
+ .large #plate{width:clamp(100%,133svh,1440px)}
+ .large #swipe{display:block;font-size:13px;text-align:center;color:#6a4331;margin:5px 0 0}
+}
+.large #close{z-index:2;top:14px;right:14px;color:white;background:#141e1ed6}
+.large .leafbar{padding:5px 0 0}
+@media(max-width:930px){
+ .suite{grid-template-columns:1fr;gap:6px}
+ #listenBox{margin-top:15px}
+ .soundLine,.clockline{max-width:470px}
+ .caption h3{margin-top:10px}
+ .hearing h2{margin-bottom:12px}
+ .caption .over{padding:0 0 4px}
+}
+@media(max-width:560px){
+ dialog.hearing{padding:20px 16px}
+ #decision{margin-top:10px}
+ #cues{gap:4px}
+ .leafbar{font-size:14px;line-height:1.18;padding-top:8px}
+ #cues button{height:25px;min-width:25px;font-size:15px}
+ #listen{font-size:17px;min-width:98px}
+ .leafbar>button{padding:6px 1px}
+ #enlarge{display:none}
+ .hearing #close{top:10px;right:8px}
+ .hearing.large #close{top:10px;right:10px}
+ .hearing.large{padding:10px}
+}
+</style>
+<template id="replay">
+ <div class="suite">
+  <div class="leaf">
+   <div id="pan">
+    <button id="plate" aria-label="放大此幅" aria-pressed="false"><span id="glass"><img id="photo" alt=""></span></button>
+   </div>
+   <p id="swipe">左右滑动移图，再点一下还原</p>
+   <div class="leafbar">
+    <button id="backward" aria-label="上一幅">‹ 上幅</button>
+    <div id="cues" role="group" aria-label="本站画面"></div>
+    <button id="forward" aria-label="下一幅">下幅 ›</button>
+    <button id="enlarge">放大画面</button>
+   </div>
+  </div>
+  <div id="aside" class="caption">
+   <div id="credit" class="over"></div>
+   <div aria-live="polite" aria-atomic="true">
+    <h3 id="speaker"></h3>
+    <p id="words"></p>
+   </div>
+   <div id="decision"><div id="atChoice"></div><div id="said"></div></div>
+   <div id="listenBox">
+    <div class="soundLine">
+     <button id="listen">听原声</button>
+     <label><input type="checkbox" id="chain" checked>连听本站</label>
+    </div>
+    <div class="clockline">
+     <time id="elapsed">0:00</time>
+     <input type="range" id="tune" min="0" max="1" value="0" step=".01" aria-label="本句进度" disabled>
+     <time id="whole">0:00</time>
+    </div>
+    <p id="listenError" role="status" hidden>此处的声音未能播放。可继续读文字，或点另一幅重听。</p>
+   </div>
+  </div>
+ </div>
+ <details id="transcript"><summary>翻看本段全文</summary></details>
+</template>
+<script type="application/json" id="recordings">@@ROLLS@@</script>
+<script>
+;(()=>{
+ let collection, frames, at, player, runOn=true
+ const minutes=seconds=>{
+  const whole=Math.max(0,Math.round(seconds)||0)
+  return Math.floor(whole/60)+':'+String(whole%60).padStart(2,'0')
+ }
+ function stop(){
+  if(!player)return
+  const prior=player
+  player=null
+  prior.pause()
+  prior.removeAttribute('src')
+  prior.load()
+ }
+ function positionPlate(){
+  const pan=$('pan')
+  const speaking=leg.verb==='talk'&&frames[at].panel===undefined
+  pan.scrollLeft=pan.scrollWidth*(speaking ? .29 : .5)-pan.clientWidth/2
+ }
+ function scalePlate(large){
+  dialog.classList.toggle('large',large)
+  $('plate').setAttribute('aria-pressed',String(large))
+  $('plate').setAttribute('aria-label',large?'还原此幅':'放大此幅')
+  positionPlate()
+  $('plate').focus({preventScroll:true})
+  dialog.scrollTop=0
+ }
+ function update(){
+  const t=player.currentTime,d=player.duration
+  if(isFinite(d)&&d>0){
+   $('tune').disabled=false
+   $('tune').max=d
+   $('tune').value=t
+   $('tune').setAttribute('aria-valuetext',minutes(t)+'，全长'+minutes(d))
+   write('whole',minutes(d))
+   write('elapsed',minutes(t))
+  }
+  write('listen',!player.paused?'暂停':player.ended?'重听':t>.05?'继续':'听原声')
+ }
+ function failed(){
+  $('listenError').hidden=false
+  write('listen','重试')
+ }
+ function play(){
+  if(!player||!dialog.open)return
+  const clip=player
+  if(!clip.paused){clip.pause();return}
+  $('listenError').hidden=true
+  if(clip.ended)clip.currentTime=0
+  clip.play().catch(()=>{if(clip===player&&dialog.open)failed()})
+ }
+ function loadSound(sound){
+  $('listenBox').hidden=!sound
+  if(!sound)return
+  $('chain').checked=runOn
+  $('chain').parentElement.hidden=frames.length===1
+  $('listenError').hidden=true
+  $('tune').disabled=true
+  $('tune').value=0
+  write('whole','0:00'); write('elapsed','0:00');write('listen','听原声')
+  const clip=player=new Audio()
+  for(const event of ['durationchange','loadedmetadata','timeupdate','play','pause','seeked'])
+    clip.addEventListener(event,()=>{if(clip===player)update()})
+  clip.onended=()=>{
+   if(clip!==player||!dialog.open)return
+   update()
+   if(runOn&&at+1<frames.length&&frames[at+1].sound)show(at+1,true)
+  }
+  clip.onerror=()=>{if(clip===player)failed()}
+  clip.preload='metadata'
+  clip.src=sound
+ }
+ function show(index,autoplay=false){
+  if(index<0||index>=frames.length)return
+  stop()
+  at=index
+  const take=frames[at], print=take.panel!==undefined, answer=leg.picks[at]
+  const kind=leg.verb==='take'?(at===0?'发现':'入囊'):(at===0?'现场':'细看')
+  const who=take.speaker||(leg.verb==='take'?leg.title:leg.place)
+  write('credit','第'+titles[at]+'幅　·　'+(print?'结局画页　画外音':take.sound?'实机对话':kind))
+  write('speaker',who)
+  write('words',take.speech||leg.reply)
+  $('decision').hidden=!answer
+  if(answer){
+   write('atChoice',answer.time?'限时 '+answer.time+' 秒　此行选择':'此行选择')
+   write('said',answer.ask)
+  }
+  $('photo').alt=who+'　'+(print?'画外音所配的结局画页':take.speech?'交谈近景':kind)
+  $('photo').src=take.frame
+  $('glass').classList.toggle('album',print)
+  $('photo').style.left=print&&take.panel%2?'-100%':'0'
+  $('photo').style.top=print&&take.panel>=2?'-100%':'0'
+  $('backward').disabled=at===0
+  $('forward').disabled=at===frames.length-1
+  Array.from($('cues').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===at)))
+  positionPlate()
+  loadSound(take.sound)
+  if(autoplay)play()
+ }
+ function read(){
+  if(!collection)collection=JSON.parse($('recordings').textContent)
+  frames=collection[book][n]
+  const words=Array.from($('inside').children)
+  const closing=frames[frames.length-1]
+  if(leg.verb==='talk')write('note','第'+titles[n]+'站　'+leg.place)
+  $('inside').replaceChildren($('replay').content.cloneNode(true))
+  if(leg.verb!=='talk'){
+   words.shift()
+   $('transcript').hidden=words.length===0
+  }
+  $('transcript').append(...words)
+  if(closing.panel!==undefined){
+   const title=document.createElement('h3'),spoken=document.createElement('p')
+   title.textContent='画外音　'+closing.speaker; spoken.textContent=closing.speech
+   $('transcript').append(title,spoken)
+  }
+  if(n===story.steps.length-1){
+   $('transcript').querySelector('summary').textContent='翻看此行结局'
+   $('transcript').open=true
+  }
+  dialog.classList.add('hearing')
+  frames.forEach((take,i)=>{
+   const b=btn('cues',String(i+1),()=>show(i))
+   b.setAttribute('aria-label','第'+titles[i]+'幅'+(take.panel!==undefined?'　画外音':''))
+  })
+  $('tune').oninput=e=>{if(player&&isFinite(player.duration))player.currentTime=Number(e.target.value)}
+  $('chain').onchange=e=>{runOn=e.target.checked}
+  $('listen').onclick=play
+  $('backward').onclick=()=>show(at-1)
+  $('forward').onclick=()=>show(at+1)
+  $('enlarge').onclick=$('plate').onclick=()=>scalePlate(!dialog.classList.contains('large'))
+  show(0)
+  dialog.scrollTop=0
+ }
+ dialog.addEventListener('close',()=>{
+  if(dialog.open||!dialog.classList.contains('hearing'))return
+  stop();frames=null
+  dialog.classList.remove('large','hearing')
+  $('inside').replaceChildren()
+ })
+ dialog.addEventListener('cancel',event=>{
+  if(dialog.classList.contains('large')){event.preventDefault();scalePlate(false)}
+ })
+ dialog.addEventListener('keydown',event=>{
+  if(!frames||event.altKey||event.metaKey||event.ctrlKey||event.target===$('tune'))return
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault()
+   show(at+(event.key==='ArrowRight'?1:-1))
+  }
+ })
+ window.addEventListener('pagehide',()=>{if(player)player.pause()})
+ $('reading').addEventListener('click',read)
+ function noteSong(){
+  const entry=$('reading')
+  if(leg.verb==='talk')entry.dataset.song=(n===story.steps.length-2?'含画外音':'听声')
+  else delete entry.dataset.song
+ }
+ new MutationObserver(noteSong).observe($('reading'),{childList:true})
+ noteSong()
+ $('how').addEventListener('click',()=>{
+   section('p','点「拆封」可见本站的实机画面。左右键换幅，点图放大。交谈时点「听原声」听游戏里的合成配音。勾选「连听本站」只会读到这一站的末句。合上便停。')
+   section('p','画外音配的是游戏中的结局画页，由另一位当事人开口。路书只录下此行听到的一面之词。')
+ })
+})()
+</script>

@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 from airbook import typeface, url
 from ink_index import ART, ROOT, verify
@@ -38,6 +39,48 @@ def line_cast(tales):
     return takes
 
 
+class Beat(NamedTuple):
+    # Each entry represents one rendered scene or a separate witness at the close.
+    picture: str
+    voice: str = ''
+    actor: str = ''
+    panel: int = -1
+
+
+def steps_for(key):
+    path = ROOT/'Design/Walks'/f'{key}.txt'
+    return [s.split() for line in path.read_text('utf8').splitlines()
+            if (s := line.strip()) and not s.startswith('#')]
+
+
+def readings(tale, lines):
+    """Group pictures and speech by stop. The closing voice has no separate photo."""
+    key = tale['id']
+    pages = {p['id']: p for p in tale['scenes']}
+    cast = [p['id'] for p in tale['people']]
+    for i, (verb, *args) in enumerate(lines):
+        stem = f'{key}_{i}_'
+        if verb == 'talk':
+            actor, start, *choices = args
+            labels = [start] + [choice.split(':')[1] for choice in choices]
+            beats = []
+            for scene in labels:
+                page = pages[scene]
+                beats.append(Beat(stem + scene, page['parts'][actor]['vo'], actor))
+                if page['end']:
+                    other = page['afterword']
+                    if actor == other:
+                        other = cast[(cast.index(actor) + 1) % len(cast)]
+                    if other == actor or scene != labels[-1] or page['panel'] not in range(4):
+                        raise ValueError('Invalid closing witness or panel for ' + key)
+                    beats.append(Beat('', page['parts'][other]['vo'], other, page['panel']))
+            yield beats
+        elif verb == 'read':
+            yield [Beat(stem + 'Trace'), Beat(stem + 'Detail')]
+        elif verb == 'take':
+            yield [Beat(stem + 'Find'), Beat(stem + 'Gift')]
+
+
 def check_readings(folder, tale, lines, info, takes):
     # The trek only plays one route. Check what was actually started and
     # rendered, not just that there is an asset with the requested name.
@@ -47,30 +90,11 @@ def check_readings(folder, tale, lines, info, takes):
     if (not info['fixed_time_step'] or info['null_rhi'] or info['subject_missing']
             or 'KeysHearHUD' not in probe):
         raise ValueError('Need a rendered -ReadAloud run for ' + key)
-    pages = {p['id']: p for p in tale['scenes']}
-    cast = [p['id'] for p in tale['people']]
-    voices, pictures = [], []
-    for i, (verb, *args) in enumerate(lines):
-        if verb == 'talk':
-            actor, start, *choices = args
-            labels = [start] + [choice.split(':')[1] for choice in choices]
-            for scene in labels:
-                page = pages[scene]
-                voices.append(page['parts'][actor]['vo'])
-                if page['end']:
-                    other = page['afterword']
-                    if actor == other:
-                        other = cast[(cast.index(actor) + 1) % len(cast)]
-                    if other == actor:
-                        raise ValueError('No second witness for ' + key)
-                    voices.append(page['parts'][other]['vo'])
-        elif verb == 'read':
-            labels = ['Trace', 'Detail']
-        elif verb == 'take':
-            labels = ['Find', 'Gift']
-        else:
-            continue
-        pictures.extend(f'{key}_{i}_{label}' for label in labels)
+    beats = [beat for group in readings(tale, lines) for beat in group]
+    pictures = [beat.picture for beat in beats if beat.picture]
+    voices = [beat.voice for beat in beats if beat.voice]
+    if sum(beat.panel >= 0 for beat in beats) != 1:
+        raise ValueError('Expect one closing page in ' + key)
 
     # Windows PowerShell redirects native output as UTF-16, PowerShell 7 as UTF-8.
     raw = (ROOT/'QA'/f'play_{probe}.log').read_bytes()
@@ -99,8 +123,7 @@ def trail(probe, tale, items, caches, project, takes=None):
         raise ValueError(f'Need an uninterrupted walk in {probe}')
     key = tale['id']
     path = ROOT/'Design/Walks'/f'{key}.txt'
-    lines = [s.split() for line in path.read_text('utf8').splitlines()
-             if (s := line.strip()) and not s.startswith('#')]
+    lines = steps_for(key)
     with (folder/'Footpath.csv').open(encoding='utf-8-sig', newline='') as handle:
         rows = list(csv.DictReader(handle))
     order = [int(row['index']) for row in rows]
@@ -242,16 +265,22 @@ def gather(tag, overrides, only, readings=False):
     return records
 
 
-def publish(stories):
+def compose(stories, *, insert='', glyphs=''):
     verify()
     if len(stories)!=6 or sum(t['outcomes'] for t in stories)!=21:
         raise ValueError('Use all six stories')
     template = (ROOT/'Tools/reed_walk.html').read_text(encoding='utf-8')
     data = json.dumps(stories, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')
-    font, licence = typeface(template + data)
+    template = template.replace('</html>', insert + '</html>')
+    font, licence = typeface(template + data + glyphs)
     html = template.replace('@@BOOK@@',data).replace('@@BRUSH@@',font).replace(
         '@@CITY@@',url((ART/'City.png').read_bytes(),'image/png')).replace(
         '@@LICENCE@@',licence.replace('&','&amp;').replace('<','&lt;'))
+    return html
+
+
+def publish(stories):
+    html = compose(stories)
     target = ROOT/'Distribution/Films/InkPaths.html'
     target.parent.mkdir(exist_ok=True,parents=True)
     target.write_bytes(html.encode('utf8'))

@@ -18,6 +18,8 @@ from fontTools.ttLib import TTFont
 from imageio_ffmpeg import get_ffmpeg_exe
 from PIL import Image
 
+from visitor_index import editor_digest
+
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = [
     ('Ferry', '桥下两桨', '汴河', '两声拨弦一前一后，听着像船桨入水。过了桥，笛子才接上船家哼的那一句。',
@@ -37,6 +39,22 @@ TRACKS = [
 
 def url(data, media):
     return 'data:'+media+';base64,'+base64.b64encode(data).decode('ascii')
+
+
+def audio_source(group, name, original):
+    # A normal clone has UE assets. An artist checkout may also have
+    # the WAVE masters. Each version has its own measured digest.
+    path = ROOT/'Saved/Listening'/name
+    if path.is_file():
+        expected = editor_digest(path.stem, original)
+    else:
+        path = ROOT/'SourceAssets/Audio'/group/name
+        if not path.is_file():
+            raise FileNotFoundError(f'Run ./Tools/ue.ps1 reed_export.py for {name}')
+        expected = original
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError('Recheck recording ' + name)
+    return path
 
 
 def typeface(chars):
@@ -79,14 +97,13 @@ def frame(file):
 
 def export(day, lamps):
     rows = []
-    masters = ROOT / 'SourceAssets/Audio/Score'
     source = json.loads((ROOT/'Design/Voices/Score.json').read_text(encoding='utf-8-sig'))
     assert len(source) == len(TRACKS)
     with tempfile.TemporaryDirectory() as tmp:
         for meta, (name, title, where, about, labels, codes) in zip(source, TRACKS):
-            wave = masters/('SW_'+name+'.wav')
-            if name != meta['name'] or hashlib.sha256(wave.read_bytes()).hexdigest() != meta['sha256']:
+            if name != meta['name']:
                 raise ValueError('Recheck the mastered music')
+            wave = audio_source('Score', 'SW_'+name+'.wav', meta['sha256'])
             track = Path(tmp)/(name+'.mp3')
             subprocess.run([get_ffmpeg_exe(), '-v', 'error', '-i', str(wave), '-map_metadata', '-1',
                             '-c:a', 'libmp3lame', '-b:a', '192k', str(track)], check=True)
