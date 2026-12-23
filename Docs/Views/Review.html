@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>檐上春游 · 汴水听澜实机选段</title>
+<title>汴梁朝暮 · 汴水听澜实机选段</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#eff0dd;--muted:#a6afa6;--brass:#e3bf83;--line:#394541;--paper:#171e1c;--wash:#26332e;--cinnabar:#bc5037;--small:14px}
@@ -75,21 +75,60 @@ details p{margin:6px 0}
 @media(max-width:1100px){.meta{font-size:12px}.grid{gap:15px}.controls,.tools{gap:5px}.controls button{padding:4px 8px}}
 @media(max-width:979px){.grid{display:flex;flex-direction:column}aside{min-height:340px;height:48svh}.meta{display:none}video{min-height:0;max-height:none}.stamp{gap:9px}.chapter .entry{font-size:16px}.tabs{justify-content:flex-start;gap:12px}.trim{margin-top:10px}.foot{margin-top:5px}}
 @media(max-width:628px){:root{--small:13px}.stamp{letter-spacing:2px;font-size:15px}h1{font-size:21px;padding-left:10px}.stamp i{font-size:15px;padding:3px}.count,#total{display:none}.trim{gap:6px}.shelf{padding:8px 15px}.controls{justify-content:flex-start;row-gap:8px}.pick span{display:none}.pick button{padding:3px 9px}.pace button{font-size:13px}.tabs{justify-content:space-between;gap:1px}.play{bottom:5%;padding:7px 12px}#toggle{min-width:64px!important}h2{font-size:17px}.pace{margin-right:auto}.controls button{min-width:30px;padding:4px 7px}.tools button{height:33px}div.pick{padding-top:10px}.chapter{min-height:40px;padding-block:8px}}
+header{flex-wrap:wrap}
+header .side,.editions{display:flex;gap:18px;align-items:center}
+.editions{gap:0;flex-wrap:wrap;font-size:14px}
+.editions a{color:var(--muted);padding:.35rem .85rem;border:1px solid var(--line);text-decoration:none}
+.editions a+a{border-left:none}
+.editions a[aria-current]{color:var(--brass);background:#344138;border-color:#8d815e}
+.editions a:hover{color:#fff6e5;background:var(--wash)}
+#tabs{gap:12px}
+@media(max-width:650px){.editions{font-size:13px}.editions a{padding:.28rem .6rem}.editions a[aria-current]{display:none}.editions a+a{border-left:1px solid var(--line)}.editions a::before{content:'另看 · '}}
+@media(max-width:379px){.editions a::before{content:''}}
+
+nav.editions{overflow:visible;flex:0 0 auto;padding:0}
+.editions a{line-height:1.5;font-family:"STKaiti","KaiTi","STSong","SimSun",serif;font-size:16px}
+#tabs{gap:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(51px,1fr));padding-bottom:0}
+#tabs.regions{grid-template-columns:repeat(4,1fr)}
+#tabs.regions button:first-child{grid-row:1/3;align-self:center;margin-right:4px;border-right:1px solid var(--line)}
+#tabs button{height:36px;padding:4px}
+#tabs.regions button[aria-pressed=true]{box-shadow:none;background:#44453555}
+#list{min-height:0}
+.way{border-top:1px solid #655d46;background:linear-gradient(110deg,#38352b60,#212d29ee);padding:13px 15px 14px;min-height:124px;flex:0 0 auto}
+.way h3{letter-spacing:2px;margin:0 0 5px;color:var(--brass);font:17px/1.3 'STKaiti','KaiTi','STSong','SimSun',serif}
+.way p{font-size:14px;color:#dae1d6;line-height:1.7;margin:0}
+.way kbd{border:1px solid #636e61;border-radius:3px;padding:0 4px;font:13px/1.3 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#f2d69f}
+#list button{scroll-margin-block:5px}
+@media(max-width:979px){
+ aside{height:max(455px,54svh)}
+ #tabs.regions{grid-template-columns:repeat(7,1fr)}
+ #tabs.regions button:first-child{grid-row:auto}
+ .way{min-height:0}
+}
+@media(max-width:680px){header{row-gap:10px}.stamp{flex-shrink:0}.editions a{font-size:14px}#tabs button{font-size:13px}}
+@media(max-width:420px){#tabs button{padding:2px;font-size:12px}.way p{font-size:13px}}
+.shelf{gap:9px;letter-spacing:1px}
+.shelf .acts{display:flex;align-items:center;gap:14px}
+#series{font-size:13px;color:#f1d291;border-bottom:1px dotted #9c8450}
+#series[aria-pressed=true]{background:#52432d;padding:2px 6px;border-bottom:1px solid #db9956}
+.shelf kbd{font:inherit;color:var(--muted)}
+#list{scrollbar-gutter:stable}
+@media(max-width:380px){.shelf .acts{gap:8px}}
 </style>
 <main>
-<header><div class="stamp"><i>汴</i>汴水听澜<h1>檐上春游</h1></div><span class="meta">上一版实机选段　·　原声　·　每秒 60 帧</span></header>
+<header><div class="stamp"><i>汴</i>汴水听澜<h1 id="edition">汴梁朝暮</h1></div><div class="side"><span class="meta" id="rate">实机选段　·　每秒 30 帧</span><nav class="editions" aria-label="选择实机影片"><a href="Review.html" id="paper">汴梁朝暮</a><a href="Review.html?early" id="early">檐上春游</a></nav></div></header>
 <div class="grid">
 <article>
 <div class="frame">
-<video id="film" playsinline preload="metadata" poster="Eaves.jpg" src="Across.mp4" aria-label="汴水听澜实机录像"></video>
+<video id="film" playsinline preload="metadata" poster="Hills.jpg" aria-label="汴水听澜实机录像"></video>
 <button class="play" id="open"><span class="tri"></span>从头看起</button>
 </div>
 <div id="failure" role="alert" hidden>未能读取录像。请把本页、题画和视频放在同一文件夹，用支持本地视频播放的浏览器打开。</div>
 <div class="trim">
-<div><span class="count" id="ord"></span><h2 id="name">汴水听澜</h2></div>
-<output><b id="clock">00:00</b><span id="total"> / 03:46.65</span>　<span id="nr">第 1 帧</span></output>
+<div><span class="count" id="ord"></span><h2 id="name"></h2></div>
+<output><b id="clock">00:00</b><span id="total"></span>　<span id="nr">第 1 帧</span></output>
 </div>
-<input id="seek" type="range" aria-label="逐帧定位" min="0" max="13598" step="1" value="0">
+<input id="seek" type="range" aria-label="逐帧定位" min="0" max="5733" step="1" value="0">
 <div class="controls">
 <div class="tools">
 <button id="toggle" aria-keyshortcuts="Space"><span class="tri" id="mark"></span><span id="verb">播放</span></button>
@@ -107,39 +146,72 @@ details p{margin:6px 0}
 <div class="foot">
 <span>空格播放或暂停　← → 逐帧　↑ ↓ 换段</span>
 <details><summary>录制说明</summary>
-<p>画面取自 Windows 试玩版，保留游戏原声。部分片段用近景机位检查动作。动作按每秒 60 步、舆图按每秒 30 步录制，导出影片时统一为每秒 60 帧。逐帧查看舆图时，部分相邻帧相同。</p>
-<p>本片记录改建前的汴京。现版夫子改用预写的七卷问札。选“慢看动作”会从相关动作开始半速循环。移到其他段落后恢复原速。章节清单可滚动。</p>
+<p id="about">画面取自 Windows 编辑器中的游戏模式，每秒录制 30 帧。部分近景使用检查机位。每段保留对应的现场声和游戏对白，配乐另以《汴京六调》编排。对白使用合成语音。</p>
+<p id="note">选中片名可切换两部影片。筛选后点「只看本类」，可按顺序连播这一类，播完即停。「入城寻景」提示本段场景在游戏里的位置或操作。选“慢看动作”里的题目可半速循环片段，另选一段便恢复原速。按住上档键再按左右键，前后跳一秒。行囊与异闻取自多趟游历。</p>
 </details>
 </div>
 </article>
 <aside>
 <div class="book">
-<div class="shelf">选段 <button id="find" title="滚回当前片段">定位当前段</button></div>
+<div class="shelf"><span>选段 <kbd id="amount"></kbd></span><div class="acts"><button id="series" hidden aria-pressed="false" title="从第一段看起，跳过其他类别">只看本类</button><button id="find" title="滚回当前片段">定位当前段</button></div></div>
 <div class="tabs" id="tabs" aria-label="按类别筛选"></div>
 <nav id="list" aria-label="实机录像章节"></nav>
+<section class="way" id="way" hidden><h3>入城寻景</h3><p id="hint"></p></section>
 </div>
 </aside>
 </div>
 </main>
 <script>
 'use strict';
-const scenes=[[0,"汴水听澜"],[316,"春雾初笼"],[446,"袖剑"],[692,"空中收刃"],[948,"铜镜试妆"],[1158,"周卜者解卦"],[1365,"染坊马车"],[1591,"运盐的小驴车"],[1892,"出西城门"],[2285,"车夫让行"],[2805,"剑下碎瓷"],[2992,"护住孩儿"],[3126,"东水门卫"],[3369,"瓦舍舞绸"],[3728,"挑檐攀援"],[3985,"拾回纸燕"],[4354,"交还安宁"],[4710,"飞檐图"],[4929,"伏身檐下"],[5106,"木垛探身"],[5310,"木桥、步索与屋洞"],[6285,"望火楼敲钟与滑索落岸"],[7634,"入水"],[7945,"北郭引水"],[8272,"芦湾起网"],[8572,"访书院"],[8828,"夫子和《明伦问札》"],[9163,"天王殿前"],[9410,"持国天王"],[9593,"拾级入大雄宝殿"],[9892,"莲座下的旧匣"],[10078,"古木系绡"],[10309,"闻钟阁"],[10508,"桑坞缫丝"],[10749,"听竹辨鸟"],[11007,"草市投壶"],[11213,"青瓯击乐"],[11541,"转影走马灯"],[11771,"燕尾坡放鸢"],[12039,"放河灯"],[12312,"月轮塔系绸与回望"],[12927,"含章塔下开雾"],[13039,"观澜阁外"],[13151,"云开汴京"]];
-const categories={
-  '全篇':scenes.map((_,i)=>i),
+const before=[[0,"汴水听澜"],[316,"春雾初笼"],[446,"袖剑"],[692,"空中收刃"],[948,"铜镜试妆"],[1158,"周卜者解卦"],[1365,"染坊马车"],[1591,"运盐的小驴车"],[1892,"出西城门"],[2285,"车夫让行"],[2805,"剑下碎瓷"],[2992,"护住孩儿"],[3126,"东水门卫"],[3369,"瓦舍舞绸"],[3728,"挑檐攀援"],[3985,"拾回纸燕"],[4354,"交还安宁"],[4710,"飞檐图"],[4929,"伏身檐下"],[5106,"木垛探身"],[5310,"木桥、步索与屋洞"],[6285,"望火楼敲钟与滑索落岸"],[7634,"入水"],[7945,"北郭引水"],[8272,"芦湾起网"],[8572,"访书院"],[8828,"夫子和《明伦问札》"],[9163,"天王殿前"],[9410,"持国天王"],[9593,"拾级入大雄宝殿"],[9892,"莲座下的旧匣"],[10078,"古木系绡"],[10309,"闻钟阁"],[10508,"桑坞缫丝"],[10749,"听竹辨鸟"],[11007,"草市投壶"],[11213,"青瓯击乐"],[11541,"转影走马灯"],[11771,"燕尾坡放鸢"],[12039,"放河灯"],[12312,"月轮塔系绸与回望"],[12927,"含章塔下开雾"],[13039,"观澜阁外"],[13151,"云开汴京"]];
+const motion={
+  '全篇':before.map((_,i)=>i),
   '身法':[2,3,10,13,14,15,16,18,19,20,21,22,31,39,40],
   '街巷':[4,5,6,7,8,9,10,11,12,13,15,16,36,37,39],
   '城郊':[23,24,25,26,27,28,29,30,31,32,33,34,35,38],
   '登临':[1,17,18,19,20,21,32,40,41,42,43]
 };
-const sections=[
+const slowMotion=[
   ['左腕',2],['舞绸',13],['攀檐',14],['拾纸燕',15],['滑索落地',21,7486],['系红绳',31],['放河灯',39],['系檐铃',40]
 ];
+const paper={"title":"汴梁朝暮","chapters":[[0,"虹桥听橹","桥市"],[111,"系舟汴岸","桥市"],[223,"北郭观田","桥市"],[363,"丹青双鹤","书院"],[467,"曲水流觞","书院"],[579,"曲水联句","书院"],[816,"堂下生徒","书院"],[943,"一页书声","书院"],[1063,"明伦堂","书院"],[1183,"夫子留客","书院"],[1417,"书案问粥","书院"],[1728,"一榜新墨","异闻"],[1839,"上明伦堂","异闻"],[2030,"魏校书","异闻"],[2293,"卢绣","异闻"],[2513,"一生磨墨","异闻"],[2806,"试穿","行囊"],[2881,"四时衣色","行囊"],[3122,"试剑","行囊"],[3278,"月轮塔","四塔"],[3383,"悬星","四塔"],[3458,"听潮塔","四塔"],[3558,"鱼灯","四塔"],[3646,"栖云塔","四塔"],[3747,"莲灯","四塔"],[3836,"含章塔","四塔"],[3938,"编钟","四塔"],[4032,"卷上春山","西山"],[4137,"西山听瀑","西山"],[4267,"过廊","西山"],[4360,"殿门","西山"],[4498,"大雄宝殿","西山"],[4605,"云水寮","西山"],[4733,"石窟水月","西山"],[4870,"灯下廊桥","西山"],[4929,"飞泉","西山"],[5062,"天王殿","西山"],[5194,"两队蹴鞠","桥市"],[5332,"瓦舍开场","桥市"],[5485,"双龙吐水","桥市"],[5617,"灯过虹桥","桥市"]],"frames":5734,"rate":30};
+const early=new URLSearchParams(location.search).has('early');
+const fps=early?60:paper.rate, frameCount=early?13599:paper.frames;
+const scenes=early?before:paper.chapters;
+const categories=early?motion:{'全篇':scenes.map((_,i)=>i)};
+if(!early)scenes.forEach((row,i)=>{(categories[row[2]]??=[]).push(i)});
+const sections=early?slowMotion:[["流觞",5],["翻书",7],["试衣",16],["剑势",18],["鱼灯",22],["喷火",38]];
+const directions=["初到茶行，面前就是虹桥。走到桥上最高处，向左靠栏按【E】，看船家放下桅杆。","走下桥头石阶，沿河岸往南。落水后会自动游泳，靠岸按【空格】就能上岸。","沿西岸北上，经过苇桥西口，出小门循水车声找木梯。登上望禾台按【E】望远，揭开北郭的雾。","进书院留意梁上的彩画。双鹭屏下有一条水渠，顺着水声能找到学子联句的曲水席。","进院往右找双鹭屏。站在竹管前按【E】放杯，等学子和诗，再接一句。","在曲水席挑句起头，等杯子停稳再离席。羽觞会收进珍玩栏，可以带着诗上路。","从院门过学舍，往北进明伦堂。学子身边的书案摆着什么？听见纸响，可以凑近细看。","靠近读书人的书案，等他翻页，能听到纸响。坐在另一边的学子读得快慢也会不同。","进明伦堂，走到夫子席前按【E】论辩。按【1】【2】【3】挑一句问。","从曲水席上石阶，进讲堂，走到夫子的书案前按【E】。开卷的题目会换，试着和他辩一辩。","在夫子席前按【E】。按【1】【2】【3】选一句或【Y】另抽一卷。按【←】读最近十轮问答。","按【N】翻到《借名帖》，按【T】另寻物迹。到明伦堂的榜前按【E】，先看一看榜角。","按【N】选《借名帖》，按【Q】换到魏校书，再按【回车】。走到明伦堂前，上前按【E】。","夫子讲堂前有个抱着文章的人。按【N】选《借名帖》，按【Q】换到魏校书，按【回车】循迹。","从明伦堂往东到芸窗南廊。若没见着卢绣，按【N】选《借名帖》，用【Q】看她去了哪里。","在异闻册用左右键翻回旧折，按【Q】换人、【回车】重听。话说完再回到榜前，看看换了谁的名字。","行囊里的衣装和兵刃都能试一试。按【B】开卷，左右换类，上下挑选。放大后上下拖动看细部。","在衣装栏按【R】试穿，【Q】看背面，【回车】换上。合卷前没按回车，原先的衣装仍在身上。","在兵刃栏按【R】试佩，【回车】确认。回到街上按【Q】拔剑，合着节奏连按三次左键。","在书院东侧找八角的月轮塔。循回梯到二层，往楼梯井里望。","月轮塔里，珠星随铜环转。沿回梯上到七层，近檐铃按【E】系绸。","往河的另一岸看方塔。进听潮塔，看过漕船，再沿回梯登高。","听潮塔的栏边能见五尾鱼。到七层檐下系绸，下楼时回头看点亮的灯。","沿西门车道去山寺，远远看见的六面砖塔就是栖云塔。近看还能找到砖龛。","从栖云塔二层往上，每高一层，莲灯就开得更盛一些。站在栏边向里看。","入西山深处寻密檐塔。含章塔里有香炉，循回梯上到檐下能看见整片山寺。","含章塔里有十二口钟。登顶系绸后再按【E】回望，按【M】看是哪一片雾散了。","高处的殿宇之间可以沿廊桥往来。按【M】看舆图，云下的路要先到附近的望点鸟瞰。","从栖云塔附近沿石阶进天王殿。也可以按【N】选《泥中有耳》，换到金嫂，按【回车】循迹。","到西山后，从栖云塔前沿石阶一路进天王殿。殿里有把缺了一根弦的琵琶，别错过。","上天王殿的石阶，走到殿前可以求签。再往北便是大雄宝殿。","过天王殿往北走。炉前能上香，莲座背后另有一条路。佛前按【E】可以仰看莲心。","天王殿往西，过云水寮，再循山路去闻钟阁。钟声歇后可继续往西寻石窟。","从闻钟阁往西寻石窟。走到水月像前，沿着壁画上的两股缆绳看下去。","天王殿后的廊桥沿着山势往上走。按【T】换到薄暮，看看廊下点灯的地方。","从天王殿往山上走，沿廊桥可以听到水声。不妨停下来听听，越靠近，声音越清楚。","天王殿前可以求签。若听到渡口阿婆的话，留心大殿东侧树上的红绡。","到戏棚对面的蹴鞠场，站在红衣球头身后按【E】接球。小珠过金线时按【空格】射门。","沿西岸往北，过苇桥找双鱼灯。走进牡丹棚，选座按【E】观戏。再按一次就能离席。","进城往右穿过绢市与陶摊。在荷池之间按【E】看双龙吐水。按【T】入暮后，灯彩更清楚。","两岸各有两处放灯的石阶。下到水边按【E】放灯。四盏都漂在河上以后，抬头看看天上。"];
 const $=key=>document.getElementById(key);
-const v=$('film'), rail=$('seek'), list=$('list'), frameCount=Number(rail.max)+1, fps=60;
+const v=$('film'), rail=$('seek'), list=$('list');
+rail.max=frameCount-1;
+if(!early){
+ $('tabs').classList.add('regions');
+ $('way').hidden=false;
+}
+function guide(i){
+ if(early)return;
+ const parts=directions[i].split(/【([^】]+)】/);
+ $('hint').replaceChildren(...parts.map((line,k)=>{
+  if(k%2===0)return document.createTextNode(line);
+  const key=document.createElement('kbd');key.textContent=line;return key;
+ }));
+}
+$(early?'early':'paper').setAttribute('aria-current','page');
+if(early){
+ $('edition').textContent='檐上春游';
+ document.title='檐上春游 · 汴水听澜实机选段';
+ $('rate').textContent='旧版实机　·　原声　·　每秒 60 帧';
+ $('about').textContent="画面取自 Windows 试玩版，保留游戏原声。部分片段用近景机位检查动作。动作按每秒 60 步、舆图按每秒 30 步录制，导出影片时统一为每秒 60 帧。逐帧查看舆图时，部分相邻帧相同。";
+ $('note').textContent="本片记录改建前的汴京。现版夫子改用预写的七卷问札。选“慢看动作”会从相关动作开始半速循环。移到其他段落后恢复原速。章节清单可滚动。";
+ v.poster='Eaves.jpg';
+}
 let index=-1, frame=0, category='全篇', looping=false, slow=-1, cycleStart=0, auto=true, state=0;
 const clamp=n=>Math.max(0,Math.min(frameCount-1,Math.round(n)));
 const pad=n=>String(n).padStart(2,'0');
-const atClock=f=>pad(Math.floor(f/3600))+':'+pad(Math.floor(f/60)%60);
+const atClock=f=>pad(Math.floor(f/(fps*60)))+':'+pad(Math.floor(f/fps)%60);
+const detail=f=>atClock(f)+'.'+pad(Math.floor(f%fps*100/fps));
+$('total').textContent=' / '+detail(frameCount);
 const end=i=>scenes[i+1]?.[0]??frameCount;
 function centre(el){
  if(el && !el.hidden){
@@ -152,7 +224,16 @@ function button(holder,text,fn){
  b.addEventListener('click',fn); holder.append(b);return b;
 }
 function on(b,active){b.setAttribute('aria-pressed',String(active))}
+let sequential=false;
+function series(flag){
+ sequential=flag;on($('series'),flag);
+ $('series').textContent=flag?'取消连播':'只看本类';
+ $('series').title=flag?'继续按影片顺序观看':'从第一段看起，跳过其他类别';
+}
 function filter(name){
+ if(category!==name)series(false);
+ $('amount').textContent=categories[name].length;
+ $('series').hidden=name==='全篇';
  category=name;
  for(const tab of $('tabs').children)on(tab,tab.textContent===name);
  cells.forEach((cell,i)=>{cell.hidden=!categories[name].includes(i)});
@@ -160,13 +241,13 @@ function filter(name){
 }
 function sync(f){
  frame=clamp(f);rail.value=frame;
- $('clock').textContent=atClock(frame)+'.'+pad(Math.floor(frame%60*100/60));
+ $('clock').textContent=detail(frame);
  $('nr').textContent='第 '+(frame+1)+' 帧';
  if(index!==-1 && frame>=scenes[index][0] && frame<end(index))return;
  cells[index]?.removeAttribute('aria-current');
  index=scenes.findLastIndex(a=>a[0]<=frame);
  $('ord').textContent=pad(index+1);
- $('name').textContent=scenes[index][1];
+ $('name').textContent=scenes[index][1];guide(index);
  cells[index].setAttribute('aria-current','true');
  if(auto) centre(cells[index]);
 }
@@ -198,6 +279,7 @@ function jump(f,play=false){
  clearButtons();state++;
  if(!play)v.pause();
  const n=clamp(f);
+ if(sequential&&!categories[category].some(i=>n>=scenes[i][0]&&n<end(i)))series(false);
  if(looping&&(n<cycleStart||n>=end(index)))mode(false);
  sync(n);
  v.currentTime=(n+.28)/fps;
@@ -216,7 +298,11 @@ function tick(){
  if(!v.paused&&!v.seeking){
   const n=clamp(Math.floor(v.currentTime*fps+0.001));
   if(looping&&v.currentTime*fps>=end(index)-.25)jump(cycleStart,true);
-  else if(n!==frame)sync(n);
+  else if(sequential&&n>=end(index)&&!categories[category].includes(index+1)){
+   const next=categories[category].find(i=>i>index);
+   if(next===undefined){series(false);jump(end(index)-1)}
+   else jump(scenes[next][0],true);
+  }else if(n!==frame)sync(n);
  }
  requestAnimationFrame(tick);
 }
@@ -243,12 +329,17 @@ const cells=scenes.map(([start,title],i)=>{
 for(const title of Object.keys(categories))button($('tabs'),title,()=>filter(title));
 const pins=sections.map(([title,i],id)=>button($('picks'),title,()=>watch(i,id)));
 for (const b of document.querySelectorAll('.pace button'))b.onclick=()=>pace(parseFloat(b.textContent));
+$('series').onclick=()=>{
+ if(sequential){series(false);return}
+ mode(false);series(true);
+ watch(categories[category][0]);
+};
 $('find').onclick=()=>{if(cells[index].hidden)filter('全篇');centre(cells[index]);auto=true};
 list.addEventListener('wheel',()=>{auto=false},{passive:true});
 list.addEventListener('touchmove',()=>{auto=false},{passive:true});
 rail.addEventListener('input',()=>jump(Number(rail.value)));
 v.onplay=showControl;v.onpause=showControl;
-v.onended=()=>{if(looping)jump(cycleStart,true);else{sync(frameCount-1);showControl()}};
+v.onended=()=>{if(looping)jump(cycleStart,true);else{series(false);sync(frameCount-1);showControl()}};
 v.onerror=()=>{$('failure').hidden=false};
 v.onloadedmetadata=()=>{
  if(Math.abs(v.duration*fps-frameCount)>2)$('failure').hidden=false;
@@ -262,15 +353,16 @@ $('loop').onclick=()=>mode(!looping);
 $('audio').onclick=()=>{v.muted=!v.muted;$('audio').textContent=v.muted?'开声音':'静音'};
 $('full').onclick=full;
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target instanceof HTMLAnchorElement||e.target instanceof HTMLElement&&e.target.tagName==='SUMMARY')return;
  const key=e.key;
  if(key===' '){if(!e.repeat)toggle()}
- else if(key==='ArrowLeft'||key==='ArrowRight')jump(frame+(key==='ArrowRight'?1:-1)*(e.shiftKey?60:1));
+ else if(key==='ArrowLeft'||key==='ArrowRight')jump(frame+(key==='ArrowRight'?1:-1)*(e.shiftKey?fps:1));
  else if(key==='ArrowUp'||key==='ArrowDown'){if(!e.repeat)adjacent(key==='ArrowDown'?1:-1)}
  else if(key.toLowerCase()==='f'){if(!e.repeat)full()}
  else return;
  e.preventDefault();
 });
+v.src=early?'Across.mp4':'Paper.mp4';
 sync(0);filter('全篇');mode(false);tick();
 </script>
 </html>
