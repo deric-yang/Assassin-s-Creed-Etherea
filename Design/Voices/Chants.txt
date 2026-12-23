@@ -1,0 +1,4 @@
+C001|Gavin|[chanting slowly] 观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空，度一切苦厄。
+C002|George|[chanting softly] 色不异空，空不异色，色即是空，空即是色，受想行识，亦复如是。
+C003|Roger|[chanting softly] 是诸法空相，不生不灭，不垢不净，不增不减。
+C004|Gavin|[chanting slowly] 心无挂碍，无挂碍故，无有恐怖，远离颠倒梦想，究竟涅槃。

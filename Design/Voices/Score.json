@@ -1,0 +1,68 @@
+[
+ {
+  "name": "Ferry",
+  "file": "SW_Ferry.wav",
+  "meter": 4,
+  "bpm": 72,
+  "bars": 32,
+  "notes": 284,
+  "samples": 3413333,
+  "rate": 32000,
+  "sha256": "f7564d7fe9145a0dc08f0034438c715e975b5670dbeb23cc5ae06ba604ece6dd"
+ },
+ {
+  "name": "Bazaar",
+  "file": "SW_Bazaar.wav",
+  "meter": 4,
+  "bpm": 93,
+  "bars": 40,
+  "notes": 555,
+  "samples": 3303226,
+  "rate": 32000,
+  "sha256": "e418e86fdb0208e973d12ada5aa45d51c8e5db2a7ff38be146f5f33d7d409942"
+ },
+ {
+  "name": "Peony",
+  "file": "SW_Peony.wav",
+  "meter": 4,
+  "bpm": 124,
+  "bars": 48,
+  "notes": 1023,
+  "samples": 2972903,
+  "rate": 32000,
+  "sha256": "55c291778e80fe39ee1c98271e19b656b36390608e217be1d5aa5ab78381323d"
+ },
+ {
+  "name": "Brush",
+  "file": "SW_Brush.wav",
+  "meter": 4,
+  "bpm": 61,
+  "bars": 28,
+  "notes": 215,
+  "samples": 3525246,
+  "rate": 32000,
+  "sha256": "eadc65a27f75582d93ca328c6f49147cf3e2d81f4d708b72c18b299435a69224"
+ },
+ {
+  "name": "Censer",
+  "file": "SW_Censer.wav",
+  "meter": 4,
+  "bpm": 54,
+  "bars": 26,
+  "notes": 160,
+  "samples": 3697778,
+  "rate": 32000,
+  "sha256": "987a4235a5caa812b2bd4b4a55c50e94087278175a985a877a9c1045d58b4b4e"
+ },
+ {
+  "name": "Kite",
+  "file": "SW_Kite.wav",
+  "meter": 3,
+  "bpm": 63,
+  "bars": 40,
+  "notes": 205,
+  "samples": 3657143,
+  "rate": 32000,
+  "sha256": "19e951e5bb2598b761ace67fb5a18fd7b1a72b2df2417c9675336484a6b1b279"
+ }
+]

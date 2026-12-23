@@ -1,0 +1,17 @@
+{
+ "count": 766,
+ "frequency": 60,
+ "channels": [
+  "Part",
+  "Round",
+  "Spread",
+  "Lift"
+ ],
+ "file": "Veranda.bin",
+ "sha256": "60d6a342ba785faaa791728b1814e696fab8587789581dd685995b21227812f5",
+ "bytes": 1418098,
+ "acoustic_only": [
+  "D081"
+ ],
+ "silent_windows_over_threshold": []
+}

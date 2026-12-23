@@ -1,0 +1,609 @@
+{
+ "license": "CC0-1.0",
+ "notes": "Single-note sources only. See Design/EastWind.md for credits and editing.",
+ "files": [
+  {
+   "source": "Freesound",
+   "repo": "Pufermufin",
+   "revision": "396868",
+   "url": "https://cdn.freesound.org/previews/396/396868_6977826-hq.mp3",
+   "file": "Zheng.mp3",
+   "size": 23146961,
+   "sha256": "5cc564e192e7372fc11858db32e73fd7054a8791e57464863786c8b7dcc23374"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Alto%20Recorder/SusVib/AltRecorder_SusVib_A%233_rr1_Main.wav",
+   "file": "VCSL/AltRecorder_SusVib_A#3_rr1_Main.wav",
+   "size": 1933336,
+   "sha256": "ae0aeae88af9397c1c74ea65d8cc4e2e4c09b897716817554ae62745e56d67d3"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Alto%20Recorder/SusVib/AltRecorder_SusVib_C4_rr1_Main.wav",
+   "file": "VCSL/AltRecorder_SusVib_C4_rr1_Main.wav",
+   "size": 1937020,
+   "sha256": "07acc029e2d6969336c41144b5c0bb264c74b48e1dd8abbe300feef624ebfd56"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Alto%20Recorder/SusVib/AltRecorder_SusVib_D4_rr1_Main.wav",
+   "file": "VCSL/AltRecorder_SusVib_D4_rr1_Main.wav",
+   "size": 2412116,
+   "sha256": "f992f69995d2df55a17986c1c4ea1aed2c1d79d1dba6c9d235eba55ee50571ef"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Alto%20Recorder/SusVib/AltRecorder_SusVib_E4_rr1_Main.wav",
+   "file": "VCSL/AltRecorder_SusVib_E4_rr1_Main.wav",
+   "size": 2573704,
+   "sha256": "9e464fc4ea8e1d6828056572c13bc4fe97d087211f358d8ec51014e27e844bfd"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Alto%20Recorder/SusVib/AltRecorder_SusVib_F3_rr1_Main.wav",
+   "file": "VCSL/AltRecorder_SusVib_F3_rr1_Main.wav",
+   "size": 2059240,
+   "sha256": "a060a2cf782263f7bdc7b17180d17f5386149a9726a43c8feeb3d2f7fa263c3d"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Alto%20Recorder/SusVib/AltRecorder_SusVib_G%233_rr1_Main.wav",
+   "file": "VCSL/AltRecorder_SusVib_G#3_rr1_Main.wav",
+   "size": 1869112,
+   "sha256": "919ae5280ae5602863d380921dac25e755bda17e06270295c170b15f79696b1b"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_A%233_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_A#3_rr1_Main.wav",
+   "size": 1451604,
+   "sha256": "dd6419abb51fc064d8b8d0bb22131d7fdc47f41d68f1525ccd32513517a5775d"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_C3_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_C3_rr1_Main.wav",
+   "size": 1438852,
+   "sha256": "51d3df92138fce196c4e850ede11c580586be71cf0c3ef7ea17b9ecd9356df4f"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_C4_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_C4_rr1_Main.wav",
+   "size": 1511232,
+   "sha256": "27222ad725d53683b1d19853277c4133fd12531a7f9c9962f19da7039bc25159"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_D3_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_D3_rr1_Main.wav",
+   "size": 1637428,
+   "sha256": "c59cad8370536db0cc27f371ed7d2a46f1087ae17097c316bcddb14771758a2e"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_E3_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_E3_rr1_Main.wav",
+   "size": 1768996,
+   "sha256": "9186898290add53b2b38c89b957fa288593e05152c4917988036615f51eefe87"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_F%233_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_F#3_rr1_Main.wav",
+   "size": 1396992,
+   "sha256": "35f40900dc698e4d889e1390728165e481b710fb055065483374f3795d6a75df"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Tenor%20Recorder/Sustain/TenRecorder_Sus_G%233_rr1_Main.wav",
+   "file": "VCSL/TenRecorder_Sus_G#3_rr1_Main.wav",
+   "size": 1476900,
+   "sha256": "a192bbc1ca88e7569853d67bebac9cdc6f74e2e42a6dd23ca7dad74ef96f69ea"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_A%231_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_A#1_v2_RR1.wav",
+   "size": 1418986,
+   "sha256": "0d5ccbfc71b85e5724106f711be54e24315298f79a104bef4d494f1737edc287"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_A%232_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_A#2_v2_RR1.wav",
+   "size": 1109786,
+   "sha256": "cd8f81c7991dd71dae19d701f9dc69bd52e33f497114ce95b61dbfbb63a8db29"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_A%233_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_A#3_v2_RR1.wav",
+   "size": 691094,
+   "sha256": "2f10237e6926a8b4726046020abe14c80969d705fb0db66e83c6d0ac22d978f8"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C1_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_C1_v2_RR1.wav",
+   "size": 3515478,
+   "sha256": "c0a493380a5c12bff2e114882d90bd0844e14b9255ba2a4d1420475b75299fa8"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C2_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_C2_v2_RR1.wav",
+   "size": 1807522,
+   "sha256": "086c0b5fcc3e41bee173e53620d38f21a7dee4f59dfd75d8c8bbdf409ecbc5ee"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C3_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_C3_v2_RR1.wav",
+   "size": 1382798,
+   "sha256": "bfc5a2cae93793ac46bfe50c1b71d1e64e29eba34e71164c47c29e67488abd96"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C4_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_C4_v2_RR1.wav",
+   "size": 775134,
+   "sha256": "79774644727f61bd535e4b49f7eae0c31b0cac4d2714d33d8f6cd84e5db081d3"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D1_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_D1_v2_RR1.wav",
+   "size": 3182430,
+   "sha256": "2ec64ce4e72ae5bdd9af11b4bb4dc01b93a451c5fc9d4236af747560a3bde5ec"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D2_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_D2_v2_RR1.wav",
+   "size": 1177714,
+   "sha256": "e1c5d39e0b41430df0d277249be01f2a5d4ffc58ac70508a7a14097b8a39808d"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D3_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_D3_v2_RR1.wav",
+   "size": 1008386,
+   "sha256": "362b3e4c876a6723501f7176ebce88e6eadcfad7471bd1cf2fdd0039bc789416"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D4_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_D4_v2_RR1.wav",
+   "size": 955322,
+   "sha256": "9ee0b906221272c8a51389742048158306da5f69573e57962eb62ee3c1a6ae5a"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_E1_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_E1_v2_RR1.wav",
+   "size": 2516318,
+   "sha256": "6f31f10f306049ce09246d51217577161518a4d850e2a738032969c6b5ccb4e3"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_E2_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_E2_v2_RR1.wav",
+   "size": 1371190,
+   "sha256": "b5ec62efd11ef2d3c1dab1bc54f24ad57dc0c61e0113a7d5cff639c6a90728b5"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_E3_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_E3_v2_RR1.wav",
+   "size": 1177490,
+   "sha256": "ed514f90376b971b75d7ff605e6b97a1767599d312ef60bf18e91f2d6c9b43c3"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%231_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_F#1_v2_RR1.wav",
+   "size": 1473982,
+   "sha256": "4d1274e275ea90a367e446da44c73eee7df517430c03121f318d4a3e309d18d1"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%232_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_F#2_v2_RR1.wav",
+   "size": 1587074,
+   "sha256": "c872acf29a7863663a8bcdb6e4511fdfb53117e2793a5effcae2f5a264c33615"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%233_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_F#3_v2_RR1.wav",
+   "size": 1166902,
+   "sha256": "4a6ed3a36a0dcefb0ddd1b8b9543a7034d0bb9b6cc01fdebcda0f010cdd4733e"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%231_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_G#1_v2_RR1.wav",
+   "size": 3231918,
+   "sha256": "a4695f91324e87e41929503f76f1d70aedaf2fd200dba7a66ad3b0bb7c74ea42"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%232_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_G#2_v2_RR1.wav",
+   "size": 1327638,
+   "sha256": "46efdad2a05dcfa4226ad8d8b5438979f6778d20d14647e732faf369eb6d17e3"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%233_v2_RR1.wav",
+   "file": "VCSL/EWHarp_Normal_G#3_v2_RR1.wav",
+   "size": 718130,
+   "sha256": "48b5d5e32c5504ed0c47d0645c01e6722773d0af6360bcdfd94f3d9250d690ef"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click3_vl1.wav",
+   "file": "VCSL/wood_click3_vl1.wav",
+   "size": 186874,
+   "sha256": "b38a06f037de70bb2cf98fd89f06af8d104d4123773d2e625691189a67495be5"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click3_vl2.wav",
+   "file": "VCSL/wood_click3_vl2.wav",
+   "size": 244570,
+   "sha256": "eb93ee3fa02d66588a48b34d8b686638dd4e90433c8c75f2397a3dbc35c61d10"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr1.wav",
+   "file": "VCSL/wood_click_pp_rr1.wav",
+   "size": 107200,
+   "sha256": "2c21a5de6f3ddd51ce851325ba6caa4a187422c51299da7b2fdc4f51ae5e9ee1"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr2.wav",
+   "file": "VCSL/wood_click_pp_rr2.wav",
+   "size": 107200,
+   "sha256": "94db112d562381852c6f7356a85090db25980ec6c9f1dbda0615bafac0fad7db"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr3.wav",
+   "file": "VCSL/wood_click_pp_rr3.wav",
+   "size": 82468,
+   "sha256": "ecd77e89be7f5ba0b875825ee61902f54736014e3892248299af6b70fff5feb1"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_HitMuted_v2_rr1_Sum.wav",
+   "file": "VCSL/HDrumL_HitMuted_v2_rr1_Sum.wav",
+   "size": 305388,
+   "sha256": "fb08d2a29537fb6da0852ad8318709b8cbc312633237ca969e6e8f95ab5ca075"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_HitMuted_v2_rr2_Sum.wav",
+   "file": "VCSL/HDrumL_HitMuted_v2_rr2_Sum.wav",
+   "size": 287200,
+   "sha256": "f9ed09653a870811a2f2843e0fa7fa860293a206629d47414bb7ae7039d3bcef"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_HitMuted_v3_rr1_Sum.wav",
+   "file": "VCSL/HDrumL_HitMuted_v3_rr1_Sum.wav",
+   "size": 301668,
+   "sha256": "3ebcbac4dbb1ecf73af211f07f3adcbf0100f40150f4043caf574d760a7bb1d7"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_HitMuted_v3_rr2_Sum.wav",
+   "file": "VCSL/HDrumL_HitMuted_v3_rr2_Sum.wav",
+   "size": 326976,
+   "sha256": "61782ea5fe0d9cb9fe607a70b466a67db1a6a6a6e457eaa787cc376c131a01b3"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v2_rr1_Sum.wav",
+   "file": "VCSL/HDrumL_Hit_v2_rr1_Sum.wav",
+   "size": 659856,
+   "sha256": "ebef530c488aa67df18dc2449eaa0311fa4ebec170a1182e35737fc84a70e7b6"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v2_rr2_Sum.wav",
+   "file": "VCSL/HDrumL_Hit_v2_rr2_Sum.wav",
+   "size": 607780,
+   "sha256": "24155a8b4cbfb69f6d7b1bfef9b331b09c0695a033e8e8e1b518eb18fbdead55"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v3_rr1_Sum.wav",
+   "file": "VCSL/HDrumL_Hit_v3_rr1_Sum.wav",
+   "size": 637712,
+   "sha256": "e0fa5a60d459df12fa2e79080fc2db514e58a70a47d3300c5363d6ad113dfd0c"
+  },
+  {
+   "source": "VCSL",
+   "repo": "sgossner/VCSL",
+   "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v3_rr2_Sum.wav",
+   "file": "VCSL/HDrumL_Hit_v3_rr2_Sum.wav",
+   "size": 575896,
+   "sha256": "908e4e5bb6bc83dc1ae8dac86a869974eb6398578d131e278eb3d025cf736ca2"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_a5_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_a5_stac_rr1.wav",
+   "size": 217994,
+   "sha256": "3df80f10343c53547db9231bc3a22a97385e357fdee97987622b683bd8f77f10"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_c6_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_c6_stac_rr1.wav",
+   "size": 258218,
+   "sha256": "23f874207e7565ffc4a260034097c1e0a38a539e16f400cccb0da9c2b3ceec84"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_d5_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_d5_stac_rr1.wav",
+   "size": 438446,
+   "sha256": "42edd68265d63d4b30510ccef35cbfd332b2670a0acef663b1527ea414524054"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_e5_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_e5_stac_rr1.wav",
+   "size": 337688,
+   "sha256": "4333b75c56fca3d33e815c454911e114a7e3023e23e6cf27a701969a9d3f90be"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_eb5_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_eb5_stac_rr1.wav",
+   "size": 272822,
+   "sha256": "a7891055965b9c9ccbbc41b579e3acbc1da0939d2fd79f246877bba248cd9057"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_eb6_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_eb6_stac_rr1.wav",
+   "size": 262202,
+   "sha256": "6cf982940269f8474d7025ee573ac5fa3f6b06191554e4c25acfaa6edf6b4bce"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_g5_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_g5_stac_rr1.wav",
+   "size": 201752,
+   "sha256": "7d205004aaa47500adc85e1e0357d3c8eb5139ddd27e878ea3574c4fa99b32aa"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/stac/erhu_gb5_stac_rr1.wav",
+   "file": "aliexpress-erhu/erhu_gb5_stac_rr1.wav",
+   "size": 266090,
+   "sha256": "813767d1ffff28c8d1bb5e1a7b27c23b70af6f58f433f60fe2fd736fd2ec5955"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_a5_sus_rr1.wav",
+   "file": "aliexpress-erhu/erhu_a5_sus_rr1.wav",
+   "size": 682592,
+   "sha256": "8f632281ccea6c4855b1dcce61f00ae9635f551d701c09fe69123042d3ac1a15"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_a5_sus_rr2.wav",
+   "file": "aliexpress-erhu/erhu_a5_sus_rr2.wav",
+   "size": 699332,
+   "sha256": "4a9d074744cfbfbb20904a29754b5432d8ac9b46fcd4366b6049fb4d081169cb"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_b5_sus_rr1.wav",
+   "file": "aliexpress-erhu/erhu_b5_sus_rr1.wav",
+   "size": 666284,
+   "sha256": "a1233c366919478e866ff17f96b4bc62204a461aae0d9e5ca60ddf4207038092"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_c6_sus_rr1.wav",
+   "file": "aliexpress-erhu/erhu_c6_sus_rr1.wav",
+   "size": 675548,
+   "sha256": "de99454993ca46f1df0154441a1d59dc90f0ad2e56c6c0a900d586565ab2cf3a"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_c6_sus_rr2.wav",
+   "file": "aliexpress-erhu/erhu_c6_sus_rr2.wav",
+   "size": 773084,
+   "sha256": "ffaa7f03913a24470353178fddf2fa43442b1064fb3fe7628bcc5fcf589bbed4"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_d5_sus_rr1.wav",
+   "file": "aliexpress-erhu/erhu_d5_sus_rr1.wav",
+   "size": 909218,
+   "sha256": "dd7369c93c6d8ab2651049cfccf8eec56540029834981a64706bd55c55d711f6"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_d5_sus_rr2.wav",
+   "file": "aliexpress-erhu/erhu_d5_sus_rr2.wav",
+   "size": 842060,
+   "sha256": "ebbb2fad4b46e935fad323bfd9271cc435ce00951dab0485b4023f8a82530800"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_d6_sus_rr2.wav",
+   "file": "aliexpress-erhu/erhu_d6_sus_rr2.wav",
+   "size": 625634,
+   "sha256": "d06fe4e1338bfd6473b508e00058bf0832468e8e83d26be1fbe57b4aa3595d2f"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_e5_sus_rr1.wav",
+   "file": "aliexpress-erhu/erhu_e5_sus_rr1.wav",
+   "size": 881684,
+   "sha256": "88a112f2e47d6af0d7b8692c4ec7a52e5d1d052cdc13c77cf430177003c203ae"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_e5_sus_rr2.wav",
+   "file": "aliexpress-erhu/erhu_e5_sus_rr2.wav",
+   "size": 853274,
+   "sha256": "5af345110f071b6c10c974fe74aedf0bba6da7964721c322669c7e965f0fc3fa"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_g5_sus_rr1.wav",
+   "file": "aliexpress-erhu/erhu_g5_sus_rr1.wav",
+   "size": 708134,
+   "sha256": "672a3caa8c698e55c9d1f9e29801ef2ab131aab84498235c2fc30d71557587da"
+  },
+  {
+   "source": "aliexpress-erhu",
+   "repo": "sfzinstruments/aliexpress-erhu",
+   "revision": "6615047b2fd06126877483e97b8bb4af9d00b080",
+   "url": "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/6615047b2fd06126877483e97b8bb4af9d00b080/Samples/sus/erhu_g5_sus_rr2.wav",
+   "file": "aliexpress-erhu/erhu_g5_sus_rr2.wav",
+   "size": 681176,
+   "sha256": "cda9b3419e7e3e316c7fee40355763f2bc3dc267e4c4440addac31cb29e1d962"
+  }
+ ]
+}

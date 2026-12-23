@@ -1,0 +1,82 @@
+[
+ {
+  "key": "C001",
+  "take": "C001",
+  "voice": "Gavin",
+  "text": "[chanting slowly] 观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空，度一切苦厄。",
+  "fromAlignment": true,
+  "duration": 9.72,
+  "start": 0.125,
+  "end": 9.685,
+  "spokenEnd": 9.385,
+  "firstLetter": 0.0,
+  "alignedEnd": 9.955,
+  "pause": 1.27,
+  "flags": [
+   "listened"
+  ],
+  "gain": 0.75852,
+  "peak": 0.6838,
+  "sha256": "5518fcc32af48233a43b5d5b55c187eeae76e1047a0340d8877ee3b4aabb66aa",
+  "wav": "cbe7933aa97847a9ef7a405718bf15611e128526c2bfa1404cd466f1b9cf499c"
+ },
+ {
+  "key": "C002",
+  "take": "C002",
+  "voice": "George",
+  "text": "[chanting softly] 色不异空，空不异色，色即是空，空即是色，受想行识，亦复如是。",
+  "fromAlignment": true,
+  "duration": 10.1,
+  "start": 0.675,
+  "end": 10.615,
+  "spokenEnd": 9.765,
+  "firstLetter": 0.0,
+  "alignedEnd": 9.725,
+  "pause": 1.56,
+  "flags": [],
+  "gain": 0.96413,
+  "peak": 0.76757,
+  "sha256": "4392e516ad3d93285f3af365dd9e0aa0b38f9a697d5e7d2107a1fcfeeb6bef32",
+  "wav": "3cd60c70a793e21989c1d9f439f785b6226a9502e8db856e240b20ca0009715e"
+ },
+ {
+  "key": "C003",
+  "take": "C003",
+  "voice": "Roger",
+  "text": "[chanting softly] 是诸法空相，不生不灭，不垢不净，不增不减。",
+  "fromAlignment": true,
+  "duration": 8.495,
+  "start": 0.0,
+  "end": 8.335,
+  "spokenEnd": 8.16,
+  "firstLetter": 0.0,
+  "alignedEnd": 8.08,
+  "pause": 2.08,
+  "flags": [],
+  "gain": 0.99325,
+  "peak": 0.61184,
+  "sha256": "4058fa8be2461f3aa137994c1674eb98eb92c7fd5b446b3570a9b110f4caa3dc",
+  "wav": "b7494bf719c7e6f157f3efc1acdeebfff93a4ec7ead06b58535153dc11779727"
+ },
+ {
+  "key": "C004",
+  "take": "C004",
+  "voice": "Gavin",
+  "text": "[chanting slowly] 心无挂碍，无挂碍故，无有恐怖，远离颠倒梦想，究竟涅槃。",
+  "fromAlignment": true,
+  "duration": 12.295,
+  "start": 0.0,
+  "end": 12.135,
+  "spokenEnd": 11.96,
+  "firstLetter": 0.0,
+  "alignedEnd": 12.68,
+  "pause": 1.42,
+  "flags": [
+   "listened"
+  ],
+  "gain": 1.0088,
+  "peak": 0.74904,
+  "sha256": "3599f65573c83ee6b2897c6765956b8087f40d4cd50cca8e26a69dcd14995bc2",
+  "wav": "43cefedfaac50cbe0fa89e990a2be003cfd5066de830bd4c719860fa679db820"
+ }
+]
