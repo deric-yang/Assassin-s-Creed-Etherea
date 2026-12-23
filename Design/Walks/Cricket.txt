@@ -1,0 +1,53 @@
+# Move the cricket into the air. Play by a different rule.
+-18.05 -.18
+-1 0 4.55
+17.39 0
+16.7 -36
+16.7 -49
+seek Qiu
+talk Qiu start 2:stare
+16.7 -49
+16.7 -60.8
+22.37 -60.8
+22.37 -57.61
+seek trace
+read stare
+27.56 -57.61
+27.56 -60.8
+44.72 -60.8
+take GourdCap
+44.72 -62
+16.7 -62
+16.7 -36
+16.7 -18.15
+34.22 -18.15
+seek Fen
+talk Fen stare 2:bet
+34.22 -18.15
+16.7 -18.15
+16.7 -36
+16.7 -62
+51.76 -62
+51.76 -51.38
+seek Deng
+talk Deng bet 2:vent
+51.76 -51.38
+51.76 -62
+16.7 -62
+16.7 -36
+16.7 -18.15
+34.22 -18.15
+seek Fen
+talk Fen vent 1:rule
+34.22 -18.15
+16.7 -18.15
+16.7 -36
+16.7 -62
+51.79 -62
+seek Deng
+talk Deng rule 1:pass
+51.79 -62
+27.56 -62
+27.56 -57.61
+seek trace
+read pass

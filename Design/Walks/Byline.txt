@@ -1,0 +1,51 @@
+# The pupil. Five meetings reverse the judgment twice.
+# Leave the tea row. Pass through Moon Court and skirt the wine channel.
+seek trace
+-17.85 -1.50
+-16.25 -8
+-16.25 -62
+-16.42 -80.5
+-37.11 -80.5
+-37.11 -94
+-37.11 -104.90
+-44.86 -106.84
+-53 -106.84 .015
+-72 -106.84 .015
+-72 -115 .015
+-65 -115 .015
+read start
+-65 -115 .015
+seek Wei
+-77.3 -114.94 .015
+-77.5 -116.39 .015
+-84.05 -116.24 .015
+talk Wei start 1:pupil
+-84.05 -116.24 .015
+seek Xiu
+-77.5 -116.39 .015
+-77.3 -114.94 .015
+-61.3 -114.98 .015
+talk Xiu pupil 1:signed
+-61.3 -114.98 .015
+-77.3 -114.94 .015
+-77.5 -116.39 .015
+seek Wei
+-84.05 -116.24 .015
+talk Wei signed 2:sister 1:proof
+-84.05 -116.24 .015
+seek Xiu
+-77.5 -116.39 .015
+-77.3 -114.94 .015
+-67.88 -114.98 .015
+talk Xiu proof 2:send
+-67.88 -114.98 .015
+seek Wei
+-72 -115 .015
+-72 -106.84 .015
+-71.03 -105 .015
+talk Wei send 2:her
+seek trace
+-72 -106.84 .015
+-72 -115 .015
+-65 -115 .015
+read her

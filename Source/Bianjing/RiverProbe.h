@@ -30,6 +30,7 @@ private:
     UPROPERTY() TObjectPtr<ARiverRunner> P;
     UPROPERTY() TObjectPtr<ACameraActor> Inspection;
 #if WITH_EDITOR
+    void JournalTrek(float Dt);
     void PrepareTake();
     void WritePicture(class FViewport* In);
     bool StopTake();

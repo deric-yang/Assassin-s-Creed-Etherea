@@ -6,6 +6,10 @@
 #include "RiverCurios.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/Crc.h"
+#if WITH_EDITOR
+#include "Misc/FileHelper.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#endif
 #include "Components/PointLightComponent.h"
 #include "ProceduralMeshComponent.h"
 
@@ -29,6 +33,9 @@ void ARiverProbe::JournalRoute(float Dt)
         Finish(false,TEXT("Journal not isolated or missing authored entries"));return;
     }
     if(Seconds<1.2f)return;
+#if WITH_EDITOR
+    if(Name.Contains(TEXT("Trek"))){JournalTrek(Dt);return;}
+#endif
     if(Name.Contains(TEXT("Traces"))){JournalTraces(Dt);return;}
     if(Name.Contains(TEXT("Verses"))){JournalVerses(Dt);return;}
     if(Name.Contains(TEXT("Ground"))){JournalGround();return;}
@@ -488,3 +495,285 @@ void ARiverProbe::JournalGear(float Dt)
         else if(Delta>3.1f)Finish(false,A.Key);
     }
 }
+
+// Editorial walks. Unlike the exhaustive state checks these start with
+// nothing but the four opening objects, a closed notebook and the tea shop
+// spawn. A direction target is only a stick input, never a new transform.
+#if WITH_EDITOR
+void ARiverProbe::JournalTrek(float Dt)
+{
+    auto& H=*P->Eaves;
+    auto& J=H.Journal;
+    const int32 I=J.Tales.IndexOfByPredicate([&](const auto& Story)
+    {
+        return Name.Contains(TEXT("Trek")+Story.Key);
+    });
+    if(!J.Tales.IsValidIndex(I)){Finish(false,TEXT("Unknown editorial walk"));return;}
+    auto& Story=J.Tales[I];
+    auto* Camera=P->GetController();
+    auto* Motor=P->GetCharacterMovement();
+    const FVector Foot=P->GetActorLocation()-FVector(0.,0.,92.);
+    const bool bHear=Name.Contains(TEXT("Hear"));
+    auto Key=[&](FKey K){CabinetKey(P,K);};
+    auto FlushPath=[&]()
+    {
+        return FFileHelper::SaveStringArrayToFile(TreadLog,*(RootFolder/TEXT("Footpath.csv")),
+            FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+    };
+    if(!RouteAction)
+    {
+        const FString Path=FPaths::ProjectDir()/TEXT("Design/Walks")/(Story.Key+TEXT(".txt"));
+        TArray<FString> Lines;
+        if(!Camera || !Motor || !FFileHelper::LoadFileToStringArray(Lines,*Path) ||
+           J.Trail!=INDEX_NONE || Story.Found() || J.Satchel.Num()!=4 || J.bMenu ||
+           !Foot.Equals(FVector(-3100.,-150.,0.),2.5))
+        {Finish(false,TEXT("Need a new tea shop arrival and a known itinerary"));return;}
+        Route.Reset();
+        for(auto& Line:Lines)
+        {
+            Line.TrimStartAndEndInline();
+            if(Line.IsEmpty() || Line.StartsWith(TEXT("#")))continue;
+            TArray<FString> Words;
+            Line.ParseIntoArrayWS(Words);
+            if(Words.Num()<2){Finish(false,TEXT("Unfinished walk entry"));return;}
+            FVector Go=FVector::ZeroVector;
+            if(Words[0].IsNumeric())
+            {
+                if(Words.Num()>3 || !Words[1].IsNumeric() || (Words.Num()==3 && !Words[2].IsNumeric()))
+                {Finish(false,TEXT("Bad path coordinates"));return;}
+                Go={FCString::Atod(*Words[0]),FCString::Atod(*Words[1]),Words.Num()==3?FCString::Atod(*Words[2]):0.};
+                Route.Add({Go*100.,TEXT("to"),Line});
+            }
+            else Route.Add({Go,Words[0],Line.RightChop(Words[0].Len()+1)});
+        }
+        // Probes normally suppress ordinary input. Keep the same E and
+        // 1–3 bindings as an interactive session even for a short case name.
+        P->EnableInput(CastChecked<APlayerController>(Camera));
+        TreadLog={TEXT("seconds,index,step,x_m,y_m,z_m,heading,guide,scene")};
+        Last=Foot;Index=RouteStep=0;HaltTime=0;MarkSeconds=Seconds;RouteAction=1;
+        return;
+    }
+    if(!Route.IsValidIndex(Index))
+    {
+        Peak(TEXT("roles"),CourtCues.Num());Peak(TEXT("moves"),J.Transfers);
+        Peak(TEXT("earned"),J.Change-4);Peak(TEXT("item_count"),J.Satchel.Num());
+        Peak(TEXT("story_length"),Story.Route.Num());
+        const bool bPass=FlushPath() && Story.Now().bEnd && CourtCues.Num()==Story.Cast.Num() &&
+            Traits.FindRef(TEXT("read_before"))==1 && Traits.FindRef(TEXT("read_after"))==1 &&
+            Story.Endings.Num()==1 && J.Change==7+2*Traits.FindRef(TEXT("chests")) && P->Mode==ERunnerMove::Free &&
+            H.Selected<0 && !J.Parting.bOpen && !J.bMenu && !J.Timed();
+        Finish(bPass,TEXT("Tea shop on foot, trace, witnesses, ending and changed trace"));
+        return;
+    }
+    auto& Leg=Route[Index];
+    const float Delta=Seconds-MarkSeconds;
+    auto Fail=[&](const FString& Reason)
+    {
+        FlushPath();
+        const auto* Closest=H.Nearest();
+        const auto Log=FString::Printf(TEXT("%s (#%d %s %s +%d) at %s toward %s nearest %s scene %s"),
+            *Reason,Index,*Leg.Label,*Leg.Action,RouteStep,*Foot.ToCompactString(),*Leg.Goal.ToCompactString(),
+            Closest?*Closest->Tag:TEXT("-"),*Story.Now().Id);
+        UE_LOG(LogTemp,Display,TEXT("BIAN footpath stopped %s"),*Log);
+        Finish(false,Log);
+    };
+    auto Record=[&]()
+    {
+        TreadLog.Add(FString::Printf(TEXT("%.3f,%d,%d,%.3f,%.3f,%.3f,%.2f,%s,%s"),
+            Seconds,Index,RouteStep,Foot.X*.01,Foot.Y*.01,Foot.Z*.01,
+            Camera->GetControlRotation().Yaw,*J.Guide,*Story.Now().Id));
+    };
+    if(Frame%6==0)Record();
+    auto Advance=[&](int32 Step)
+    {
+        Record();RouteStep=Step;MarkSeconds=Seconds;HaltTime=0.f;
+    };
+    auto Next=[&]()
+    {
+        Advance(0);
+        UE_LOG(LogTemp,Display,TEXT("BIAN on foot %d %s %s scene=%s time=%.2f"),
+            Index,*Leg.Label,*Leg.Action,*Story.Now().Id,Seconds);
+        ++Index;
+    };
+    if(Delta>65.f){Fail(TEXT("Step timeout"));return;}
+    const double Travel=FVector::Dist(Foot,Last);
+    Last=Foot;
+    if(Travel>39.){Fail(TEXT("Movement discontinuity"));return;}
+    if(RouteStep<=1)Distance+=Travel;
+    Peak(TEXT("max_step_cm"),Travel);
+    Peak(TEXT("elevation_m"),Foot.Z*.01);
+    const bool bRead=Leg.Label==TEXT("read"),bTake=Leg.Label==TEXT("take");
+    const bool bTo=Leg.Label==TEXT("to");
+    if(Leg.Label==TEXT("seek"))
+    {
+        const bool bClue=Leg.Action==TEXT("trace");
+        const auto Expected=bClue?Story.Trace.Body:Leg.Action;
+        if(!RouteStep)
+        {
+            Key(EKeys::N);
+            if(!J.bMenu || !J.bDiary){Fail(TEXT("Notebook closed"));return;}
+            for(int K=0;K<J.Tales.Num() && J.Book!=I;++K)Key(EKeys::Down);
+            if(J.Book!=I){Fail(TEXT("Cannot turn to lead"));return;}
+            if(!bClue)
+            {
+                auto AtName=[&](){return Story.Cast.IsValidIndex(J.Seek) && Story.Cast[J.Seek].Key==Expected;};
+                for(int K=0;K<Story.Cast.Num() && !AtName();++K)Key(EKeys::Q);
+                if(!AtName()){Fail(TEXT("Cannot turn to witness"));return;}
+            }
+            if(J.Trail!=I || J.Guide!=Expected)Key(bClue?EKeys::T:EKeys::Enter);
+            if(J.Trail!=I || J.Guide!=Expected){Fail(TEXT("Lost the selected lead"));return;}
+            Advance(1);return;
+        }
+        if(Delta<(bHear?1.35f:.19f))return;
+        Key(EKeys::N);
+        if(J.bMenu || J.Guide!=Expected){Fail(TEXT("Could not follow lead"));return;}
+        Trait(TEXT("leads"));Next();return;
+    }
+    TArray<FString> Parts;
+    if(!bTo)Leg.Action.ParseIntoArrayWS(Parts);
+    int32 Site=INDEX_NONE;
+    if(bRead)Site=Story.Trace.Index;
+    else if(bTake)
+    {
+        if(const auto* Item=J.Caches.FindByPredicate([&](const auto& K){return K.Key==Leg.Action;}))Site=Item->Site;
+    }
+    else if(!bTo)
+    {
+        if(Leg.Label!=TEXT("talk") || Parts.Num()<2)
+        {Fail(TEXT("Unknown verb"));return;}
+        if(const auto* A=Story.Cast.FindByPredicate([&](const auto& K){return K.Key==Parts[0];}))Site=A->Site;
+    }
+    if(!bTo && !H.Sites.IsValidIndex(Site)){Fail(TEXT("No such meeting"));return;}
+    if(!RouteStep)
+    {
+        if(P->Mode!=ERunnerMove::Free || H.Selected>=0 || J.bMenu || J.Parting.bOpen)
+        {Fail(TEXT("Player not free"));return;}
+        if(!bTo)
+        {
+            Leg.Goal=H.Sites[Site].Mark;
+            const auto Initial=bRead?Parts[0]:bTake?Story.Now().Id:Parts[1];
+            if(Initial!=Story.Now().Id){Fail(TEXT("Manuscript mismatch"));return;}
+            if(!bTake && (J.Trail!=I || J.Guide!=(bRead?Story.Trace.Body:Parts[0]) ||
+                !Leg.Goal.Equals(J.Destination,.1))){Fail(TEXT("Marker is not at destination"));return;}
+        }
+        const auto Gap=Leg.Goal-Foot;
+        if(Gap.Size2D()<(bTo?18.:21.) && FMath::Abs(Gap.Z)<31.)
+        {
+            Trait(TEXT("waypoints"));
+            if(bTo){Next();return;}
+            P->StrideOff();
+            Advance(1);return;
+        }
+        HaltTime=Travel<.65?HaltTime+Dt:0.f;
+        if(HaltTime>1.73f || (Gap.Size2D()<14. && FMath::Abs(Gap.Z)>95.))
+        {Fail(TEXT("Walk obstructed"));return;}
+        P->StrideOn();
+        const double Grade=Gap.GetSafeNormal().Z;
+        const auto Look=Gap.GetSafeNormal2D().Rotation().Yaw;
+        FRotator Aim(-10.+FMath::Clamp(Grade*15.,-9.,10.),Look,0.);
+        Camera->SetControlRotation(FMath::RInterpTo(Camera->GetControlRotation(),Aim,Dt,4.35f));
+        const FVector Steer=(Gap-Motor->Velocity*.105).GetSafeNormal2D();
+        P->AddMovementInput(Steer,FMath::Clamp(Gap.Size2D()/173.,.258,1.));
+        return;
+    }
+    const auto Picture=Story.Key+TEXT("_")+FString::FromInt(Index)+TEXT("_");
+    auto Shot=[&](const FString& Label)
+    {
+        if(Name.Contains(TEXT("HUD")))Plate(0,Picture+Label);
+    };
+    if(RouteStep==1)
+    {
+        auto Aim=FRotator(-9.,H.Sites[Site].Face,0.);
+        Camera->SetControlRotation(FMath::RInterpTo(Camera->GetControlRotation(),Aim,Dt,5.f));
+        if(Delta<(bHear?.89f:.45f))return;
+        if(H.Nearest()!=&H.Sites[Site]){Fail(TEXT("Approached wrong interaction"));return;}
+        // Notebook keys are handled immediately by InputKey. Gameplay
+        // bindings are consumed on the next player input pass.
+        Key(EKeys::E);Advance(10);return;
+    }
+    if(RouteStep==10)
+    {
+        if(Delta<.14f)return;
+        if(H.Selected!=Site || P->Mode!=ERunnerMove::Courtyard){Fail(TEXT("E ignored"));return;}
+        if(!bRead && !bTake)
+        {
+            if(J.Colloquy!=I){Fail(TEXT("Wrong witness"));return;}
+            CourtCues.Add(H.Sites[Site].Tag);
+        }
+        Advance(2);return;
+    }
+    if(RouteStep==9)
+    {
+        if(P->Mode!=ERunnerMove::Free || H.Selected>=0 || J.Parting.bOpen)return;
+        if(Delta<.71f)return;
+        Next();return;
+    }
+    if(H.Selected!=Site || P->Mode!=ERunnerMove::Courtyard)
+    {Fail(TEXT("Interrupted conversation"));return;}
+    if(RouteStep==11)
+    {
+        if(Delta<.14f)return;
+        if(bRead?!H.InspectDetail:!J.Satchel.Contains(Leg.Action)){Fail(TEXT("Inspect or take failed"));return;}
+        if(bTake && J.Here(Site) && J.Here(Site)->bChest)Trait(TEXT("chests"));
+        Advance(3);return;
+    }
+    if(RouteStep>=12)
+    {
+        if(Delta<.14f)return;
+        FString Slot,To;
+        if(!Parts[RouteStep-10].Split(TEXT(":"),&Slot,&To) || Story.Now().Id!=To)
+        {Fail(TEXT("Wrong choice outcome"));return;}
+        Trait(TEXT("answers_chosen"));Advance(RouteStep-9);return;
+    }
+    if(bRead || bTake)
+    {
+        if(Delta<(bHear?1.48f:.935f))return;
+        if(RouteStep==2)
+        {
+            Shot(bRead?TEXT("Trace"):TEXT("Find"));
+            Key(EKeys::One);Advance(11);return;
+        }
+        Shot(bRead?TEXT("Detail"):TEXT("Gift"));
+        if(bRead)Trait(Story.Now().bEnd?TEXT("read_after"):TEXT("read_before"));
+        else Trait(TEXT("found"));
+        Key(EKeys::E);Advance(9);return;
+    }
+    // Each 'talk' selects a sequence of numbers, e.g. 1:pupil. A zero
+    // means listen, wait out the decision and test the resulting silence.
+    const int32 Reply=RouteStep;
+    const bool bAnswer=Parts.IsValidIndex(Reply);
+    FString Number,Result;
+    if(bAnswer && !Parts[Reply].Split(TEXT(":"),&Number,&Result))
+    {Fail(TEXT("Invalid numbered reply"));return;}
+    const bool bWait=bAnswer && Number==TEXT("0");
+    if(bWait && !J.Timed() && Story.Now().Id==Result)
+    {
+        Trait(TEXT("timeouts"));Advance(Reply+1);return;
+    }
+    const auto& Expected=Story.Now().Lines.FindChecked(Parts[0]);
+    if(J.Recording.IsEmpty() || J.Recording!=Expected.Voice || H.Speech!=Expected.Line)
+    {Fail(TEXT("Wrong dialogue card"));return;}
+    if(Delta>.98f)Shot(Story.Now().Id);
+    if(Delta<1.25f)return;
+    if(bHear && Delta<H.Recital.Length(J.Recording)+.74f)return;
+    if(bWait)
+    {
+        if(!J.Timed())Fail(TEXT("Expected timed decision"));
+        return;
+    }
+    if(!bAnswer)
+    {
+        if(J.Timed()){Fail(TEXT("Missing timed choice"));return;}
+        Trait(TEXT("talks"));Key(EKeys::E);Advance(9);return;
+    }
+    const int32 Slot=FCString::Atoi(*Number)-1;
+    if(Slot<0 || Slot>2 || !H.Choices.IsValidIndex(Slot)){Fail(TEXT("No matching number"));return;}
+    if(J.Timed())
+    {
+        if(J.Countdown>J.Duration*.83f)return;
+        Trait(TEXT("timed_answers"));
+    }
+    Key(Slot==0?EKeys::One:Slot==1?EKeys::Two:EKeys::Three);
+    Advance(Reply+10);
+}
+#endif

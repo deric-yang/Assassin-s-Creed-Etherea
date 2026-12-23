@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>汴水听澜 · 异闻路书</title>
+<style>
+@font-face{font-family:Brush;src:url('@@BRUSH@@') format('woff');font-display:swap}
+:root{color-scheme:dark;--white:#f7ebcc;--gilt:#dec090;--ink:#212e2c;--red:#993c27;--faint:#dfcdac47;--serif:'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif}
+*{box-sizing:border-box}body{margin:0;background:#141d1e;color:var(--white);font:17px/1.65 var(--serif)}
+body::before{position:fixed;inset:0;z-index:-1;content:"";background:linear-gradient(113deg,#0b191af7,#0d1e1dc9 62%,#111c1dce),var(--image) center/cover}
+h1,h2,h3,p,figure,ol{margin:0}h1,h2,h3,nav button,.brush{font:400 1.64em/1.14 Brush,var(--serif)}
+button{color:inherit;border:none;cursor:pointer;font:inherit;background:none;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px double #ffce6c;outline-offset:3px}article button:focus-visible,dialog button:focus-visible{outline-color:#862008}
+button:disabled{opacity:.38;cursor:default}button:not(:disabled):hover{color:#ffcf72}
+main{width:min(96%,1780px);margin:auto;padding:clamp(14px,3vh,50px) 1% 15px;display:flex;min-height:100svh;flex-direction:column;justify-content:center}
+header,footer,.rule,.tools,.track,.ctrls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--faint);padding-bottom:14px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}.seal{display:block;flex-shrink:0;border:1px solid #fcdb9f94;outline:2px solid #9a4029;border-radius:5px 4px 8px 4px;background:#973e27;color:#ffeabe;padding:5px 4px 4px 6px;font:19px/1 Brush,var(--serif);letter-spacing:.08em;transform:rotate(-4deg)}
+h1{font-size:clamp(32px,3vw,50px);letter-spacing:.13em}
+header span,footer,.over{font:14px/1.5 var(--serif);letter-spacing:.12em;color:var(--gilt)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);flex:1;max-width:1070px;min-width:580px}
+nav button{position:relative;color:#d8cdb3;white-space:nowrap;font-size:clamp(20px,1.5vw,29px);padding:12px 5px}
+nav button[aria-pressed=true]{color:var(--ink);background:linear-gradient(100deg,transparent,#eedebe 9%,#f4e5c6 91%,transparent);clip-path:polygon(1% 5%,80% 3%,93% 7%,100% 4%,99% 95%,63% 99%,20% 96%,0 100%)}
+nav button:not([aria-pressed=true])::before{content:"";height:21px;border-left:1px solid var(--faint);position:absolute;left:0;top:calc(50% - 10px)}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) clamp(324px,28vw,450px);min-height:clamp(490px,72svh,900px);margin:20px 0 16px;box-shadow:0 30px 80px #0a111171}
+figure{position:relative;overflow:hidden;background:#a69979}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#map.moving{cursor:grabbing}
+figure::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 14px #23160d52;background:linear-gradient(0deg,#131c1aed,transparent 18%),linear-gradient(143deg,#0d1817cb,transparent 24%)}
+#heading,.tools,.key,.easel{position:absolute;z-index:1}
+#heading{left:25px;top:22px;text-shadow:0 2px 7px #161c19,0 1px 4px #161c19;pointer-events:none}
+#heading .brush{font-size:clamp(26px,2.4vw,42px);letter-spacing:.08em}
+#heading div:last-child,.key{font-size:14px;letter-spacing:.08em}
+.tools{bottom:17px;right:18px}.easel{right:20px;top:24px;display:grid}.easel button,.tools button{background:#101f1dda;border:1px solid #fff0cf80;text-shadow:0 1px 2px #111;padding:4px 14px;line-height:1.7;font-size:16px}
+.easel button{font:24px/1.45 serif;padding:0;width:40px}.easel button+button{border-top:none}
+.tools button[aria-pressed=true]{background:#8b3524}.key{bottom:23px;left:22px;display:flex;align-items:center;gap:8px}
+.key i{border-radius:50%;background:#2d5451;outline:2px solid var(--white);width:10px;height:10px;display:inline-block;margin-right:2px}
+.key i:last-child{background:#c43622;transform:rotate(45deg);border-radius:0;margin-left:9px}
+article,dialog{color:var(--ink);background:repeating-linear-gradient(6deg,#73442305,#fff2 1px,transparent 2px,transparent 4px),radial-gradient(ellipse at center,#fff6df,#ede0c2 85%,#ddc8a6);border:1px solid #a28e6a;box-shadow:inset 0 0 0 6px #ead9b9,inset 0 0 0 7px #674e2c45}
+article{display:flex;flex-direction:column;padding:clamp(22px,2vw,40px) clamp(23px,2.2vw,45px);gap:clamp(8px,1.5vh,25px);position:relative}
+article button:not(:disabled):not([aria-current=step]):hover,dialog button:hover{color:#7c2413;text-decoration:underline;text-underline-offset:5px}
+.rule{color:#6d5f49;font:15px/1.5 var(--serif)}.over{color:var(--red);font-weight:bold}
+#premise{font-size:16px;line-height:1.62;color:#5b513f}
+.track{padding:2px 0 16px;position:relative;gap:0;border-bottom:1px solid #bfb191}
+.track::before{content:"";border-top:1px solid #91785e;left:7px;right:7px;position:absolute}
+.track button{background:#f2e5c8;width:26px;height:27px;border:1px solid #9a846b;border-radius:50%;position:relative;font-size:15px}
+.track button[aria-current=step]{background:#913e2d;color:#ffedd3;border-color:#79261b;box-shadow:0 0 0 3px #ffedc9,0 0 0 4px #79261b}
+#target{font-size:clamp(31px,2.5vw,46px);margin-top:5px}#at{font-size:18px;color:#79432d;letter-spacing:.04em;margin-top:3px}
+#clue{line-height:1.85;font-size:clamp(17px,1.16vw,22px);flex:1}
+#reading{border-bottom:1px solid #94613f;align-self:start;font-size:15px;color:#85412e;padding:4px 0}
+.ctrls{border-top:1px solid #bfb191;padding-top:17px}
+.ctrls button{padding:6px 12px;font-size:19px;line-height:1.4}
+.ctrls button:last-child{background:var(--ink);color:#f5e4c4;padding-inline:20px}.ctrls button:last-child:not(:disabled):hover{background:#6d3627;color:#f5e4c4}
+footer{letter-spacing:.04em;color:#d8cfb9ea;flex-wrap:wrap}footer button{margin-left:16px;white-space:nowrap;color:var(--gilt)}
+dialog{width:min(92%,605px);max-height:85svh;padding:clamp(25px,3vw,45px);line-height:1.8}
+dialog::backdrop{background:#071311bd;backdrop-filter:blur(4px)}
+#close{position:absolute;top:16px;right:20px;font-size:26px;line-height:1.2}
+dialog h2{padding-right:22px;color:var(--red);margin-bottom:16px}dialog p,dialog h3{margin-top:15px}
+dialog h3{font-size:1.36em}dialog b{color:#993423}dialog pre{white-space:pre-wrap;font:14px/1.5 monospace}
+@media(min-width:961px) and (max-height:820px){
+main{padding-top:14px}header{padding-bottom:10px}.lay{margin:14px 0 11px;min-height:calc(100svh - 154px)}
+article{gap:9px;padding:22px 26px}#clue{line-height:1.68}.ctrls{padding-top:12px}
+}
+@media(max-width:1060px){nav{min-width:535px}.tools{gap:7px}.tools button{padding:5px 9px}.key{bottom:26px;font-size:13px;gap:6px}.key i:last-child{margin-left:2px}}
+@media(max-width:960px){
+main{width:95%;padding-top:13px}.lay{grid-template-columns:1fr;margin:12px 0}
+header{gap:10px;justify-content:center;padding-bottom:0}h1{font-size:31px}
+nav{min-width:100%;gap:2px}nav button{padding:10px 0}
+figure{height:clamp(320px,43svh,600px)}article{gap:10px;padding:22px 25px}
+.track{padding:4px 0 14px}.track button{width:30px;height:30px}.ctrls{padding-top:10px}
+#clue{line-height:1.7}footer{padding-bottom:14px;gap:7px}footer button{margin:0 18px 0 0}
+}
+@media(max-width:590px){
+main{width:98%}nav{grid-template-columns:repeat(3,1fr)}nav button{padding:7px 0;font-size:19px}
+figure{height:clamp(255px,36svh,420px)}.lay{margin:9px 0}#heading{top:14px;left:14px}#heading .brush{font-size:24px}#heading div:last-child,.key{font-size:12px}
+.easel{right:11px;top:12px}.easel button{width:34px;font-size:21px}
+.tools{bottom:10px;right:11px}.tools button{font-size:14px;padding:4px 9px}.key{left:14px;bottom:16px;gap:5px}
+article{padding:21px 23px;gap:10px}.track button{width:25px;height:26px}
+#target{font-size:29px}.rule{font-size:14px}.ctrls button{font-size:17px}
+#at{font-size:17px}#premise{font-size:15px}footer{padding:2px 10px 14px}
+}
+@media(max-width:370px){.key{display:none}.brand{gap:8px}.track button{width:22px;height:23px;line-height:1.1}}
+</style>
+<main>
+ <header>
+  <div class="brand"><b class="seal">汴水<br>听澜</b><h1>异闻路书</h1></div>
+  <nav aria-label="选一桩异闻" id="tales"></nav>
+ </header>
+ <div class="lay">
+  <figure>
+   <canvas id="map" role="img" aria-label="汴京行路图，向右上为北，拖动可移图"></canvas>
+   <div id="heading"><div class="brush" id="zone"></div><div id="length"></div></div>
+   <div class="easel"><button id="plus" aria-label="放大舆图">＋</button><button id="minus" aria-label="缩小舆图">−</button><button id="home" aria-label="回到这一程" title="回到这一程">⌖</button></div>
+   <div class="key"><i></i>起点<i></i>抵达</div>
+   <div class="tools"><button id="all" aria-pressed="false">看全程</button><button id="again">重走这段</button></div>
+  </figure>
+  <article>
+   <div class="rule"><span class="over" id="number"></span><span id="from"></span></div>
+   <p id="premise"></p>
+   <div class="track" id="track" role="group" aria-label="按次序选一站"></div>
+   <div aria-live="polite" aria-atomic="true">
+    <div class="rule"><span id="counter" class="over"></span><span id="leg"></span></div>
+    <h2 id="target"></h2><p id="at"></p>
+   </div>
+   <p id="clue"></p>
+   <button id="reading" aria-haspopup="dialog"></button>
+   <div class="ctrls"><button id="prev">‹　前一站</button><button id="next">下一站　›</button></div>
+  </article>
+ </div>
+ <footer>
+  <span>每卷从茶行出发，图上北在右上。各记一种走法，分岔后以游戏里的异闻册为准。</span>
+  <div><button id="how">读图小记</button><button id="font">字体许可</button></div>
+ </footer>
+</main>
+<dialog aria-labelledby="note"><button id="close" aria-label="合上">×</button><h2 id="note"></h2><div id="inside"></div><pre hidden id="licence">@@LICENCE@@</pre></dialog>
+<img id="city" hidden src="@@CITY@@" alt="">
+<script>
+'use strict'
+const tales=@@BOOK@@;
+const $=id=>document.getElementById(id), map=$('map'), city=$('city'), ctx=map.getContext('2d'),
+ dialog=document.querySelector('dialog'), titles=['一','二','三','四','五','六','七','八','九']
+document.body.style.setProperty('--image','url("'+city.src+'")')
+let book=0, n=0, story=tales[0], leg, scale=1, x=1536, y=864, width=0, height=0, ratio=1,
+ wide=false, frame=0, drag=null
+function write(id,text){ $(id).textContent=text }
+function btn(where,text,action) {
+ const b=document.createElement('button')
+ b.textContent=text; b.addEventListener('click',action)
+ $(where).append(b); return b
+}
+function section(tag,text){
+ const node=document.createElement(tag)
+ node.textContent=text; $('inside').append(node)
+}
+function open(title,license=false){
+ $('inside').replaceChildren(); $('licence').hidden=!license; write('note',title)
+ dialog.showModal(); dialog.scrollTop=0
+}
+$('close').onclick=()=>dialog.close()
+dialog.onclick=e=>{
+ const r=dialog.getBoundingClientRect()
+ if(e.target===dialog&&(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom))dialog.close()
+}
+$('font').onclick=()=>open('马善政毛笔楷书',true)
+$('how').onclick=()=>{
+ open('读图小记')
+ section('p','这是六次实走留下的纸上路书。每卷里，墨绿的圆点是本段起点，朱砂的方印是目的地。先后经过同一处时，两道足迹会重在一起。')
+ section('p','用手拖图，滚轮放大，点一下准星归位。左右方向键可以翻页。“看全程”会画出全卷脚程，朱线只指眼下这一段。')
+ section('p','轴测舆图压低了远近，楼阁和树冠会挡住阶下的路。行至小巷、屏后、山洞或桥下时，请参照每一站的文字。里程按角色走过的距离取整。')
+ section('p','异闻册可以指向当事人，也可以指向现场。人物会迁移，拾取的物件也会影响答话。若已经走上别的分支，请依册中线索往下走。')
+ section('p','这本路书不读取存档，地图上的云雾已揭开。每段的对答和结局另封，愿意亲自决定，便只看路。')
+}
+$('reading').onclick=()=>{
+ open('第'+titles[n]+'站　'+leg.title)
+ for(const p of leg.picks){
+   section('p',p.head)
+   if(p.time)section('b','限时 '+p.time+' 秒　')
+   section('b',p.ask)
+ }
+ section('p',leg.reply)
+ if(n===story.steps.length-1){
+  section('h3',story.final)
+  section('p',story.notice)
+  section('p','此卷有'+titles[story.outcomes-1]+'种结局，这只是其中一种。')
+ }
+}
+function volume(i){
+ book=i; story=tales[i]
+ Array.from($('tales').children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+ write('number','卷'+titles[i]+'　'+story.name)
+ write('premise',story.summary)
+ write('zone',story.zone)
+ write('length','茶行起行　约 '+story.distance+' 米　共'+titles[story.steps.length-1]+'站')
+ $('track').replaceChildren()
+ story.steps.forEach((s,i)=>{
+   const b=btn('track',String(i+1),()=>pick(i))
+   b.title='第'+titles[i]+'站　'+s.title
+   b.setAttribute('aria-label',b.title)
+ })
+ pick(0)
+}
+function pick(i){
+ if(i<0||i>=story.steps.length)return
+ n=i; leg=story.steps[n]
+ Array.from($('track').children).forEach((el,j)=>el.setAttribute('aria-current',j===n?'step':'false'))
+ const previous=story.steps[i-1]
+ write('from','从'+(!previous?'茶行':previous.verb==='talk'?previous.title+'处':previous.place)+'起步')
+ write('counter','第'+titles[i]+'站')
+ write('leg','这一段约 '+leg.distance+' 米')
+ write('target',leg.title)
+ write('at',leg.place)
+ write('clue',leg.clue)
+ write('reading',n===story.steps.length-1?'拆封　·　此行结局':leg.verb==='talk'?'拆封　·　本段答法':leg.verb==='take'?'拆封　·　物件来历':'拆封　·　现场所见')
+ $('prev').disabled=n===0
+ write('next',i===story.steps.length-1?(book===tales.length-1?'回到首卷':'读下一卷　›'):'下一站　›')
+ fit(false)
+}
+$('prev').onclick=()=>pick(n-1)
+$('next').onclick=()=>n===story.steps.length-1?volume((book+1)%tales.length):pick(n+1)
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault(); pick(e.key==='ArrowRight'?n+1:n-1)
+ }
+})
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+function line(points,under,over,thick){
+ if(points.length<2)return
+ ctx.beginPath()
+ for(let [a,b] of points) ctx.lineTo(a,b)
+ ctx.strokeStyle=under;ctx.lineWidth=(thick+3)/scale;ctx.stroke()
+ ctx.strokeStyle=over;ctx.lineWidth=thick/scale;ctx.stroke()
+}
+function marker([a,b],end,[u,v]){
+ const near=leg.distance<=5
+ const d=Math.hypot(u-a,v-b)
+ ctx.save();ctx.translate(a,b);ctx.scale(1/scale,1/scale)
+ if(near && d>.01){
+   const r=46, px=r*(a-u)/d, py=r*(b-v)/d
+   ctx.lineWidth=2.8;ctx.strokeStyle='#fff5d9'
+   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(px,py);ctx.stroke()
+   ctx.lineWidth=1;ctx.strokeStyle='#222927';ctx.stroke()
+   ctx.lineWidth=2;ctx.strokeStyle='#fff5d9'
+   ctx.fillStyle=end?'#993322':'#173f3c';ctx.beginPath()
+   ctx.arc(px,py,16,0,Math.PI*2);ctx.fill();ctx.stroke()
+   ctx.fillStyle='#fff5d9';ctx.font="18px Brush,serif"
+   ctx.textBaseline='middle';ctx.textAlign='center'
+   ctx.fillText(end?'抵':'起',px,py+1)
+   ctx.scale(.46,.46)
+ }
+ drawDot(end)
+ ctx.restore()
+}
+function drawDot(end){
+ ctx.lineWidth=2.5;ctx.strokeStyle='#fff3cf';ctx.shadowColor='#110b0d94';ctx.shadowBlur=5
+ ctx.fillStyle=end?'#ac2f18':'#173f3c'
+ ctx.beginPath()
+ if(end){ctx.rotate(Math.PI/4);ctx.rect(-8,-8,16,16)}
+ else ctx.arc(0,0,7.7,0,2*Math.PI)
+ ctx.fill();ctx.stroke();ctx.shadowBlur=0
+ ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.arc(0,0,2.6,0,2*Math.PI);ctx.fill()
+}
+function draw(fraction=1){
+ if(!width||!leg||!city.naturalWidth)return
+ const dx=width/(2*scale), dy=height/(2*scale)
+ x=clamp(x,dx,3072-dx); y=clamp(y,dy,1728-dy)
+ ctx.setTransform(ratio*scale,0,0,ratio*scale,ratio*(width/2-x*scale),ratio*(height/2-y*scale))
+ ctx.drawImage(city,0,0,3072,1728)
+ ctx.lineCap='round';ctx.lineJoin='round'
+ if(wide)line(story.steps.flatMap(s=>s.path),'#f7eed69c','#183f3ed9',2.8)
+ const p=leg.path, last=p.length-1
+ const k=Math.floor(last*fraction), flown=p.slice(0,k+1)
+ if(fraction<1){
+   line(p,'#ffeab76e','#58332577',2)
+   const lambda=fraction*last-k
+   flown.push(p[k].map((v,d)=>v+lambda*(p[k+1][d]-v)))
+ }
+ line(flown,'#fff2c8','#ac2b16',4)
+ marker(p[0],false,p[last]);marker(flown[flown.length-1],true,p[0])
+}
+function bounds(){return Math.max(width/3072,height/1728)}
+function fit(all){
+ cancelAnimationFrame(frame)
+ wide=all
+ $('all').setAttribute('aria-pressed',wide)
+ write('all',wide?'看这一段':'看全程')
+ const points=all?story.steps.flatMap(s=>s.path):leg.path
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+ const a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b
+ scale=clamp(Math.min((width-97)/(w+27),(height-143)/(h+20)),bounds(),leg.distance<=5?2.65:1.92)
+ x=a+w/2+7/scale; y=b+h/2-10/scale
+ draw()
+}
+function size(){
+ ratio=Math.min(2,devicePixelRatio||1)
+ width=map.clientWidth;height=map.clientHeight
+ map.width=Math.round(width*ratio); map.height=Math.round(height*ratio)
+ if(leg) fit(wide)
+}
+function zoom(mult,a=width/2,b=height/2){
+ cancelAnimationFrame(frame)
+ const next=clamp(scale*mult,bounds(),5)
+ x+=(a-width/2)*(1/scale-1/next);y+=(b-height/2)*(1/scale-1/next)
+ scale=next;draw()
+}
+$('all').onclick=()=>fit(!wide)
+$('home').onclick=()=>fit(false)
+$('minus').onclick=()=>zoom(1/1.45)
+$('plus').onclick=()=>zoom(1.45)
+map.addEventListener('wheel',e=>{
+ e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)/400),e.offsetX,e.offsetY)
+},{passive:false})
+map.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ cancelAnimationFrame(frame)
+ drag=[e.clientX,e.clientY,x,y]
+ map.setPointerCapture(e.pointerId);map.classList.add('moving')
+}
+map.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return
+ x=drag[2]+(drag[0]-e.clientX)/scale; y=drag[3]+(drag[1]-e.clientY)/scale
+ draw()
+}
+map.onlostpointercapture=()=>{drag=null;map.classList.remove('moving')}
+$('again').onclick=()=>{
+ fit(false)
+ const start=performance.now(), duration=clamp(leg.distance*35,1300,5100)
+ function step(t){
+  const a=clamp((t-start)/duration,0,1)
+  draw(a)
+  if(a<1)frame=requestAnimationFrame(step)
+ }
+ frame=requestAnimationFrame(step)
+}
+tales.forEach((t,i)=>btn('tales',t.name,()=>volume(i)))
+city.addEventListener('load',()=>draw())
+size();volume(0)
+document.fonts.ready.then(()=>draw())
+new ResizeObserver(size).observe(map)
+</script>
+</html>

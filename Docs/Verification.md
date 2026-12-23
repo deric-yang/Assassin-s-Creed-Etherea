@@ -85,6 +85,12 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 | 区域常曲 | `EastWind` 进出六个区域，打断正在进行的交接，再测同类小地名之间的移动。`Sustain` 跨曲尾后离开、返回。可用 [east_wind_audit.py](../Tools/east_wind_audit.py) 比对离线混音和原声波形，需制作时的音频与 Python 环境 |
 | 院墙两边 | `ViewsAirs` 按汴河、街市、瓦舍、书院、山寺、郊野各取六处。逐处核对听到的曲目和非零增益，走完三十六景应恰好换曲五次。另加 `-LampHour` 在灯下重走。离线试听页的制作见[汴京六调](../Design/EastWind.md) |
 
+### 从零起步，走完一卷
+
+[异闻路书](Walks.md)列有六条完整的地面路线。编辑器游戏模式，固定 30 赫兹，关闭绘制和音频。六次都从茶行带四件物品出发，经由角色移动、按键交谈和实际交互，以结局后重读现场结束。每卷各测一种结局，共 2,472.76 米、43 站、17 名当事人、34 次决断。包含一次主动在限时中作答、一次等到时尽，以及一次开箱和一次拾取。没有重置。各线均校验目标指引。其余分支覆盖由另列的状态检查完成。
+
+首轮在书院斜切讲堂侧阶、从看台背后接近留物、试图穿过水槽时被挡住。修订了行程稿，从可以通过的台阶下方、看台南面和水槽内侧重走。脚程以 `heronEavesReedsTrek<卷号>Keys111c` 与 `heronEavesReedsTrekBylineKeys111e` 为准。可用 `Tools/walk_stories.ps1` 重跑。新版路书在断网的 Edge 中逐站开封和翻页，核对 12 秒与 10 秒两处计时、放大、重走和全程，八种宽度从 320 至 1366 像素。窄屏上下滚动阅读。
+
 ### 开发环境的观察
 
 - `heronEavesReedsTracesHUD104f` 跑完 27 处留物，两组取景各 27 张，重叙 15 次，核对八次局部碰撞变化。回到异闻页可以改找当事人。`heronEavesViewsOnlyHoldWeaveHemlineSelvageBrocadeWeave106a` 同机位复拍，书院束帷的结、穗、立柱与屏画没有可辨平移，垂边局部右移约 5 像素。以 1536×864 比较相隔约一秒的两帧。

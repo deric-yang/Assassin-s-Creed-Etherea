@@ -1,0 +1,226 @@
+"""Check six continuous runs and publish the optional offline route companion.
+
+The current scene in the log supplies state and evidence. Never use the
+editor targets as a substitute for the actual movements of the runner.
+"""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import re
+
+from airbook import typeface, url
+from ink_index import ART, ROOT, verify
+
+DATA = ROOT / 'Content/River/Data'
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+# If the projection changes the guides must change with it. Match the
+# orientation of FRiverScroll::Traveller, with the path on the ground.
+def painter():
+    source = (ROOT / 'Source/Bianjing/RiverSurvey.h').read_text('utf8')
+
+    def triple(name):
+        value = re.search(rf'\b{name}\(([^()]+)\);', source)
+        return [float(v) for v in value[1].split(',')]
+
+    x0, y0, z0 = triple('Origin')
+    pitch, yaw, roll = map(math.radians, triple('Heading'))
+    height = float(re.search(r'Extent=([0-9.]+)\*Ratio;', source)[1])
+    if roll or 'Ratio=16./9.' not in source:
+        raise ValueError('Update the path projection for this survey')
+
+    def project(world):
+        x, y, z = world[0]-x0, world[1]-y0, world[2]-z0
+        across = -x*math.sin(yaw)+y*math.cos(yaw)
+        along = x*math.cos(yaw)+y*math.sin(yaw)
+        up = z*math.cos(pitch)-along*math.sin(pitch)
+        return [round(1536+1728*across/height, 2), round(864-1728*up/height, 2)]
+
+    return project
+
+
+def trail(probe, tale, items, caches, project):
+    folder = ROOT/'Saved/Checks'/probe
+    info = read_json(folder/'report.json')
+    if not info['pass'] or info['resets'] or info['case'] != probe or info['max_step_cm'] > 39:
+        raise ValueError(f'Need an uninterrupted walk in {probe}')
+    key = tale['id']
+    path = ROOT/'Design/Walks'/f'{key}.txt'
+    lines = [s.split() for line in path.read_text('utf8').splitlines()
+             if (s := line.strip()) and not s.startswith('#')]
+    with (folder/'Footpath.csv').open(encoding='utf-8-sig', newline='') as handle:
+        rows = list(csv.DictReader(handle))
+    order = [int(row['index']) for row in rows]
+    times = [float(row['seconds']) for row in rows]
+    if not (order == sorted(order) and times == sorted(times) and
+            len(times) and abs(times[-1]-info['seconds']) < .1 and
+            set(order) == set(range(len(lines)))):
+        raise ValueError('Changed step list. Replay '+key)
+    people = {p['id']:p['name'] for p in tale['people']}
+    places = {v['id']:v for v in tale['points']}
+    pages = {s['id']:s for s in tale['scenes']}
+    text = json.loads((path.parent/'Directions.json').read_text('utf8'))[key]
+    actions, carry = [], set()
+    turns = waits = timers = chests = 0
+    at = 'start'
+    points = [(-31., -1.5, 0.)]
+    travelled = 0.
+    for i, (verb, *args) in enumerate(lines):
+        measured = [r for r in rows if int(r['index']) == i]
+        # Preserve the measured path through every bend but not the
+        # minor foot adjustments during an acted conversation.
+        for sample in measured:
+            p = tuple(float(sample[axis+'_m']) for axis in 'xyz')
+            stride = math.dist(points[-1], p)
+            if stride > 2.6:
+                raise ValueError(f'Gap of {stride:.3f} m at {key} {i}')
+            if stride > .09:
+                points.append(p)
+        if verb == 'seek':
+            if measured[-1]['guide'] != (tale['trace']['body'] if args[0]=='trace' else args[0]):
+                raise ValueError('Lost a guide in '+key)
+            continue
+        if verb not in ('take', 'talk', 'read'):
+            target = tuple(map(float,[verb,*args])) + ((0.,) if len(args)==1 else ())
+            if math.dist(target, points[-1])>.48:
+                raise ValueError(f'Waypoint changed in {key} {i}')
+            continue
+        page = pages[at]
+        voice, picks, actor = '', [], ''
+        if verb == 'talk':
+            actor, before, *replies = args
+            if before!=at:
+                raise ValueError('Mismatched scene in '+key)
+            where = places[page['moves'].get(actor, actor)]
+            title, place = people[actor], where['place']
+            if math.dist(where['at'][:3], points[-1]) > .88:
+                raise ValueError(f'Witness is not in {place}')
+            for link in replies:
+                page = pages[at]
+                number, target = link.split(':')
+                if page['seconds']:
+                    timers += 1
+                if number=='0':
+                    waits += 1
+                    if not page['seconds'] or page['default']!=target:
+                        raise ValueError('Silence changed outcome')
+                    choice = f'等{page["seconds"]:.0f}秒，不作答。'
+                else:
+                    options = [o for o in page['parts'][actor]['lines'] if not o['test'] or
+                               (o['test'].startswith('#') and o['test'][1:] in carry)]
+                    if number not in ('1','2','3') or len(options)<int(number):
+                        raise ValueError('Unavailable option at '+at)
+                    line = options[int(number)-1]
+                    if line['next']!=target:
+                        raise ValueError(f'Answer order changed in {key}/{at}')
+                    choice = number+'　'+line['say']
+                picks.append(dict(ask=choice, time=page['seconds'], head=page['parts'][actor]['text']))
+                at = target
+                turns += 1
+                carry.update(pages[at]['items'])
+            voice = pages[at]['parts'][actor]['text']
+        elif verb=='take':
+            item, cache = items[args[0]], caches[args[0]]
+            if math.dist(cache['stop'][:3], points[-1])>.48:
+                raise ValueError('Missing pickup in '+key)
+            chests += int(cache['chest'])
+            title, place, voice = item['title'], item['found'], item['about']
+            carry.add(args[0])
+        else:
+            if args[0]!=at or math.dist(tale['trace']['at'][:3],points[-1])>1.75:
+                raise ValueError('Found a different trace in '+key)
+            title = '重访现场' if page['end'] else '察看现场'
+            place = tale['trace']['title']
+            trace = tale['trace']['leaves']['start' if not page['end'] else at]
+            voice = trace['read']
+        if measured[-1]['scene']!=at:
+            raise ValueError('A resolved choice differs at '+key)
+        length = sum(map(math.dist,points,points[1:]))
+        travelled += length
+        actions.append(dict(title=title, place=place, verb=verb, who=actor, clue=text[len(actions)],
+                            path=list(map(project,points)), distance=round(length), reply=voice, picks=picks))
+        points=[points[-1]]
+    expected = dict(roles=len(people), read_before=1, read_after=1,
+                    talks=sum(a['verb']=='talk' for a in actions),
+                    found=sum(a['verb']=='take' for a in actions),
+                    leads=sum(line[0]=='seek' for line in lines),
+                    waypoints=sum(line[0]!='seek' for line in lines),
+                    timeouts=waits, timed_answers=timers-waits,
+                    chests=chests, answers_chosen=turns-waits)
+    for field, count in expected.items():
+        if info.get(field,0)!=count:
+            raise ValueError(f'Unexpected {field} in {key} (expected {count})')
+    if not (pages[at]['end'] and set(people)=={s['who'] for s in actions if s['who']}
+            and info['story_length']==turns+1 and len(text)==len(actions)
+            and abs(travelled-info['metres']) < max(7.,.06*travelled)):
+        raise ValueError(f'Incomplete record {probe}: {round(travelled)} m')
+    print(key, probe, len(people), 'witnesses', len(actions), 'stops', turns, 'decisions',
+          at, round(info['metres'],2), 'm')
+    return dict(name=tale['title'], summary=tale['premise'], zone=tale['area'], steps=actions,
+                distance=round(info['metres']), outcomes=sum(1 for scene in pages.values() if scene['end']),
+                final=pages[at]['caption'], notice=pages[at]['notice'])
+
+
+def gather(tag, overrides, only):
+    if not re.fullmatch('[A-Za-z0-9]+',tag):
+        raise ValueError("Use an alphanumeric tag")
+    parcels = read_json(DATA/'Parcels.json')
+    items = {it['id']: it for it in parcels['goods']}
+    caches = {it['item']: it for it in parcels['caches']}
+    project = painter()
+    records = []
+    tales = read_json(DATA/'Reeds.json')['tales']
+    for tale in tales:
+        key = tale['id']
+        if only and key not in only:
+            continue
+        suffix = overrides.get(key,tag)
+        if not re.fullmatch('[A-Za-z0-9]+',suffix):
+            raise ValueError("Invalid route tag")
+        probe = f'heronEavesReedsTrek{key}Keys{suffix}'
+        records.append(trail(probe,tale,items,caches,project))
+    if set(overrides).difference(tale['id'] for tale in tales):
+        raise ValueError('Unknown override')
+    if not records or (only and len(records)!=len(set(only))):
+        raise ValueError('Unknown itinerary')
+    return records
+
+
+def publish(stories):
+    verify()
+    if len(stories)!=6 or sum(t['outcomes'] for t in stories)!=21:
+        raise ValueError('Use all six stories')
+    template = (ROOT/'Tools/reed_walk.html').read_text(encoding='utf-8')
+    data = json.dumps(stories, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')
+    font, licence = typeface(template + data)
+    html = template.replace('@@BOOK@@',data).replace('@@BRUSH@@',font).replace(
+        '@@CITY@@',url((ART/'City.png').read_bytes(),'image/png')).replace(
+        '@@LICENCE@@',licence.replace('&','&amp;').replace('<','&lt;'))
+    target = ROOT/'Distribution/Films/InkPaths.html'
+    target.parent.mkdir(exist_ok=True,parents=True)
+    target.write_bytes(html.encode('utf8'))
+    print(target, target.stat().st_size)
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('tag', help='Common suffix after Keys, e.g. 112')
+    parser.add_argument('--replace', action='append', default=[], metavar='TALE=TAG')
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--only', nargs='+', help='Check only these tales, without publishing')
+    args = parser.parse_args()
+    overrides = {}
+    for pair in args.replace:
+        name, separator, tag = pair.partition('=')
+        if not separator or name in overrides or not re.fullmatch('[A-Za-z0-9]+', tag):
+            parser.error('Supply a unique name and alphanumeric tag, e.g. --replace Byline=112')
+        overrides[name] = tag
+    sheets = gather(args.tag,overrides,args.only)
+    if not (args.check or args.only):
+        publish(sheets)

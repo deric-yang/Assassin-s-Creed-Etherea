@@ -1,0 +1,26 @@
+# The last boat. No answer at the rope.
+seek Shi
+-17.85 -.22
+-16.25 15.84
+talk Shi start 1:dead
+-16.25 15.84
+-17.85 -.22
+-1 0 4.55
+17.39 0
+16.25 47
+16.25 60
+seek trace
+read dead
+seek He
+16.25 49.52
+talk He dead 2:beg
+16.25 45.62
+seek Han
+talk Han beg 1:swap
+16.25 45.62
+seek He
+16.25 49.52
+talk He swap 1:stand 1:rope 0:rower
+seek trace
+16.25 52
+read rower
