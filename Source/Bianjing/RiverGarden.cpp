@@ -63,6 +63,25 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
     Jar({-3011,-491,.5},1.23,1);
     Herb({-2841,-374,.2},1.18);
     Plantings(Plants);
+    // Warm both materials while the title is still showing. The first step
+    // on the paving and the first muddy print used to force synchronous loads.
+    if(!GUsingNullRHI)
+    {
+        auto Batch=[this](const TCHAR* Surface)
+        {
+            auto* Part=Movable<UProceduralMeshComponent>(this,GetRootComponent());
+            Part->SetAbsolute(true,true,true);
+            Part->SetWorldTransform(FTransform::Identity);
+            Part->SetCastShadow(false);
+            Part->SetVisibleInRayTracing(false);
+            Part->SetVisibility(false);
+            if(auto* Paint=Asset<UMaterialInterface>(Surface))Part->SetMaterial(0,Paint);
+            else UE_LOG(LogTemp,Warning,TEXT("BIAN missing ground surface %s"),Surface);
+            return Part;
+        };
+        Air=Batch(TEXT("Surfaces/M_Suspended"));
+        Prints=Batch(TEXT("Surfaces/M_Sole"));
+    }
     UE_LOG(LogTemp,Display,TEXT("BIAN garden pots=%d replaced=%d herbs=%d"),Jars,Cleared,Beds);
 }
 bool ARiverGarden::NearLow(const FVector& Foot,const FVector& Ahead)const
@@ -168,6 +187,21 @@ void ARiverGarden::Hit(FTarget& T,FVector At,FVector Kick)
         Split=.083f;
         Loosen(At,Kick,T.Base.Z,0x78803e,false,true,31);
     }
+}
+// These two batches contain only identically wound quads. Keep the
+// material bound, even when the number of particles changes.
+void ARiverGarden::DrawCards(UProceduralMeshComponent* Part,const FHandwork& Batch)
+{
+    if(!Part)return;
+    if(Batch.P.IsEmpty()){Part->SetVisibility(false);return;}
+    const TArray<FVector2D> Empty;
+    const TArray<FProcMeshTangent> Basis;
+    const auto* Section=Part->GetProcMeshSection(0);
+    if(Section && Section->ProcVertexBuffer.Num()==Batch.P.Num())
+        Part->UpdateMeshSection_LinearColor(0,Batch.P,Batch.N,Batch.Properties,Batch.Grain,Empty,Empty,Batch.Tints,Basis,false);
+    else
+        Part->CreateMeshSection_LinearColor(0,Batch.P,Batch.Faces,Batch.N,Batch.Properties,Batch.Grain,Empty,Empty,Batch.Tints,Basis,false,false);
+    if(!Part->IsVisible())Part->SetVisibility(true);
 }
 void ARiverGarden::Tick(float Dt)
 {

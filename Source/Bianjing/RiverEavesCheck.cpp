@@ -3,6 +3,7 @@
 #include "RiverEaves.h"
 #include "RiverMotion.h"
 #include "RiverRitual.h"
+#include "RiverSound.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -1007,14 +1008,69 @@ void ARiverProbe::EavesShow(float Dt)
         };
         const bool Up=Name.Contains(TEXT("Belfry")) || Name.Contains(TEXT("Lintel")) ||
             Name.Contains(TEXT("Chime")) || Name.Contains(TEXT("Offering"));
-        const TConstArrayView<FGlassPlate> Tour=Up?MakeArrayView(Towers):MakeArrayView(Rooms);
+        // A handscroll for each piece. Visit six named stops within each
+        // cue and check the live player at every stop, not just the bounds.
+        const auto RoomPlate=[](FStringView Key)->FGlassPlate
+        {
+            for(const auto& Site:Rooms)if(FStringView(Site.Key)==Key)return Site;
+            return {nullptr,{}, {},0.f};
+        };
+        static const FGlassPlate Music[]={
+            // River
+            {TEXT("River1"),{-7.28,-24.8,2.5},{1.8,-0.1,3.23},61.f},
+            {TEXT("River2"),{8.6,17.3,5.75},{-5.36,-0.4,3.15},72.f},
+            {TEXT("River3"),{-5.25,-0.35,6.41},{-24.21,0.1,1.81},75.f},
+            {TEXT("River4"),{-5.16,39.37,1.09},{-10.52,44.12,0.33},69.f},
+            {TEXT("River5"),{-5.6,15.92,4.82},{9,26.3,1.68},70.f},
+            {TEXT("River6"),{1.34,-89.8,5.3},{1,-53.36,1.96},55.f},
+            // Street
+            {TEXT("Street1"),{-19.23,1.05,1.83},{-36.1,0.07,2.15},74.f},
+            {TEXT("Street2"),{40.56,0.4,2.24},{57.27,0.1,5.18},76.f},
+            {TEXT("Street3"),{-43.1,-35.85,6.68},{-41.64,-29.4,4.55},86.f},
+            {TEXT("Street4"),{68.67,2.37,1.45},{70,5.61,1.17},69.f},
+            {TEXT("Street5"),{92.05,0.26,1.93},{92.18,-12.12,2.73},79.f},
+            {TEXT("Street6"),{-53.91,31.46,2.52},{-57.28,26.92,1.24},72.f},
+            // Fair
+            {TEXT("Fair1"),{35.42,-67.56,2.19},{35.77,-77.2,3.48},83.f},
+            {TEXT("Fair2"),{28.7,-69.83,3.15},{35.1,-78.24,2.41},62.f},
+            {TEXT("Fair3"),{41.62,-70.32,2.84},{35.3,-78.34,2.8},64.f},
+            {TEXT("Fair4"),{31.8,-43.85,2.08},{37.13,-52.52,2.24},77.f},
+            {TEXT("Fair5"),{47.63,-52.91,2.27},{36.48,-51.94,2.1},77.f},
+            {TEXT("Fair6"),{104.74,35.82,2.97},{118.45,35.91,6.9},94.f},
+            // Study
+            RoomPlate(TEXT("StreamGate")),
+            RoomPlate(TEXT("Egrets")),
+            RoomPlate(TEXT("Lesson")),
+            RoomPlate(TEXT("Lamp")),
+            RoomPlate(TEXT("Kettle")),
+            RoomPlate(TEXT("Hemline")),
+            // Shrine
+            RoomPlate(TEXT("Ravine")),
+            RoomPlate(TEXT("Devas")),
+            RoomPlate(TEXT("Walk")),
+            RoomPlate(TEXT("GiltWest")),
+            RoomPlate(TEXT("Brocade")),
+            RoomPlate(TEXT("AmberSpray")),
+            // Field
+            {TEXT("Field1"),{-93.11,-198.51,14.09},{-88,-178.22,1.2},69.f},
+            {TEXT("Field2"),{-75.7,-201.7,2.06},{-79.6,-187.36,1.59},72.f},
+            {TEXT("Field3"),{-143.8,-197.9,3.05},{-154.93,-205.02,2.74},76.f},
+            {TEXT("Field4"),{-144.45,193.1,2.03},{-151.4,198.32,1.72},69.f},
+            {TEXT("Field5"),{151.21,-185.77,2.37},{162.29,-189.28,1.67},78.f},
+            {TEXT("Field6"),{132.32,219.7,1.82},{142.43,226.92,2.6},72.f}
+        };
+        static_assert(UE_ARRAY_COUNT(Music)==6*6);
+        const bool Album=Name.Contains(TEXT("Airs"));
+        const TConstArrayView<FGlassPlate> Tour=Album?MakeArrayView(Music):
+            (Up?MakeArrayView(Towers):MakeArrayView(Rooms));
         const bool Glide=Name.Contains(TEXT("Glide"));
-        const float Hold=Glide?5.5f:2.06f;
+        const float Hold=Glide?5.5f:(Album?2.83f:2.06f);
         const int32 SlideIndex=int32(Seconds/Hold);
         const bool Solo=Name.Contains(TEXT("Only"));
         int32 I=0,Picked=0;
         for(;I<Tour.Num();++I)
         {
+            if(!Tour[I].Key){Finish(false,TEXT("Missing room for district route"));return;}
             if(Solo && !Name.Contains(Tour[I].Key))continue;
             if(Picked++==SlideIndex)break;
         }
@@ -1024,10 +1080,15 @@ void ARiverProbe::EavesShow(float Dt)
             Peak(TEXT("loaded"),Hall.Loaded);
             Peak(TEXT("shrines"),Hall.Images.Num());
             Peak(TEXT("sites"),Hall.Sites.Num());
+            if(Album && !Solo && (!P->Sound || Traits.FindRef(TEXT("air_stops"))!=36 ||
+                P->Sound->Changes!=Traits.FindRef(TEXT("first_change"))+5.))
+            {Finish(false,TEXT("District music changed inside a group of scenes"));return;}
             // A lens confined to a single room never spawns the distant pupils.
             // Full tours must still have brought both populations into range.
             Finish(Picked>0 && Hall.Images.Num()==6 && Hall.Sites.Num()>=80 &&
-                (Up || Hall.Loaded>(Solo?0:41)),TEXT("Temple and college photographic survey"));return;
+                (Up || Album || Hall.Loaded>(Solo?0:41)),Album?
+                TEXT("Six consecutive scenes in each of six musical districts"):
+                TEXT("Temple and college photographic survey"));return;
         }
         const auto& C=Tour[I];
         if(I!=PlateRow)
@@ -1056,6 +1117,19 @@ void ARiverProbe::EavesShow(float Dt)
             Scope(100.*C.Eye,100.*C.Target,C.Zoom);
             if(Name.Contains(TEXT("HoldWeave")))
                 Plate(SlideIndex*Hold+.889f,TEXT("First")+FString(C.Key));
+        }
+        if(Album && Traits.FindRef(TEXT("air_stops"))==SlideIndex && Seconds>SlideIndex*Hold+Hold-.34f)
+        {
+            if(!P->Sound || P->Sound->Band.Num()!=6 || P->Sound->Refrain!=I/6 ||
+                P->Sound->District(C.Eye)!=I/6 || P->Sound->Scores[I/6].Gain<.001f)
+            {
+                UE_LOG(LogTemp,Warning,TEXT("BIAN music at %s expected %d got %d"),C.Key,I/6,
+                    P->Sound?P->Sound->Refrain:-1);
+                Finish(false,TEXT("Unheard or misplaced district music"));return;
+            }
+            if(!SlideIndex)Peak(TEXT("first_change"),P->Sound->Changes);
+            Peak(TEXT("air_changes"),P->Sound->Changes-Traits.FindRef(TEXT("first_change")));
+            Trait(TEXT("air_stops"));
         }
         if(FStringView(C.Key)==TEXT("Pupils") && Seconds>SlideIndex*Hold+Hold-.29f)
         {

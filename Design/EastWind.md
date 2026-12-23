@@ -30,3 +30,16 @@
 ```
 
 [`RiverScore.cpp`](../Source/Bianjing/RiverScore.cpp) 在小巷边界留出约两米缓冲，穿过边界后短暂停留或直接进入新区，再用 4.86 秒交叉淡化。折返时从所有仍有声的曲子继续过渡。离开的曲目淡出后释放声源，重访时续播。配乐随对话、敲磬、看戏和节奏游戏收低，并与雨、河、市集底声分轨。开发时加 `-NoDistrictMusic` 可只听环境和效果声。
+
+## 六曲三十六景
+
+试听本用从母带转出的六首全曲配三十六幅游戏内取景。按数字键一至六选曲，空格播放或暂停，左右换景。每支曲子原样播放，自动交接时最后几秒和下一段同响，手动切换时交接缩短。想听游戏里的声量变化请开游戏走一趟。这里没有街声、对白，也不会像游戏里那样在听人说话时把配乐调低。
+
+从工程根目录录两组，第一组白日，第二组入夜。下面选用试玩版。音频母带、字形源文件和制作环境都应在本地。打包页用 Python、Pillow、FontTools 和 imageio-ffmpeg。只嵌入转录后的立体声、画面、中文解说、字形子集和许可。本地制作记录与路径不会嵌入。生成的 `Distribution/Films/SixAirs.html` 可断网打开。
+
+```powershell
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Tag 40 -Include heronEavesViewsAirs
+./Tools/test_game.ps1 -Name InkEaves -Probe heronEavesViewsAirsLampQA40 -Width 1920 -Height 1080 -Quiet -Hz 30 -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -LampHour -ScoreTest'
+$checks = 'QA/Standalone/InkEaves/Saved/Checks'
+./Local/py/Scripts/python.exe Tools/airbook.py "$checks/heronEavesViewsAirsQA40" "$checks/heronEavesViewsAirsLampQA40"
+```

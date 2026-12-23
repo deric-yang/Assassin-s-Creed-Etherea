@@ -30,6 +30,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Mosaic;
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Air;
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Prints;
+    static void DrawCards(UProceduralMeshComponent* Part,const River::FHandwork& Batch);
     struct FTrack
     {
         FVector At,Heading;

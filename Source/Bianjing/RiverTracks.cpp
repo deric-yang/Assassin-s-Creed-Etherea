@@ -104,18 +104,5 @@ void ARiverGarden::RainOnTracks(float Dt)
             Draw.Grain[Start+J]=FVector2D(Fade,T.Phase);
         }
     }
-    if(Draw.P.IsEmpty()){if(Prints)Prints->SetVisibility(false);return;}
-    if(!Prints)
-    {
-        Prints=Movable<UProceduralMeshComponent>(this,GetRootComponent());
-        Prints->SetAbsolute(true,true,true);
-        Prints->SetWorldTransform(FTransform::Identity);
-        Prints->SetCastShadow(false);
-        Prints->SetVisibleInRayTracing(false);
-        Prints->SetMaterial(0,Asset<UMaterialInterface>(TEXT("Surfaces/M_Sole")));
-    }
-    const TArray<FVector2D> Empty;
-    const TArray<FProcMeshTangent> Basis;
-    Prints->CreateMeshSection_LinearColor(0,Draw.P,Draw.Faces,Draw.N,Draw.Properties,Draw.Grain,Empty,Empty,Draw.Tints,Basis,false,false);
-    Prints->SetVisibility(true);
+    DrawCards(Prints,Draw);
 }

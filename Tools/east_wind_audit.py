@@ -59,8 +59,11 @@ def test(folder):
             table.append(rec)
         report['music']=table
     else:
-        log=ROOT/'QA'/('play_'+folder.name+'.log')
-        lines=re.findall(r'BIAN reading (\w+) visit',log.read_text(encoding='utf8'))
+        # Each installed build has its own -UserDir. Never pair an editor
+        # session with a similarly named run of the portable game.
+        home=folder.resolve().parents[2]
+        log=(ROOT/'QA'/('play_'+folder.name+'.log') if home==ROOT else home/(folder.name+'.log'))
+        lines=re.findall(r'BIAN reading (\w+) visit',log.read_text(encoding='utf-8-sig'))
         assert len(lines)==10,len(lines)
         table=[]
         for key in lines:

@@ -196,15 +196,5 @@ void ARiverGarden::UpdateDust(float Dt)
             M.Grain[N+J]=FVector2D(S.Alpha*FMath::Square(1.-Time),Time+S.Roll);
         }
     }
-    if(Puffs.IsEmpty()){if(Air)Air->SetVisibility(false);return;}
-    if(!Air)
-    {
-        Air=Movable<UProceduralMeshComponent>(this,GetRootComponent());
-        Air->SetCastShadow(false);
-    }
-    M.Apply(Air,Air->GetNumSections()>0 && Air->GetProcMeshSection(0)->ProcVertexBuffer.Num()==M.P.Num());
-    static const FName Dust(TEXT("M_Suspended"));
-    if(!Air->GetMaterial(0) || Air->GetMaterial(0)->GetFName()!=Dust)
-        Air->SetMaterial(0,Asset<UMaterialInterface>(TEXT("Surfaces/M_Suspended")));
-    Air->SetVisibility(true);
+    DrawCards(Air,M);
 }

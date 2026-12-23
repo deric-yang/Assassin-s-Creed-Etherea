@@ -63,7 +63,7 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 ```powershell
 ./Tools/eaves_routes.ps1 -Name InkEaves -Include heronEavesPaths,heronEavesGuests,heronSpire,heronEavesVisitHandsAll
 ./Tools/eaves_routes.ps1 -Name InkEaves -Include heronEavesReedsGround,heronEavesReedsWitnessHUD,heronEavesReedsHistory,heronEavesReedsCastHUD,heronEavesReedsTracesHUD
-./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesViews,heronEavesViewsBelfry,heronEavesChartHUD
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesViews,heronEavesViewsBelfry,heronEavesViewsAirs,heronEavesChartHUD
 ./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesReedsWitnessHUD,heronEavesReedsHistoryRecallHUD,heronEavesReedsHistoryAfterwordHUD
 ./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesReedsGiftsHUD,heronEavesReedsVersesHUD,heronEavesReedsGearHUD,heronEavesReedsAlbumHUD
 ./Tools/eaves_routes.ps1 -Name InkEaves -Render -Include heronEavesRecitalAssetsHUD,heronEavesRecitalAssetsUncut,heronEavesEastWind,heronEavesEastWindSustain
@@ -83,6 +83,7 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 | 重听 | `Recall` 在旧折里换人和停听。`Afterword` 重看六张卷首图和二十一份结卷题记 |
 | 路过听见的话 | `RecitalAssets` 查每一条素材及嘴形，还有若干段完整说话和擦肩而过的触发。素材可加载与发音准确分别检查 |
 | 区域常曲 | `EastWind` 进出六个区域，打断正在进行的交接，再测同类小地名之间的移动。`Sustain` 跨曲尾后离开、返回。可用 [east_wind_audit.py](../Tools/east_wind_audit.py) 比对离线混音和原声波形，需制作时的音频与 Python 环境 |
+| 院墙两边 | `ViewsAirs` 按汴河、街市、瓦舍、书院、山寺、郊野各取六处。逐处核对听到的曲目和非零增益，走完三十六景应恰好换曲五次。另加 `-LampHour` 在灯下重走。离线试听页的制作见[汴京六调](../Design/EastWind.md) |
 
 ### 开发环境的观察
 
@@ -97,7 +98,28 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 
 ## 观察记录
 
-### 首次过虹桥
+### 首次过虹桥（本版）
+
+同一台 i7-10870H、笔记本 RTX 3070、DX12，限制六核，1920×1080。以下均从片头出发，按实际时钟经过 15 个路点，约 135 米。每行只跑一次，分别用空的游戏缓存目录，没有清理系统和驱动缓存。数据来自可操作时段相邻两帧在游戏线程的实际时间差，不能代表其他电脑或其他路线。
+
+| 取样 | 可操作帧 | 中位间隔 | 95 分位 | 99 分位 | 最长帧 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 首次踏地时绑定材质 | 3,265 | 20.66 毫秒 | 29.45 毫秒 | 34.22 毫秒 | 145.53 毫秒 |
+| 进场先绑定材质 | 3,117 | 20.99 毫秒 | 31.49 毫秒 | 37.61 毫秒 | 224.57 毫秒 |
+| 进场先绑定并提交动态绘制所需的管线 | 3,188 | 20.92 毫秒 | 31.23 毫秒 | 41.35 毫秒 | 71.18 毫秒 |
+
+- 单纯提前读盘没解决起步时的阻塞。引擎跟踪显示，第一团扬尘出现时游戏线程在等半透明物体提交，转向舞狮和舞袖时又有两次各近 100 毫秒的管线创建。带跟踪文件的两次诊断在保存结果后退出码异常，未计入上表。常规运行和单开管线验证都能正常退出。
+- 现在从已经注册的动态网格收集真实材质和绘制状态。没有几何分段的也取其覆盖材质，含水下锦鲤。单开 `-ini:Engine:[SystemSettings]:r.PSOPrecache.Validation=2` 的一次复测，片头期间有 31 项晚到或未命中，此后直到走完全程为零。
+- 同期录了 20 条路线的稳定管线标识。完成烘焙后，安装包打开 405 条，其中 87 条图形、318 条计算。最后一行实测从记录开始到允许操控约 24.80 秒，仍有 131 项排队。可操作时段 68.19 秒，有五帧超过 50 毫秒，前七秒最高 57.34 毫秒。三次采样的长尾差异较大，尚不能据此推断所有帧都加快了。
+
+在没有使用过的归档名下复测，或注明是重入。要将读数和截图分开，使用下列命令。
+
+```powershell
+./Tools/test_game.ps1 -Name InkEaves -Probe grainPaceTitleTrace -Width 1920 -Height 1080 -Quiet -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -RiverTiming -NoRiverShots -RiverTitles'
+python Tools/pace_review.py InkEaves grainPaceTitleTrace
+```
+
+### 首次过虹桥（上一版）
 
 以下是开发机上三次独立目录的记录。使用 i7-10870H、笔记本 RTX 3070、DX12，1920×1080，限制六核。在同一机器上连续测试，没有清空系统驱动缓存。每次从片头出发，经过 15 个路点。因步长取自实际时钟，路线长度在 134.9 至 136.4 米之间。三次都没有重置。
 
@@ -107,7 +129,7 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 | 关闭预先穷举，保留场景请求 | 3,530 | 19.26 毫秒 | 25.39 毫秒 | 161.04 毫秒 | 5 帧 | 0.01 秒 |
 | 再加上十四条实机路线的管线清单 | 3,440 | 19.67 毫秒 | 27.76 毫秒 | 142.64 毫秒 | 1 帧 | 0.01 秒 |
 
-最后一次烘焙从 396 项记录中剔除一项潜在不兼容的管线。开场实际排入 82 项图形、313 项计算。片头等待达到模拟时间的 20 秒上限，从测试时钟开始到允许控制约 24.72 秒，此时仍有 77 项待处理。起步后第 0.34 秒仍有一次明显停顿。这里的退出时间取自窗口销毁和引擎进入退出准备的日志时间差，未计入后续回收。每种设置只跑了一次，不能预测其他机器的首启时间。
+这一组的最后一次烘焙从 396 项记录中剔除一项潜在不兼容的管线。开场实际排入 82 项图形、313 项计算。片头等待达到模拟时间的 20 秒上限，从测试时钟开始到允许控制约 24.72 秒，此时仍有 77 项待处理。起步后第 0.34 秒仍有一次明显停顿。这里的退出时间取自窗口销毁和引擎进入退出准备的日志时间差，未计入后续回收。每种设置只跑了一次，不能预测其他机器的首启时间。
 
 ### 提前入城和近拍
 

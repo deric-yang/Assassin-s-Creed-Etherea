@@ -87,6 +87,7 @@ if($Render){
     $routes.heronEavesGlassHUD='30'
     $routes.heronEavesViews='30 -LampHour'
     $routes.heronEavesViewsBelfry='30'
+    $routes.heronEavesViewsAirs='30'
     $routes.heronEavesReedsHistoryRecallHUD='30 -RecitalTest'
     $routes.heronEavesReedsHistoryAfterwordHUD='30 -RecitalTest'
     $routes.heronEavesReedsAlbumHUD='30'
@@ -328,6 +329,9 @@ foreach($key in $routes.Keys){
     }
     if($key -eq 'heronEavesViews' -and ($r.plates -lt 100 -or $r.readers -ne 5)){throw "Check the lecture and shrine rooms in $file"}
     if($key -eq 'heronEavesViewsBelfry' -and $r.plates -ne 16){throw "Incomplete tower study in $file"}
+    if($key -eq 'heronEavesViewsAirs' -and ($r.plates -ne 36 -or $r.air_stops -ne 36 -or $r.air_changes -ne 5)){
+        throw "Check district music across the six walks in $file"
+    }
     if($key -eq 'heronEavesReedsWitnessHUD' -and ($r.leads -ne 17 -or $r.places -ne 6)){throw "Not all leads were followed in $file"}
     if($key -eq 'heronEavesReedsVersesHUD' -and ($r.verses -ne 9 -or $r.articles -ne 5 -or $r.drift_cm_s -gt 228)){
         throw "Missing verses or broken floating cup in $file"

@@ -49,12 +49,57 @@
 #include "Misc/Parse.h"
 #include "Engine/Texture2D.h"
 #include "ShaderPipelineCache.h"
+#include "PSOPrecache.h"
+#include "LocalVertexFactory.h"
+#include "ProceduralMeshComponent.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
 #endif
 
 namespace
 {
+    // ProceduralMeshComponent draws with FLocalVertexFactory but has no
+    // CollectPSOPrecacheData implementation. Loading a material alone leaves
+    // the first visible footfall or the first turn towards the stage waiting
+    // for the driver. Collect the actual bound states once, including hidden
+    // and empty sections, without allocating geometry or adding a draw.
+    void PrepareMovingSurfaces(UWorld* World)
+    {
+#if UE_WITH_PSO_PRECACHING
+        if(GUsingNullRHI || !IsComponentPSOPrecachingEnabled())return;
+        TSet<TPair<UMaterialInterface*,FPSOPrecacheParams>> Seen;
+        FPSOPrecacheVertexFactoryDataList Factories;
+        Factories.Emplace(&FLocalVertexFactory::StaticType);
+        TArray<FMaterialPSOPrecacheRequestID> Requests;
+        const bool bTiming=FParse::Param(FCommandLine::Get(),TEXT("RiverTiming"));
+        for(TActorIterator<AActor> Actor(World);Actor;++Actor)
+        {
+            TInlineComponentArray<UProceduralMeshComponent*> Parts;
+            Actor->GetComponents(Parts);
+            for(auto* Piece:Parts)
+            {
+                if(!Piece->IsRegistered())continue;
+                FPSOPrecacheParams State;
+                Piece->SetupPrecachePSOParams(State);
+                // A sleeping shoal already owns both materials, but no
+                // mesh sections yet. GetNumMaterials() only counts sections.
+                const int32 Slots=FMath::Max(Piece->GetNumOverrideMaterials(),Piece->GetNumMaterials());
+                for(int32 I=0;I<Slots;++I)
+                {
+                    auto* Paint=Piece->GetMaterial(I);
+                    if(!Paint)continue;
+                    bool bRepeat=false;
+                    Seen.Add({Paint,State},&bRepeat);
+                    if(bRepeat)continue;
+                    Paint->PrecachePSOs(Factories,State,EPSOPrecachePriority::High,Requests);
+                    if(bTiming)UE_LOG(LogTemp,Display,TEXT("BIAN moving surface %s"),*Paint->GetName());
+                }
+            }
+        }
+        UE_LOG(LogTemp,Display,TEXT("BIAN moving surfaces %d requests %d"),Seen.Num(),Requests.Num());
+#endif
+    }
+
     constexpr float GateFlight=11.73f;
     float GateTurn(const FRotator& Aim)
     {
@@ -157,6 +202,7 @@ void ARiverMode::StartPlay()
             Texture->StreamIn(Texture->GetNumMips(),true);
             Texture->WaitForStreaming();
         }
+        PrepareMovingSurfaces(World);
         UE_LOG(LogTemp,Display,TEXT("BIAN ready prepared=%d seconds=%.3f"),Pending,FPlatformTime::Seconds()-Began);
     }
     FString Test;
