@@ -51,6 +51,10 @@ def archive(name):
         raise ValueError(name)
     folder = (ROOT / 'Distribution' / name / 'Windows').resolve()
     files = list(staged(folder))
+    book = folder / 'Daybook.html'
+    if book.is_file() and 'id="lookup"' in book.read_text(encoding='utf-8-sig'):
+        from daybook import verify
+        verify(folder)
     target = folder.parent / archive_name()
     temp = target.with_suffix('.zip.partial')
     with zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED, compresslevel=4) as z:

@@ -11,6 +11,7 @@ import tempfile
 import zipfile
 
 from portable import PAGES, ROOT, archive_name, staged
+from daybook import verify as verify_index
 
 
 def digest(path):
@@ -26,6 +27,8 @@ def check_daybook(folder):
     if not guide.exists():
         return  # Old packages carry only the longer text guide.
     page = guide.read_text(encoding='utf-8-sig')
+    if 'id="lookup"' in page:
+        print(len(verify_index(folder)), 'searchable chapters', flush=True)
     data = json.JSONDecoder().raw_decode(page.split('const entries=', 1)[1])[0]
     if tuple(row[2] for row in data) != PAGES or any(len(row[5]) != 3 for row in data):
         raise ValueError('Broken introduction routes')

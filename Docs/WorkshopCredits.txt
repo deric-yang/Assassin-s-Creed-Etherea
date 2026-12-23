@@ -122,3 +122,7 @@ Versilian Studios · https://github.com/sgossner/VCSL
 山寺窟顶、缆绳壁画、书院雪屏、双鹭屏、禅寮屏画与内殿帷幔画，使用 OpenAI 图像生成工具绘制。
 异闻笺画、拾遗笺绢画、掌中城与四种绣纹同样使用 OpenAI 图像生成工具。拾遗笺中的藏物近景取自游戏。
 四塔的悬星、鱼灯、莲灯和编钟在本作中建模。形制取意于故宫及中国国家博物馆藏品、汪满田鱼灯。
+
+运行环境
+
+Windows 试玩包使用虚幻引擎 5.8 的打包工具。Engine/Extras/Redist 中的运行库安装程序由引擎随包提供，发布者为 Microsoft Corporation，保留原文件和各自的许可条款。

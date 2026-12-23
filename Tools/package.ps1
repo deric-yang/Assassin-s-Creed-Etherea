@@ -22,7 +22,7 @@ catch { Write-Warning 'Review the map before distribution. See Docs/Handscroll.m
 # collection earlier. The default plan still applies on a dedicated build host.
 $cookFlags='-CoreLimit=7'
 if($SharedMachine){$cookFlags='-CoreLimit=3 -ini:Editor:[CookSettings]:MemoryMinFreeVirtual=3072'}
-$plan=@('BuildCookRun',"-project=$project",'-noP4',"-clientconfig=$Config",'-platform=Win64','-cook','-stage','-pak','-iostore','-package','-archive',"-archivedirectory=$destination",'-unattended','-utf8output','-nocompileeditor','-installed','-NoDebugInfo','-unrealexe=UnrealEditor-Cmd.exe',"-additionalcookeroptions=$cookFlags")
+$plan=@('BuildCookRun',"-project=$project",'-noP4',"-clientconfig=$Config",'-platform=Win64','-cook','-stage','-prereqs','-pak','-iostore','-package','-archive',"-archivedirectory=$destination",'-unattended','-utf8output','-nocompileeditor','-installed','-NoDebugInfo','-unrealexe=UnrealEditor-Cmd.exe',"-additionalcookeroptions=$cookFlags")
 if(!$Compiled){$plan+='-build'}
 if($Iterative){$plan+='-iterate'}
 & "$ueRoot/Build/BatchFiles/RunUAT.bat" @plan *> $log

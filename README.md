@@ -24,7 +24,7 @@
 | 舆图 | M 展卷，点已揭开的印记或左右选景，E 留下路引，滚轮缩放，按住右键赏画，Tab 切全图，F 看飞檐图，C 看笺画，L 读灯笺 |
 | 衣着与视图 | C 切换长短装，H 看指引，左右键换页，Tab 隐藏界面，Esc 返回 |
 
-第一次玩，可以在下载后双击[初游路引](Docs/Daybook.html)，跟着六张实景走。试玩压缩包内的 `Windows/Daybook.html` 也能离线翻阅。按左右键在虹桥、书院、山寺、瓦舍、行囊与异闻之间切换。更多路线、换版时接续进度的说明见[游览小引与手柄操作](Docs/Walk.txt)。
+第一次玩，可以在下载后双击[初游路引](Docs/Daybook.html)，跟着六张实景走。试玩压缩包内的 `Windows/Daybook.html` 也能离线翻阅。按左右键在虹桥、书院、山寺、瓦舍、行囊与异闻之间切换。在路引里按 **/** 查玩法或人名。输入「爬墙」「空渡钱」「金嫂」试试。换版前点「换版存档」看怎么接着玩。也可以直接读[游览小引与手柄操作](Docs/Walk.txt)。
 
 ### 一文钱够谁过河？
 
@@ -135,6 +135,8 @@ $env:BIAN_UE_ROOT = 'D:/UE_5.8'
 ```
 
 用 Python 3.9 或更高版本执行 `python Tools/portable.py InkEaves`，把当前的 Windows 构建打成 `Distribution/InkEaves/Bianjing-Win64.zip`，再用 `python Tools/test_portable.py InkEaves` 校验并从含中文与空格的新目录启动。压缩包附带 SHA-256 校验文件，不含存档、个人凭据与日志。完整解压后打开 `Windows/Bianjing.exe`。
+
+修订 `Docs/Walk.txt` 后，执行 `python Tools/daybook.py --sync` 同步路引的离线检索，单独运行 `python Tools/daybook.py` 可核对两份文字和篇目。试装脚本也会检查解压后的文件。
 
 仓库含有从实机路线采样的[渲染管线清单](Build/Windows/PipelineCaches/Crossing_Bianjing_PCD3D_SM6.spc)。日常构建会自动读取。大改材质或更换引擎时，按[复核说明](Docs/Verification.md#重采首启渲染管线)重录后再全量打包。
 
