@@ -206,9 +206,12 @@ void ARiverProbe::WatchCheck()
               FVector(3292.,-7647.,233.),66.f);
     }
     const float Clapper[]={.945f,3.48f,5.757f,6.331f,8.26f,9.47f,11.21f,14.1f,16.71f,18.35f,19.98f,21.96f,25.42f,28.836f,29.633f,32.441f,35.918f,38.115f,39.15f};
+    // The stage keeps running when a spectator takes a seat. Let the camera
+    // cut settle for two frames at 24 Hz, within the 240 ms sample window.
+    // Waiting longer than that window can lose a cue right across the join.
     for(int32 N=0;N<int32(UE_ARRAY_COUNT(Clapper));++N)
     {
-        if(!SeenPlays.Contains(N) && T>=Clapper[N] && T-Clapper[N]<.24f && P->MoveTime>.31f)
+        if(!SeenPlays.Contains(N) && T>=Clapper[N] && T-Clapper[N]<.24f && P->MoveTime>.08f)
         {
             SeenPlays.Add(N);
             Snap(FString::Printf(TEXT("Stage%02d"),N));

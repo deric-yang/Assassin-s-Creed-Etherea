@@ -327,6 +327,8 @@ $take = 'QA/Standalone/InkEaves/Saved/Checks/peonyShowRunSilkHandsReview'
 
 最初两次检查有各自的限制。开启自动截图的一次，最长一步约 129 毫秒，手臂单步转角 28.65 度，未通过 23.5 度上限。关掉截图的第一次，从节目时间 28.838 秒开始，错过了 28.836 秒处的取样窗口，程序记录 18 处，独立检查要求 19 处，故未通过。演出仍持续了 1,808 帧，有 259 次鼓击、8 次火戏。复测应分开看骨架、绸面、场面取样三项。探针在同一帧里先取得尚未递增的行程时间，再读取已经递增的节目时间。变帧率需要按各自的时钟核对连续性。
 
+后来只在自动观戏检查里把入座后的等候由 310 毫秒缩至 80 毫秒，早于首个 240 毫秒取样窗结束。演员、观众席镜头与 19 个场面取样目标都不变。按原先漏记那一场的节目时钟逐帧回放，第一个可用时刻能落在窗口里。改后用编辑器关渲染分别以 24、60 赫兹走完全程，两次均记到 19 处。之前打好的独立试玩包用原检查逻辑。
+
 ```powershell
 ./Tools/test_game.ps1 -Name InkEaves -Probe peonyShowRunSilkHandsLiveReview -Width 1920 -Height 1080 -Quiet -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -RiverBones -RiverRibbons -NoRiverShots'
 $live = 'QA/Standalone/InkEaves/Saved/Checks/peonyShowRunSilkHandsLiveReview'
