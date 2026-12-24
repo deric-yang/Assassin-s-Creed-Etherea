@@ -157,6 +157,10 @@ private:
     int32 SeamRows=0;
     TArray<float> SeamData;
     void SampleSeams(float Dt);
+    bool bSampleRibbons=false;
+    int32 SilkRows=0;
+    TArray<float> SilkData;
+    bool SampleRibbons(float Dt);
 #endif
     TMap<int32,TArray<FQuat>> BodyBases;
     TMap<int32,TArray<int32>> BodyIds;

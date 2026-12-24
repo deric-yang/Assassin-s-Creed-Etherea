@@ -5,9 +5,27 @@ from pathlib import Path
 import shutil
 import tempfile
 
+import numpy as np
+
 from scipy.spatial.transform import Rotation
 
-from eaves_pose import assess, verify
+from eaves_pose import assess, verify, within_takes
+
+
+def variable_clock():
+    dt = np.array([.011, .022, .010, .041, .017, .026, .014])
+    times = np.r_[0., np.cumsum(dt[:-1])]
+    active = np.array([0,1,2,4,5,6])
+    ends, lengths = within_takes(active,times,dt)
+    assert list(ends)==[1,2,4,5] and list(lengths)==[3,3]
+    for wrong in (np.r_[0.,np.cumsum(dt[1:])], times+(times>.03)*.015):
+        try:
+            within_takes(active,wrong,dt)
+        except ValueError as error:
+            assert 'Nonconsecutive' in str(error)
+        else:
+            raise AssertionError('Wrong interval accepted')
+    print('Verified intervals before clock advance and rejected missing time')
 
 
 def run(source):
@@ -66,4 +84,5 @@ def run(source):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('capture', type=Path)
+    variable_clock()
     run(parser.parse_args().capture)

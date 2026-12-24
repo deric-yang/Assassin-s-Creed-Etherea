@@ -18,7 +18,10 @@ def within_takes(ix, times, dt):
         raise ValueError('Incomplete take')
     ends = np.flatnonzero(np.diff(ix)==1)+1
     jumps = times[ix[ends]] - times[ix[ends-1]]
-    if not np.allclose(jumps,dt[ix[ends]],rtol=.004,atol=.0001):
+    # ARiverProbe samples the player and the dancer before Seconds += Dt.
+    # The interval from row i to i+1 is therefore the dt on row i.
+    if (not np.all(dt[ix]>0) or
+            not np.allclose(jumps,dt[ix[ends-1]],rtol=.004,atol=.0001)):
         raise ValueError('Nonconsecutive rows inside an action')
     return ends,lengths
 

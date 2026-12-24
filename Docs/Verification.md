@@ -298,6 +298,42 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 - `riverwalkOnePalms` 取放灯动作中的 322 帧，掌心法线与朝内方向的点积最低为 0.967，拇指朝上的分量最低为 0.711。这里只量持灯的阶段。松手之后手掌会自然分开。
 - `cragRoofDelay` 依次取起攀、横移、梁下换力和翻檐共 338 帧，检查 57,460 个腰背弯折点。最急的相邻弯折约 39.51 度，没有测到经线翻到上一行之上的情形。判断下摆是否自然，还要结合实际跟拍画面。
 
+#### 绸带与绸棍
+
+上面的动作选段记录的是较早的绸面。逐帧核对时要把手肘和道具分开看。演员的肘部检验能通过，两条绸带却仍有折回、翻面和脱离绸棍的情况。原来每一段都在追赶绸棍经过的位置，转弯时有一段反过来指向前一段。现在沿绸棍过去的运动方向逐段展开，按弧长控制距离，绸面在转弯时就地调整朝向。靠近棍头的布纹起伏减到零。台下两段近景同时往外让了一点。
+
+在编辑器游戏模式同一支舞的两次跟拍中，按节目时间配对，2,399 帧里 23 根骨骼的坐标和四元数记录相同。每条绸带有 49 道截面，每道 5 个点。下表各取 60 赫兹 2,400 帧，读取已经提交的两条双面网格。关图形另测了 24 和 90 赫兹。画面遮挡和材质观感还要另外看。
+
+| 量到的最大值 | 原绸面 | 新绸面 |
+| --- | ---: | ---: |
+| 头一道截面中点离棍尖的距离 | 0.91 厘米 | 小于 0.001 厘米 |
+| 同一点相邻帧的位移 | 39.87 厘米 | 6.48 厘米 |
+| 同一道截面的横向转角，每帧 | 179.98 度 | 11.38 度 |
+| 有公共边的两个三角面的法线夹角 | 179.95 度 | 65.06 度 |
+
+在新打的开发版里可按下面的命令重测。名称含 `SilkHands`，加 `-RiverRibbons` 才会采样。要留多份记录，可以把每处的 `SilkHandsReview` 一起换成 `SilkHandsReview2`。用 `SilkHandsSilkCloseReview` 则是连续跟拍。
+
+```powershell
+./Tools/test_game.ps1 -Name InkEaves -Probe peonyShowRunSilkHandsReview -Width 1920 -Height 1080 -Quiet -Hz 60 -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -RiverBones -RiverRibbons'
+$take = 'QA/Standalone/InkEaves/Saved/Checks/peonyShowRunSilkHandsReview'
+./Local/py/Scripts/python.exe Tools/eaves_pose.py --installed InkEaves --check peonyShowRunSilkHandsReview
+./Local/py/Scripts/python.exe Tools/ribbon_review.py $take --check
+./Local/py/Scripts/python.exe Tools/test_ribbon_review.py $take
+```
+
+`separation_cm` 是两条绸之间的保守距离下界。负值只能提示需要细查。近景另按横向视角估算 16∶9 画幅内的顶点占比，从镜头向面部参考点和双手各发一条线段，计数穿过绸面的帧数。面部参考点从头骨位置推算。绸带有时自然掠过演员，检验不要求逐帧都无遮挡。反例只在内存中改动一帧，分别试过偏移握点、翻转绸尾、压扁一个三角面和停住节目时钟。
+
+变帧率下另跑了两次不截屏的演出，分辨率为 1920 × 1080。第二次的节目时长约 39.99 秒，记下了 19 处场面、1,819 帧。每帧游戏步长的第 95 百分位为 26.13 毫秒，最长 33.88 毫秒。左右臂和手的最大单帧转角约 10.34 度。绸面单帧的最大横向转角和位移为 17.65 度、11.73 厘米。按每步实际时长折合 60 赫兹时为 11.39 度、6.46 厘米。这些值来自这次游戏记录，不能推断别处的帧率。
+
+最初两次检查有各自的限制。开启自动截图的一次，最长一步约 129 毫秒，手臂单步转角 28.65 度，未通过 23.5 度上限。关掉截图的第一次，从节目时间 28.838 秒开始，错过了 28.836 秒处的取样窗口，程序记录 18 处，独立检查要求 19 处，故未通过。演出仍持续了 1,808 帧，有 259 次鼓击、8 次火戏。复测应分开看骨架、绸面、场面取样三项。探针在同一帧里先取得尚未递增的行程时间，再读取已经递增的节目时间。变帧率需要按各自的时钟核对连续性。
+
+```powershell
+./Tools/test_game.ps1 -Name InkEaves -Probe peonyShowRunSilkHandsLiveReview -Width 1920 -Height 1080 -Quiet -Timeout 1200 -Options '-CoreLimit=6 -RiverFoley -RiverBones -RiverRibbons -NoRiverShots'
+$live = 'QA/Standalone/InkEaves/Saved/Checks/peonyShowRunSilkHandsLiveReview'
+./Local/py/Scripts/python.exe Tools/eaves_pose.py --installed InkEaves --check peonyShowRunSilkHandsLiveReview
+./Local/py/Scripts/python.exe Tools/ribbon_review.py $live --live --check
+```
+
 ### 纸燕、四处放灯和莲座的脚下
 
 编辑器的普通帧率和固定时间步分开检查。这里记录的是 24、30、60、90 赫兹固定步的采样。游戏中用射线测承重面，导出夜鹭骨骼，在制作环境用原蒙皮还原两靴与后膝，不把胶囊中心当作靴底。第一次检查发现第二处放灯和高帧率登脊的进姿沿用过短的混合时间，脚踝峰速分别达到每秒 7.43 和 10.30 米，连走路线原本仍会报通过。

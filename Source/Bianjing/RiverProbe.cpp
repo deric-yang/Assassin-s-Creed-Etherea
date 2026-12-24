@@ -104,6 +104,7 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
 #endif
 #if !UE_BUILD_SHIPPING
     bSampleSeams=FParse::Param(FCommandLine::Get(),TEXT("RiverSeams"));
+    bSampleRibbons=Name.Contains(TEXT("SilkHands")) && FParse::Param(FCommandLine::Get(),TEXT("RiverRibbons"));
     if(bSampleSeams && P->Train)AddTickPrerequisiteComponent(P->Train);
     if(P->Robe)AddTickPrerequisiteComponent(P->Robe);
     if(P->Steel.IsValid())AddTickPrerequisiteActor(P->Steel.Get());
@@ -830,6 +831,15 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
                 && (GUsingNullRHI || (W.PeakRoll>.071f && W.Surfaces>32 && W.Uploads>124));
     }
 #if !UE_BUILD_SHIPPING
+    if(bSampleRibbons)
+    {
+        const int64 Size=int64(SilkData.Num())*sizeof(float);
+        const TArrayView64<const uint8> Bytes(reinterpret_cast<const uint8*>(SilkData.GetData()),Size);
+        const bool bSaved=SilkRows>0 && FFileHelper::SaveArrayToFile(Bytes,*(RootFolder/TEXT("Ribbons.bin")));
+        J->SetNumberField(TEXT("ribbon_rows"),SilkRows);
+        J->SetNumberField(TEXT("ribbon_floats"),SilkRows?SilkData.Num()/SilkRows:0);
+        bPassed=bPassed && bSaved;
+    }
     if(bSampleSeams)
     {
         const int64 Size=int64(SeamData.Num())*sizeof(float);
@@ -1398,6 +1408,13 @@ void ARiverProbe::Tick(float Dt)
     {
         if(const auto* Dancer=P->Crowd->Revels->Get(143);Dancer && Dancer->Body)
             SampleBody(Dancer->Body,Dt,143);
+#if !UE_BUILD_SHIPPING
+        if(bSampleRibbons && !SampleRibbons(Dt))
+        {
+            Finish(false,TEXT("Missing stage silk"));
+            return;
+        }
+#endif
     }
     if(Name.StartsWith(TEXT("stride"))){ Runway(Dt);return; }
     if(Name.Contains(TEXT("ShadeStill")) && P->Crowd)

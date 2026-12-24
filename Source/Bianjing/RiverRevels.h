@@ -62,6 +62,13 @@ public:
     FTransform Breath=FTransform::Identity;
     TMap<int32,FShedAct> Acts;
     FResident* Get(int32 Serial) const;
+#if !UE_BUILD_SHIPPING
+    UProceduralMeshComponent* RibbonMesh(int32 Part) const
+    {
+        // The gold handle is the second prop. It owns the first mesh.
+        return Part==0?Ribbon[1].Mesh:(Part==1?Ribbon[0].Mesh:nullptr);
+    }
+#endif
     FTransform Anchor(const FShedAct& Act) const;
     FVector Prop(int32 Serial,int32 Index) const;
     UPROPERTY() TObjectPtr<ARiverCrowd> Crowd;

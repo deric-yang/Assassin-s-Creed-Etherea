@@ -301,42 +301,70 @@ void FStageRibbon::Weave(const FShedAct& Cue,float Frame)
 {
     const int32 Part=Side>0?1:0;
     Mesh->SetWorldTransform(Cue.Origin);
-    const auto Lead=Cue.Sample(Part,Frame);
-    const FVector Head=Lead.TransformPosition(FVector(32.,0.,0.));
-    // A delayed sweep of each hand drives the two edges. Integrate by
-    // arclength and limit local stretch. The hem drops behind the turn.
-    Curve[0]=Head;
-    FVector Tangent=Lead.GetUnitAxis(EAxis::X);
+    // Each strand slides around a swivel on its baton. Follow the delayed
+    // *direction* of travel. Chasing old positions made a fold turn inside out
+    // whenever a point caught the previous one. The 30 Hz take is cyclic, so
+    // entering halfway through the dance needs no state from earlier ticks.
+    auto Tip=[&](float At)
+    {
+        return Cue.Sample(Part,At).TransformPosition(FVector(32.,0.,0.));
+    };
+    constexpr double Lag=1.9*30.;  // seconds of travel in take frames
+    constexpr double LengthCm=320.16;
+    Curve[0]=Tip(Frame);
     const int32 N=Curve.Num()-1;
+    TArray<FVector,TInlineAllocator<64>> Guide;
+    Guide.SetNumUninitialized(N+1);
+    FVector Along=FVector::ZeroVector;
     for(int32 I=1;I<=N;++I)
     {
-        const double U=I/double(N);
-        const auto T=Cue.Sample(Part,Frame-41.7f*U);
-        FVector Following=T.TransformPosition(FVector(32.,0.,0.));
-        Following+=FVector(63.*U+21.*FMath::Sin(U*10.+Frame*PI/30),Side*38.*U,-(67.*U*U+16.*U));
-        Following.Z=FMath::Max(5.,Following.Z);
-        FVector Desired=(Following-Curve[I-1]).GetSafeNormal();
-        Tangent=FMath::Lerp(Tangent,Desired,.206+.284*FMath::Min(1.,U*7.)).GetSafeNormal();
-        FVector P=Curve[I-1]+6.67*Tangent;
-        P.Z=FMath::Max(P.Z,6.+9.*U);
-        Curve[I]=P;
+        const double U=(I-.5)/N;
+        const float At=Frame-float(Lag*U);
+        const FVector Back=(Tip(At-1.f)-Tip(At+1.f))*15.;
+        const FVector Radial=FVector::CrossProduct(Back,FVector::ForwardVector);
+        const double Speed=Radial.Size();
+        const FVector Sweep=Speed>1.e-5 ? Radial*(double(Side)/Speed) :
+            (I>1?Guide[I-1]:FVector::UpVector);
+
+        // The outward sweep is strongest near the hand. Reduce the vertical
+        // fall just above the boards, before advancing a constant arc length.
+        FVector Draft=Back;
+        Draft.X=Speed*(.296+.054*FMath::Sin(7.7*U+Frame*PI/60.))+.129*Back.X;
+        Draft.Y+=Side*Speed*(.332+.66*FMath::Pow(FMath::Max(0.,1.-2.*U),1.2));
+        Draft.Z-=Speed*.38*FMath::Min(1.,1.6*U);
+        const double Height=Curve[I-1].Z;
+        Draft.Z+=FMath::Max(-Draft.Z,0.)*FMath::Clamp((55.-Height)/36.,0.,1.);
+        Draft.Z+=8.*FMath::Max(20.-Height,0.);
+        const FVector Flow=Draft.GetSafeNormal(UE_SMALL_NUMBER,FVector::ForwardVector);
+        Along=I==1?Flow:FMath::Lerp(Along,Flow,.53).GetSafeNormal();
+        Guide[I]=I==1?Sweep:FMath::Lerp(Guide[I-1],Sweep,.53).GetSafeNormal();
+        Curve[I]=Curve[I-1]+Along*(LengthCm/N);
     }
-    FVector Across=Lead.GetUnitAxis(EAxis::Z);
+    Guide[0]=Guide[1];
     for(int32 I=0;I<=N;++I)
     {
         const double U=I/double(N);
-        Tangent=(Curve[FMath::Min(N,I+1)]-Curve[FMath::Max(0,I-1)]).GetSafeNormal();
-        Across=FVector::VectorPlaneProject(Across,Tangent).GetSafeNormal();
-        if(Across.IsNearlyZero())Across=FVector::CrossProduct(Tangent,FVector::RightVector).GetSafeNormal();
-        Across=FQuat(Tangent,.063*FMath::Cos(10.*U-Frame*PI/30.)+.03*Side).RotateVector(Across);
-        const FVector Normal=FVector::CrossProduct(Tangent,Across).GetSafeNormal();
-        const double W=FMath::Lerp(2.71,9.8,FMath::Min(1.,U*13.))*(1.-.344*FMath::Pow(U,8.));
+        const int32 Next=FMath::Min(N,I+1);
+        const FVector Tangent=(Curve[Next]-Curve[FMath::Max(0,I-1)]).GetSafeNormal();
+        // Rebuild the breadth from this part of the sweep. Accumulating
+        // rotations along the strip could flip the entire outer half.
+        FVector Across=FVector::VectorPlaneProject(Guide[I]+Guide[Next],Tangent).GetSafeNormal();
+        if(Across.IsNearlyZero())
+        {
+            FVector Other;
+            Tangent.FindBestAxisVectors(Across,Other);
+        }
+        const double Twist=.72*FMath::Sin(Frame*PI/30.-6.*U)+Side*.23*FMath::Sin(15.*U-Frame*PI/60.);
+        Across=FQuat(Tangent,Twist).RotateVector(Across);
+        const FVector Normal=FVector::CrossProduct(Tangent,Across);
+        const double W=FMath::Lerp(2.33,8.43,FMath::Min(1.,U*13.))*(1.-.344*FMath::Pow(U,8.));
+        const double Ripple=.79*FMath::Min(1.,U*9.);
         for(int32 J=0;J<5;++J)
         {
             const double V=J*.5-1.;
-            const double Crease=.91*FMath::Sin(6.*V+U*7.-Frame*PI/60.);
-            Edges[I*5+J]=Curve[I]+Across*(V*W)+Normal*Crease;
-            Normals[I*5+J]=(Normal-Across*(Crease*.31)).GetSafeNormal();
+            const double Phase=6.*V+U*7.-Frame*PI/60.;
+            Edges[I*5+J]=Curve[I]+Across*(V*W)+Normal*(Ripple*FMath::Sin(Phase));
+            Normals[I*5+J]=(Normal-Across*(6.*Ripple*FMath::Cos(Phase)/W)).GetSafeNormal();
         }
     }
     TArray<FProcMeshTangent> Tangents;

@@ -7,6 +7,11 @@
 #include "RiverMotion.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#if !UE_BUILD_SHIPPING
+#include "ProceduralMeshComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#endif
 
 void ARiverProbe::PeonyRoute()
 {
@@ -133,6 +138,53 @@ void ARiverProbe::StoryCheck()
         else P->Use();
     }
 }
+
+#if !UE_BUILD_SHIPPING
+// Read the submitted procedural mesh, separately from the solver's guide
+// curve. The camera, performer and batons are all in the same stage frame.
+bool ARiverProbe::SampleRibbons(float Dt)
+{
+    auto* Show=P->Crowd->Revels.Get();
+    const auto* Act=Show->Acts.Find(143);
+    const auto* Dancer=Show->Get(143);
+    const auto* PC=Cast<APlayerController>(P->GetController());
+    auto* CM=PC?PC->PlayerCameraManager.Get():nullptr;
+    if(!Act || !Dancer || !Dancer->Body || !CM || Act->Props.Num()!=2)return false;
+    auto Point=[&](const FVector& V)
+    {
+        SilkData.Add(float(V.X));
+        SilkData.Add(float(V.Y));
+        SilkData.Add(float(V.Z));
+    };
+    auto Local=[&](const FVector& X){Point(Act->Origin.InverseTransformPosition(X));};
+    const FQuat View=Act->Origin.GetRotation().Inverse()*CM->GetCameraRotation().Quaternion();
+    const int32 Start=SilkData.Num();
+    SilkData.Add(Seconds);
+    SilkData.Add(Dt);
+    SilkData.Add(Show->Time);
+    SilkData.Add(CM->GetFOVAngle());
+    Local(CM->GetCameraLocation());
+    Point(View.GetAxisX());
+    Point(View.GetAxisY());
+    Point(View.GetAxisZ());
+    Local(Dancer->Body->GetSocketLocation(TEXT("head")));
+    Local(Dancer->Body->GetSocketLocation(TEXT("hand_l")));
+    Local(Dancer->Body->GetSocketLocation(TEXT("hand_r")));
+    for(int32 Part=0;Part<2;++Part)
+    {
+        const auto* Handle=Act->Props[Part];
+        auto* Cloth=Show->RibbonMesh(Part);
+        const auto* Sheet=Cloth?Cloth->GetProcMeshSection(0):nullptr;
+        if(!Handle || !Sheet || Sheet->ProcVertexBuffer.Num()!=49*5)return false;
+        Local(Handle->GetComponentTransform().TransformPosition(FVector(32.,0.,0.)));
+        const auto ToStage=Cloth->GetComponentTransform().GetRelativeTransform(Act->Origin);
+        for(const auto& Vertex:Sheet->ProcVertexBuffer)Point(ToStage.TransformPosition(Vertex.Position));
+    }
+    if(SilkData.Num()-Start!=25+2*(3+49*5*3))return false;
+    ++SilkRows;
+    return true;
+}
+#endif
 
 void ARiverProbe::WatchCheck()
 {
