@@ -18,7 +18,7 @@ ARCHIVE = 'Bianjing-Fieldbook.zip'
 COVER = '翻开.html'
 ARTICLES = ('InkPaths', 'InkVoices', 'BianAtlas', 'SixAirs')
 SCREENINGS = ('Hills.jpg', 'Eaves.jpg', 'Paper.txt', 'Paper.mp4',
-              'Across.txt', 'Across.mp4', 'Review.html')
+              'Across.txt', 'Across.mp4', 'Stage.jpg', 'Stage.txt', 'Stage.mp4', 'Review.html')
 BINDINGS = {
     'LanternBridge': ('Ferry', 'Ferry'),
     'Scholars': ('Byline', 'Brush'),
@@ -84,7 +84,9 @@ def guide(game):
 
 {songs}
 
-《汴梁朝暮》　从虹桥出发，往书院和山寺走一趟。片中可以按章转到感兴趣的地方。另有一部《檐上春游》可换看。
+《汴梁朝暮》　从虹桥出发，往书院和山寺走一趟。片中可以按章转到感兴趣的地方。
+《牡丹棚里》　四十秒看全场，再用八秒跟着两卷绸走。可以逐帧看抛接、喷火和走索。
+《檐上春游》　重游改建前的汴京。选「慢看动作」里的题目，半速回看拾风筝、滑索落地和放河灯。
 《汴京舆图》　对照正交取景与画稿，再看十处登高点怎样揭开云雾。
 
 想看手里的异闻怎样走，查当事人的姓名或卷名，可以打开「读路书」或「听原声」。每卷只记一种走法。进城后，你可以另作选择。
@@ -122,7 +124,33 @@ def extra_stops(page):
     page = replace_one(page, '换版存档</button>', '换版存档</button>\n'
                        '    <button type="button" data-topic="随行册的曲目与短片">曲目</button>')
     page = replace_one(page, "const numerals='一二三四五六'", "const numerals='一二三四五六七八'")
-    return replace_one(page, 'const topics=[],aliases={', "const topics=[],aliases={\n '去城外，循两岸走一圈':'郊野 望禾台 麦田 纸鸢 北郭 桑坞 水车 郊外',\n '随行册的曲目与短片':'音乐 配乐 背景音乐 bgm 视频 影片 录屏 录音 乐曲 读路书 听原声',")
+    return replace_one(page, 'const topics=[],aliases={', "const topics=[],aliases={\n '去城外，循两岸走一圈':'郊野 望禾台 麦田 纸鸢 北郭 桑坞 水车 郊外',\n '随行册的曲目与短片':'音乐 配乐 背景音乐 bgm 视频 影片 录屏 录音 乐曲 看戏 双绸 舞绸 走索 读路书 听原声',")
+
+
+def film_links():
+    """Resolve links by chapter name so a new cut cannot silently change the destination."""
+    page = (ROOT/'Docs/Views/Review.html').read_text('utf8')
+    def reel(key):
+        value, _ = json.JSONDecoder().raw_decode(page.split('const ' + key + '=', 1)[1])
+        chapters = value['chapters']
+        cuts = [r[0] for r in chapters]
+        names = [r[1] for r in chapters]
+        if (cuts[0] != 0 or cuts[-1] >= value['frames'] or sorted(set(cuts)) != cuts
+                or len(set(names)) != len(names)):
+            raise ValueError('Invalid chapters in ' + key)
+        return value['title'], names
+
+    _, names = reel('paper')
+    play, _ = reel('stage')
+    stops = {
+        'LanternBridge': '虹桥听橹', 'Scholars': '明伦堂', 'Vigil': '天王殿',
+        'Fitting': '试穿', 'Tomorrow': '系舟汴岸', 'Court': '两队蹴鞠', 'Wheat': '北郭观田',
+    }
+    links = {key: ('?part=' + str(names.index(name)+1), name) for key, name in stops.items()}
+    links['Peony'] = ('?stage', play)
+    if set(links) != set(BINDINGS):
+        raise ValueError('A film link is missing')
+    return links
 
 
 def index(game, notes):
@@ -134,7 +162,8 @@ def index(game, notes):
     page, _ = fill_guide(extra_stops(page), notes)
     if set(tales) != {v[0] for v in BINDINGS.values()} or set(songs) != {v[1] for v in BINDINGS.values()}:
         raise ValueError('Check that all tales and tracks are reachable')
-    picks = {key: tales[tale] + songs[air] for key, (tale, air) in BINDINGS.items()}
+    films = film_links()
+    picks = {key: tales[tale] + songs[air] + films[key] for key, (tale, air) in BINDINGS.items()}
     data = json.dumps(picks, ensure_ascii=False).replace('<', '\\u003c')
     tools = Path(__file__).with_suffix('.html').read_text('utf8')
     font, _ = typeface(tools + data)
@@ -242,7 +271,10 @@ def inspect_book(folder):
         with plate.open('rb') as f:
             if f.read(3) != b'\xff\xd8\xff':
                 raise ValueError('Missing plate for ' + leaf[2])
-    for name in ('Across', 'Paper'):
+    picks, _ = json.JSONDecoder().raw_decode(entry.split('const gifts=', 1)[1])
+    if {key: tuple(data[4:]) for key, data in picks.items()} != film_links():
+        raise ValueError('Unexpected film destination')
+    for name in ('Across', 'Paper', 'Stage'):
         with (folder/'Views'/(name + '.mp4')).open('rb') as f:
             if f.read(8)[4:] != b'ftyp':
                 raise ValueError('Missing film ' + name)

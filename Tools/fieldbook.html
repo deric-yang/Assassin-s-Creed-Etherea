@@ -37,7 +37,7 @@
  <a href="InkVoices.html" id="spoken"><b>有声路书</b><span>听原声</span></a>
  <a href="BianAtlas.html" id="atlas"><b>汴京舆图</b><span>十处开雾</span></a>
  <a href="SixAirs.html" id="listen"><b>汴京六调</b><span>听乐曲</span></a>
- <a href="Views/Review.html" id="films"><b>实机选段</b><span>两部短片</span></a>
+ <a href="Views/Review.html" id="films"><b>实机选段</b><span>三部短片</span></a>
 </nav>
 <script>
 (()=>{
@@ -49,9 +49,9 @@
      if(!title)continue
      const links=document.createElement('span')
      links.className='readFurther'
-     function add(label,publication,position){
+     function add(label,publication,position,query=''){
        const a=document.createElement('a')
-       a.href=publication+'.html#'+position+'.'+(page+1)
+       a.href=publication+'.html'+query+'#'+position+'.'+(page+1)
        a.textContent=label
        a.setAttribute('aria-label',label+'《'+title+'》')
        links.append(a)
@@ -65,6 +65,8 @@
      }
      if(song)add('听曲','SixAirs',song[2])
      if(title==='汴梁朝暮')add('看片','Views/Review',0)
+     if(title==='牡丹棚里')add('看片','Views/Review',0,'?stage')
+     if(title==='檐上春游')add('看片','Views/Review',0,'?early')
      if(title==='汴京舆图')add('看图','BianAtlas',0)
      if(links.childElementCount)item.append(links)
    }
@@ -73,14 +75,16 @@
  function match(){
   const found=gifts[entries[page][2]]
   if(!found)return
-  const [tale,name,song,air]=found
+  const [tale,name,song,air,query,chapter]=found
   const brief=$('brief'),spoken=$('spoken'),listen=$('listen')
   const leaf='.'+(page+1)
   brief.href='InkPaths.html#'+tale+leaf
   spoken.href='InkVoices.html#'+tale+leaf
   listen.href='SixAirs.html#'+song+leaf
   $('atlas').href='BianAtlas.html#0'+leaf
-  $('films').href='Views/Review.html#0'+leaf
+  $('films').href='Views/Review.html'+query+'#0'+leaf
+  $('films').querySelector('span').textContent=chapter
+  $('films').setAttribute('aria-label','实机选段 '+chapter)
   brief.querySelector('span').textContent='读'+name
   spoken.querySelector('span').textContent='听'+name
   listen.querySelector('span').textContent=air
