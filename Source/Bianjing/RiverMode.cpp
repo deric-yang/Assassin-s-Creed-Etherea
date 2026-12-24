@@ -131,6 +131,15 @@ void ARiverMode::StartPlay()
         {
             const auto Key=Roof->GetStaticMesh()->GetFName();
             if(Key==TEXT("SM_CottonLoft") || Key==TEXT("SM_SundryLoft"))P->Skylight.Register(*Roof);
+            else
+            {
+                // Both stories use the same frame. Party-wall suffixes
+                // refer to the rear and do not change the shopfront.
+                const FString Label=Key.ToString();
+                if(Label.Len()>=10 && (Label.StartsWith(TEXT("SM_Shop1_")) || Label.StartsWith(TEXT("SM_Shop2_"))) &&
+                   FChar::IsDigit(Label[9]))
+                    P->Skylight.Fronts.Add({Roof->GetComponentTransform(),int32(Label[9]-'0'),Label[7]=='2'});
+            }
         }
     }
     if (!P) return;

@@ -412,6 +412,17 @@ python Tools/eaves_pose.py watchGalleryLineReadyFilm63 --check
 - `heronCoachBywayCircuitWards` 从支路开始，`heronCoachCircuit` 从原路线开始。分别连续模拟 705 秒和 387 秒。检查停靠时滑移、避让玩家后重新起步、行人和车辆之间的间隙、行人路径是否突变。使用固定开场。普通游玩随机选路，不能覆盖所有相遇次序。
 - `heronCoachCurb` 和 `heronCoachCurbTalk` 在舞狮场边检查两种相遇次序。前一组范婆婆带着孩子留在路边，后一组二人已走入车道，车夫停住让二人先过。
 
+#### 油巷檐下的镜头
+
+```powershell
+./Tools/eaves_routes.ps1 -Name InkEaves -Render -Lens -Include heronCoachVerge,heronCoachVergeWalk
+```
+
+沿街的铺柱、灯笼和招幌会伸到走廊外侧。跟随镜头在它们靠近视野时向主角收拢，移开后恢复。不会改变行人、车马或玩家的碰撞。不同缩放和朝向的铺子各自在本地坐标中计算。
+
+- 制作机检查需要源建筑和上文的射线检测环境。去掉 `-Lens` 可单独检查独立包的两条路线，各保存 38 张截图。测试沿用第三人称相机，站在油巷两处朝铺面方向转镜，俯角和离铺距离不同。后一条在转镜的同时让主角退向柱子或灯笼，再往回走。优先比对 `Verge0_08`、`Verge1_16` 和前后的画面，走动时另看 `Verge0_09` 与 `Verge1_10`。
+- `Tools/verge_lens.py` 用实测相机位置、视野和角度，逐帧比对帽顶、背心、镜头前方四角和相邻两帧间的路线。只检查周围固定建筑和物件。移动中的行人和驴车需看实机画面。`heronCoachSalt` 用独立的跟车机位检查车夫和缰绳，无法代替玩家视角。
+
 ## 其他市井路线
 
 以下是较早一版的记录，用来对照本次复测。原始测试使用独立存档。

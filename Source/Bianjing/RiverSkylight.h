@@ -11,6 +11,17 @@ struct FMinimalViewInfo;
 // street. All measurements inside a shop are in mesh-local centimetres.
 struct FRiverSkylight
 {
+    // The pavement, shop interiors and walkable roofs use separate
+    // movement hulls. Thin timbers and hanging wares project into the
+    // chase view beyond those hulls, along each shop's local +X axis.
+    struct FFront
+    {
+        FTransform Placement;
+        int32 Style;
+        bool bUpper;
+    };
+    TArray<FFront> Fronts;
+    void ClearFronts(const FVector& P, FMinimalViewInfo& Camera) const;
     TArray<FTransform> Shops;
     bool bCompare=false; // control run with the stock boom
     void Register(UStaticMeshComponent& Shell);

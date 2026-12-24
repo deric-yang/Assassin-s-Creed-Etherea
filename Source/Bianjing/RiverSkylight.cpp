@@ -122,12 +122,80 @@ void FRiverSkylight::Register(UStaticMeshComponent& Shell)
     }
 }
 
+void FRiverSkylight::ClearFronts(const FVector& P,FMinimalViewInfo& Camera)const
+{
+    const double Street=FMath::SmoothStep(-63.,13.,P.Z)*(1.-FMath::SmoothStep(339.,447.,P.Z));
+    if(Street<=0.)return;
+    const FVector Pivot=P+FVector(0.,0.,34.);
+    const FVector Ray=Camera.Location-Pivot;
+    const double Span=Ray.Size();
+    if(Span<45.)return;
+    double Fraction=1.;
+    for(const auto& Shop:Fronts)
+    {
+        const auto& M=Shop.Placement;
+        if(FVector::DistSquared2D(P,M.GetLocation())>FMath::Square(1610.))continue;
+        const FVector At=M.InverseTransformPosition(Pivot);
+        const FVector Along=M.InverseTransformVector(Ray);
+        if(At.X<310. || Along.X>=0. || At.X+Along.X>654. ||
+            FMath::Abs(At.Y)>552.+FMath::Abs(Along.Y))continue;
+
+        // Follow the whole boom. A test at the eye alone loses a post
+        // again as soon as the eye emerges on its far side. Fade in over
+        // the approach, including a sideways orbit around a lamp.
+        const int32 K=Shop.Style;
+        const bool Low=!Shop.bUpper && (K==2 || K==4 || K==5);
+        const double Facing=FMath::SmoothStep(.0,65.,-Along.X);
+        const double StandOff=FMath::SmoothStep(310.,418.,At.X);
+        constexpr int32 Taps=24;
+        for(int32 I=1;I<=Taps;I++)
+        {
+            const double T=double(I)/Taps;
+            if(T-.024>=Fraction)break;
+            const FVector V=At+Along*T;
+            if(V.X>641. || FMath::Abs(V.Y)>546.)continue;
+            // Centimetres, from the ground story of bian_shops.shop.
+            // Measure the distance outside each envelope along its most
+            // separated axis. The scaled placements keep their own sizes.
+            auto Gap=[&](double Outer,double Y,double Half,double Bottom,double Top)
+            {
+                return FMath::Max3(V.X-Outer,FMath::Abs(V.Y-Y)-Half,FMath::Max(Bottom-V.Z,V.Z-Top));
+            };
+            double D=Gap(423.,0.,421.,20.,341.); // four posts, door returns and beam
+            D=FMath::Min(D,Gap(486.,V.Y<0.?-341.8:341.8,23.,159.,289.)); // hanging lamps
+            if(K==2 || K==5)D=FMath::Min(D,Gap(528.,-139.,6.,140.,285.));
+            if(K==0 || K==3 || K==6)D=FMath::Min(D,Gap(540.,133.,10.,180.,285.));
+            D=FMath::Min(D,Gap(Low?514.:502.,0.,443.,Low?241.:Shop.bUpper?289.:310.,361.));
+            if(D>=101.)continue;
+            // At walking speed this samples at 15 cm. Begin shortening
+            // before the edge reaches the near plane; avoid a binary pop.
+            const double Weight=1.-FMath::SmoothStep(8.,101.,D);
+            const double Limit=1.-Weight*(1.-T+.024);
+            Fraction=FMath::Min(Fraction,FMath::Lerp(1.,Limit,Facing*StandOff*Street));
+        }
+    }
+    if(Fraction>.9999)return;
+    // Keep the hood in frame on the last step back towards a post.
+    // Slide up and to the right shoulder as the arm folds. Leave the aim
+    // under player control. Blend out completely before normal street range.
+    const double ArmRatio=FMath::Max(Fraction,FMath::Min(1.,51./Span));
+    const double Tight=FMath::SmoothStep(0.,.21,1.-Fraction)*
+        (1.-FMath::SmoothStep(38.,195.,ArmRatio*Span));
+    const FVector Side=FRotator(0.,Camera.Rotation.Yaw,0.).RotateVector(FVector::YAxisVector);
+    Camera.Location=Pivot+Ray*ArmRatio+(FVector(0.,0.,40.5)+Side*11.)*Tight;
+    // Restore some of the lost framing without moving the aim or the
+    // player. The safety margin vanishes as the lens leaves the eaves.
+    const double Close=1.-FMath::SmoothStep(.42,1.,ArmRatio);
+    Camera.FOV=FMath::Lerp(Camera.FOV,FMath::Max(Camera.FOV,84.f+float(Tight)*1.5f),float(Close));
+}
+
 void FRiverSkylight::Guide(const ARiverRunner& R,float Dt,FMinimalViewInfo& Camera)
 {
     using namespace RiverRafter;
     const FVector P=R.GetActorLocation();
     const bool Falling=R.GetCharacterMovement()->IsFalling();
     if(bCompare)return;
+    if(!Following())ClearFronts(P,Camera);
     const double Step=FMath::Min(.1,double(Dt));
     if(FVector::DistSquared(PreviousAt,P)>FMath::Square(122.))Reach=-1.;
     PreviousAt=P;

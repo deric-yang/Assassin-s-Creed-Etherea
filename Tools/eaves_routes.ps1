@@ -123,6 +123,8 @@ if($Render){
     $routes.heronEavesHarvestCropsViews='30'
     $routes.heronEavesHarvestCropsFenceFollowViews='30'
     $routes.heronEavesHarvestBanksFewViews='30'
+    $routes.heronCoachVerge='30'
+    $routes.heronCoachVergeWalk='30'
     $routes.heronLoftViews='30'
     $routes.heronEavesSurvey='20'
 }
@@ -271,6 +273,18 @@ foreach($key in $routes.Keys){
        $r.interruptions -ne 1 -or $r.camera_degrees_per_sec -gt 43 -or $r.camera_cm_per_sec -gt 570 -or
        $r.upper_light -ne 4 -or $r.lit_landings -ne 20 -or $r.wave_samples -lt (26*[double]$hz))){
         throw "Inspect the bell approach, panorama and return in $file"
+    }
+    if($key -in 'heronCoachVerge','heronCoachVergeWalk'){
+        if($r.verge_samples -lt 12*[double]$hz -or $r.png_saved -ne 38){
+            throw "Missing views from the two marks beside the oil shops in $file"
+        }
+        if($Lens){
+            $trace=Join-Path $root "QA/Standalone/$Name/$probe.log"
+            $walkArgs=@()
+            if($key -eq 'heronCoachVergeWalk'){$walkArgs+=@('--walk')}
+            & $Python (Join-Path $PSScriptRoot 'verge_lens.py') $trace --hz $hz --check @walkArgs
+            if($LASTEXITCODE -ne 0){throw "Inspect the posts or lamps in $probe"}
+        }
     }
     if($Lens -and $key -match '^heron(EavesBalcony|SpireSilk)'){
         & $Python (Join-Path $PSScriptRoot 'lookout_lens.py') --installed $Name --check $probe

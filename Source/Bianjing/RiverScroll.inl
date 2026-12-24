@@ -659,8 +659,8 @@
             }
             const auto Guide=[&](float X0,const TCHAR* Button,const TCHAR* Caption)
             {
-                const float L=Text(Button,X0,H-69,15,Parchment,2,0,113,true);
-                Text(Caption,X0+L+9,H-70,16,Letter,0,0,155,true);
+                const float L=Text(Button,X0,H-53,15,Parchment,2,0,113,true);
+                Text(Caption,X0+L+9,H-54,16,Letter,0,0,155,true);
             };
             Guide(37,TEXT("左键"),TEXT("点选或拖动"));
             Guide(209,TEXT("右键"),TEXT("赏画"));

@@ -1,4 +1,6 @@
 #include "RiverProbe.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "RiverMode.h"
 #include "RiverTraffic.h"
 #include "RiverBridle.h"
@@ -25,6 +27,48 @@ void ARiverProbe::CoachShow(float Dt)
     const bool Salt=Name.Contains(TEXT("Salt"));
     const bool Byway=Name.Contains(TEXT("BywayRoad"));
     auto Once=[&](double At){return T>=At && T-Dt<At;};
+    if(Name.Contains(TEXT("CoachVerge")))
+    {
+        // Stay in the chase view. An inspection camera on the moving
+        // salt cart does not use the player's spring arm and collision.
+        auto* PC=Cast<APlayerController>(P->GetController());
+        if(!PC || !PC->PlayerCameraManager || Inspection)
+        {Finish(false,TEXT("Expected player view"));return;}
+        const int32 Stop=T<7.5?0:1;
+        const double Age=T-7.5*Stop;
+        const bool Walk=Name.Contains(TEXT("VergeWalk"));
+        if(Frame==1 || Once(7.5))
+        {
+            if(Walk)Stand(FVector(Stop?11710.:11770.,-3740.,.6),-90.f);
+            else Stand(Stop?FVector(11580.,-3760.,.6):FVector(11864.,-3758.,.6),59.f);
+        }
+        if(Walk && Age>=1.)
+        {
+            // Walk backwards towards the posts while turning the camera.
+            // Reverse out, so the return to a normal-length view is tested.
+            const double Limit=Age<4.4?(Stop?-3981.:-4041.):-3740.;
+            const double Direction=FMath::Clamp((Limit-P->GetActorLocation().Y)/30.,-1.,1.);
+            P->AddMovementInput(FVector::YAxisVector,float(Direction)*.353f);
+        }
+        const double Turn=FMath::Clamp((Age-1.)/6.,0.,1.);
+        PC->SetControlRotation(FRotator(Stop?-13.:-8.,59.+68.*Turn,0.));
+        if(Age>=.85 && Age<=7.2)
+        {
+            if(PC->GetViewTarget()!=P || P->Mode!=ERunnerMove::Free)
+            {Finish(false,TEXT("Unexpected view target by the oil shops"));return;}
+            const auto& View=PC->PlayerCameraManager->GetCameraCacheView();
+            const FVector At=P->GetActorLocation(),Eye=View.Location;
+            UE_LOG(LogTemp,Display,TEXT("BIAN verge %d %.6f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f"),
+                Stop,Age,At.X,At.Y,At.Z,Eye.X,Eye.Y,Eye.Z,View.Rotation.Yaw,View.Rotation.Pitch,View.FOV);
+            Trait(TEXT("verge_samples"));
+        }
+        for(int32 J=0;J<19;J++)
+            if(Once(7.5*Stop+1.12+J*.318))Snap(FString::Printf(TEXT("Verge%d_%02d"),Stop,J));
+        if(T>14.85)
+            Finish(!P->Resets && Traits.FindRef(TEXT("verge_samples"))>=12./Dt,
+                TEXT("Player view across the two oil shop fronts"));
+        return;
+    }
     if(Circuit)
     {
         for(const auto& N:P->Crowd->Locals)
@@ -320,9 +364,10 @@ void ARiverProbe::CoachShow(float Dt)
     {
         const auto& Bed=Pack.Bed->GetComponentTransform();
         if(Once(13.) || Once(21.))Stand(Pack.Seat+FVector(0.,480.,0.),-90.f);
-        const auto Eye=T<17.4?FVector(345.,-268.,173.):T<21.5?FVector(193.,-115.,186.):FVector(102.,406.,137.);
-        const auto Aim=T<17.4?FVector(143.,0.,114.):T<21.5?FVector(90.,0.,168.):FVector(117.,0.,109.);
-        Scope(Bed.TransformPosition(Eye),Bed.TransformPosition(Aim),T<17.4?71.f:T<21.5?53.f:68.f);
+        // Stay on the carriageway side of the projecting timber posts.
+        const auto Eye=T<17.4?FVector(437.,359.,158.):T<21.5?FVector(236.,154.,183.):FVector(102.,406.,137.);
+        const auto Aim=T<17.4?FVector(137.,0.,108.):T<21.5?FVector(95.,0.,174.):FVector(117.,0.,109.);
+        Scope(Bed.TransformPosition(Eye),Bed.TransformPosition(Aim),T<17.4?60.f:T<21.5?53.f:68.f);
     }
     if(Name.Contains(TEXT("Tack")) && T>2.25 && T<12.5)
     {
