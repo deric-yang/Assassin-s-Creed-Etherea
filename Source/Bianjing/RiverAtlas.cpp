@@ -321,6 +321,8 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         E.Lines={TEXT("过东水门，沿街走到绢市。"),TEXT("看见彩狮，便向北转。"),
             TEXT("在鼓前按 E 接过鼓槌，"),TEXT("按空格，连敲三声。"),
             E.bComplete?TEXT("一双人，一头狮，好个腾身！"):TEXT("第三声响，留神狮子腾空。")};
+        if(Cast && Cast->KnowsTroupe())
+            E.Lines={TEXT("看过街边这出开场，"),TEXT("还想看狮子跳高桩？"),TEXT("顺东岸往南去双汊埠。"),TEXT("过桥找挂春联的长庆狮馆。"),TEXT("登候潮台，可看清这一带。")};
         break;
     }
     case 21:
@@ -438,6 +440,58 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             FString::Printf(TEXT("%s　%d ／ %d"),Book.ReadCount()?TEXT("按 C 翻看灯笺　"):TEXT("读过"),Book.ReadCount(),FRiverWish::Count)};
         break;
     }
+    // New stops along the lane and downstream. Directions name things seen at
+    // the fork. A rumour does not bypass an unopened lookout.
+    case 60:case 61:case 62:case 63:case 64:case 65:
+    {
+        struct FAddress
+        {
+            const TCHAR* Name;
+            const TCHAR* Where;
+            FVector Door;
+            int32 From,To;
+            const TCHAR* First;
+            const TCHAR* Second;
+            const TCHAR* Third;
+            const TCHAR* Met;
+        };
+        static const FAddress Sites[]={
+            {TEXT("双汊埠"),TEXT("芦湾　·　水镇"),{53.95,152.48,0.},252,266,
+             TEXT("沿汴河东岸往南，过堤门。"),TEXT("水分两汊，先过两座小桥，"),TEXT("再向东沿石板路去找连廊。"),TEXT("在埠头听过了水边人家的故事。")},
+            {TEXT("长庆狮馆"),TEXT("芦湾　·　高桩醒狮"),{94.21,142.34,0.},267,268,
+             TEXT("从双汊埠的连廊往东走。"),TEXT("过拱桥，循鼓声穿过红门。"),TEXT("桩场两头都有楼梯上看台。"),TEXT("已和狮馆的人打过招呼。")},
+            {TEXT("书肆街"),TEXT("书院　·　文房"),{-46.71,-84.2,.2},247,251,
+             TEXT("从月轮塔往西，绕到南面。"),TEXT("顺着卖纸的摊子一直走。"),TEXT("摊后就是书院。"),TEXT("在书摊边和人攀谈过。")},
+            {TEXT("汴梁酒家"),TEXT("东水门　·　临街酒肆"),{71.25,-11.32,.326},241,242,
+             TEXT("从城门往东走，朝左看。"),TEXT("酒坛堆叠，灶上正热。"),TEXT("进门找葛大娘聊聊。"),TEXT("已进屋和人说过话。")},
+            {TEXT("麦香汤饼"),TEXT("东水门　·　面馆"),{71.25,12.2,.326},243,244,
+             TEXT("过了城门，沿大街往东。"),TEXT("酒家对面有家面馆。"),TEXT("看面案后谁在忙活。"),TEXT("已和面馆的人说过话。")},
+            {TEXT("济生药铺"),TEXT("东水门　·　医药"),{88.,12.6,.326},245,246,
+             TEXT("从面馆出来，往东过街角。"),TEXT("进药铺，绕过一排药柜。"),TEXT("问问掌柜和学徒。"),TEXT("已在药铺问过话。")}
+        };
+        static_assert(60+UE_ARRAY_COUNT(Sites)==ARiverRunner::ChartPages);
+        const auto& Spot=Sites[Page-60];
+        E.Title=Spot.Name;E.Kind=Spot.Where;E.Destination=Spot.Door;
+        E.bComplete=Cast && Cast->Greeted(Spot.From,Spot.To);
+        E.Lines={Spot.First,Spot.Second,Spot.Third};
+        if(Page==61 && Cast && Cast->KnowsTroupe())
+            E.Lines.Insert(FString(TEXT("绢市来的口信")),0);
+        if(Page==61)
+        {
+            E.bComplete=P.Eaves && P.Eaves->Journal.Satchel.Contains(TEXT("Overstep"));
+            E.Lines.Add(E.bComplete?TEXT("行囊里收着两人一心狮。"):TEXT("在楼上看清两双鞋怎样落桩。"));
+        }
+        else if(E.bComplete)E.Lines.Add(Spot.Met);
+        if(Page==60 || Page==61)
+        {
+            E.Trail={{17.3,127.},{17.3,145.},{17.3,157.},{17.3,163.89},{23.6,165.2},{34.64,164.51},{52.14,164.08},
+                {52.36,163.4},{53.94,155.45},{53.95,152.48}};
+            if(Page==61)E.Trail.Append({{63.95,152.74},{66.46,149.67},{69.6,146.8},{78.,146.7},{86.7,146.5},{94.05,146.},{94.21,142.34}});
+        }
+        if(Page==62)E.Trail={{-17.,-79.3},{-30.37,-81.},{-37.11,-81.17},{-46.71,-81.},{-46.71,-84.2}};
+        if(Page>=63)E.Trail={{64.3,0.},{Spot.Door.X,0.},{Spot.Door.X,Spot.Door.Y}};
+        break;
+    }
     default:
     {
         // The visit itself owns the coordinates. Moving a stall also moves its seal,
@@ -485,9 +539,9 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("Exchange"),TEXT("高行商"),TEXT("油行巷　·　行商"),TEXT("到油行巷寻卖衣裳的挑担人。"),TEXT("身上没带够钱，"),TEXT("不妨先在别处逛逛。")},
             {TEXT("SeekSplice"),TEXT("水月窟"),TEXT("山寺　·　画壁"),TEXT("从闻钟阁往西走。"),TEXT("石阶尽处，窟中人听着水声。"),TEXT("壁画上有两股缆绳。")}
         };
-        static_assert(28+UE_ARRAY_COUNT(Tales)==ARiverRunner::ChartPages);
+        static_assert(28+UE_ARRAY_COUNT(Tales)==60);
         E.bActive=false;
-        if(!P.Eaves || Page<28 || Page>=ARiverRunner::ChartPages)break;
+        if(!P.Eaves || Page<28 || Page>=60)break;
         const auto& L=Tales[Page-28];
         E.Title=L.Name;E.Kind=L.Where;
         const auto* S=P.Eaves->Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==L.Tag;});

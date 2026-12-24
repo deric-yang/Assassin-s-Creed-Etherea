@@ -1,6 +1,10 @@
 #include "RiverParade.h"
 #include "RiverLaneShow.h"
 #include "RiverMode.h"
+#include "RiverEaves.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "RiverCrowd.h"
 #include "RiverMotion.h"
 #include "RiverSound.h"
@@ -220,7 +224,7 @@ void FRiverLion::Place(double T,double Clock)
     HoopKey=I;
     HoopBias=FMath::Clamp(T*60.-I,0.,1.);
     Now=Sequence[I].Blend(Sequence[I+1],HoopBias);
-    Mask->SetWorldTransform(FTransform(Now.Q,Focus+Now.Head));
+    Mask->SetWorldTransform(FTransform(Now.Q,Now.Head)*Origin);
     auto Rotate=[](FVector V,double Degrees){return FQuat(V,FMath::DegreesToRadians(Degrees));};
     const double Crack=FMath::Sin(Clock*4.7)*1.39;
     const double Shake=bRunning?6.9*FMath::Sin(Clock*16.14):.1;
@@ -239,9 +243,9 @@ void FRiverLion::Place(double T,double Clock)
             Rotate(Right,Sign*(48.+Now.Ear+Wiggle+Rattle*8.))*Rotate(JawAxis,-9.-Crack*8.));
     }
     const FQuat Twirl=Rotate(Up,Clock*191.3+Now.Ear*2.+Now.Gaze*7.);
-    Pearl->SetRelativeRotation(Twirl);
-    Curl->SetWorldLocationAndRotation(StandAt(1).TransformPosition(Now.Belt),
-       Rotate(Up,Now.Gaze*1.3+Shake*2.)*Rotate(Right,Now.Ear+Shake)*Rotate(JawAxis,12.+Wiggle));
+    if(Pearl)Pearl->SetRelativeRotation(Twirl);
+    Curl->SetWorldLocationAndRotation(Origin.TransformPosition(Now.Belt+TailShift-132.*Right),
+       Origin.GetRotation()*Rotate(Up,Now.Gaze*1.3+Shake*2.)*Rotate(Right,Now.Ear+Shake)*Rotate(JawAxis,12.+Wiggle));
     Highest=FMath::Max(Highest,Now.Head.Z);
     Deepest=FMath::Min(Deepest,Now.Head.Z);
     Drape(Clock);
@@ -254,7 +258,7 @@ void FRiverLion::Drape(double Clock)
     const bool First=Vertices.IsEmpty();
     if(First)
     {
-        Vertices.SetNum(N);Normals.SetNum(N);Tex.SetNum(N);Thread.SetNum(N);Tint.Init(FLinearColor::White,N);
+        Vertices.SetNum(N);Normals.SetNum(N);Tex.SetNum(N);Thread.SetNum(N);Tint.Init(Dye,N);
         for(int32 i=0;i<K;i++)for(int32 j=0;j<L;j++)
         {
             const int32 C=i*(L+1)+j;
@@ -300,7 +304,7 @@ void FRiverLion::Drape(double Clock)
             Point.Y=Y+1.12*Flute*V+Hem*(Wind*2.6+2.06*Flare)
                 +Seam*Rim*(23.-Rim*17.+2.1*(1.-V));
             Point.Z=Height-Fall+.98*Flute+Hem*(1.46*Wind+2.86*Flare+1.87);
-            Vertices[At]=Point;
+            Vertices[At]=Point+TailShift*FMath::SmoothStep(.22,.78,U);
             if(First)Tex[At]=FVector2D(U,Side);
         }
     }
@@ -542,4 +546,260 @@ void FRiverLion::Frame(const ARiverRunner& P,FMinimalViewInfo& Out) const
     const double Rise=FMath::SmoothStep(2.86,4.7,Performance)*(1.-FMath::SmoothStep(8.76,10.27,Performance));
     Fair->Cut(P,Out,Eye,FMath::Lerp(Hide,Target,Reveal),float(58.+Reveal*(13.+Rise*14.)),
         Fair->Opening+1.12f,1.f);
+}
+
+
+bool FRiverTroupe::FPlayer::Prepare(ARiverFair& Owner,int32 Copy,const TArray<FName>& Moves,FVector Ground,float Heading)
+{
+    FResident* Source=Owner.Person(Copy);
+    if(!Source || !Source->Body || !Source->Body->GetSkeletalMeshAsset())return false;
+    Body=River::Movable<USkeletalMeshComponent>(&Owner,Owner.GetRootComponent());
+    Body->SetSkeletalMeshAsset(Source->Body->GetSkeletalMeshAsset());
+    Body->SetMaterial(0,Source->Body->GetMaterial(0));
+    Body->SetLightingChannels(true,false,true);
+    Body->SetWorldLocationAndRotation(Ground,FRotator(0.,Heading-90.,0.));
+    Body->AddTickPrerequisiteActor(&Owner);
+    Body->SetCastShadow(false);
+    Body->SetCullDistance(8390.f);
+    Body->SetAnimInstanceClass(URiverMotion::StaticClass());
+    Body->VisibilityBasedAnimTickOption=Copy>=231?EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones:
+        EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+    Motion=Cast<URiverMotion>(Body->GetAnimInstance());
+    if(!Motion)return false;
+    Motion->LoadLibrary(Source->Kind,Moves);
+    return Motion->Ready(Moves[0]);
+}
+
+bool FRiverTroupe::Open(ARiverFair& Owner)
+{
+    if(!Owner.Lion || !Owner.Lion->Active)return false;
+    FRiverLion& Original=*Owner.Lion;
+    for(int32 Index=0;Index<3;++Index)
+    {
+        auto& Team=Pair[Index];
+        auto& L=Team.Rig;
+        L.Fair=&Owner;
+        L.Sequence=Original.Sequence;
+        L.Pattern=Original.Pattern;
+        L.bRunning=true;
+        auto Part=[&](const TCHAR* Name,USceneComponent* Parent=nullptr)
+        {
+            auto* C=River::Item(&Owner,Parent?Parent:Owner.GetRootComponent(),Name);
+            if(C)C->SetCullDistance(8390.f);
+            return C;
+        };
+        L.Mask=Part(TEXT("SunLion"));
+        if(!L.Mask)return false;
+        L.Jaw=Part(TEXT("LionLip"),L.Mask);
+        L.Fringe=Part(TEXT("LionFringe"),L.Jaw);
+        L.Curl=Part(TEXT("LionCurl"));
+        if(!L.Jaw || !L.Fringe || !L.Curl)return false;
+        if(Index>0)
+        {
+            auto* Colour=River::Asset<UMaterialInterface>(Index==1?TEXT("Surfaces/M_DeepCeladon"):TEXT("Surfaces/M_WovenGold"));
+            auto* Edge=River::Asset<UMaterialInterface>(Index==1?TEXT("Surfaces/M_Pearl"):TEXT("Surfaces/M_Charred"));
+            for(auto* C:{L.Mask,L.Jaw,L.Curl})
+                for(int32 J=0;J<C->GetNumMaterials();++J)
+                {
+                    auto* M=C->GetMaterial(J);
+                    if(M && M->GetFName()=="M_RedHide" && Colour)C->SetMaterial(J,Colour);
+                    else if(M && M->GetFName()=="M_RoseBrocade" && Edge)C->SetMaterial(J,Edge);
+                }
+        }
+        for(int32 s=0;s<2;++s)
+        {
+            L.Eyes[s]=Part(TEXT("LionMoon"),L.Mask);
+            L.Lids[s]=Part(TEXT("LionCloud"),L.Mask);
+            L.Leaves[s]=Part(TEXT("LionLeaf"),L.Mask);
+            if(!L.Eyes[s] || !L.Lids[s] || !L.Leaves[s])return false;
+            if(!Team.Step[s].Prepare(Owner,231+s,{DanceNames[s]},FVector(10450.,14600.,0.),90.f))return false;
+            auto* Body=Team.Step[s].Body;
+            for(int32 Leg=0;Leg<2;++Leg)
+            {
+                auto* Boot=Part(TEXT("LionBoot"),Body);
+                if(!Boot)return false;
+                const auto Knee=Rest(Body,Shin[Leg]);
+                const auto Foot=Rest(Body,Ankle[Leg]);
+                const FTransform Bind(Stave(Knee.GetLocation()-Foot.GetLocation()),
+                    FMath::Lerp(Foot.GetLocation(),Knee.GetLocation(),.423));
+                Dress(Boot,Body,Shin[Leg],Bind.GetRelativeTransform(Knee));
+            }
+        }
+        L.Coat=River::Movable<UProceduralMeshComponent>(&Owner,Owner.GetRootComponent());
+        L.Coat->SetCullDistance(8390.f);
+        // The cutting and rig are shared. Keep the same team colours
+        // visible from the upper rail when the heads turn away.
+        if(Index==1)L.Dye=FLinearColor(0.f,1.f,1.f);
+        else if(Index==2)L.Dye=FLinearColor(1.f,0.f,1.f);
+        L.Coat->SetMaterial(0,Original.Coat->GetMaterial(0));
+        L.Active=true;
+    }
+    for(int i=0;i<2;++i)
+    {
+        const FVector Stage(i==0?11369.:11363.4,i==0?14324.:14908.8,1.8);
+        if(!Beats[i].Prepare(Owner,234,{"BeatR","BeatL","BeatHold"},Stage+FVector(53.1,0.,0.),180.f))return false;
+        for(int s=0;s<2;++s)
+        {
+            auto* Cane=River::Item(&Owner,Beats[i].Body,TEXT("LionStick"));
+            if(!Cane)return false;
+            Grasp(Cane,Beats[i].Body,s);
+            Cane->SetCullDistance(8200.f);
+        }
+        DrumBase(Owner,Stage+FVector(53.1,0.,0.),24.,72.);
+    }
+    // The rail stands below the sightline. Both landings remain clear.
+    struct FSeat { int32 Id; double X,Y,Z; float Yaw; };
+    const FSeat Seats[]={{2,9634,15728,410,-64},{12,9741,15733,410,-61},{5,10331,15719,410,-88},
+        {4,11212,15729,410,-115},{17,11307,15741,410,-118},{20,9140,14948,410,-13},
+        {10,9912,13467,410,61},{13,10265,13458,410,78},{11,10750,13447,410,102},
+        {33,10844,13451,410,106},{26,11774,14317,410,167},{35,11769,14493,410,178},
+        {1,9363,14212,4,24},{32,9432,14127,4,38},{16,9568,15234,4,-39},
+        {18,10402,15436,4,-90},{25,10327,15465,4,-72},{37,11463,13858,4,147}};
+    Gallery.Reserve(UE_ARRAY_COUNT(Seats));
+    for(const auto& Q:Seats)
+    {
+        FPlayer F;
+        if(!F.Prepare(Owner,Q.Id,{"Rest","Nod","Wave","Point","Call"},FVector(Q.X,Q.Y,Q.Z),Q.Yaw))continue;
+        F.Body->SetCullDistance(5540.f);
+        F.Body->SetWorldScale3D(FVector(.92+.021*(Q.Id%6)));
+        Gallery.Add(F);
+    }
+    UE_LOG(LogTemp,Display,TEXT("BIAN Changqing ready, three pairs, two drums, gallery %d"),Gallery.Num());
+    return true;
+}
+
+namespace
+{
+    // The original performance lifts its shoes on two flights. Move each
+    // performer only during those measured intervals. The rear rig leaves
+    // 79 ms later. Its interval also drives the offset of the cloth hoops.
+    FVector Tread(const double Local,int32 Cycle)
+    {
+        constexpr double Heights[]={56.,92.,145.,200.,236.,193.,146.,101.,62.};
+        auto Mark=[](int32 Step){return 8-FMath::Abs((Step%16)-8);};
+        const double T=FMath::Clamp(Local,0.,FRiverLion::Run);
+        const double A=FMath::Clamp((T-5.)/.5,0.,1.);
+        const double B=FMath::Clamp((T-8.667)/.433,0.,1.);
+        const int32 From=Mark(Cycle*2),Next=Mark(Cycle*2+1),End=Mark(Cycle*2+2);
+        const double X=From+(Next-From)*A+(End-Next)*B;
+        const double Height=Heights[From]+(Heights[Next]-Heights[From])*A+(Heights[End]-Heights[Next])*B;
+        return FVector(9840.+161.*X,14664.,Height+.3);
+    }
+}
+void FRiverTroupe::Update(ARiverFair& Owner,ARiverRunner& P,float Dt)
+{
+    if(Failed)return;
+    const double Squared=FVector::DistSquared2D(P.GetActorLocation(),FVector(10450.,14600.,0.));
+    const bool Near=Squared<FMath::Square(9140.);
+    if(!Near && !Awake)return;
+    if(!Ready)
+    {
+        Ready=Open(Owner);
+        if(!Ready)
+        {
+            Failed=true;
+            UE_LOG(LogTemp,Error,TEXT("BIAN Changqing troupe unavailable"));
+            return;
+        }
+    }
+    if(Awake!=Near)
+    {
+        Awake=Near;
+        for(auto& Group:Pair)
+        {
+            for(auto& Actor:Group.Step)Actor.Body->SetVisibility(Near,true);
+            for(USceneComponent* Part:{static_cast<USceneComponent*>(Group.Rig.Mask),
+                static_cast<USceneComponent*>(Group.Rig.Curl),static_cast<USceneComponent*>(Group.Rig.Coat)})
+                Part->SetVisibility(Near,true);
+        }
+        for(auto& Drum:Beats)Drum.Body->SetVisibility(Near,true);
+        for(auto& Watch:Gallery)Watch.Body->SetVisibility(Near,true);
+    }
+    if(!Near){Applause=0.f;return;}
+    Clock+=Dt;
+    for(int32 i=0;i<3;++i)
+    {
+        auto& Team=Pair[i];
+        auto& L=Team.Rig;
+        const double Offset=i==0?4.18:i==1?.262:7.307;
+        const double Full=Clock*(i==0?1.045:i==1?.946:1.09)+Offset;
+        const double T=FMath::Fmod(Full,FRiverLion::Run);
+        L.Origin=FTransform(FRotator(0.,i==0?0.:i==1?40.:-134.,0.),i==0?
+            Tread(T,FMath::FloorToInt(Full/FRiverLion::Run)):
+            i==1?FVector(10890.,14239.,4.5):FVector(10040.,14980.,4.5));
+        if(i==0)
+        {
+            L.TailShift=Tread(T-.079,FMath::FloorToInt(Full/FRiverLion::Run))-L.Origin.GetLocation();
+            const bool BothDown=(Last<5.579 && T>=5.579) || (Last<9.179 && T>=9.179);
+            if(BothDown)++Flights;
+            Last=T;
+            if(P.Eaves && !P.Eaves->Journal.Satchel.Contains(TEXT("Overstep")))
+            {
+                const FVector Place=P.GetActorLocation();
+                const double X=FMath::Abs(Place.X-10455.),Y=FMath::Abs(Place.Y-14600.);
+                const bool Upstairs=X<1600. && Y<1650. && (X>1210. || Y>1190.) &&
+                    Place.Z>486. && Place.Z<522. && P.GetCharacterMovement()->IsMovingOnGround();
+                const bool Clear=P.Mode==ERunnerMove::Free && !P.bHelp && !P.bMap && !P.bTitle &&
+                    !P.bFraming && !P.bQuitConfirm && !P.Eaves->Journal.bMenu && P.Eaves->Journal.bReady;
+                if(!Greeted && Clear && FMath::Abs(Place.Y-14600.)<260. &&
+                    Place.X>9260. && Place.X<9660. && Place.Z<190. && P.NoteTime<=.031f)
+                {
+                    Greeted=true;
+                    P.SetNote(TEXT("上二楼看狮子落桩，留神底下那两双鞋。"),4.8f);
+                }
+                // A glance past the school, a covered lens or an open menu
+                // cannot earn this. Test the live view, including the pitch.
+                const APlayerController* PC=Cast<APlayerController>(P.GetController());
+                bool Watching=false;
+                if(Upstairs && Clear && PC && PC->GetViewTarget()==&P && PC->PlayerCameraManager)
+                {
+                    const FVector Eye=PC->PlayerCameraManager->GetCameraLocation();
+                    const FVector Aim=PC->PlayerCameraManager->GetCameraRotation().Vector();
+                    const FVector Centre=L.Origin.GetLocation()+FVector(0.,-66.,94.);
+                    const double Dot=FVector::DotProduct(Aim,(Centre-Eye).GetSafeNormal());
+                    Watching=Dot>.871 && Aim.Z<.065;
+                }
+                Applause=Watching?FMath::Min(3.f,Applause+Dt):0.f;
+                if(BothDown && Applause>.71f && P.Eaves->Journal.Reward(*P.Eaves,TEXT("Overstep")))
+                {
+                    P.Eaves->Journal.Persist();
+                    UE_LOG(LogTemp,Display,TEXT("BIAN gallery two pairs of shoes after %d landings"),Flights);
+                }
+            }
+        }
+        for(int32 s=0;s<2;++s)
+        {
+            auto& Actor=Team.Step[s];
+            const FVector OffsetPos=s?FVector(0.,-132.,0.)+L.TailShift:FVector::ZeroVector;
+            Actor.Body->SetWorldTransform(FTransform(OffsetPos)*L.Origin);
+            Actor.Motion->Pose(DanceNames[s],Dt,0.f,.021f,float(T/FRiverLion::Run));
+        }
+        L.Coat->SetWorldTransform(L.Origin);
+        L.Place(T,Clock+i*1.941);
+    }
+    for(int32 i=0;i<2;++i)
+    {
+        const double Cue=Clock+.375*i;
+        const int32 Turn=FMath::FloorToInt(Cue/.96);
+        const double Beat=Cue-.96*Turn;
+        Beats[i].Motion->Pose(Beat<FRiverLion::Stick?(Turn%2?"BeatL":"BeatR"):"BeatHold",
+            Dt,0.f,.054f,FMath::Min(1.f,float(Beat/FRiverLion::Stick)));
+        if(Beat>=FRiverLion::Strike && Beat-Dt<FRiverLion::Strike && Squared<FMath::Square(3900.))
+        {
+            ++Drums;
+            if(P.Sound)P.Sound->Theatre(Flares[0],Beats[i].Body->GetComponentLocation()+92.*Up,.367f);
+        }
+    }
+    if(Squared<FMath::Square(5710.))
+    {
+        const FVector Nose=Pair[0].Rig.Mask->GetComponentLocation();
+        for(int32 i=0;i<Gallery.Num();++i)
+        {
+            auto& Watch=Gallery[i];
+            const double T=FMath::Fmod(Clock+.681*i,5.792+i%5);
+            const auto Show=i%3==0?"Wave":i%3==1?"Point":"Nod";
+            Watch.Motion->Pose(T<1.92?Show:"Rest",Dt,.971f,.287f);
+            Watch.Motion->Look(Nose,.798f,Dt);
+        }
+    }
 }

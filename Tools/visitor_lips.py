@@ -39,6 +39,8 @@ def spoken(row):
     pairs=[(c,t) for c,t in zip(T['characters'],T['character_start_times_seconds']) if line(c)]
     # Diction retakes use a few phonetic substitutions. The recorded
     # characters, not the printed variants, drive the matching viseme.
+    if 'letterFirst' in row:
+        pairs=pairs[row['letterFirst']:row['letterEnd']]
     pairs=[p for p in pairs if p[1]<row['end']-.009]
     if len(pairs)>len(letters) and pairs[-1][0]=='嗯':
         pairs=pairs[:-1]

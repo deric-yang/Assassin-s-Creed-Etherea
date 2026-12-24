@@ -35,7 +35,7 @@ struct FBarrow
 };
 struct FResident
 {
-    FString Key, Personal, Trade, Words, Kind, Rhythm;
+    FString Key, CastKey, Personal, Trade, Words, Kind, Rhythm;
     FName Prop,Canopy,Pitch;
     float Height=1,Width=1,Speed=120,Timing=1,Cycle=0,Age=0,Offset=0;
     float Yaw=0,SpeakLeft=0,LastCall=-1000,FacingTime=0;
@@ -96,6 +96,13 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float Dt) override;
     bool Talk(ARiverRunner* P);
+    bool KnowsTroupe() const{return bHeardChangqing;}
+    bool Greeted(int32 From,int32 To) const
+    {
+        for(int32 I=From;I<=To;++I)if(SpokenTo.Contains(I))return true;
+        return false;
+    }
+    void ClearAwning(const ARiverRunner& P,float Dt,struct FMinimalViewInfo& Out);
     void ListenFrame(const ARiverRunner& P,struct FMinimalViewInfo& Out) const;
     float Listening=0;
     int32 Framed=0;
@@ -146,6 +153,7 @@ private:
     void PlanDolly();
     void VoicesStep(float Dt,bool Dusk);
     FRiverCover Screen;
+    double PorchLimit=500.;
     UPROPERTY() TObjectPtr<class UPointLightComponent> Reflection;
     int32 Conversant=INDEX_NONE;
     bool bDuetView=false;
@@ -157,6 +165,9 @@ private:
     FVector ListenGaze=FVector::ZeroVector;
     FVector ListenThen=FVector::ZeroVector;
     int32 Answerer=INDEX_NONE;
+    bool bLionInvite=false;
+    bool bHeardChangqing=false;
+    TSet<int32> SpokenTo;
     bool bExchange=false,bAddressed=false;
     TMap<FString,FString> NextLine;
     FVector RenderView=FVector::ZeroVector;

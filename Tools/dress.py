@@ -1,6 +1,6 @@
 """Run from level.py. Stage the same timber modules as the editable Blender source."""
 from placement import Scheme,store,describe,EFFECTS
-import math,functools
+import math,functools,ward_roofs
 plan=Scheme(town)
 store(plan)
 @functools.lru_cache(None)
@@ -64,6 +64,11 @@ for row in plan.solids:
 u.log_warning('BIAN dykes %d in %d foliage groups and %d in %d barriers'%(sum(map(len,batch.values())),len(batch),sum(map(len,hulls.values())),len(hulls)))
 for i,obj in enumerate(plan.things):
     key=obj['mesh']
+    if key in ward_roofs.SETS.values() and obj['folder'] in ('Courts','Beyond the walls'):
+        pitch_name='Pitch'+key
+        cap=model(pitch_name)
+        assert cap.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+        shape(pitch_name+' '+str(i+1),obj['p'],obj['scale'],None,obj['yaw'],mesh=cap,block=True,folder='Physics/Courts',hidden=True)
     rows=batch.get((obj['folder'],key,obj['cull'],obj['shadow'],obj['p'][1]<0))
     if rows:
         if rows[0] is not obj:continue
@@ -97,7 +102,10 @@ for i,obj in enumerate(plan.things):
     # full-height shelter atlas for these slabs and the mountain galleries.
     if key.startswith('Precinct') or key=='TerraceWays':
         tabs.update(M_Gritstone='PilgrimStone')
-    if key=='Headwaters':
+    # The lighter repairs and cut verges need the same scale of wear
+    # as the blue paving. Avoid bright blank squares along the towpath.
+    if key=='PuntWalk':tabs.update(M_Grey='PilgrimStone')
+    if key in ('Headwaters','EasternEscarpment','WesternEscarpment','ScreeEast','ScreeWest'):
         for mat in ('Laurel','Moss','Brick','Haze'):
             tabs['M_'+mat]='RiverHills'
     if key in ('RidgeSoil','OrchardRidge'):

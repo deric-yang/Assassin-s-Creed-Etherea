@@ -42,7 +42,7 @@ li+li{margin-top:11px}
 li:before{content:counter(step,cjk-ideographic);font:19px/1.45 var(--brush);color:var(--seal);position:absolute;top:.05em;left:0}
 kbd{white-space:nowrap;display:inline-block;border:1px solid #c0b59d;border-bottom-width:2px;margin:0 .12em;background:#fffcf192;border-radius:4px;color:var(--teal);font:600 .88em/1.38 var(--book);padding:0 .36em;min-width:1.62em;text-align:center}
 #tip{font-size:14px;line-height:1.7;color:var(--grey);border-top:1px solid var(--sep);padding-top:14px}
-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.8vw,32px)}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(10px,1.24vw,26px)}
 nav button{text-align:left;border-top:1px solid var(--sep);padding-top:10px;position:relative;display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
 nav button[aria-current]{color:var(--seal);border-color:var(--seal);box-shadow:0 -2px var(--seal)}
 nav button:hover{color:var(--seal)}
@@ -55,8 +55,9 @@ footer{border-top:1px solid var(--sep);margin-top:25px;padding-top:14px;color:va
 footer strong{color:var(--teal);font-weight:500}
 @media(min-width:1660px){li{font-size:18px}#tip,figcaption,footer{font-size:16px}}
 @media(max-height:850px) and (min-width:960px){main{padding-top:16px}h1{font-size:30px}article{padding-top:9px}h2{font-size:32px;margin:8px 0}#lead{font-size:18px}ol{margin:12px 0}li{font-size:15px;line-height:1.65}li+li{margin-top:8px}.deck{margin:15px 0 20px}#tip{padding-top:10px}nav img{aspect-ratio:3.1}nav button{gap:8px;padding-top:8px}footer{margin-top:15px;padding-top:10px}}
-@media(max-width:959px){.deck{grid-template-columns:1fr;gap:15px;position:relative;margin-top:16px}figure{max-width:100%;margin:auto}#view{max-height:42vh;width:auto;max-width:100%;margin:auto}nav{grid-template-columns:repeat(3,1fr);gap:20px}footer{align-items:start;flex-direction:column;gap:8px}figcaption{margin-top:8px;font-size:13px}}
+@media(max-width:959px){.deck{grid-template-columns:1fr;gap:15px;position:relative;margin-top:16px}figure{max-width:100%;margin:auto}#view{max-height:42vh;width:auto;max-width:100%;margin:auto}nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}footer{align-items:start;flex-direction:column;gap:8px}figcaption{margin-top:8px;font-size:13px}}
 @media(max-width:600px){main{width:91%}header{gap:5px}.brand{gap:8px}h1{font-size:22px}.brand span{font-size:16px;padding-left:10px;letter-spacing:0}i{font-size:17px;padding:5px}header a{font-size:13px;letter-spacing:0}h2{font-size:30px}.turn{font-size:13px}nav{gap:14px}nav span{font-size:12px;gap:.5em}nav b{font-size:18px;letter-spacing:.02em}nav img{aspect-ratio:1.72}li{padding-left:1.6em}figcaption:before{display:none}}
+@media(max-width:457px){nav span{font-size:11px;gap:.36em}nav b{font-size:16px}}
 @media(max-width:390px){.brand span{display:none}}
 @media print{nav,header a,.action{display:none}main{width:100%;padding:0}.deck{display:block}article{margin-top:12px}#view{max-height:33vh}}
 #lookup{font-size:15px;letter-spacing:.05em;white-space:nowrap;display:flex;align-items:center;gap:.65em;color:var(--teal)}
@@ -122,7 +123,7 @@ footer strong{color:var(--teal);font-weight:500}
 </div>
 </article>
 </div>
-<nav id="leaves" aria-label="六处可游之地"></nav>
+<nav id="leaves" aria-label="八处可游之地"></nav>
 <footer><div>单人离线试玩　<strong>完整解压后，双击 Windows 文件夹中的 Bianjing.exe</strong></div><div>按 <kbd>H</kbd> 看指引，连按两次 <kbd>Esc</kbd> 离城。</div></footer>
 </main>
 <dialog id="book" aria-labelledby="bookTitle">
@@ -163,12 +164,25 @@ footer strong{color:var(--teal);font-weight:500}
 
 头一回先往哪里走
 
-双击本目录的 Daybook.html，可以离线翻六页实景图解，按斜线键查按键、地点与玩法。
+双击本目录的 Daybook.html，可以离线翻八页实景图解，按斜线键查按键、地点与玩法。
 
 想看书院，按 N 选《借名帖》，按 Q 选卢绣，回车循迹。到芸窗南廊先听她讲一张名帖，或穿过曲水席，上明伦堂找夫子。
 想进山寺，按 N 选《泥中有耳》，按 Q 选金嫂，回车循迹。她在天王殿西阶。穿过殿再循山廊向上，闻钟阁西面有条路通进佛窟。
 想先逛街，按 B 打开行囊，按 G 看近处的藏物，按 R 看实景。第一次来就能试穿过水短打，也能换把短剑。
 只想自己走，按 H 看操作。与人交谈时，按 1、2、3 选一句，或用上下键选好再按回车。
+
+双汊埠与长庆狮馆
+
+先到虹桥东岸阿春的青棚，试印《绢市醒狮》。再过东水门，到绢市与鼓边的人说话。多听一会儿，等他们说起郊外的高桩。
+回到汴河东岸，顺水向南过堤门。在候潮台上望远，舆图会露出双汊埠和长庆狮馆。忘了路，开图找「埠」和「桩」。
+走水路能从第一条小河游到第二条。想看楼上的风景，过鱼市，贴岸走，找跨过水面的二层木廊。下游两座小桥之间有个拱桥，顺着拱桥往东，穿红门便是桩场。
+进馆先看看狮子是怎么上桩的。两头都有木梯，沿二楼的围廊走到正对门洞的栏杆前，面对场中的狮子，等狮头、狮尾一齐落稳。
+按 B 找「珍玩」，转过那件木雕，看看藏在狮尾底下的东西。出了东面的门，还能进后园看花。街边和馆里的舞狮都能直接看，不用先印画。
+
+东水门内外
+
+从虹桥往东走，过了门楼，左手的汴梁酒家挨墙摆着酒坛。对面是麦香汤饼，进门往案板那边走。再沿街向东，一排药屉和戥秤就在济生药铺里。
+站到人跟前，按 E 听他们说几句。找不到人时，看看灶边、药柜里头或铺子另一头。
 
 汴梁异闻
 
@@ -179,7 +193,8 @@ footer strong{color:var(--teal);font-weight:500}
 
 按 N 选下列任一卷，按 Q 在同行的人名中换一位，按回车去见他。遇到分歧时，可以先换个知情人再问。
 《借名帖》　卢绣、魏校书。芸窗南廊那张名帖，在夜里交的又是谁的文章？
-《泥中有耳》　邹守窟、金嫂、无闻。闻钟阁西的石窟里，泥佛的耳朵在半夜喊了一声「松手」。
+《泥中有耳》　金嫂、无闻、邹师傅。十年前发大水，明明有母女俩没回来，明天要刻的碑上为什么写着「无一人遇难」？
+想弄清那夜发生了什么，留意每句话旁的手记。听完可回碑前看看，或在异闻册里找搬走的人。
 《镜里春》　沈婆婆、磨镜郎、镜客小遇。绢市的妆娘把没过成的日子卖给镜子，镜中人也开了铺。
 《空渡钱》　何船娘、石十六、韩妪。南埠船上只剩一席。三人都说买了票，一文钱却是明日铸的。
 《三更不散》　小兰官、苏班主、豆蔻。牡丹棚里一声好，台上人老一岁，台下又有谁变小了？
@@ -230,7 +245,7 @@ footer strong{color:var(--teal);font-weight:500}
 面朝空处，按 E 弹出左腕袖剑，再按一次收回。跳起时也能弹出和收回。身旁有可交互的物件时，E 优先用来交互。
 按 Q 出剑或还剑，鼠标左键或 J 出招，掌握节奏连按三次可接续剑势。
 在陶罐旁试一试。寻常草木会断枝落花，砖墙与木柱只留碎屑和刻痕。
-城内挥剑会惊动路人。卫兵看见便会喝止。城门两边有持矛的守卫，垛口也有人巡值。
+城内挥剑会惊动路人。卫兵看见便会喝止。城门边有持矛的守卫，也有佩剑举盾、提灯、扛刀巡值的兵。
 城阶底下常有驴车运盐。绢车会走铺后窄巷，染坊的马车有时还会从西门去栖云塔送货。看车辙时别忘了让路。
 按 C 可在长衣和短装之间切换。沿河试走几步，留意泥地上的脚印和沾上石阶的湿泥。
 
@@ -273,7 +288,7 @@ footer strong{color:var(--teal);font-weight:500}
 
 书院与曲水席
 
-从月轮塔往西到汴水书院。进门经过学舍，往北拾级进讲堂，在夫子席前按 E 论辩。
+从月轮塔往西，顺书肆街找汴水书院。卖纸、修伞、代写家信的铺子都在南墙外。进门经过学舍，往北拾级进讲堂，在夫子席前按 E 论辩。
 每次席间都有三问可选，按 Y 或手柄右肩键另抽一卷。共七卷，换题不抹去问答。
 按左方向键或十字键左翻开《明伦问札》，左右翻页，Esc 或手柄 B 回席。
 问札只记最近十轮，离开游戏后不留问答。论辩全程离线。
@@ -406,10 +421,12 @@ W 向上，S 向下，A 和 D 移向两侧或转过墙角。到顶继续向前�
 const entries=[
  ["虹桥","去桥下放盏灯","LanternBridge","暮色中，一艘篷船划过虹桥，水上有几盏河灯。","初到茶行，面前就是虹桥。先听船家吆喝一声，等他把高桅放倒，看看还剩几寸能过桥。",["用 [W][A][S][D] 走到桥头，转动鼠标往桥下看。按 [T] 将白昼换成薄暮。","从桥边的石阶走到水旁。看见「放河灯」的提示后按 [E]，等手里的灯漂远。","沿两岸找齐四处灯阶。送出第四盏时，抬头看看屋檐。"],"走到水里就能游。游回岸边，向前或按 [空格] 上岸。按 [M] 展开舆图，登上望点才能拨开云雾。"],
  ["书院","谁在替亡人写文章","Scholars","明伦堂纸窗开向庭树，学子在书案前读书。","芸窗南廊有张名帖，一股风也没有，上面的字却在走。想听实情，先找卢绣。",["按 [N] 翻开《汴梁异闻》。上下选《借名帖》，按 [Q] 换到卢绣，按 [回车] 循迹。","合卷后跟着上方的路引走到芸窗。近前按 [E]，选一句问她。若有疑问，再去西廊问魏校书。","想与夫子论辩，从学舍往北上明伦堂。在席前按 [E]，三问中任选一句，按 [Y] 可换一卷。"],"在夫子席前按 [←] 重读最近十次问答。问札只在这趟游历里保留。"],
- ["山寺","听见泥里那一声","Vigil","天王殿的帷幔下立着两尊护法，左边有一盏灯。","山寺请人刻一块颂德碑，天王殿西阶却有人不肯点头。站到金嫂身旁，听一听那夜的大水。",["按 [N] 选《泥中有耳》，按 [Q] 找金嫂，按 [回车] 循迹。还没开雾也可以跟着路引走。","听完金嫂的话，穿过天王殿。往北进大雄宝殿，在香炉边按 [E]，再绕到佛座背后看看。","沿山廊去闻钟阁，再往西，循着瀑声找水月窟。看清壁画上那一缕细绳，再想想碑上该刻谁。"],"嫌石阶陡，按住 [左 Ctrl] 慢行。翻上高处，按 [P] 取景，再按 [F] 留影。"],
+ ["山寺","听见泥里那一声","Vigil","天王殿的帷幔下立着两尊护法，左边有一盏灯。","十年前，一对卖瓜的母女没能上岸。明天要刻的碑上却写着「无一人遇难」。金嫂手里那张纸，还关系到十二户人家过冬的炭钱。",["按 [N] 选《泥中有耳》，按 [Q] 找金嫂，按 [回车] 循迹。还没开雾也可以跟着路引走。","听完金嫂的话，穿过天王殿。往北进大雄宝殿，在香炉边按 [E]，再绕到佛座背后看看。","沿山廊去闻钟阁，再往西，循着瀑声找水月窟。看清壁画上那一缕细绳，再想想碑上该刻谁。"],"嫌石阶陡，按住 [左 Ctrl] 慢行。翻上高处，按 [P] 取景，再按 [F] 留影。"],
  ["瓦舍","找一座会喷火的戏台","Peony","牡丹棚的红绸下，杂技艺人仰头喷出火光。","隔着苇桥便听见锣鼓。过桥去找双鱼灯。座位不分贵贱，坐得近才看得清火星。",["从茶行沿西岸往北，过苇桥到东岸。在双鱼灯下往左进牡丹棚。","沿戏台中道或两侧看台上前，按 [E] 入座。走索、舞绸、杂耍与喷火轮番上场，按 [Esc] 离席。","到对面蹴鞠场，站到红衣球头身后，按 [E] 接球。小珠掠过金线时按 [空格] 射门。"],"出门前看看栗子摊旁的留座。按 [N] 选《三更不散》，再按 [T] 找那把空椅。"],
  ["行囊","披短衣，换一柄剑","Fitting","行囊试穿画面中的过水短打，身后挂着一柄剑。","进城便有两身衣裳和两把剑。试衣时，往近处看，外袍下摆的补丁和袖边的磨痕都看得见。",["按 [B] 打开行囊，左右换类，上下选中「过水短打」。按 [R] 试穿，再按 [Q] 看背面。","按住鼠标左键拖动，滚轮推近，右键复位。按 [回车] 才会换上。试佩兵刃也一样。","按 [G] 翻《拾遗笺》。选一首诗，按 [R] 看藏处的实景，到地方后留意箱箧、窗台与梁柱。"],"图里是集齐后的行囊。第一次来还要自己找，城里也有人卖灯、卖刀。"],
- ["异闻","一文钱够谁过河","Tomorrow","何船娘立在船头，举起一枚新铸的船钱。","明天才铸的钱，今天就到了何船娘手里。船上仅余一席，三个人却都说自己已经付了钱。",["按 [N] 找《空渡钱》，按 [Q] 选石十六，按 [回车] 循迹。他在西岸茶行南口。","想先看证物，在这卷的卷首按 [T]，循路引看南埠的三张船筹。回卷里用左右键挑一折，按 [回车] 重听。","船家催行时，念完这句话才开始计时。一直沉默或中途离席，也会让船开往一个确定的去处。"],"结卷后，在异闻里按 [R] 再按 [回车] 可重叙。所得物件与旧结局都会保留。"]
+ ["异闻","一文钱够谁过河","Tomorrow","何船娘立在船头，举起一枚新铸的船钱。","明天才铸的钱，今天就到了何船娘手里。船上仅余一席，三个人却都说自己已经付了钱。",["按 [N] 找《空渡钱》，按 [Q] 选石十六，按 [回车] 循迹。他在西岸茶行南口。","想先看证物，在这卷的卷首按 [T]，循路引看南埠的三张船筹。回卷里用左右键挑一折，按 [回车] 重听。","船家催行时，念完这句话才开始计时。一直沉默或中途离席，也会让船开往一个确定的去处。"],"结卷后，在异闻里按 [R] 再按 [回车] 可重叙。所得物件与旧结局都会保留。"],
+ ["门市","一条街，三扇门","WineShop","汴梁酒家里，青瓷坛子挨着红烛，窗下搁着一笼热食。","隔着街就闻到了麦香。先别急着出城，门楼边有三家铺子，挨家进去问问，都有自己的营生。",["从虹桥往东过门楼。靠左走，找到汴梁酒家。进去走近红烛。面朝柜台时，按 [E] 和掌锅的或收酒坛的聊聊。","过街到麦香汤饼，看看案板上的面。出门右转，再往东走几步就是济生药铺。","进药铺看药屉上的字，找案上的一架戥秤。回街上往鼓声那头走，去问问下回在哪儿舞狮。"],"按 [M] 翻开舆图。想仔细看铺子周围的路，可以按住鼠标右键赏画。"],
+ ["狮馆","听清两双脚步","HighPosts","三头狮子沿着高低桩起落，有人在二楼凭栏看。","一张狮皮底下有两个人。前面那双脚已经踩上了高桩，后面那双脚还在空中。这回，盯住狮尾看。",["在绢市的鼓边和街坊说话。从汴河东岸往南出堤门，到候潮台登高，在舆图上找「埠」和「桩」。","沿双汊埠的河岸走，过东边的拱桥。进红门，沿木梯上二楼，走到门洞正上方。","站在栏杆旁面向场中，等一头狮子落稳。按 [B] 翻到「珍玩」，把新得的木雕转过来看看。"],"穿过桩场去后园。回程走二楼的水上连廊，看看脚下两条小河在哪里分开。"]
 ];
 const $=id=>document.getElementById(id);
 
@@ -535,7 +552,7 @@ word.onkeydown=e=>{
    if(found)found.focus();
  }
 };
-const numerals='一二三四五六';
+const numerals='一二三四五六七八';
 let page=0;
 function keycap(target,s){
  target.replaceChildren();
@@ -550,7 +567,7 @@ const tabs=entries.map(([title,_,img],i)=>{
  const tab=document.createElement('button');
  tab.innerHTML='<img alt=""><span><b></b></span>';
  tab.children[0].src='Views/'+img+'.jpg';
- tab.children[1].prepend('0'+(i+1));
+ tab.children[1].prepend(String(i+1).padStart(2,'0'));
  tab.querySelector('b').textContent=title;
  tab.addEventListener('click',()=>{
     paint(i);

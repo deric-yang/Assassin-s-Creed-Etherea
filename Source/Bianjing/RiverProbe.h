@@ -114,6 +114,10 @@ private:
 #endif
     void StartRunway();
     void HeronShow(float Dt);
+#if !UE_BUILD_SHIPPING
+    void DawnWalk(float Dt);
+    TArray<FString> DawnOrder;
+#endif
     void LoftShow(float Dt);
     void WindowCheck(float Dt);
     void MeasureWindow(float Dt,int32 Plot,int32 Side,bool Start);

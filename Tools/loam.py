@@ -59,6 +59,20 @@ def build():
         dist=np.maximum(abs(x[:,cols]-a)-w,abs(y[rows]-b)-h)
         field[j]*=smooth(.104,.54,dist)
         assert field[j][dist<=0.].max()==0.
+    # Also read by River::Soil. Leave an irregular dusty seam just
+    # outside the paving. The last texel is clamped beyond the survey,
+    # so ease back to the natural surface along the south limit.
+    from forks import PAVING
+    for width,coords in PAVING:
+        for (a,b),(u,v) in zip(coords,coords[1:]):
+            dx,dy=u-a,v-b
+            cols=np.flatnonzero((x[0]>min(a,u)-width-1)&(x[0]<max(a,u)+width+1))
+            rows=np.flatnonzero((y[:,0]>min(b,v)-width-1)&(y[:,0]<max(b,v)+width+1))
+            j=np.ix_(rows,cols)
+            px=x[:,cols]-a;py=y[rows]-b
+            mu=np.clip((px*dx+py*dy)/(dx*dx+dy*dy),0.,1.)
+            r=np.hypot(px-mu*dx,py-mu*dy)-.51*width+edge[j]*.283
+            field[j]*=np.maximum(smooth(-.035,.45,r),smooth(158.1,159.87,y[rows]))
     data=np.rint(field*255.).astype('uint8')
     out=ROOT/'Content/River/Data/Loam.bin'
     out.write_bytes(data.tobytes())

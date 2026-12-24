@@ -28,6 +28,8 @@ BINDINGS = {
     'Tomorrow': ('Ferry', 'Ferry'),
     'Court': ('Cricket', 'Peony'),
     'Wheat': ('Ferry', 'Kite'),
+    'WineShop': ('Glass', 'Bazaar'),
+    'HighPosts': ('Curtain', 'Peony'),
 }
 
 
@@ -72,8 +74,8 @@ def guide(game):
     text = (game/'Walk.txt').read_text('utf-8-sig')
     text = replace_one(text, '若收到压缩包，请先完整解压。双击本文件旁的 Bianjing.exe 入城，',
                        '本册可单独翻阅。要试玩，请另将 Bianjing-Win64.zip 完整解压。双击 Windows 里的 Bianjing.exe 入城，')
-    text = replace_one(text, '双击本目录的 Daybook.html，可以离线翻六页实景图解，',
-                       '双击本目录的「翻开.html」，可以离线翻八页实景图解，')
+    text = replace_one(text, '双击本目录的 Daybook.html，可以离线翻八页实景图解，',
+                       '双击本目录的「翻开.html」，可以离线翻十页实景图解，')
     text = replace_one(text, '保存在这份试玩目录里', '保存在游戏的试玩目录里')
     songs = '\n'.join(f'《{row[1]}》　{row[2]}。{row[3]}' for row in TRACKS)
     return text.rstrip() + f"""
@@ -114,16 +116,16 @@ def extra_stops(page):
     entries, end = json.JSONDecoder().raw_decode(page, start)
     ids = [x[2] for x in entries]
     if len(ids) != len(PAGES) or set(ids) != set(PAGES):
-        raise ValueError('Check the six starter pages')
+        raise ValueError('Check the starter pages')
     if set(x[2] for x in STOPS) != set(PLATES) or set(BINDINGS) != set(ids) | set(PLATES):
         raise ValueError('Check destination plates')
     new = json.dumps(entries + STOPS, ensure_ascii=False).replace('<', '\\u003c')
     page = page[:start] + new + page[end:]
-    page = replace_one(page, '六处可游之地', '八页实景图解')
+    page = replace_one(page, '八处可游之地', '十页实景图解')
     page = replace_one(page, r'\b(?:[A-Z]|Ctrl', r'C\+\+|\b(?:[A-Z]|Ctrl')
     page = replace_one(page, '换版存档</button>', '换版存档</button>\n'
                        '    <button type="button" data-topic="随行册的曲目与短片">曲目</button>')
-    page = replace_one(page, "const numerals='一二三四五六'", "const numerals='一二三四五六七八'")
+    page = replace_one(page, "const numerals='一二三四五六七八'", "const numerals='一二三四五六七八九十'")
     return replace_one(page, 'const topics=[],aliases={', "const topics=[],aliases={\n '去城外，循两岸走一圈':'郊野 望禾台 麦田 纸鸢 北郭 桑坞 水车 郊外',\n '随行册的曲目与短片':'音乐 配乐 背景音乐 bgm 视频 影片 录屏 录音 乐曲 看戏 双绸 舞绸 走索 读路书 听原声',")
 
 
@@ -144,6 +146,7 @@ def film_links():
     play, _ = reel('stage')
     stops = {
         'LanternBridge': '虹桥听橹', 'Scholars': '明伦堂', 'Vigil': '天王殿',
+        'WineShop': '试剑', 'HighPosts': '瓦舍开场',
         'Fitting': '试穿', 'Tomorrow': '系舟汴岸', 'Court': '两队蹴鞠', 'Wheat': '北郭观田',
     }
     links = {key: ('?part=' + str(names.index(name)+1), name) for key, name in stops.items()}

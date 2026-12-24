@@ -77,11 +77,29 @@
             }
             const auto& Folio=E.Journal;
             const bool Tale=E.Current()==ERiverVisit::Rumour && Folio.Tales.IsValidIndex(Folio.Colloquy);
+            TArray<FString> FieldNotes;
+            if(Tale)
+            {
+                const auto& T=Folio.Tales[Folio.Colloquy];
+                const int Reader=T.Part(E.Selected);
+                if(T.Cast.IsValidIndex(Reader))
+                {
+                    const FString& Finding=T.Now().Lines.FindChecked(T.Cast[Reader].Key).Observation;
+                    if(!Finding.IsEmpty())FieldNotes=Phrases(Finding,20);
+                }
+            }
+            const float Extra=FieldNotes.IsEmpty()?0.f:59.f+32.f*FieldNotes.Num();
             const float BodyTop=Head+120.f;
             const float Bottom=Foot+(Tale?-17.f:Tutor?-10.f:18.f);
             const float Extent=Bottom-BodyTop;
-            const float Size=FMath::Min(1.f,Extent/(29.f+Speech.Num()*39.f+N*46.f+Rows*33.f));
+            const float Size=FMath::Min(1.f,Extent/(29.f+Extra+Speech.Num()*39.f+N*46.f+Rows*33.f));
             float Y=Say(Speech,BodyTop,21.f*Size,39.f*Size,BlackTea);
+            if(!FieldNotes.IsEmpty())
+            {
+                Text(TEXT("手　记"),L,Y+17*Size,16.5f*Size,Red,1,0,85.f*Size,false,33);
+                Swipe(L+83*Size,Y+30*Size,Span-86*Size,1.4f,Bark(.5f*Op),7);
+                Y=Say(FieldNotes,Y+59.f*Size,18.65f*Size,32.f*Size,Brown);
+            }
             Y+=FMath::Clamp((Bottom-Y-N*46.f*Size-Rows*33.f*Size)*.58f,19.f*Size,65.f);
             for(int I=0;I<N;I++)
             {

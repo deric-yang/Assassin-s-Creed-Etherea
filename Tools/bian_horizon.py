@@ -196,7 +196,12 @@ def banks():
     from dye_yard import W, NY, S
     def apron(x0,x1,y0,y1):
         m.box('Laurel',(.5*(x0+x1)-31,.5*(y0+y1),-5.89),(x1-x0,y1-y0,8.7))
-    apron(17.5,336.5,-310.,310.)
+    # The eastern infill was 1 cm above mean water. Leave the whole
+    # fork basin open down to the channel bed, including wet highlights.
+    from forks import LO,HI,SOUNDINGS
+    apron(17.5,336.5,-310.,LO-1.)
+    apron(17.5,336.5,HI+1.,310.)
+    apron(SOUNDINGS[-1][0]+1.,336.5,LO-1.,HI+1.)
     apron(-336.5,W-1.,-310.,310.)
     apron(W-1.,-17.5,-310.,NY-1.)
     apron(W-1.,-17.5,S+1.,310.)

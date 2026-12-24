@@ -72,6 +72,8 @@ class Layout:
         cornlands.blockout(self)
         import posts
         posts.blockout(self)
+        import forks
+        forks.blockout(self)
     def box(self,name,p,size,material='Street',yaw=0,pitch=0,block=True,dress=True):
         assert min(size)>0
         self.boxes.append(dict(name=name,p=p,size=size,mat=material,yaw=yaw,pitch=pitch,block=block,dress=dress))
@@ -111,7 +113,9 @@ class Layout:
         for side in (-1,1):
             x1,x2=sorted([side*13,side*185])
             if side<0:dye_yard.quay(self)
-            else:s('Quay_Foundation',x1,x2,-250,250,0,5.5,'Street')
+            else:
+                from forks import quay
+                quay(self)
             last=[(4.35,dye_yard.N),(dye_yard.S,84)] if side<0 else [(4.35,84)]
             for low,high in [(-92,-64.45),(-59.55,-4.35)]+last:
                 b('Quay_Revettment',(side*13,(low+high)/2,-1.58),(.55,high-low,3.26),'Brick')
@@ -266,18 +270,25 @@ class Layout:
             hip=.374 if k==1 else 0
             R=min(10.695/2,9.033/2*.87)*house['w']/8.4
             h=3.6*house['levels']+.197
+            from roof_returns import fit
+            stretch=house['w']/8.4
+            def side_x(side,dist):return x-stretch*fit(house,-side*dist/stretch)
+            def range_x(dist):
+                start,end=side_x(-1,dist),side_x(1,dist)
+                return .5*(end+start),end-start
             def z(u):return h+.073+RISE[k]*(.47*u+.53*u*u)
             runs=sorted([0,.135,.30,.48,.7,.88,1.]+([hip] if hip else []))
             for s in (-1,1):
                 for u,v in zip(runs,runs[1:]):
-                    w=2*(b-R*min(hip,(u+v)*.5))
-                    self.ramp('Tiler_Pitch',(x,y+s*a*(1-u)),(x,y+s*a*(1-v)),z(u),z(v),w,.207,'Tile',dress=False)
+                    mid,w=range_x(b-R*min(hip,(u+v)*.5))
+                    self.ramp('Tiler_Pitch',(mid,y+s*a*(1-u)),(mid,y+s*a*(1-v)),z(u),z(v),w,.207,'Tile',dress=False)
                     if hip and v<=hip:
-                        self.ramp('Tiler_Hip',(x+s*(b-R*u),y),(x+s*(b-R*v),y),z(u),z(v),
+                        self.ramp('Tiler_Hip',(side_x(s,b-R*u),y),(side_x(s,b-R*v),y),z(u),z(v),
                                   2*a*(1-(u+v)*.5),.206,'Tile',dress=False)
-                self.box('Tiler_Drip',(x,y+s*(a+.02),h-.074),(b*2,.196,.273),'Timber',dress=False)
+                mid,w=range_x(b)
+                self.box('Tiler_Drip',(mid,y+s*(a+.02),h-.074),(w,.196,.273),'Timber',dress=False)
             w=b-hip*R
-            self.slab('Tiler_Coping',x-w,x+w,y-.146,y+.146,z(1.)+.153,.286,'Tile',dress=False)
+            self.slab('Tiler_Coping',side_x(-1,w),side_x(1,w),y-.146,y+.146,z(1.)+.153,.286,'Tile',dress=False)
             # Sample the low edge, never the centre, so the top of the
             # backing wall cannot protrude through a sloping tile. Split the
             # ridge and keep the wall within the depth of the roof boards.

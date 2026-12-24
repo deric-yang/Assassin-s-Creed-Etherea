@@ -38,12 +38,21 @@
             else Sheet(City,Left,Top,Width,Height,{1,1,1,Fade});
             const auto& Said=T.Found()?Spoken.Line:T.First;
             const auto Lines=Phrases(Said,30);
-            const float Start=Y+753+Down-(Lines.Num()-1)*16.f;
+            const bool Annotated=T.Found() && !Spoken.Observation.IsEmpty();
+            const float Start=Y+(Annotated?694.f:753.f)+Down-(Annotated?0.f:(Lines.Num()-1)*16.f);
             Text(T.Found()?A.Name:T.Area,Left-12,Start,24,Alpha(Brass,Fade),1,0,147,true,63);
             Swipe(Left+133,Start+15,34,1.44f,Alpha(Brass,Fade*.74f),18);
             for(int I=0;I<Lines.Num();++I)
                 Text(Lines[I],Left+188,Start+2+I*39,21.1f,Alpha(Letter,Fade),0,0,Width-165,true,8);
 
+            if(Annotated)
+            {
+                const auto Gloss=Phrases(Spoken.Observation,39);
+                const float Footnote=Start+Lines.Num()*39.f+8.f;
+                Text(TEXT("手记"),Left-12,Footnote,17.f,Alpha(Brass,Fade),1,0,121,true,46);
+                for(int I=0;I<Gloss.Num();++I)
+                    Text(Gloss[I],Left+88,Footnote+29*I,17.4f,Alpha(Parchment,Fade),0,0,Width-79,true,6);
+            }
             // Title and colophon are real text and remain readable when
             // the picture is reimported. No seal is part of the painting.
             Paper(Rice,Page,0,W-Page,H,Fade);

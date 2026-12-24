@@ -220,3 +220,10 @@ Tools/heron_bind.py 校正 T 姿势、指向、膝踝位置，配合 heron_shape
 - **拾遗笺和绣纹**　《拾遗笺》的[六幅小景](../SourceAssets/Prints/Gleanings.png)、[掌中城](../SourceAssets/Prints/HandCity.png)与[四幅衣上纹样](../SourceAssets/Prints/ThreadBook.png)用 OpenAI 图像生成工具绘制。同名文本为各自的原始画稿说明。另有 17 张[现场照](../SourceAssets/Prints/Finds)由引擎按真实藏处拍摄。[衣料脚本](../Tools/heron_fabric.py)给衣片分配纹样，水痕和破损与旧袍共用同一组坐标。
 - **四座塔的回梯**　[二十组悬灯](../Source/Bianjing/RiverPendants.cpp)与[灯面材质](../Tools/lantern_well.py)为本作制作。形制参考故宫博物院的天球仪和镈钟、中国国家博物馆的莲瓣座灯台以及汪满田鱼灯，出处和各处改编见[隔着河认塔](../Design/ThroughTheScreen.md#隔着河认塔)。不同年代的工艺在此并置，星位和钟律都是虚构。
 - **渲染管线**　[Windows 首启清单](../Build/Windows/PipelineCaches/Crossing_Bianjing_PCD3D_SM6.spc)取自本作三十条实机路线。使用 Unreal Engine 5.8.4 的稳定着色器键和 `ShaderPipelineCacheTools expand` 合并。参考 Epic 的[捆绑渲染管线缓存制作流程](https://dev.epicgames.com/documentation/unreal-engine/manually-creating-bundled-pso-caches-in-unreal-engine)，以本地引擎的 `PipelineFileCache.cpp` 和 `ShaderPipelineCache.cpp` 校验采集开关。重采步骤见[试玩复核](Verification.md#重采首启渲染管线)。
+
+## 双汊埠、狮馆和东水门
+
+- [水道](../Tools/forks.py)、[铺路](../Tools/fork_paving.py)、[河岸民居](../Tools/bian_ferries.py)、[廊桥](../Tools/bian_littoral.py)、[长庆狮馆](../Tools/bian_mane.py)、[书肆](../Tools/bian_scribes.py)、[店内陈设](../Tools/bian_apron.py)和[山路](../Tools/bian_hillwalk.py)均在项目中建模。院落、练习桩和人物来往依游戏的动作距离布置。狮馆是虚构场所，不能据此推论宋代已有这样的表演。
+- [巡卫](../Tools/watch_posts.py)保留项目原有步态，重新配置举灯、持盾、扛刀和喝止动作。狮头和双人步法沿用街边表演，三种云纹配色共用[面料](../Tools/marigold_silk.py)。[新增的街坊](../Tools/ferry_people.py)有自己的姓名和地点，复用原有角色的模型、动作、语音和口型。街边的指路补充以文字显示。
+- [《泥中有耳》](../Design/Reeds/2_Clay.txt)沿用本作三人的录音。每句的源文件、采样范围和校验值见[剪辑记录](../Design/Voices/Clay.json)，由[脚本](../Tools/clay_voice.py)复查。玩家手记记录能证实的事，也写明哪些动机只是当事人的推断。领炭与碑样的安排是剧情虚构。
+- 第九稿的实景、参照图、绘画步骤和开雾复验见[舆图记录](Handscroll.md)。

@@ -59,6 +59,9 @@ void ARiverProbe::HeronShow(float Dt)
         for(const FVector& V:R.Surface())if(V.ContainsNaN() || V.SizeSquared()>FMath::Square(145.))
         {Finish(false,TEXT("Unbounded cloth vertex"));return;}
     }
+#if !UE_BUILD_SHIPPING
+    if(Name.StartsWith(TEXT("heronDawn"))){DawnWalk(Dt);return;}
+#endif
     if(Name.Contains(TEXT("Loft"))){LoftShow(Dt);return;}
     if(Name.Contains(TEXT("Eaves"))){EavesShow(Dt);return;}
     if(Name.Contains(TEXT("Bank"))){RiverbankShow(Dt);return;}

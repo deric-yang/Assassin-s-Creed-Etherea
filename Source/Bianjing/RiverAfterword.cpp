@@ -51,6 +51,7 @@ void FRiverJournal::Fade(ARiverEaves& H)
         if(T.Cast[V.Face].Site==H.Selected)V.Face=(V.Face+1)%T.Cast.Num();
         const auto& Word=D.Lines.FindChecked(T.Cast[V.Face].Key);
         V.Life=2.12f+FMath::Max(4.1f,H.Recital.Length(Word.Voice));
+        if(!Word.Observation.IsEmpty())V.Life=FMath::Max(V.Life,2.12f+.158f*(Word.Observation.Len()+Word.Line.Len()));
         OpenSilk(H,T);
     }
     H.Player->MoveDuration=H.Exit+V.Life;

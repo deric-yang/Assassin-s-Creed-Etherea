@@ -51,6 +51,8 @@ struct FRiverLion
     int32 HoopKey=0;
     double HoopBias=0.;
     FPulse Now;
+    FTransform Origin{Focus};
+    FVector TailShift=FVector::ZeroVector;
     int32 Invitations=0,Guests=0,Thumps=0,Played=0,Heard=0,Turns=0,Dances=0,Drumbeats=0;
     double Performance=0.,Previous=0.,ShowTime=0.,StartAt=0.,Age=0.,Gaze=0.,Rattle=0.;
     double Stroke=-2.,LeadTime=0.,Still=0.,Next=0.;
@@ -60,6 +62,7 @@ struct FRiverLion
     double BeatPhase=0.;
     TArray<FVector> Vertices,Normals;
     TArray<FVector2D> Tex;
+    FLinearColor Dye=FLinearColor::White;
     TArray<FLinearColor> Tint;
     TArray<int32> Indices;
     TArray<FProcMeshTangent> Thread;
@@ -82,4 +85,32 @@ struct FRiverLion
     void Music(ARiverRunner& P);
     void Place(double T,double Clock);
     void Drape(double Clock);
+};
+
+// The school shares the two body takes and the fitted silk pattern with
+// the Wu brothers. Only the locations, head paint and blocking change.
+struct FRiverTroupe
+{
+    struct FPlayer
+    {
+        USkeletalMeshComponent* Body=nullptr;
+        URiverMotion* Motion=nullptr;
+        bool Prepare(ARiverFair& Owner,int32 Copy,const TArray<FName>& Moves,FVector Ground,float Heading);
+    };
+    struct FDouble
+    {
+        FRiverLion Rig;
+        FPlayer Step[2];
+    };
+    FDouble Pair[3];
+    FPlayer Beats[2];
+    TArray<FPlayer> Gallery;
+    bool Awake=false,Ready=false,Failed=false;
+    double Clock=0.;
+    double Last=-1.;
+    int32 Flights=0,Drums=0;
+    float Applause=0.f;
+    bool Greeted=false;
+    bool Open(ARiverFair& Owner);
+    void Update(ARiverFair& Owner,ARiverRunner& P,float Dt);
 };

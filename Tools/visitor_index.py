@@ -26,9 +26,10 @@ PORCH_ROLES = """过路木匠 抱灯的母亲 提灯小女 看瓯的女子 挑�
 
 
 def recordings():
+    cuts=json.loads((STUDIO/'Clay.json').read_text(encoding='utf8'))
     for stem in GROUPS:
         for row in json.loads((STUDIO/(stem+'.json')).read_text(encoding='utf8')):
-            yield row
+            yield cuts.get(row['key'],row)
 
 
 @lru_cache(maxsize=1)

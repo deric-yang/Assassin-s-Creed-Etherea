@@ -62,7 +62,7 @@ bool ARiverProbe::InspectCase()
 void ARiverProbe::JournalRoute(float Dt)
 {
     auto& J=P->Eaves->Journal;
-    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=55 || J.Tales.Num()!=6)
+    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=56 || J.Tales.Num()!=6)
     {
         Finish(false,TEXT("Journal not isolated or missing authored entries"));return;
     }
@@ -542,7 +542,7 @@ void ARiverProbe::JournalScreen(float Dt)
         Lessons.Add(Fingerprint);
         if(!InspectCase()){Finish(false,A.Key);return;}
         if(Long || Index==2 || A.Key==TEXT("BoatSong") || A.Key==TEXT("Roll") || A.Key==TEXT("Splice") ||
-            A.Key==TEXT("EarCup") || A.Key==TEXT("Firefly") || A.Key==TEXT("Puppet") || A.Key==TEXT("ClayPrint"))
+            A.Key==TEXT("EarCup") || A.Key==TEXT("Overstep") || A.Key==TEXT("Firefly") || A.Key==TEXT("Puppet") || A.Key==TEXT("ClayPrint"))
             Plate(0,TEXT("View")+A.Key);
         Peak(TEXT("largest_model"),Mesh.Faces.Num()/3);
         if(A.Kind==5 && !J.Wear(H,A.Key)){Miss(TEXT("Could not wear charm"));return;}
@@ -575,7 +575,7 @@ void ARiverProbe::JournalScreen(float Dt)
             Key(EKeys::Escape);
             Peak(TEXT("specimens"),Lessons.Num());
             Peak(TEXT("captures"),J.Captures);
-            Finish(Lessons.Num()==55 && !J.bMenu && (GUsingNullRHI || J.Captures>109),TEXT("Real controller, every article, turntable and categories"));return;
+            Finish(Lessons.Num()==J.Ware.Num() && !J.bMenu && (GUsingNullRHI || J.Captures>=2*J.Ware.Num()),TEXT("Real controller, every article, turntable and categories"));return;
         }
         Key(EKeys::Down);
         RouteStep=10;return;
@@ -694,7 +694,7 @@ void ARiverProbe::JournalFittings(float Dt)
         Next(10);return;
     }
     Finish(J.Path.IsEmpty() && !J.bWritable && Traits.FindRef(TEXT("fittings"))==12 &&
-           Traits.FindRef(TEXT("fitting_details"))==5 && J.Satchel.Num()==55 && P->Robe->Swatch==2 &&
+           Traits.FindRef(TEXT("fitting_details"))==5 && J.Satchel.Num()==J.Ware.Num() && P->Robe->Swatch==2 &&
            (GUsingNullRHI || Traits.FindRef(TEXT("case_inspections"))>=31),
            TEXT("Try six coats and six blades, zoom, cancel, tab, confirm, exit"));
 }
@@ -797,7 +797,8 @@ void ARiverProbe::JournalTrek(float Dt)
     };
     if(!RouteAction)
     {
-        const FString Path=FPaths::ProjectDir()/TEXT("Design/Walks")/(Story.Key+TEXT(".txt"));
+        const FString Path=Name.Contains(TEXT("Proof"))?RootFolder/TEXT("Walk.txt"):
+            FPaths::ProjectDir()/TEXT("Design/Walks")/(Story.Key+TEXT(".txt"));
         TArray<FString> Lines;
         if(!Camera || !Motor || !FFileHelper::LoadFileToStringArray(Lines,*Path) ||
            J.Trail!=INDEX_NONE || Story.Found() || J.Satchel.Num()!=4 || J.bMenu ||
@@ -979,6 +980,7 @@ void ARiverProbe::JournalTrek(float Dt)
     }
     if(RouteStep==9)
     {
+        if(J.Parting.bOpen && J.Parting.Showing() && J.Parting.Age>1.31f && Story.Now().bEnd)Shot(TEXT("Afterword"));
         if(P->Mode!=ERunnerMove::Free || H.Selected>=0 || J.Parting.bOpen)return;
         if(Delta<.71f)return;
         Next();return;
@@ -1031,6 +1033,8 @@ void ARiverProbe::JournalTrek(float Dt)
     if(Delta>.98f)Shot(Story.Now().Id);
     if(Delta<1.25f)return;
     if(bHear && Delta<H.Recital.Length(J.Recording)+.74f)return;
+    if(bHear && !Expected.Observation.IsEmpty() && !J.Timed() &&
+        Delta<.99f+.111f*(Expected.Line.Len()+Expected.Observation.Len()))return;
     if(bWait)
     {
         if(!J.Timed())Fail(TEXT("Expected timed decision"));

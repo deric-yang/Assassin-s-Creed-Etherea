@@ -57,6 +57,10 @@ class Scheme:
         cornlands.place(self)
         import posts
         posts.place(self)
+        import forks
+        forks.place(self)
+        import ward_roofs
+        ward_roofs.arrange(self)
     def put(self,key,p,yaw=0,s=1,folder='Wharf',limit=0,pitch=0,roll=0,shadow=True):
         size=(s,s,s) if isinstance(s,(float,int)) else s
         self.things.append(dict(mesh=key,p=tuple(p),yaw=yaw,pitch=pitch,roll=roll,scale=size,folder=folder,cull=limit,shadow=shadow))
@@ -213,7 +217,8 @@ class Scheme:
             side=suffix(row,self.town.shops)
             from trusses import open_bay
             module=('SundryLoft' if j%2 else 'CottonLoft') if open_bay(row) else 'Shop'+str(lv)+'_'+str(k)+side
-            self.put(module,base,a,(sx,sy,1),'Shops/'+row['name'])
+            from roof_returns import named
+            self.put(named(row) or module,base,a,(sx,sy,1),'Shops/'+row['name'])
             def q(u,v,h=0):return local(base,a,u*sx,v*sy,h)
             self.put('Kerb',q(4.42,0),a,(sx,sy,1),'Shop thresholds',36)
             if lv==2:
@@ -399,6 +404,8 @@ class Scheme:
             self.put(key,(x,y,-1.128),yaw,(a*.946,a*.957,a*(.74+.169*phase)),'Horizon/Orchards',shadow=False)
         # Keep the play area flat. Distant wooded terraces rise in a soft ring outside the ward.
         self.put('Headwaters',(31,0,-.3),0,1,'Horizon/Headwaters',shadow=False)
+        for k in ('EasternEscarpment','WesternEscarpment','ScreeEast','ScreeWest'):
+            self.put(k,(0,0,0),folder='Horizon/Stone',shadow=False)
         for x,y,yaw,s in [(-93.41,29.1,5.,1.331),(80.25,-110.41,86.,1.032),(170.,-10.354,178,.977),
                           (24.11,122.23,-75.,.861),(-109.,-64.,12.,.83)]:
             self.put('WatchHall',(x,y,-.092),yaw,s,'Horizon/Halls')

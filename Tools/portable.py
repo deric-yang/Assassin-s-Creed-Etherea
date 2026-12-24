@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = 'Manifest_NonUFSFiles_Win64.txt'
 CREDITS = ('Sources', 'Marcellus', '100STYLE-CC-BY-4', 'OFL-LXGWWenKai-Medium',
            'OFL-MaShanZheng-Regular', 'OFL-ZhiMangXing-Regular', 'Quaternius1', 'Quaternius2')
-PAGES = ('LanternBridge', 'Scholars', 'Vigil', 'Peony', 'Fitting', 'Tomorrow')
+PAGES = ('LanternBridge', 'Scholars', 'Vigil', 'Peony', 'Fitting', 'Tomorrow', 'WineShop', 'HighPosts')
 COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.utoc',
           'global.ucas', 'global.utoc')
 

@@ -24,55 +24,11 @@ def fascia(m,pts,top,style='Oak',scale=1):
         m.beam(style,a-Z*.102*scale,b-Z*.102*scale,.189*scale,.071*scale)
         m.beam('Tile',a-Z*.007*scale,b-Z*.007*scale,.215*scale,.105*scale)
 def half_rounds(m,key,pts,rad,side_pitch,temple):
-    if m.name in ('WatchEaves','Shop2_0','Shop2_1','Shop2_2','Shop2_4','Shop2_6','Shop1_6'):
-        from kiln_course import shape
-        return shape(m,key,pts,rad,side_pitch,temple)
-    # Actual overlapping clay covers, convex upwards. End caps at the verge
-    # are separate so their faces stay readable from a low street camera.
-    lengths=pathlength(pts);distance=lengths[-1]
-    if distance<.155:
-        m.pipe(key,pts,rad,6)
-        return
-    def at(d):
-        j=1
-        while j<len(pts)-1 and d>lengths[j]:j+=1
-        return mid(pts[j-1],pts[j],(d-lengths[j-1])/(lengths[j]-lengths[j-1]))
-    r=m.rng;u=r.uniform
-    count=round(distance/(.406 if temple else .316))
-    count=max(count,1)
-    marks=arc(0,distance,count)
-    for i in range(1,count):marks[i]+=u(-.027,.031)
-    for j,(a,b) in enumerate(each(marks)):
-        prev,nxt=at(a),at(b+.024 if j+1<count else b)
-        d,y,z=frame(prev,nxt)
-        radius=rad*u(.969,1.087)
-        dx=u(-.005,.005);shift=y*u(-.006,.006)
-        split=r.random()<.046
-        chipped=r.randrange(1,5)
-        rings=[]
-        for k in range(3):
-            c=(prev if k<2 else nxt)+shift
-            strip=[]
-            for index,angle in enumerate(arc(.062,pi-.062,5)):
-                bite=.41 if split and index==chipped and k<2 else 0.
-                r1=(1-bite)*radius*(1.162 if k==1 else .934)
-                p=c+(y*cos(angle)+z*sin(angle))*r1
-                p+=d*((.007 if k==1 else 0)+bite*.076+cos(angle)*dx)
-                if k==0:p-=z*.007
-                strip.append(p)
-            rings.append(strip)
-        m.patch(key if r.random()>.116 else ('Tile' if key=='Glaze' else 'Glaze'),rings,True,False)
-        # Foot and trough between cover tiles. Short glints on the rounded
-        # lips are important from a high camera and in the playable roof lane.
-        if side_pitch>0:
-            w=side_pitch*.5
-            fall=u(.009,.021)
-            lip=[]
-            for k in range(3):
-                c=prev if k<2 else nxt
-                lip.append([c+y*(w+s*(w-.026))+z*(.032*s*s+(fall if k==1 else -.005))+
-                            d*(.011 if k==1 else 0) for s in [-1.,0.,1.]])
-            m.patch('Tile',lip,True,True)
+    # Both arrises and the pan lip need a face ID. A raw strip of the
+    # general tile material loses the crosswise laps from the upper path.
+    from kiln_course import shape
+    return shape(m,key,pts,rad,side_pitch,temple)
+
 def roof(m,z,width,depth,height,hip=.0,rear=True,temple=False,rich=True):
     """z describes the tile edge. Width and depth are full eave dimensions with overhang.
     hip is the fraction of the roof run occupied by the sloping gable ends."""
@@ -140,22 +96,18 @@ def roof(m,z,width,depth,height,hip=.0,rear=True,temple=False,rich=True):
                 else:m.pipe('Tile' if j%6 else 'Glaze',pts,rad,6,X)
                 if rich:m.rod('Glaze',pts[0],pts[0]+Y*.033*s,rad*1.24,8)
                 if j%2==0:
-                    if m.name.startswith('Precinct'):
-                        # A chord spanning the curved hip can stand above
-                        # the clay. Cut each rafter on the same break lines
-                        # as the sloping panels, stopping inside the fascia.
-                        m.part='Hip rafters'
-                        cuts=[t for t in ts if t<tMAX-.0001]+[tMAX]
-                        sections=[]
-                        for u in cuts:
-                            cy=end(s,u,x)-Z*.194
-                            if not u:cy-=Y*.043*s
-                            sections.append([cy+X*(sx*s*.045)+Z*(sz*.059)
-                                             for sx,sz in ((-1,-1),(1,-1),(1,1),(-1,1))])
-                        m.profile('Timber',sections)
-                        m.part='Gable'
-                    else:
-                        m.beam('Timber',pts[0]-Y*.082*s-Z*.21,pts[-1]-Z*.205,.09,.12)
+                    # Follow the inset facets instead of letting one straight
+                    # diagonal beam emerge through a curved hip.
+                    m.part='Hip rafters'
+                    cuts=[t for t in ts if t<tMAX-.0001]+[tMAX]
+                    sections=[]
+                    for u in cuts:
+                        cy=end(s,u,x)-Z*.194
+                        if not u:cy-=Y*.043*s
+                        sections.append([cy+X*(sx*s*.045)+Z*(sz*.059)
+                                         for sx,sz in ((-1,-1),(1,-1),(1,1),(-1,1))])
+                    m.profile('Timber',sections)
+                    m.part='Gable'
             for e in [-1,1]:
                 hipline=[p(e,t,s*extent(t))+Z*.102*S for t in arc(0,hip,6)]
                 hipline.insert(0,hipline[0]+V((.12*e,.105*s,.066))*S)

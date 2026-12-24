@@ -1,4 +1,4 @@
-# The bell founder. Walk the valley once before visiting the cliff.
+# The keeper of the clay ear. Walk the valley once before visiting the cliff.
 seek Jin
 -40 .08
 -50 .04

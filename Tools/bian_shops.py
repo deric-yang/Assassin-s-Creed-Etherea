@@ -133,8 +133,8 @@ def stall(k,custom=False):
             m.beam('Timber',(-.46,y,2.291),(-.133,y,2.782),.076)
             lamp(m,.794,y,1.954,.616,'Lamp' if k==4 else 'Amber',True,.316)
     return m
-def shop(k,levels,adjoining=()):
-    m=Kit('Shop'+str(levels)+'_'+str(k))
+def shop(k,levels,adjoining=(),enter=False,meeting=''):
+    m=(FittedKit if enter else Kit)('Shop'+str(levels)+'_'+str(k))
     d=4.2;w=8.4;b=w/2
     h=3.6*levels
     shade=['Timber','Vermilion','Charred','Timber','Oak','Vermilion','Timber','Charred'][k%8]
@@ -151,8 +151,9 @@ def shop(k,levels,adjoining=()):
         if levels>1:m.box('Oak',(-.411,s*(b-.138),3.6),(7.721,.286,.21))
         for x in [-3.993,-1.737,.205,2.946]:
             m.box(shade,(x,s*(b-.142),h*.5),(.188,.253,h))
-    m.box(wall,(1.192,0,1.723),(.181,w-.28,3.242))
-    m.box('Deck',(2.22,0,.302),(2.12,w-.301,.096))
+    if not enter:
+        m.box(wall,(1.192,0,1.723),(.181,w-.28,3.242))
+        m.box('Deck',(2.22,0,.302),(2.12,w-.301,.096))
     if levels==2:m.box('Timber',(-.439,0,3.512),(7.355,w-.185,.202))
     cols=[-4.01,-1.326,1.326,4.01]
     for j,y in enumerate(cols):
@@ -176,7 +177,18 @@ def shop(k,levels,adjoining=()):
     m.box('Timber',(3.128,0,3.127),(.161,w-.131,.66))
     for i,(a,c) in enumerate(each(cols)):
         y=(a+c)*.5
-        if (i==1 and k not in (2,6)) or k==7 or (i==0 and k==3):
+        if enter:
+            if i!=1:
+                lattice(m,3.124,y,.342,c-a-.102,2.477,shade,k,True)
+                lattice(m,2.99,y,.342,c-a-.102,2.477,shade,k,True,-1)
+            else:
+                # Folded shutters, open in the middle. Visible from either side.
+                for sign in (-1,1):
+                    for j in range(3):
+                        m.box('Elm',(3.18+.157*j,1.211*sign,1.541),(.168,.12,2.391),sign*(13-26*(j%2)))
+                    for z in (.52,1.29,2.452):
+                        m.box('Brass',(3.346,1.143*sign,z),(.415,.042,.056))
+        elif (i==1 and k not in (2,6)) or k==7 or (i==0 and k==3):
             lattice(m,3.124,y,.342,c-a-.102,2.477,shade,k,(i+k)%4!=0)
         else:
             m.part='Counter'
@@ -250,12 +262,12 @@ def shop(k,levels,adjoining=()):
                 m.cord('Straw',(4.613,start,6.579),(4.613,start+2.67,6.579),.392,.021)
                 curtain(m,DYES[(k+1)%3],(4.593,start+1.333,6.571),2.675,.381,.395,.061,0,k==3,31,.146)
     m.part='Shopfront'
-    if k in (2,5):
+    if k in (2,5) and not enter:
         m.box('Timber',(4.504,-1.39,2.796),(1.535,.098,.087))
         m.box(CLOTH[(k+2)%7],(5.008,-1.39,2.084),(.498,.047,1.37))
         for zz in [1.443,2.71]:m.box('Cream',(5.008,-1.39,zz),(.514,.058,.044))
         signet(m,5.008,-1.39,2.083,.223,k,True)
-    if k not in [2,5]:
+    if k not in [2,5] and not enter:
         m.box('Charred',(4.241,0,2.733),(.081,2.46,.598))
         for h1 in [-.254,.254]:m.box('Brass',(4.292,0,2.733+h1),(.023,2.361,.023))
         for yy in [-1.165,1.165]:m.box('Brass',(4.292,yy,2.733),(.021,.026,.516))
@@ -277,6 +289,7 @@ def shop(k,levels,adjoining=()):
         m.adjoining=adjoining
         before=len(m.v)
         w-=len(adjoining)*SETBACK
+    edge=len(m.v)
     roof(m,h+.197,w+.633,10.695,[1.925,2.148,1.816,1.647,2.218,1.982,2.274,1.681][k],.374 if k in (1,4,6) else 0,rich=True)
     if adjoining:
         # Reflection in Kit.ids means +Y here is local -Y in the game.
@@ -284,6 +297,9 @@ def shop(k,levels,adjoining=()):
         m.v[before:]=[(x,y+offset,z) for x,y,z in m.v[before:]]
         for s in adjoining:
             assert max(-s*v[1] for v in m.v[before:])<4.24
+    if meeting:
+        from roof_returns import verge
+        verge(m,edge,meeting)
     return m
 def author():
     for j in range(7):yield stall(j)

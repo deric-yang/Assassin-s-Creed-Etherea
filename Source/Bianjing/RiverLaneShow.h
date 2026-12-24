@@ -10,6 +10,7 @@ class UStaticMeshComponent;
 struct FResident;
 struct FMinimalViewInfo;
 struct FRiverLion;
+struct FRiverTroupe;
 struct FRiverSchool;
 struct FRiverPool;
 struct FRiverPress;
@@ -47,6 +48,7 @@ public:
     bool Reachable(const ARiverRunner& P,FVector Goal,double Radius,double Facing=-.12) const;
     ELaneGame Game=ELaneGame::None;
     TSharedPtr<FRiverLion> Lion;
+    TSharedPtr<FRiverTroupe> Troupe;
     TSharedPtr<FRiverSchool> School;
     TSharedPtr<FRiverPool> Pool;
     TSharedPtr<FRiverPress> Prints;

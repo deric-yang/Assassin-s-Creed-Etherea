@@ -30,11 +30,14 @@ def waves(height=False,live=False):
     src="""
 float2 q=P.xy*.01;
 float t=Clock;
-float bank=smoothstep(7.3,13.,abs(q.x));
+// Beyond this reach of the eastern towpath, the two distributaries
+// carry deep water again. Fade out the original bank mask at their mouth.
+float branchWeight=smoothstep(12.86,16.67,q.x)*smoothstep(129.,134.,q.y);
+float bank=smoothstep(7.3,13.,abs(q.x))*(1.-.849*branchWeight);
 float current=.093+.152*(1.-bank);
 float2 shear=float2(.098*sin(.78*q.y-.422*t+q.x*.31)+.071*cos(.793*q.x-1.14*q.y+.37*t),
                    .087*sin(.52*q.x+.321*t-.19*q.y)+.06*cos(.398*q.x-.44*t+1.16*q.y));
-float2 warped=q+shear;
+float2 warped=q+shear+branchWeight*float2(-.184,.091)*sin(.29*t);
 """
     if live:src+=signature
     src+=('float lift=0.;\n' if height else 'float2 slope=0.;\nfloat pixel=length(fwidth(q));\n')
@@ -118,7 +121,8 @@ float2 q=P.xy*.01;
 float t=Clock;
 float v=.57+.113*cos(.49*q.y+.621*q.x-.164*t)+.162*sin(q.y*.632-q.x*.41-.31*t);
 float bar=.67*cos(q.y*.81+q.x*.461)+.312*sin(q.y*2.36-q.x*1.01);
-float bank=smoothstep(8.16,12.99,abs(q.x)+bar);
+float branchWeight=smoothstep(12.86,16.67,q.x)*smoothstep(129.,134.,q.y);
+float bank=smoothstep(8.16,12.99,abs(q.x)+bar)*(1.-.928*branchWeight);
 float3 deep=lerp(float3(.023,.052,.049),float3(.076,.133,.121),v);
 float3 shallow=lerp(float3(.039,.051,.029),float3(.081,.129,.057),saturate(v+bar*.281));
 float2 s=q+float2(.143*sin(q.y*3.11-q.x*.832-t*.623),-t*(.23-.093*bank));
@@ -126,12 +130,12 @@ float sandy=smoothstep(-.17,.821,.534*cos(s.x*2.11+.675*s.y-.66*t)+.362*sin(1.61
 float3 turbid=lerp(deep,shallow,bank*.871);
 turbid=lerp(turbid,float3(.124,.137,.076),.27*sandy+.117*bank);
 float3 foam=float3(.411,.527,.465)*(.711+.319*Froth.y+.324*Froth.z);
-return lerp(turbid*(1.-.72*smoothstep(11.62,13.,abs(q.x))),foam,Froth.x);
+return lerp(turbid*(1.-.72*smoothstep(11.62,13.,abs(q.x))*(1.-branchWeight)),foam,Froth.x);
 """,'Silt and drowned river weed',Froth=air,**common)
     g.result('ROUGHNESS',1,signature+"""
 float2 p=P.xy*.01;
 float a=.5+.214*sin(p.x*1.469+p.y*1.83-Clock*.67)+.23*sin(p.y*2.13-.94*p.x+Clock*.63);
-return .109+.047*a+.045*smoothstep(9.,12.9,abs(p.x))+.064*smoothstep(.013,.071,length(fwidth(p)))+.269*bubbles;
+return .109+.047*a+.045*smoothstep(9.,12.9,abs(p.x))*(1.-smoothstep(12.86,16.67,p.x)*smoothstep(129.,134.,p.y))+.064*smoothstep(.013,.071,length(fwidth(p)))+.269*bubbles;
 """,'Wind ripple roughness',**common)
     # Broken lines of reflected overcast sky remain legible under the bridge.
     import light_table
@@ -144,6 +148,9 @@ float airy=Froth.x*(.482+.251*Froth.y+.139*Froth.z)+.061*bubbles;
 airy+=smoothstep(.038,.132,length(contact.yz))*(.026+.081*Froth.y);
 float horizon=pow(1.-saturate(abs(ray.z-.244)*4.519),2.);
 float3 sky=lerp(float3(.137,.189,.211),float3(.036,.057,.119),Night);
+// A long silver edge in the shaded cut catches the moving normal.
+float cut=smoothstep(12800.,13600.,P.y)*smoothstep(1286.,1667.,P.x);
+airy+=cut*(.113+.223*horizon+.093*smoothstep(.02,.23,length(Bend.xy)));
 return sky*(airy+smoothstep(108.,566.,gate)*shine*(.472+1.32*horizon));
 """,'Wind silver and foam',Froth=air,Eye=g.get('CameraPositionWS'),Bend=normal,Night=light_table.phase(g),**common)
     g.output('SPECULAR',.586)

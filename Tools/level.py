@@ -58,6 +58,8 @@ def shape(name,p,size,material,yaw=0,pitch=0,roll=0,mesh=None,block=True,folder=
     if not block:
         c.set_collision_profile_name('NoCollision')
         c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+    if name=='Fork_Span':
+        a.set_editor_property('tags',['RiverSpan'])
     if name=='Farm_Brink':
         a.set_editor_property('tags',['RiverBoundary'])
         c.set_collision_profile_name('RiverBoundary')
@@ -76,6 +78,14 @@ for row in town.boxes:
     if hide and not row['block']:continue
     shape(row['name'],row['p'],row['size'],MATS[row['mat']],row['yaw'],row['pitch'],block=row['block'],
           folder='Physics' if hide else 'Footprint/'+row['name'].split('_')[0],hidden=hide)
+# The two diagonal channels retain exactly the same vertices during
+# dressing. A stone lip and piling are decorative, never a hidden wall.
+shelf=load('/Game/River/Kit/SM_ForkShelf')
+assert shelf.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+shape('ForkShelf',(0,0,0),(1,1,1),MATS['Street'],mesh=shelf,folder='Footprint/Boatyards')
+from town import WATER
+shape('ForkRun',(0,0,WATER),(1,1,1),None if ART else MATS['Water'],
+      mesh=load('/Game/River/Kit/SM_ForkRun'),block=False,folder='Footprint/Boatyards')
 if TRIAL:
     # New paths can run directly on a bare slope. Use exactly the same
     # registered triangulation for the greybox and the dressed game.

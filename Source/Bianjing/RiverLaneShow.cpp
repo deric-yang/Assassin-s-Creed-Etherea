@@ -48,6 +48,7 @@ void ARiverFair::Open(ARiverRunner& P)
     BuildBooth(P);
     Lion=MakeShared<FRiverLion>();
     if(!Lion->Open(*this))Lion.Reset();
+    else Troupe=MakeShared<FRiverTroupe>();
     School=MakeShared<FRiverSchool>();
     if(!School->Open(*this))School.Reset();
     Pool=MakeShared<FRiverPool>();
@@ -145,6 +146,7 @@ void ARiverFair::Tick(float Dt)
     if(!Guest || Guest->bTitle)return;
     Wind(Dt);
     if(Lion)Lion->Update(*Guest,Dt);
+    if(Troupe)Troupe->Update(*this,*Guest,Dt);
     if(School)School->Update(*Guest,Dt);
     if(Pool)Pool->Update(*Guest,Dt);
     if(Strings)Strings->Update(*Guest,Dt);

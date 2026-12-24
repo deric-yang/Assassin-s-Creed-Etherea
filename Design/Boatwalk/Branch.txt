@@ -1,0 +1,23 @@
+place - 15.3 137.2 0 90
+wait - .4
+paddle Enter 14.4 144.5 -2.78
+paddle Under 20.4 145.2 -2.78
+paddle - 30 142.44 -2.78
+paddle - 40 138.37 -2.78
+paddle Cross 51 135.81 -2.78
+paddle - 61.32 137.45 -2.78
+paddle - 71 142.26 -2.78
+paddle Basin 78 148.11 -2.78
+paddle - 76 152.8 -2.78
+paddle - 69 155.65 -2.78
+paddle - 58.8 159 -2.78
+paddle - 51.22 159.7 -2.78
+paddle - 44.5 157.91 -2.78
+paddle - 34 150.9 -2.78
+paddle - 26 149 -2.78
+paddle - 21 152.8 -2.78
+paddle Out 15.44 157 -2.78
+paddle - 9.7 157.4 -2.78
+paddle - 11.8 163.82 -2.78
+shore Back 15.28 163.81 0
+wait - .5

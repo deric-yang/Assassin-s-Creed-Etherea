@@ -98,6 +98,22 @@ bool URiverTraverse::CanStand(const FVector& End) const
 }
 bool URiverTraverse::InWater(const FVector& L)
 {
+    // Shared with the surveyed bank and the triangulated, moving surface.
+    // Track both the inner island and the side cut through the old towing path.
+    static constexpr int32 Forks[][5]={
+#include "RiverForkLines.inl"
+    };
+    if(L.X>=Forks[0][0] && L.X<=Forks[UE_ARRAY_COUNT(Forks)-1][0] && L.Y>=12400. && L.Y<=16600.)
+    {
+        for(int32 I=1;I<int32(UE_ARRAY_COUNT(Forks));++I)
+        {
+            const auto& A=Forks[I-1];const auto& B=Forks[I];
+            if(L.X>B[0])continue;
+            const double T=(L.X-A[0])/(B[0]-A[0]);
+            const auto Y=[&](int J){return A[J]+T*(B[J]-A[J]);};
+            return (L.Y>=Y(1)-3. && L.Y<=Y(2)+3.) || (L.Y>=Y(3)-3. && L.Y<=Y(4)+3.);
+        }
+    }
     // Depths in town.py and the two branches of the dye-house mill race.
     // The shallow ornamental basin in the tea house has a solid stone bed.
     return (FMath::Abs(L.X)<=1306. && FMath::Abs(L.Y)<25000.) ||
@@ -247,7 +263,7 @@ FVector URiverTraverse::AvoidHulls(const FVector& From,FVector To,float Dt)
         Push(P->Passage->Vessel.GetLocation(),P->Passage->Vessel.GetUnitAxis(EAxis::X),268.,86.,false,FVector::ZeroVector,0.);
     return To;
 }
-bool URiverTraverse::FindBank(FVector Fwd)
+bool URiverTraverse::FindBank(FVector Fwd,bool bReach)
 {
     const bool Carry=bGap;
     bGap=bShoreward=bWading=false;
@@ -340,6 +356,10 @@ bool URiverTraverse::FindBank(FVector Fwd)
         const FVector R(Found.X,Found.Y,Found.Z-11.);
         FHitResult Edge;
         if(!Trace(Edge,FVector(A.X,A.Y,R.Z),R+Fwd*2.) || FMath::Abs(Edge.ImpactNormal.Z)>.375)continue;
+        // The low span clears an upright swimmer. Its edge remains a legal
+        // handhold on request, but must never steer the swimmer back or
+        // begin the automatic shoreward stroke on the way under a bridge.
+        if(!bReach && Edge.GetActor() && Edge.GetActor()->ActorHasTag(TEXT("RiverSpan")))continue;
         const FVector Dir=-Edge.ImpactNormal.GetSafeNormal2D();
         if(FVector::DotProduct(Dir,Fwd)<.43)continue;
         const FVector Lip(Edge.ImpactPoint.X,Edge.ImpactPoint.Y,Found.Z);
@@ -950,7 +970,7 @@ bool URiverTraverse::Use()
     if(Wish.Held())return Wish.LetPass(false);
     if(!Grab())
     {
-        if(bBank || FindBank(P->GetActorForwardVector())){bBank=true;Emerge();}
+        if(bBank || FindBank(P->GetActorForwardVector(),true)){bBank=true;Emerge();}
         else if(WaterTime>.455f)Wish.Read(*P);
     }
     return true;
@@ -960,7 +980,7 @@ bool URiverTraverse::Spring()
     if(P->Mode==ERunnerMove::Swim)
     {
         if(Wish.Held())return Wish.LetPass(true);
-        if(bBank || FindBank(P->GetActorForwardVector())){bBank=true;Emerge();}
+        if(bBank || FindBank(P->GetActorForwardVector(),true)){bBank=true;Emerge();}
         else Grab();
         return true;
     }

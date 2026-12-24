@@ -24,7 +24,8 @@ def read_json(path):
 
 def line_cast(tales):
     """Match the Chinese text and actor for *all* routes, including unchosen endings."""
-    rows = read_json(ROOT/'Design/Voices/tales.json')
+    from visitor_index import recordings
+    rows = [r for r in recordings() if r['key'].startswith('Q')]
     takes = {r['key']: r for r in rows}
     if len(takes) != len(rows):
         raise ValueError('Duplicate speech key')
@@ -45,6 +46,9 @@ class Beat(NamedTuple):
     voice: str = ''
     actor: str = ''
     panel: int = -1
+    # The in-game afterword includes the HUD. Verify this additional shot
+    # while the listening book still presents the uncropped print itself.
+    proof: str = ''
 
 
 def steps_for(key):
@@ -73,7 +77,7 @@ def readings(tale, lines):
                         other = cast[(cast.index(actor) + 1) % len(cast)]
                     if other == actor or scene != labels[-1] or page['panel'] not in range(4):
                         raise ValueError('Invalid closing witness or panel for ' + key)
-                    beats.append(Beat('', page['parts'][other]['vo'], other, page['panel']))
+                    beats.append(Beat('', page['parts'][other]['vo'], other, page['panel'], stem + 'Afterword'))
             yield beats
         elif verb == 'read':
             yield [Beat(stem + 'Trace'), Beat(stem + 'Detail')]
@@ -91,7 +95,9 @@ def check_readings(folder, tale, lines, info, takes):
             or 'KeysHearHUD' not in probe):
         raise ValueError('Need a rendered -ReadAloud run for ' + key)
     beats = [beat for group in readings(tale, lines) for beat in group]
-    pictures = [beat.picture for beat in beats if beat.picture]
+    pictures = [beat.proof or beat.picture for beat in beats]
+    if any(not name for name in pictures) or len(set(pictures)) != len(pictures):
+        raise ValueError('Missing or repeated picture name in ' + key)
     voices = [beat.voice for beat in beats if beat.voice]
     if sum(beat.panel >= 0 for beat in beats) != 1:
         raise ValueError('Expect one closing page in ' + key)

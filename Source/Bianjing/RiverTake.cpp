@@ -37,8 +37,8 @@ void ARiverProbe::PrepareTake()
     }
     FParse::Value(Cmd,TEXT("TakeAt="),TakeStart);
     FParse::Value(Cmd,TEXT("TakeFor="),TakeLength);
-    TakeStart=FMath::Clamp(TakeStart,0.,258.);
-    TakeLength=FMath::Clamp(TakeLength,.1,259.-TakeStart);
+    TakeStart=FMath::Clamp(TakeStart,0.,358.);
+    TakeLength=FMath::Clamp(TakeLength,.1,359.-TakeStart);
     const FString Folder=PictureFolder(RootFolder,Name);
     if(Folder.IsEmpty() || !IFileManager::Get().MakeDirectory(*Folder,true))return;
     FString Target=Folder/TEXT("Picture.bgra");

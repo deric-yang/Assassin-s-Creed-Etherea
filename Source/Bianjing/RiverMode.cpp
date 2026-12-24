@@ -125,8 +125,18 @@ void ARiverMode::StartPlay()
     for(TActorIterator<AStaticMeshActor> It(World);It;++It)
     {
         auto* Roof=It->GetStaticMeshComponent();
-        if(Roof && Roof->GetStaticMesh() && Roof->GetStaticMesh()->GetFName()==TEXT("SM_SlopeContact"))
-            Roof->SetWalkableSlopeOverride(FWalkableSlopeOverride(WalkableSlope_Increase,59.f));
+        if(Roof && Roof->GetStaticMesh())
+        {
+            const FName Tile=Roof->GetStaticMesh()->GetFName();
+            if(Tile==TEXT("SM_SlopeContact"))
+                Roof->SetWalkableSlopeOverride(FWalkableSlopeOverride(WalkableSlope_Increase,59.f));
+            // These roofs roll over a short, raised ridge. The fitted
+            // roofs need up to 63 degrees on the last run to the top.
+            // Neither walls, the vertical gable returns nor other actors
+            // inherit this change to the character's ground contact.
+            if(River::IsCourtPitch(Tile))
+                Roof->SetWalkableSlopeOverride(FWalkableSlopeOverride(WalkableSlope_Increase,63.f));
+        }
         if(P && Roof && Roof->GetStaticMesh())
         {
             const auto Key=Roof->GetStaticMesh()->GetFName();
@@ -957,12 +967,19 @@ void ARiverRunner::Tick(float Dt)
     // axis reaches the highest tiles. Account for the run under the front
     // of the capsule on a tile slope. Flat roofs and streets retain 39 cm.
     C->MaxStepHeight=39.f;
+    C->MaxSimulationTimeStep=.05f;
     if(Mode==ERunnerMove::Free && C->IsMovingOnGround() && C->CurrentFloor.IsWalkableFloor())
     {
         const auto& Ground=C->CurrentFloor.HitResult;
         const double Z=Ground.ImpactNormal.Z;
         const auto* Slope=Cast<UStaticMeshComponent>(Ground.GetComponent());
-        if(Z>.60 && Z<.969 && River::IsPantile(Slope) && Slope->GetStaticMesh()->GetFName()!=TEXT("SM_SlopeContact"))
+        // Walking advances along the PREVIOUS tangent, then searches down
+        // for the new floor. Over a convex crest at 626 cm/s one 30 Hz
+        // step can leave both pitches outside the 39 cm search. Bound this
+        // change of height per physics step, even with a low render rate.
+        if(Slope && Slope->GetStaticMesh() && River::IsCourtPitch(Slope->GetStaticMesh()->GetFName()))
+            C->MaxSimulationTimeStep=1.f/96.f;
+        else if(Z>.60 && Z<.969 && River::IsPantile(Slope) && Slope->GetStaticMesh()->GetFName()!=TEXT("SM_SlopeContact"))
         {
             const double Grade=Ground.ImpactNormal.Size2D()/Z;
             const double Radius=GetCapsuleComponent()->GetScaledCapsuleRadius();
@@ -995,6 +1012,20 @@ void ARiverRunner::Tick(float Dt)
     }
     if(bGroundView)
     {
+        // Pull in before the outer posts, so orbiting to face the
+        // cook cannot place the lens inside a deep wooden reveal.
+        if(Here.X>6470. && Here.X<9430. && Here.Z<360.)
+        {
+            constexpr double Doors[][2]={{7125.,-1150.},{7125.,1150.},{8800.,1260.}};
+            for(const auto& Door:Doors)
+            {
+                const double Wall=FMath::Abs(Here.X-Door[0]),Depth=FMath::Abs(Here.Y-Door[1]);
+                const float Room=float((1.-FMath::SmoothStep(368.,551.,Wall))*
+                    (1.-FMath::SmoothStep(310.,708.,Depth))*(1.-FMath::SmoothStep(191.,338.,Here.Z)));
+                Arm=FMath::Lerp(Arm,209.f,Room);
+                Field=FMath::Lerp(Field,79.f,Room);
+            }
+        }
         const int32 Tower=River::CourtAt(GetActorLocation());
         if(Tower!=INDEX_NONE)
         {
@@ -1210,6 +1241,7 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
     else if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Camera(*this,Out);
     else if(Mode==ERunnerMove::Free && Crowd)
     {
+        if(!Skylight.Following() && bWanderer)Crowd->ClearAwning(*this,Dt,Out);
         Crowd->ListenFrame(*this,Out);
         if(Traverse && GetCharacterMovement()->IsFalling() && GetVelocity().Z<=0. &&
            GetActorLocation().Z<URiverTraverse::Surface+352. && URiverTraverse::InWater(GetActorLocation()))

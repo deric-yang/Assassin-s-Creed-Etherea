@@ -367,9 +367,9 @@ foreach($key in $routes.Keys){
     if($key -eq 'heronEavesSlateHUD' -and $r.high_pin -ne 1){
         throw "Missing roof guide or streetside beacon in $file"
     }
-    if($key -eq 'heronEavesChartHUD' -and ($r.bare_checks -ne 3 -or $r.pages -ne 59 -or $r.covered1 -le .75 -or
+    if($key -eq 'heronEavesChartHUD' -and ($r.bare_checks -ne 3 -or $r.pages -ne 65 -or $r.covered1 -le .75 -or
        $r.wrong_region -or $r.wrong_outskirts -or $r.covered -or
-       $r.local_hints -ne 11 -or $r.checked_hints -ne 649 -or
+       $r.local_hints -ne 11 -or $r.checked_hints -ne 715 -or
        $r.roof_routes -ne 37 -or $r.trace_checks -ne 407 -or $r.hidden_roads -lt 37 -or
        $r.covered10 -ne 0 -or $r.hidden_turns -lt 35)){
         throw "Incomplete chart, turn or fog sequence in $file"
@@ -432,8 +432,8 @@ foreach($key in $routes.Keys){
         $r.png_saved -ne 73 -or $r.png_jobs -ne $r.png_saved)){
         throw "Incomplete album, stamp or object handoff in $file"
     }
-    if($key -match 'Reeds(Pouch|Album)' -and ($r.specimens -ne 55 -or
-       ($Render -and ($r.captures -lt 110 -or $r.case_inspections -ne 110 -or $r.case_area -gt .95 -or $r.case_edge -gt .999)))){
+    if($key -match 'Reeds(Pouch|Album)' -and ($r.specimens -ne 56 -or
+       ($Render -and ($r.captures -lt 112 -or $r.case_inspections -ne 112 -or $r.case_area -gt .95 -or $r.case_edge -gt .999)))){
         throw "Inspect turntable captures in $file"
     }
     if($key -eq 'heronEavesReedsFittingsHUD' -and

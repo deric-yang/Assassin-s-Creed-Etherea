@@ -96,8 +96,9 @@ def play(root):
     shutil.copy2(ROOT / 'Tools/test_game.ps1', script)
     tests = [('heronEavesTitleHUDBox', '-RiverTitles'), ('heronEavesVisitDebateHUDBox', '')]
     shell = shutil.which('pwsh') or 'powershell.exe'
-    cast = ROOT / 'Content/River/Data/Riverfolk.json'
-    count = len(json.loads(cast.read_text(encoding='utf-8-sig'))['residents'])
+    data = ROOT / 'Content/River/Data'
+    count = sum(len(json.loads((data / file).read_text(encoding='utf-8-sig'))['residents'])
+                for file in ('Riverfolk.json', 'Littoral.json'))
     for case, flags in tests:
         cmd = [shell, '-NoProfile', '-NonInteractive', '-File', str(script),
                '-Probe', case, '-Name', 'Test', '-Quiet', '-Width', '1920', '-Height', '1080',

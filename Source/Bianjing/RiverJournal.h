@@ -46,7 +46,7 @@ struct FBianQuestion
 };
 struct FBianLine
 {
-    FString Line,Voice;
+    FString Line,Voice,Observation;
     TArray<FBianQuestion> Questions;
 };
 struct FBianScene

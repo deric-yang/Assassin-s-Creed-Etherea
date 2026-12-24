@@ -85,7 +85,7 @@ private:
     bool FindGrip(FHitResult& Hit,FVector Dir,bool bSwimming) const;
     void Paddle(float Dt);
     FVector AvoidHulls(const FVector& From,FVector To,float Dt);
-    bool FindBank(FVector Fwd);
+    bool FindBank(FVector Fwd,bool bReach=false);
     bool CanStand(const FVector& End) const;
     void Emerge();
     static constexpr float Brace=.137f;

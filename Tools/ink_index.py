@@ -13,14 +13,21 @@ CAMERA = "Source/Bianjing/RiverSurvey.h"
 BASIS = (CAMERA, "Source/Bianjing/RiverSpire.h", "Design/city.json",
          "Content/River/Maps/L_Bian.umap", "Content/River/Data/Precincts.json",
          "Content/River/Data/Lofts.json", "Source/Bianjing/RiverHarvestGear.cpp",
-         "Source/Bianjing/RiverSpring.cpp", "Source/Bianjing/RiverSpringGear.cpp")
+         "Source/Bianjing/RiverSpring.cpp", "Source/Bianjing/RiverSpringGear.cpp",
+         "Source/Bianjing/RiverForkLines.inl", "Content/River/Data/Littoral.json")
 # Reimporting a tower mesh or the gorge keeps the same actor reference.
 # The map package by itself would then miss a change in skyline.
 def silhouettes():
     stems = ("Precinct", "Falls", "Cloisters", "CloudSpur", "Gorge", "Ridge",
              "TerraceWays", "CaveShell", "CupStream", "CupStudio", "Apricots",
              "HangingFern", "Headwaters", "OrchardRidge", "Cypress", "SpringGrove",
-             "CourtShrine", "Sunward", "CloudHall", "Scree", "TemplePine", "WildAzalea", "RockFern", "Trace")
+             "CourtShrine", "Sunward", "CloudHall", "Scree", "TemplePine", "WildAzalea", "RockFern", "Trace",
+             "Fork", "Mane", "Ferry", "Punt", "Quay", "GullCanopy", "SailBridges",
+             "FishMarket", "FishNet", "WeaverGallery", "TideInn", "RushWorkshop",
+             "ScribesCover", "BookCover", "BambooInn", "WheatKitchen", "Dispensary",
+             "ReedWest", "ReedEast", "ReedMiddle", "OilNorth", "OilSouth", "Shop1_",
+             "Shop2_", "BrewCourt", "MealCourt", "FeltCourt", "InkCourt", "KilnCourt",
+             "FlaxCourt", "WillowCrown", "PeonyCrown", "Gate", "DyeRoof", "SnowRoof")
     towers = tuple(base + part for base in ("Sutra", "Incense", "Tide", "Votive")
                    for part in ("Crown", "Ring"))
     return tuple(sorted(f.relative_to(ROOT).as_posix()
@@ -33,7 +40,7 @@ BLOB = tuple(f"Content/River/Scroll/T_{name}.uasset" for name in PAINTS)
 SOURCE = tuple(f"SourceAssets/Handscroll/{name}.png" for name in (*PAINTS, "Survey"))
 FILES = BASIS + SOURCE + BLOB + ("Design/Survey/City.txt",)
 PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims", "RoofIndex", "Scroll", "Verse", "Journal", "Reeds", "Traces"))
-PINS += ("Source/Bianjing/RiverInkRegister.inl", "Source/Bianjing/RiverRoofIndex.inl",
+PINS += ("Source/Bianjing/RiverInk.inl", "Source/Bianjing/RiverInkRegister.inl", "Source/Bianjing/RiverRoofIndex.inl",
          "Source/Bianjing/RiverScroll.inl", "Content/River/Data/Parcels.json", "Content/River/Data/Reeds.json")
 
 
@@ -138,6 +145,26 @@ def posed_survey(previous, ref):
     return ref
 
 
+def paving_survey(receipt, ref):
+    """A material-only change to the ferry paving, recorded by punt_stone.py."""
+    prior = json.loads(MANIFEST.read_text("utf-8"))
+    log = json.loads(receipt.read_text("utf-8"))
+    level = "Content/River/Maps/L_Bian.umap"
+    changed = {k for k in FILES if sha(ROOT/k) != prior["files"].get(k)}
+    if set(prior["files"]) != set(FILES) or changed != {level} or prior["pins"] != pin_revision():
+        raise ValueError("Only the existing map package may differ after dressing")
+    base = prior["plate"]
+    if (log["level"] != level or log["piece"] != "/Game/River/Kit/SM_PuntWalk" or
+            log["probe"] != base["probe"] or base["basis"][level] != log["before"] or
+            ref["basis"][level] != log["after"] or log["old"].count("M_Grey") != 1 or
+            log["new"] != ["M_PilgrimStone" if x == "M_Grey" else x for x in log["old"]]):
+        raise ValueError("Expected the editor record of one change of paving material")
+    if (ref != capture(ref["probe"]) or ref["probe"] == base["probe"] or
+            ref["size"] != base["size"] or ref["points"] != base["points"]):
+        raise ValueError("Recapture and compare the new paving before updating the proof")
+    return ref
+
+
 def registered_art():
     record = json.loads(MANIFEST.read_text("utf-8"))
     before = record["files"]
@@ -165,11 +192,14 @@ if __name__ == "__main__":
     how.add_argument("--prepare", type=Path)
     how.add_argument("--accepted")
     how.add_argument("--refresh-pins")
-    parser.add_argument("--prior-cast", type=Path,
+    minor = parser.add_mutually_exclusive_group()
+    minor.add_argument("--prior-paving", type=Path,
+                       help="After a new survey and visual review, check the editor paving receipt")
+    minor.add_argument("--prior-cast", type=Path,
                         help="After a fresh survey and visual check, verify that only cast yaw changed")
     args = parser.parse_args()
-    if args.prior_cast and not args.refresh_pins:
-        parser.error("Use --prior-cast with --refresh-pins")
+    if (args.prior_cast or args.prior_paving) and not args.refresh_pins:
+        parser.error("Use --prior-cast or --prior-paving with --refresh-pins")
     note = ROOT/"QA/SurveyStamp.json"
     if args.capture:
         ref = capture(args.capture)
@@ -195,8 +225,9 @@ if __name__ == "__main__":
     elif args.refresh_pins:
         # A clean checkout has the signed-off plate but no local QA folder.
         # Do not allow a new chart pass to approve changes to the actual art.
-        if args.prior_cast:
-            ref = posed_survey(args.prior_cast, json.loads(note.read_text("utf-8")))
+        if args.prior_cast or args.prior_paving:
+            check = posed_survey if args.prior_cast else paving_survey
+            ref = check(args.prior_cast or args.prior_paving, json.loads(note.read_text("utf-8")))
             # Keep the last artwork and replace only its orthographic proof.
             proof_img = ART/"Survey.png"
             original = proof_img.read_bytes()

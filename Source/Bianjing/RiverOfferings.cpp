@@ -363,11 +363,13 @@ void ARiverEaves::Bazaar()
     using V=ERiverVisit;
     Site(V::Mirror,TEXT("Mirror"),TEXT("阿莲　·　照影"),TEXT("试照铜镜"),88.475,-4.19,0.,-77.,
          TEXT("镜子刚磨过。客官，想试试新到的花钿么？"),INDEX_NONE,167.);
-    const int32 Seer=Guest(TEXT("RiverElder"),TEXT("Host"),70.,5.93,.0,-90.,1.);
-    Site(V::Divination,TEXT("Eight"),TEXT("周卜者"),TEXT("摇签问卦"),70.,3.70,.0,90.,
+    // Leave the whole central aisle to the noodle house open.
+    constexpr double Station=67.81;
+    const int32 Seer=Guest(TEXT("RiverElder"),TEXT("Host"),Station,5.93,.0,-90.,1.);
+    Site(V::Divination,TEXT("Eight"),TEXT("周卜者"),TEXT("摇签问卦"),Station,3.70,.0,90.,
          TEXT("钱留在袖中，只把心里的事搁在这八卦盘上。"),Seer,148.);
     FHandwork Table,Board,Sign;
-    const FVector Base(7000.,506.,0.);
+    const FVector Base(Station*100.,506.,0.);
     Drawer(Table,Base,111.,39.);
     Lots(Table,Base+FVector(-49.,-13.,94.));
     Table.Rod(Base+FVector(89.,18.,0.),Base+FVector(89.,18.,224.),3.63,3.16,Dark);

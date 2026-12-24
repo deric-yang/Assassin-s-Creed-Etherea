@@ -10,12 +10,21 @@ class UProceduralMeshComponent;
 class UCapsuleComponent;
 struct FResident;
 
+enum class EGateArm : uint8 { Spear,Sword,Lantern,Sabre };
+class UPointLightComponent;
+class UStaticMeshComponent;
 struct FSentry
 {
     USkeletalMeshComponent* Body=nullptr;
     URiverMotion* Motion=nullptr;
     UProceduralMeshComponent* Pole=nullptr;
     UCapsuleComponent* Hull=nullptr;
+    UProceduralMeshComponent* Shield=nullptr;
+    UStaticMeshComponent* Lamp=nullptr;
+    UPointLightComponent* Ember=nullptr;
+    EGateArm Style=EGateArm::Spear;
+    FName Rest="Sentry",March="Patrol",Check="Brace";
+    double Sway=0.,Rate=0.,Pace=0.;
     FVector From,To,Here;
     double Facing=0.,Yaw=0.,Beat=0.,Watch=0.,Walk=0.,Turn=0.,Span=0.,Breath=0.,Talk=0.;
     float Pose=0.f,Speed=0.f;
@@ -53,7 +62,7 @@ private:
     FRandomStream Seed{49206};
     double Clock=0.,LastDanger=0.,NextCall=0.,LastScare=0.;
     int32 Previous=-1,LastFright=-1;
-    void Arm(FVector From,double Heading,FVector To=FVector::ZeroVector);
+    void Arm(FVector From,double Heading,FVector To=FVector::ZeroVector,EGateArm Style=EGateArm::Spear);
     void Walk(FSentry& S,float Dt,int32 I);
     void Voice(int32 Cue,const FVector& At,const FString& Name);
     bool Clear(const FVector& A,const FVector& B)const;

@@ -731,7 +731,10 @@ void ARiverProbe::CheckPictureSubject()
 
 void ARiverProbe::Snap(const FString& Label)
 {
-    if(Label.IsEmpty() || FParse::Param(FCommandLine::Get(),TEXT("NoRiverShots")) || GUsingNullRHI) return;
+    if(Label.IsEmpty())return;
+    if(FParse::Param(FCommandLine::Get(),TEXT("RiverTake")))
+        UE_LOG(LogTemp,Display,TEXT("BIAN cue %.6f %d %s"),MixClock,Index,*Label);
+    if(FParse::Param(FCommandLine::Get(),TEXT("NoRiverShots")) || GUsingNullRHI) return;
     FString Mips;
     int32 Compiling=0;
 #if WITH_EDITOR
@@ -2705,7 +2708,8 @@ void ARiverProbe::UpdateMix(float Dt)
         bMixBegan=true;
         MixMarks=TEXT("time,frame,x,y,z,mode,marker,steps,events,covered,edge,open\n");
     }
-    if (MixClock>260.) return;
+    // A complete walk to the grotto can run past four minutes.
+    if (MixClock>360.) return;
     Device->Update(true);
     static_cast<Audio::FMixerPlatformNonRealtime*>(Backend)->RenderAudio(Dt);
     MixClock+=Dt;

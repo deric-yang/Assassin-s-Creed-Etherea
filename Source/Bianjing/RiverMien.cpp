@@ -105,14 +105,15 @@ void FRiverMien::Load()
 }
 USkeletalMesh* FRiverMien::Dress(FResident& N,bool bRod,bool bHands)
 {
-    if(!Guide.Contains(N.Key))return nullptr;
+    if(!Guide.Contains(N.CastKey))return nullptr;
+    const int32 CastIndex=FCString::Atoi(*N.CastKey.Mid(1));
     ++Requested;
     const FString Form=N.bFamily?TEXT("Clasp"):N.bChild?TEXT("Small"):bRod?TEXT("MienPaperGrip"):bHands?TEXT("MienToolGrip"):TEXT("Mien");
     auto* Mesh=River::Asset<USkeletalMesh>(TEXT("People/")+N.Kind+TEXT("/")+Form+TEXT("/SK_")+N.Kind+Form);
     if(!N.Expression.Fit(Mesh,N.Serial))return nullptr;
-    if(N.Serial>0 && N.Serial<=UE_ARRAY_COUNT(Features))
+    if(CastIndex>0 && CastIndex<=UE_ARRAY_COUNT(Features))
     {
-        const auto& Feature=Features[N.Serial-1];
+        const auto& Feature=Features[CastIndex-1];
         if(N.Kind==Feature.Kind)
         {
             N.Expression.Pupil=Feature.Pupil;
@@ -122,7 +123,7 @@ USkeletalMesh* FRiverMien::Dress(FResident& N,bool bRod,bool bHands)
         }
     }
     ++Fitted;
-    if(const auto* Look=ProfileWeights.Find(N.Key); Look && Look->Key==N.Kind)
+    if(const auto* Look=ProfileWeights.Find(N.CastKey); Look && Look->Key==N.Kind)
     {
         bool bComplete=true;
         for(const auto& Part:IdentityShapes)bComplete&=Mesh->FindMorphTarget(Part)!=nullptr;

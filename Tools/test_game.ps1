@@ -75,7 +75,14 @@ if(!$check.pass){throw "Route did not pass. See $file"}
 if(!$ExpectedCast -and $Name -in @('LanternFair','LanternMountain')){$ExpectedCast=212}
 if(!$ExpectedCast -and $Name -in @('RiverSwift','TimberRain')){$ExpectedCast=216}
 if(!$ExpectedCast -and $Name -in @('Kingfishers','Handscroll')){$ExpectedCast=222}
-if(!$ExpectedCast){$ExpectedCast=(Get-Content -LiteralPath (Join-Path $root 'Content/River/Data/Riverfolk.json') -Raw | ConvertFrom-Json).residents.Count}
+if(!$ExpectedCast){
+    # Both files provide in-world people. Shared gait/voice banks do not
+    # reduce the number of independently addressable residents.
+    foreach($ledger in 'Riverfolk','Littoral'){
+        $list=Get-Content -LiteralPath (Join-Path $root "Content/River/Data/$ledger.json") -Encoding utf8 -Raw | ConvertFrom-Json
+        $ExpectedCast+=$list.residents.Count
+    }
+}
 if($ExpectedCast -lt 100){throw 'Unexpectedly small resident manifest'}
 if(($Probe.Contains('Reset') -or $Probe.StartsWith('input')) -and $check.resets -ne 1){throw "Expected one player recovery. See $file"}
 if($ExpectedCast -ge 222 -and ($Options -notmatch '-RiverTrial|-KingfisherBlocks')){

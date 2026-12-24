@@ -180,7 +180,7 @@ void River::Effigy(const FBianArticle& Item,FHandwork& Out)
         BianCase::Silver(Out,Item);
     else if(F==TEXT("Shoes") || F==TEXT("Whistle") || F==TEXT("Ball") || F==TEXT("Knot") || F==TEXT("Cap") || F==TEXT("Comb"))
         BianCase::Game(Out,Item);
-    else if(F==TEXT("Horse") || F==TEXT("Duck") || F==TEXT("Fish") || F==TEXT("Dancer"))
+    else if(F==TEXT("Lion") || F==TEXT("Horse") || F==TEXT("Duck") || F==TEXT("Fish") || F==TEXT("Dancer"))
         BianCase::Animal(Out,Item);
     else if(F==TEXT("Cup") || F==TEXT("Vase") || F==TEXT("Seal") || F==TEXT("Jade") ||
         F==TEXT("Flower") || F==TEXT("Powder") || F==TEXT("Cage"))BianCase::Shrine(Out,Item);

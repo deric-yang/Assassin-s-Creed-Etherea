@@ -95,7 +95,8 @@ def height(h,x,y):
     f=0. if fixed else max(0.,min(1.,(abs(y)-.64*B)/(.36*B)))
     return z+r*(.47*u+.53*u*u)+(1-u)**1.8*f*f*.235
 def end(q,s):
-    return site(q,*s,height(shape(q),*s)+.091)
+    from roof_returns import fit
+    return site(q,s[0],fit(q,s[1]),height(shape(q),*s)+.091)
 def walks(t):
     for i,(j,k,rope,u,v) in enumerate(SPANS):
         left,right=t.shops[j],t.shops[k]
@@ -144,6 +145,7 @@ def place(s):
     for label in ('StreetCrossings','WestLichen','EastLichen','TrussCaches'):
         s.put(label,(0,0,0),folder='Tiles/Passages')
 def survey(t):
+    from roof_returns import fit
     rows=[];pits=[]
     for i,q in houses(t):
         h=shape(q,t.shops)
@@ -157,7 +159,7 @@ def survey(t):
         for x in (-4.89,-2.34,-.53,.55,2.23,4.85):
             for y in (-3.88,-.36,3.8):
                 if open_bay(q) and CUT[0]<x<CUT[1] and CUT[2]<y<CUT[3]:continue
-                rows.append([i,*site(q,x,y,height(h,x,y)+.075)])
+                rows.append([i,*site(q,x,fit(q,y),height(h,x,y)+.075)])
     # The older tea and bridge streets have hand-placed ramps. Trace both
     # faces just inside each join in the backing masonry, at three widths.
     gables=[]

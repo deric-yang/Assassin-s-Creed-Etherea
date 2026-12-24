@@ -27,6 +27,7 @@
 #include "AudioDeviceManager.h"
 #include "AudioMixerDevice.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
@@ -146,7 +147,9 @@ void ARiverCrowd::BeginPlay()
     auto Quays=River::Read(TEXT("Landings"));
     TSharedPtr<FJsonObject> Source=River::Read("Riverfolk");
     if(!Source.IsValid()){UE_LOG(LogTemp,Warning,TEXT("BIAN missing Riverfolk data"));return;}
-    const auto& Data=Source->GetArrayField(TEXT("residents"));
+    auto Data=Source->GetArrayField(TEXT("residents"));
+    if(const auto Quarters=River::Read(TEXT("Littoral")))
+        Data.Append(Quarters->GetArrayField(TEXT("residents")));
     Locals.Reserve(Data.Num());
     TSet<FString> Seen;
     for(const auto& V:Data)
@@ -157,6 +160,9 @@ void ARiverCrowd::BeginPlay()
         if(Seen.Contains(N.Key))continue;
         Seen.Add(N.Key);
         N.Serial=FCString::Atoi(*N.Key.Mid(1));
+        // Keep the cadence, lips and recorded words of a booking together.
+        // Tasks, shouts, friendships and player history use the character ID.
+        if(!Row->TryGetStringField(TEXT("cast"),N.CastKey))N.CastKey=N.Key;
         if(Row->HasField(TEXT("seat")))N.Seat=100.f*Row->GetNumberField(TEXT("seat"));
         N.Personal=Row->GetStringField(TEXT("name"));
         N.Trade=Row->GetStringField(TEXT("trade"));
@@ -293,7 +299,7 @@ void ARiverCrowd::Assemble(FResident& N)
     {
         Wardrobe.Add(N.Kind,River::Asset<USkeletalMesh>(TEXT("People/")+N.Kind+TEXT("/SK_")+N.Kind));
     }
-    N.Voice=River::Asset<USoundBase>(TEXT("Audio/VO_")+N.Key);
+    N.Voice=River::Asset<USoundBase>(TEXT("Audio/VO_")+N.CastKey);
     if(N.Voice){AudioPool.Add(N.Voice);++VoiceCount;}
     USkeletalMesh* Skin=Wardrobe.FindRef(N.Kind);
     const bool bRod=!N.Canopy.IsNone();
@@ -356,11 +362,11 @@ void ARiverCrowd::Assemble(FResident& N)
         }
     }
     N.Body->SetAnimInstanceClass(URiverMotion::StaticClass());
-    N.Body->VisibilityBasedAnimTickOption=N.Serial>=231 || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15?
+    N.Body->VisibilityBasedAnimTickOption=(N.Serial>=231 && N.Serial<=240) || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15?
         EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones:EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     N.Body->bEnableUpdateRateOptimizations=false;
     N.Body->SetCastShadow(false);
-    if(UMaterialInterface* M=River::Asset<UMaterialInterface>(TEXT("People/Livery/MI_")+N.Key))
+    if(UMaterialInterface* M=River::Asset<UMaterialInterface>(TEXT("People/Livery/MI_")+N.CastKey))
     {
         N.Body->SetMaterial(0,M);
         ++Liveries;
@@ -714,7 +720,7 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
         ++N.WorkInRange;
         N.WorkRangeSeconds+=Dt;
     }
-    const bool KeyPlayer=N.Serial>=231 || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15;
+    const bool KeyPlayer=(N.Serial>=231 && N.Serial<=240) || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15;
     // A newly visible walker must already have supports in world space.
     // Otherwise a turn of the camera can expose the last stance they had
     // before the camera looked away, or even the mesh reference pose.
@@ -768,7 +774,7 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
         return;
     }
     FVector2D Repel=FVector2D::ZeroVector;
-    if(N.bWalking && !N.Cart.bActive && N.WorkSteps.IsEmpty())
+    if(N.bWalking && !N.Cart.bActive && N.WorkSteps.IsEmpty() && N.CastKey==N.Key)
     {
         const FVector2D Along(FRotator(0,N.Yaw,0).Vector());
         const FVector2D Side(-Along.Y,Along.X);
@@ -962,7 +968,7 @@ void ARiverCrowd::Call(int32 I,ARiverRunner* P,bool bExplicit,const FString& Rep
     Cooldown=SpeechTime+(bExplicit?6.f:8.f);
     N.LastCall=Clock;
     N.SpeakLeft=SpeechTime;
-    if(Voice)Mien.Start(N,Special?Take:N.Key,Clock);
+    if(Voice)Mien.Start(N,Special?Take:N.CastKey,Clock);
     else Mien.Clear();
     ++N.Calls;
     if(Speech->IsPlaying())Speech->Stop();
@@ -999,6 +1005,9 @@ bool ARiverCrowd::Talk(ARiverRunner* P)
         Cooldown=SpeechTime+6.f;
         UE_LOG(LogTemp,Display,TEXT("BIAN listen %s %s %.3f"),*LastConversation,*LastReply,Clock);
     }
+    const int32 Who=Locals[Nearby].Serial;
+    if(Who>=241 && Who<=268)SpokenTo.Add(Who);
+    bLionInvite=Who>=229 && Who<=234;
     if(P->Mode==ERunnerMove::Free)Listen(P);
     return true;
 }
@@ -1010,6 +1019,7 @@ void ARiverCrowd::ClearHearing(float Tail)
     if(Locals.IsValidIndex(Current))Locals[Current].SpeakLeft=0;
     if(Answerer!=INDEX_NONE)++Abandoned;
     Mien.Clear();
+    bLionInvite=false;
     Answerer=Current=Conversant=Nearby=INDEX_NONE;
     bExchange=false;
     Subtitle.Reset();
@@ -1043,6 +1053,23 @@ void ARiverCrowd::Tick(float Dt)
     if(const auto* PC=Cast<APlayerController>(P->GetController()); PC && PC->PlayerCameraManager)
         RenderView=PC->PlayerCameraManager->GetCameraLocation();
     Clock+=Dt; SpeechTime-=Dt; Cooldown-=Dt;
+    // Finish any voiced banter before the directions. Leaving the pair,
+    // drawing steel or speaking to a different person cancels the invitation.
+    if(bLionInvite && (!Locals.IsValidIndex(Current) || Locals[Current].Serial<229 ||
+        Locals[Current].Serial>234 || FVector::Dist2D(View,Locals[Current].Ground)>483. ||
+        P->Mode!=ERunnerMove::Free))bLionInvite=false;
+    if(bLionInvite && Answerer==INDEX_NONE && SpeechTime<=.236f)
+    {
+        auto& Teller=Locals[Current];
+        bLionInvite=false;
+        bHeardChangqing=true;
+        Subtitle=Teller.Serial<=230?TEXT("想看狮子跳高桩？沿河往下游走，过了双汊埠的木桥，就是长庆狮馆。"):
+            TEXT("咱们在街上只舞个开场。顺着汴河往下游，过双汊埠的木桥，到长庆狮馆看三头狮子一起上场！");
+        SpeechTime=Teller.SpeakLeft=5.93f;
+        Cooldown=SpeechTime+6.f;
+        Mien.Clear();
+        UE_LOG(LogTemp,Display,TEXT("BIAN Changqing direction from %s"),*Teller.Key);
+    }
     Breeze.Step(*this,*P,Dt);
     if(Conversant!=INDEX_NONE && !Breeze.Active())
     {
@@ -1098,14 +1125,28 @@ void ARiverCrowd::Tick(float Dt)
             continue;
         }
         if(FMath::Abs(View.Z-92-N.Ground.Z)>155) continue;
+        if(N.CastKey!=N.Key && D<620.f)
+        {
+            // Sight over a counter is possible, through a solid shop wall is not.
+            const FCollisionQueryParams Aisle(SCENE_QUERY_STAT(InsideDoor),false,P);
+            if(GetWorld()->LineTraceTestByChannel(View+FVector(0,0,46),N.Ground+FVector(0,0,141),ECC_Camera,Aisle))continue;
+        }
         // Use the visible shoulder position. A passer-by stepping aside
         // should not steal a nearby conversation when crossing the prompt.
         if(D<297)
         {
             const FVector2D Offset=FVector2D(N.Ground-View)+N.Sidestep;
             const float Range=Offset.Size();
-            const float Cost=Range-(N.bWalking?0.f:N.Pair==INDEX_NONE?17.f:66.f);
-            if(Range<247 && Cost<Best){Best=Cost;Nearby=I;}
+            float Cost=Range-(N.bWalking?0.f:N.Pair==INDEX_NONE?17.f:66.f);
+            // A second worker often stands on the player's side of a
+            // counter. Looking across it should reach the proprietor.
+            const bool InShop=N.Serial>=241 && N.Serial<=246;
+            if(InShop)
+            {
+                const FVector2D Sight(P->GetControlRotation().Vector());
+                Cost-=93.f*float(FVector2D::DotProduct(Offset.GetSafeNormal(),Sight.GetSafeNormal()));
+            }
+            if(Range<(InShop?276.f:247.f) && Cost<Best){Best=Cost;Nearby=I;}
         }
         const float Score=D+.6f*FMath::Max(0.f,60.f-(Clock-N.LastCall));
         if(Score<Candidate && Clock-N.LastCall>47 && I!=Current && (N.Serial<173 || N.Serial>179)){Candidate=Score;Auto=I;}
@@ -1339,11 +1380,13 @@ void ARiverCrowd::Listen(ARiverRunner* P)
         }
         return FMath::Max(0.,21.-Clearance)*25.;
     };
+    const bool Shop=N.Serial>=241 && N.Serial<=251;
     double Best=-1.e6;
     for(double Hand:{1.,-1.})for(double Skew:{.96,.62,1.33,1.68,.46})for(double Depth:{1.,.46,.12})
     {
         FVector Camera=Pivot-(Pair?131.:141.)*Depth*D+142.*Skew*Hand*Side;
         Camera.Z=FMath::Lerp(Pivot.Z+12.,Middle.Z,.69)-(WideBrim?45.:0.);
+        if(Shop)Camera.Z+=N.Serial==245?48.:19.;
         FHitResult Hit;
         if(GetWorld()->SweepSingleByChannel(Hit,Pivot,Camera,FQuat::Identity,ECC_Camera,
             FCollisionShape::MakeSphere(14),Params))
@@ -1356,6 +1399,14 @@ void ARiverCrowd::Listen(ARiverRunner* P)
         if(Pair && GetWorld()->LineTraceTestByChannel(Camera,Other,ECC_Camera,Params))continue;
         const double Range=FVector::Dist(Camera,Middle);
         if(Range<(Pair?182.:96.))continue;
+        if(Shop)
+        {
+            // Avoid portraits shot through the scales, the kitchen stove
+            // or the clothes of the visitor just in front of the counter.
+            Score-=Screen.Cost(Camera,Face-FVector(0,0,17.),Side)*.73;
+            Score-=Screen.Hidden(Pivot,Camera)?96.:0.;
+            Score-=39.*(1.-FVector::DotProduct(D,(Face-Camera).GetSafeNormal2D()));
+        }
         Score-=Rod(Camera,N,Face);
         if(Pair)Score-=Rod(Camera,Locals[Answerer],Other);
         Score-=Screen.Cost(Camera,Face,Side);
@@ -1521,6 +1572,52 @@ void ARiverCrowd::VoicesStep(float Dt,bool Dusk)
     }
     else ListenGaze=FMath::Lerp(ListenGaze,Aim,A);
 }
+void ARiverCrowd::ClearAwning(const ARiverRunner& P,float Dt,FMinimalViewInfo& Out)
+{
+    // Most hanging lamps, serving boards and bridge scrolls do not block
+    // pawns. Keep them out of the optical path without adding invisible
+    // walls. Use the physical boom as the outer limit and ease back out.
+    const FVector Here=P.GetActorLocation();
+    const bool Quay=Here.Y>12000. && Here.Y<17100. && Here.X>700. && Here.X<13800. && Here.Z<760.;
+    const bool Books=Here.Y< -7100. && Here.Y> -9280. && Here.X> -7470. && Here.X< -1830. && Here.Z<410.;
+    const bool Kitchens=FMath::Abs(Here.Y)<1870. && FMath::Abs(Here.X-7860.)<1630. && Here.Z<410.;
+    // Courtyard branches are outside the ridge but can still cross the
+    // boom when the player turns around at the verge. House roofs use
+    // invisible pitch contacts as well as full tiled meshes. Retain the
+    // shorter arm when stepping off into a gap, then release it smoothly.
+    const auto* Walk=P.GetCharacterMovement();
+    const bool AtEave=Walk && Here.Z>223. && Here.Z<1800. &&
+        (River::IsPantile(Cast<UStaticMeshComponent>(Walk->CurrentFloor.HitResult.GetComponent())) ||
+        (Walk->IsFalling() && PorchLimit<498.));
+    if(!(Quay || Books || Kitchens || AtEave) || P.bTitle || Screen.Lookup.IsEmpty())
+    {PorchLimit=500.;return;}
+    const FVector Pivot=Here+FVector(0.,0.,45.);
+    const FVector Ray=Out.Location-Pivot;
+    const double Length=Ray.Size();
+    if(Length<108. || Length>510.){PorchLimit=500.;return;}
+    const FVector Back=Ray/Length;
+    const FVector Side=FVector::CrossProduct(Back,FVector::UpVector).GetSafeNormal()*9.;
+    double Limit=Length;
+    // Test body centre and shoulders. Thin crossed strings alone must not
+    // launch a close-up. A lamp fills several adjacent samples.
+    int32 Streak=0;
+    for(double D=59.;D<=Length+8.;D+=5.)
+    {
+        const FVector Mid=Pivot+Back*D;
+        const bool Hit=Screen.Solid(Mid) ||
+            (AtEave && Screen.Solid(Mid+FVector(0.,0.,32.*FMath::Max(0.,1.-D/Length))));
+        const bool Wide=Screen.Solid(Mid+Side) || Screen.Solid(Mid-Side);
+        Streak=(Hit || Wide)?Streak+1:0;
+        if((Hit && Wide) || Streak>=3)
+        {
+            Limit=FMath::Min(Length,FMath::Max(106.,D-24.));
+            break;
+        }
+    }
+    PorchLimit=FMath::Min(Limit,PorchLimit+(Length-PorchLimit)*(1.-FMath::Exp(-5.7*Dt)));
+    if(PorchLimit<Length)Out.Location=Pivot+Back*PorchLimit;
+}
+
 void ARiverCrowd::ListenFrame(const ARiverRunner& P,FMinimalViewInfo& Out) const
 {
     if(Listening<.001f)return;

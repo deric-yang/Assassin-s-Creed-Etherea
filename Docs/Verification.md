@@ -79,7 +79,7 @@ python Tools/pace_review.py InkEaves grainPaceTitleTrace
 | 山径与石级 | `ViewsMasonry` 从近至远查山脚、殿顶和林线，`Footings` 另测山路落脚 |
 | 初字帖 | `Cabinet` 顺转、倒转、错认、拓下初字、改变三次刊刻选择。查转轮与掌心间距、角速度和存档 |
 | 铜轮 | `Intervals` 故意读错三处，绕出再回，检查行囊里的轮、六声试听、恢复现场音乐和重开 |
-| 证物 | `Examine` 展开、翻面、转动途中打断、复原和转去异闻。`Album` 另对 55 件物品取两次实际渲染目标，确认有图像可见。形象和文字是否贴合仍需看图 |
+| 证物 | `Examine` 展开、翻面、转动途中打断、复原和转去异闻。`Album` 另对 56 件物品取两次实际渲染目标，确认有图像可见。形象和文字是否贴合仍需看图 |
 | 试衣 | `Fittings` 用同一地点的光照试六件衣装与六把兵刃。看 `Try`、`Turn`、`Loom` 的正反与放大图。退出、切到异闻页或证物时清掉试样。只有回车确认才换装。`GearNeedleAlbum` 查衣摆长度、衣面针脚和装备后的剑招；`GlassPoppy` 穿上两生花换两次妆，检查妆色与衣色是否各自保留 |
 | 听课的人 | `Guests` 核对五张矮凳和十只脚的支撑，检查坐着时躯干、腿、脚与桌面的间隙。另看 `ReaderMat`、`SeatSide`、`SeatBack` |
 | 四塔 | `heronSpire` 走四遍上楼和回程。`ViewsBelfry` 有每塔的轮廓、门头、供物与檐铃。飞行镜头和看得见的网格另查 `-Lens` |
@@ -216,6 +216,21 @@ $case = 'heronEavesReedsSittingsBills' + (Get-Date -Format 'yyyyMMddHHmmss')
 - 录音抽查见[六部配乐](../Design/EastWind.md)。在 `heronEavesRecitalAssetsUncut95g` 约 94 秒的离线混音中定位十句对白，与原波形的相关系数最低约 0.858。`heronEavesEastWind95h` 约 103 秒覆盖 18 个地点和九次换曲，最低约 0.852。另录了约 120 秒检查循环与重返。录音抽查仍能听到口音和个别读音差异。其后增录至 787 条，未逐条逐字人工听校。
 
 ## 观察记录
+
+### 狮馆、两汊与书肆
+
+从城楼下走进酒家，再过街看汤饼和药铺。找街边看舞狮的人打听狮馆。过两条支流后，从观众席的阶梯上二楼，向桩阵看完一轮落桩，再翻开背包看珍玩。在狮头正下方停留或背朝表演都不会收录。进城后沿书摊朝讲堂走，留意店前的陈设和经过门槛时镜头到人物的距离。
+
+```powershell
+./Tools/boatwalk.ps1 -Name InkEaves -Render -Include Banks,Branch,Posts,Shoes
+./Tools/boatwalk.ps1 -Name InkEaves -Include Gauge,Inner,Outer -Hz 30
+./Tools/boatwalk.ps1 -Name InkEaves -Render -Include Crest -Hz 30
+./Tools/boatwalk.ps1 -Name InkEaves -Render -Include ClayBreak,ClayKeep,ClayNamed
+```
+
+- 每次按时间给测试另起名称，复核过程与玩家的游历分开。后三条故事路线含结局。[故事文本](../Design/Reeds/2_Clay.txt)含具体选项。[支线笔记](../Design/Reeds/Clay.md)梳理三个人的立场、两道刀口和留给试玩者的问题。路径校核见 [reeds.py](../Tools/reeds.py)。朗读沿用角色录音，手记由玩家默读。
+- `Gauge` 从每个檐角、坡面、脊心上方向下测玩家碰撞，`Inner` 与 `Outer` 从内外两组房屋的屋檐上分别沿两向跑过屋脊，每段单独设起点。想看画面时选 `Crest`。它在六种屋面上各选一处，去程跑步，回程步行。测高合格仍可能在急转的瓦脊上踏空，三类测试都要做。
+- `Branch` 含沿支流游水和上岸，`Posts` 检查两次喝止，`Shoes` 复核二楼观狮与藏品。镜头避开枝叶的占用表由 [river_sightfield.py](../Tools/river_sightfield.py) 在制作机上从原始网格生成。表只为取景服务，角色行走和攀援用关卡碰撞。
 
 ### 靠近说话人与独立试玩
 

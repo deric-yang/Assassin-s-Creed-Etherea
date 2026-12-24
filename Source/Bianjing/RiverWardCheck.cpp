@@ -13,7 +13,7 @@ void ARiverProbe::WardShow(float Dt)
 {
     ARiverWard* City=P->Ward.Get();
     auto* S=P->Steel.Get();
-    if(!City || !S || City->Sentinels.Num()!=10 || !P->Crowd)
+    if(!City || !S || City->Sentinels.Num()!=13 || !P->Crowd)
     {Finish(false,TEXT("Missing watch"));return;}
     const float T=Seconds;
     auto Once=[&](float A){return T>=A && T-Dt<A;};
@@ -65,9 +65,10 @@ void ARiverProbe::WardShow(float Dt)
     if(Once(18.96f))P->PointAt();
     for(const auto& G:City->Sentinels)
     {
-        if(!G.Pole || !G.Motion || !G.Motion->Ready("Brace")){Finish(false,TEXT("Missing pose"));return;}
+        if(!G.Pole || !G.Motion || !G.Motion->Ready(G.Check) || !G.Motion->Ready(G.March) || !G.Motion->Ready(G.Rest) ||
+           (G.Style==EGateArm::Sword && !G.Shield) || (G.Style==EGateArm::Lantern && (!G.Lamp || !G.Ember))){Finish(false,TEXT("Missing pose"));return;}
         if(!G.Body->IsVisible() || FVector::DistSquared(G.Here,P->GetActorLocation())>FMath::Square(1860.))continue;
-        if(G.Pose>.91f)
+        if(G.Pose>.91f && G.Style==EGateArm::Spear)
         {
             const FVector Root=G.Pole->GetComponentLocation();
             const FVector Dir=G.Pole->GetUpVector();

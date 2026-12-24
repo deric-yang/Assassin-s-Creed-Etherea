@@ -1,0 +1,25 @@
+place - 94 146 0 0 -14
+wait Below 8.38
+souvenir - Overstep 0
+place - 90 146 4.1 180 -12
+wait Elsewhere 8.43
+souvenir - Overstep 0
+view Glass 93 145.89 6.22 104 146 3.22 46 8.36
+souvenir - Overstep 0
+look Watch .75 0 -13 6
+wait Applause 7.96
+souvenir - Overstep 1
+key - B
+wait Bag 1
+key - Left
+wait Leaves .6
+key - Left
+wait Treasure 1.41
+inspect Lion Overstep
+spin Tail 2.41 178 12 1.04
+wait Key .73
+spin Face 3.15 184 -12 .98
+wait - .66
+key - B
+wait Back 1.1
+souvenir - Overstep 1

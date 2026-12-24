@@ -7,6 +7,7 @@ from bian_roofs import half_rounds, fascia, brackets
 from bian_shops import lattice
 from town import Layout
 import trusses as tr
+import roof_returns
 import json
 A,B=tr.A,tr.B
 lo,hi,left,right=tr.CUT
@@ -48,7 +49,7 @@ def contacts(t):
             z=tr.height(h,x,y)+.075
             if abs(y)<B-tr.R*h[2]+.04:
                 z+=max(0.,1.-abs(x)/.334)*(.227+.075*(abs(y)/B)**6)
-            return V(tr.site(q,x,y,z))
+            return V(tr.site(q,x,roof_returns.fit(q,y),z))
         panels(m,h,tr.open_bay(q),top,'Tile')
         # Closed eaves catch a wall grab from underneath.
         for s in [-1,1]:
@@ -204,7 +205,7 @@ def split_laths(m,p):
                 l=(n+1)%len(rim)
                 m.face('FiredClay',[ia[n],ia[l],ib[l],ib[n]])
 
-def loft(key):
+def loft(key,meeting=''):
     m=Kit(key)
     fancy=key=='SundryLoft'
     trim='Timber' if fancy else 'Vermilion'
@@ -253,6 +254,7 @@ def loft(key):
     m.part='Torn eaves'
     h=3.797,1.962,0.,()
     def p(x,y):return V((x,y,tr.height(h,x,y)))
+    edge=len(m.v)
     panels(m,h,True,p,'Tile')
     panels(m,h,True,lambda x,y:p(x,y)-Z*.087,'Timber',True)
     for s in [-1,1]:
@@ -276,6 +278,7 @@ def loft(key):
     split_laths(m,p)
     m.box('Tile',(0,0,5.86),(.263,9.17,.24))
     m.pipe('Glaze',[V((0,y,5.984+.188*(abs(y)/B)**8)) for y in lin(-B,B,18)],.098,9,X)
+    if meeting:roof_returns.verge(m,edge,meeting)
     return m
 
 def walks(t):
@@ -330,7 +333,7 @@ def deposits(t,west):
         m.part='Rain'+str(j)
         h=tr.shape(q,t.shops)
         def at(x,y,add=0.):
-            return V(tr.site(q,x,y,tr.height(h,x,y)+add))
+            return V(tr.site(q,x,roof_returns.fit(q,y),tr.height(h,x,y)+add))
         def torn(x,y):
             return tr.open_bay(q) and lo-.23<x<hi+.23 and left-.24<y<right+.24
         seep(m,j,at,torn)

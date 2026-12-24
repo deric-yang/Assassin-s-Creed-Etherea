@@ -164,7 +164,13 @@
                     const auto& Lead=T.Cast[J.Witness];
                     Text(FString::Printf(TEXT("%d ／ %d"),J.Witness+1,T.Cast.Num()),R,InkY,16.f,Bark(),0,1,90);
                     Text(Lead.Name+TEXT("当日说"),L,InkY,18.f,Rubric(),1,0,302.f,false,27);
-                    Paragraph(D.Lines.FindChecked(Lead.Key).Line,InkY+41,17.4f,31,19,Bark());
+                    const auto& Voice=D.Lines.FindChecked(Lead.Key);
+                    InkY=Paragraph(Voice.Line,InkY+41,17.4f,31,19,Bark());
+                    if(!Voice.Observation.IsEmpty())
+                    {
+                        Text(TEXT("手记"),L,InkY+18,16.9f,Rubric(),1,0,128.f,false,27);
+                        Paragraph(Voice.Observation,InkY+55,16.7f,29.f,20,Soot());
+                    }
                 }
                 else if(T.Found())
                 {

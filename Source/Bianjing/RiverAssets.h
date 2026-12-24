@@ -12,10 +12,22 @@
 
 namespace River
 {
+    // The six pitch contacts use the whole shell's material slots.
+    // Brick can be first even when the player is on top of a tiled slope.
+    inline bool IsCourtPitch(FName Tile)
+    {
+        static const FName Ridges[]={
+            TEXT("SM_PitchInkCourt"),TEXT("SM_PitchFeltCourt"),TEXT("SM_PitchBrewCourt"),
+            TEXT("SM_PitchMealCourt"),TEXT("SM_PitchFlaxCourt"),TEXT("SM_PitchKilnCourt")};
+        for(FName Ridge:Ridges)if(Tile==Ridge)return true;
+        return false;
+    }
+
     inline bool IsPantile(const UStaticMeshComponent* Piece)
     {
         if(!Piece || !Piece->GetStaticMesh())return false;
-        if(Piece->GetStaticMesh()->GetFName()==TEXT("SM_SlopeContact"))return true;
+        const FName MeshName=Piece->GetStaticMesh()->GetFName();
+        if(MeshName==TEXT("SM_SlopeContact") || IsCourtPitch(MeshName))return true;
         const auto* Finish=Piece->GetMaterial(0);
         return Finish && Finish->GetFName()==TEXT("M_Tile");
     }

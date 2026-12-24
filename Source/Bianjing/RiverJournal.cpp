@@ -161,6 +161,7 @@ bool FRiverJournal::Load()
                 auto& R=D.Lines.Add(FString(Part.Key.ToView()));
                 R.Line=Lines->GetStringField(TEXT("text"));
                 R.Voice=Lines->GetStringField(TEXT("vo"));
+                Lines->TryGetStringField(TEXT("observation"),R.Observation);
                 for(auto& Q:Lines->GetArrayField(TEXT("lines")))
                 {
                     const auto V=Q->AsObject();

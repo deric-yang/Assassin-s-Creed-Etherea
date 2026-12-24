@@ -59,13 +59,21 @@ def earth(x,y):
     h=h+(min(h,-.42)-h)*(1.-advance(0.,7.,radius))
     from precincts import surround
     return surround(x,y,h)
-def arrange(s):
-    rng=random.Random(322104)
-    s.put('OrchardRidge',(0,0,0),folder='Horizon/Ridge',shadow=False)
+def terraces_for_display(rng=None):
+    from ward_roofs import SETS
+    if rng is None:rng=random.Random(322104)
     for x,y,h,w,d,key,size in plots:
         a=rng.uniform(-13.64,11.179)
         if key in ('CloudHall','Sunward'):a=6.01 if y>0 else -9.134
-        s.put(key,(x,y,h-.17),a,(size,size,size*rng.uniform(.86,1.171)),'Horizon/High town',shadow=False)
+        # Every dressed return stays within the existing terrace.
+        floor=h+.149 if key in SETS else h-.17
+        yield x,y,floor,w,d,SETS.get(key,key),size,a,size*rng.uniform(.86,1.171)
+def arrange(s):
+    rng=random.Random(322104)
+    s.put('OrchardRidge',(0,0,0),folder='Horizon/Ridge',shadow=False)
+    s.put('ScreeCourt',(0,0,0),folder='Horizon/Terraces')
+    for x,y,z,w,d,key,size,a,h in terraces_for_display(rng):
+        s.put(key,(x,y,z),a,(size,size,h),'Horizon/High town',shadow=False)
     for i in range(202):
         x=rng.uniform(-255.,-148.)
         y=rng.uniform(-170.,166.)

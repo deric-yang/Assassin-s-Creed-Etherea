@@ -90,9 +90,12 @@ def parse(path):
                 now=None
             else:
                 actor,text=raw.split(' ',1)
+                text,_,note=text.partition('|')
+                assert len(note)<=77 and '|' not in note
                 assert actor in actors and actor not in scene['parts']
                 assert 2<=len(text)<=77,(text,len(text))
                 scene['parts'][actor]=now=dict(text=text,lines=[])
+                if note: now['observation']=note
         except Exception as exc:
             raise ValueError(f'{path.name}:{no} {raw}') from exc
     assert actors and 'start' in stages

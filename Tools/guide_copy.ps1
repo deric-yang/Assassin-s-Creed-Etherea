@@ -9,7 +9,7 @@ Copy-Item -LiteralPath "$root/Docs/Walk.txt" -Destination "$folder/Walk.txt" -Fo
 Copy-Item -LiteralPath "$root/Docs/Daybook.html" -Destination "$folder/Daybook.html" -Force
 $views=Join-Path $folder 'Views'
 New-Item -ItemType Directory -Force -Path $views | Out-Null
-foreach($page in 'LanternBridge','Scholars','Vigil','Peony','Fitting','Tomorrow'){
+foreach($page in 'LanternBridge','Scholars','Vigil','Peony','Fitting','Tomorrow','WineShop','HighPosts'){
     Copy-Item -LiteralPath "$root/Docs/Views/$page.jpg" -Destination "$views/$page.jpg" -Force
 }
 Copy-Item -LiteralPath "$root/Docs/WorkshopCredits.txt" -Destination "$notes/Sources.txt" -Force

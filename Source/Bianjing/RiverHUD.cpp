@@ -236,6 +236,12 @@ namespace
     {
         const int32 Tower=River::CourtAt(P*100.);
         if(Tower!=INDEX_NONE)return River::CourtName(Tower);
+        if(P.X>84. && P.X<139. && P.Y>126. && P.Y<166.4)return TEXT("长庆狮馆");
+        if(P.X>=13. && P.X<=84. && P.Y>120.8 && P.Y<169.)return TEXT("双汊埠");
+        if(P.X> -76. && P.X< -20. && P.Y> -88.8 && P.Y< -74.8)return TEXT("书肆街");
+        if(P.X>66.98 && P.X<75.52 && P.Y< -7.21 && P.Y> -15.86 && P.Z<3.29)return TEXT("汴梁酒家");
+        if(P.X>66.98 && P.X<75.52 && P.Y>7.21 && P.Y<15.86 && P.Z<3.29)return TEXT("麦香汤饼");
+        if(P.X>83.98 && P.X<92.02 && P.Y>8.31 && P.Y<16.96 && P.Z<3.29)return TEXT("济生药铺");
         if(FMath::Abs(P.Y)>152. &&
             (P.X> -100. || P.Y>0. || P.Y< -169.))
         {

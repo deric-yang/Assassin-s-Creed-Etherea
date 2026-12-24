@@ -82,10 +82,99 @@ namespace BianCase
         W.Oval({-2.761,2.92,22.017},FVector(.473),Gold);
     }
 
+    // A palm-sized painted toy. The two pairs of shoes bear on different
+    // pegs. Turn the toy round to find the old willow key under the tail.
+    static void PegLion(FHandwork& W,const FFinish& Lacquer)
+    {
+        const FFinish Oak(0x774323), Ebony(0x211927), Ink(0x110E18,.33f,.06f),Ivory(0xF4DDB3),
+            Copper(0xD99C44,.51f,.53f),Blue(0x116069),Leaf(0x4FBDB0),Pearl(0xFFF5D2,.245f,.16f);
+        const auto Face=FQuat(FVector::YAxisVector,-UE_DOUBLE_HALF_PI);
+        W.Turn({0.,0.,0.},{{0.,0.,.0},{10.44,4.5,.0},{11.2,5.,.31},{11.2,5.,1.06},
+            {10.65,4.53,1.33},{0.,0.,1.33}},Oak,40);
+        W.Turn({0.,0.,.44},{{11.37,5.11,.0},{11.37,5.11,.32}},Copper,40);
+        for(double A:{-1.,1.})
+        {
+            const double X=5.14*A,Z=A>0.?3.62:5.43;
+            W.Rod({X,0.,.95},{X,0.,Z},1.42,1.32,Lacquer,20);
+            W.Rod({X,0.,Z-.83},{X,0.,Z-.49},1.57,1.57,Copper,24);
+            W.Rod({X,0.,Z-.43},{X,0.,Z},2.69,2.72,Ebony,24);
+            for(double S:{1.,-1.})
+            {
+                FVector P(X,S*1.247,Z+.467);
+                W.Oval(P,{1.594,.783,.487},Ink,16,7);
+                W.Oval(P-FVector(.08,0.,.33),{1.67,.827,.18},Ivory,16,6);
+                W.Rod(P,P+FVector(.917,.481*S,4.15),.68,1.13,Blue,14);
+                for(int I=0;I<4;++I)
+                {
+                    W.Oval(P+FVector(.117+.193*I,.09*S*I,.876+.709*I),{.89+.125*I,.92+.09*I,.534},
+                        I%2?Lacquer:Ivory,12,5);
+                }
+            }
+        }
+        for(int I=0;I<15;++I)
+        {
+            const double F=I/14.,X=7.6-11.33*F;
+            const double Z=8.29+3.12*F+1.521*FMath::Sin(F*UE_DOUBLE_PI);
+            const auto& Hue=I%5==0?Blue:I%5==1?Ivory:I%5==2?Copper:Lacquer;
+            W.Oval({X,.0,Z},{2.417,2.89,3.031},Hue,21,10);
+            for(const double S:{-1.,1.})
+            {
+                W.Oval({X+.64,S*2.418,Z-1.236},{1.348,.781,1.683},Hue,10,6,FQuat(FVector::YAxisVector,-.48));
+                W.Oval({X+1.02,S*2.937,Z-.711},FVector(.311),I%3?Copper:Leaf);
+            }
+        }
+        W.Wire({{7.89,0.,8.613},{9.68,0.,10.431},{9.722,0.,11.817},{8.751,0.,12.909}},.55,Oak,12);
+        W.Oval({8.37,0.,12.95},FVector(1.379),Ivory,20,8);
+        W.Hoop({8.37,0.,12.95},1.386,.145,Copper,22);
+        W.Rod({7.491,0.,7.22},{10.608,0.,7.22},.537,.441,Copper);
+        W.Oval({10.867,0.,7.22},{.395,1.47,.435},Blue);
+        W.Oval({-5.733,0.,13.069},{4.351,5.589,4.981},Lacquer,32,16);
+        for(int I=0;I<27;++I)
+        {
+            const double Q=Rad(I/27.);
+            W.Oval({-4.47,5.052*FMath::Cos(Q),13.131+4.64*FMath::Sin(Q)},
+                {1.87,.945,.939},I%5?Ivory:Copper,14,6);
+        }
+        for(double S:{-1.,1.})
+        {
+            W.Oval({-5.333,5.455*S,16.384},{1.069,1.321,2.112},Ivory,18,9,FQuat(FVector::XAxisVector,-.741*S));
+            W.Oval({-5.944,5.779*S,16.846},{.739,1.22,1.154},Blue,16,7);
+            FVector Eye(-8.807,2.891*S,14.07);
+            W.Oval(Eye,FVector(2.127),Ivory,26,14);
+            W.Hoop(Eye-FVector(1.513,0.,0.),1.663,.247,Copper,32,Face);
+            W.Oval(Eye-FVector(1.816,0.,0.),{.656,1.406,1.421},Blue,24,12);
+            W.Oval(Eye+FVector(-2.207,-.079*S,.151),FVector(.956),Ink,24,10);
+            W.Oval(Eye+FVector(-3.051,-.28,.56),FVector(.261),Pearl);
+            for(int I=0;I<8;++I)
+            {
+                const double T=I/7.;
+                W.Oval(Eye+FVector(-.94+.731*T,S*(-1.696+4.04*T),1.425+1.21*FMath::Sin(2.742*T)),
+                    FVector(.821-.205*T),Ivory,13,6);
+            }
+            W.Oval({-8.886,3.71*S,11.372},{1.23,1.75,1.578},Ivory,18,8);
+            W.Hoop({-9.682,3.776*S,11.391},.95,.203,Lacquer,19,Face);
+            W.Oval({-10.148,3.776*S,11.391},FVector(.512),Copper);
+        }
+        W.Oval({-9.394,0.,10.01},{2.614,3.613,1.238},Ebony,20,10);
+        W.Oval({-10.071,0.,10.982},{2.411,3.51,.869},Ivory,21,8);
+        W.Oval({-10.017,0.,9.193},{2.284,3.776,.855},Lacquer,21,8);
+        W.Oval({-11.394,0.,12.011},{1.438,1.821,1.084},Lacquer,22,10);
+        for(double S:{-1.,1.})W.Oval({-12.739,S*.626,12.201},{.203,.421,.212},Ink);
+        W.Hoop({-7.825,0.,17.022},1.01,.207,Copper,20,Face);
+        W.Oval({-8.256,0.,17.048},{.557,.948,.909},Leaf,16,8);
+        W.Rod({-5.712,0.,16.35},{-4.734,0.,19.549},1.154,.139,Copper,18);
+        for(int I=-7;I<=7;++I)
+        {
+            FVector P(-11.017+.034*I*I,.426*I,8.91);
+            W.Rod(P,P+FVector(.772,.127*I,-2.727+.023*I*I),.239,.098,I%4?Ivory:Copper,6);
+        }
+    }
+
     void Animal(FHandwork& W,const FBianArticle& A)
     {
         const FFinish Metal(A.Dye,.147f,.329f),Eye(0x2F2322),Pearl(0xEEDFBA,.213f,.249f),Edge(0xD79652,.411f,.26f);
-        if(A.Form==TEXT("Horse"))Foal(W,Metal);
+        if(A.Form==TEXT("Lion"))PegLion(W,Metal);
+        else if(A.Form==TEXT("Horse"))Foal(W,Metal);
         else if(A.Form==TEXT("Dancer"))Swirl(W,Metal);
         else
         {

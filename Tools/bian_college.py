@@ -438,6 +438,6 @@ def lessons(m):
 def author():
     m=FittedKit('AcademyService');service(m);yield m
     m=FittedKit('AcademySnow');repose(m);yield m
-    m=Kit('SnowRoof');roof(m,2.996,5.68,3.477,1.02,.36,rich=False);yield m
+    m=Kit('SnowRoof');roof(m,2.996,5.68,3.477,1.02,.36,rich=True);yield m
     m=FittedKit('AcademyInk');printworks(m);yield m
     m=FittedKit('AcademyDesks');lessons(m);yield m

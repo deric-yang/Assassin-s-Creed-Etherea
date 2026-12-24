@@ -53,7 +53,7 @@ void URiverCurrent::Open()
     {
         auto* Part=It->GetStaticMeshComponent();
         UStaticMesh* Mesh=Part?Part->GetStaticMesh():nullptr;
-        if(!Mesh || (Mesh->GetFName()!="SM_Reach" && Mesh->GetFName()!="SM_MillLeat"))continue;
+        if(!Mesh || (Mesh->GetFName()!="SM_Reach" && Mesh->GetFName()!="SM_MillLeat" && Mesh->GetFName()!="SM_ForkRun"))continue;
         for(int I=0;I<Part->GetNumMaterials();++I)
         {
             auto* Source=Part->GetMaterial(I);
@@ -76,7 +76,8 @@ void URiverCurrent::SetFrame()
 }
 void URiverCurrent::Track(FVector Position)
 {
-    const double Bank=FMath::Min(0.,Position.X+925.);
+    const bool AtFork=Position.Y>11300. && Position.Y<17900. && Position.X>925.;
+    const double Bank=AtFork?Position.X-759.:FMath::Min(0.,Position.X+925.);
     const FIntPoint Want(FMath::RoundToInt(Bank/(Pitch*4))*4,
                          FMath::RoundToInt(Position.Y/(Pitch*8))*8);
     if(Want==Centre && bActive)return;
@@ -238,7 +239,8 @@ void URiverCurrent::TickComponent(float Dt,ELevelTick TickType,FActorComponentTi
         bVessels=true;
     }
     const auto At=Rider->GetActorLocation();
-    const bool bNear=FMath::Abs(At.X)<3620. || (At.X<-1200. && At.X>-7020. && At.Y>527. && At.Y<5666.);
+    const bool bNear=FMath::Abs(At.X)<3620. || (At.X<-1200. && At.X>-7020. && At.Y>527. && At.Y<5666.) ||
+        (At.X>1200. && At.X<9820. && At.Y>11300. && At.Y<17900.);
     static const bool bObserve=FParse::Param(FCommandLine::Get(),TEXT("RiverFlux"));
     if(!bNear || (GUsingNullRHI && !bObserve && Rider->Mode!=ERunnerMove::Swim && Q.IsEmpty()))
     {

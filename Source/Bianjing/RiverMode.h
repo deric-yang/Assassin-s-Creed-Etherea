@@ -118,7 +118,7 @@ public:
     bool bAtCover=false;
     float LowPose=0.f,ClimbFromLow=0.f;
     float BoomHeight=36.f;
-    static constexpr int32 ChartPages=60;
+    static constexpr int32 ChartPages=66;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);
