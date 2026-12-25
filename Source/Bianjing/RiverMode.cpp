@@ -103,10 +103,47 @@ namespace
     }
 
     constexpr float GateFlight=11.73f;
+    // SmoothStep peaks at 1.5 times average velocity. Size the turn for the
+    // whole arc, even if already facing west but looking high or steeply down.
     float GateTurn(const FRotator& Aim)
     {
-        return FMath::Clamp(float(.043*FMath::Abs(FMath::UnwindDegrees(180.-Aim.Yaw))),1.48f,7.72f);
+        const double Yaw=FMath::UnwindDegrees(180.-Aim.Yaw);
+        const double Pitch=FMath::UnwindDegrees(-16.-Aim.Pitch);
+        return FMath::Max(1.48f,float(.043*FMath::Sqrt(Yaw*Yaw+Pitch*Pitch)));
     }
+
+    constexpr double GateBrake=.24;
+    double GateClock(double Time,double Exit)
+    {
+        if(Exit<0.)return Time;
+        const double U=FMath::Clamp((Time-Exit)/GateBrake,0.,1.);
+        return Exit+GateBrake*U*(1.-.5*U);
+    }
+
+    struct FGateLens
+    {
+        double Weight,Lift,Drift;
+        explicit FGateLens(double Sec)
+            : Weight(FMath::SmoothStep(-.16,2.48,Sec)*(1.-FMath::SmoothStep(9.25,double(GateFlight),Sec))),
+              Lift(FMath::SmoothStep(1.94,5.54,Sec)*(1.-FMath::SmoothStep(6.19,9.79,Sec))),
+              Drift(FMath::Sin(2.*UE_PI*FMath::SmoothStep(.0,double(GateFlight),Sec)))
+        {}
+        // Never cut diagonally through the canopy on a skip. Ease out, lower
+        // the lens in front of the beam, then go back under it to the shoulder.
+        double Lowering() const
+        {
+            return FMath::Max(.08,.0031*FVector(-206.*Lift,384.*Drift,827.*Lift).Size());
+        }
+        double Back() const{return Lowering()+FMath::Max(.08,2.12*Weight);}
+        void Return(double T)
+        {
+            const double Lower=Lowering();
+            const double H=1.-FMath::SmoothStep(0.,Lower,T);
+            Weight*=1.-FMath::SmoothStep(Lower,Back(),T);
+            Lift*=H;
+            Drift*=H;
+        }
+    };
 }
 
 ARiverMode::ARiverMode()
@@ -617,10 +654,20 @@ bool ARiverRunner::AtOutlook() const
     FVector Q=GetActorLocation();
     return Q.X<5160 && Q.X>4770 && FMath::Abs(Q.Y)<139 && Q.Z>1120 && Q.Z<1220;
 }
+void ARiverRunner::RecallVista()
+{
+    if(MoveTime<=.65f || VistaExit>=0.f)return;
+    const double AtRest=double(MoveTime)+.5*GateBrake-GateTurn(InitialAim);
+    const float Finish=MoveTime+float(GateBrake+FGateLens(AtRest).Back());
+    if(Finish>=MoveDuration)return;
+    VistaExit=MoveTime;
+    MoveDuration=Finish;
+}
+
 void ARiverRunner::Use()
 {
     LeaveCover();
-    if(Mode==ERunnerMove::Vista){if(MoveTime>.65f)EndMove();return;}
+    if(Mode==ERunnerMove::Vista){RecallVista();return;}
     if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
     if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court){Crowd->Court->Withdraw(*this);return;}
@@ -785,7 +832,11 @@ void ARiverRunner::BeginMove(ERunnerMove Next,float Time,FVector End)
     Origin=GetActorLocation();
     Destination=End;
     MoveDuration=Time;
-    InitialAim=Controller?Controller->GetControlRotation():GetActorRotation();
+    // After mouse input UE can store a shallow downward look as 348
+    // degrees. Keep its signed equivalent before interpolating pitch. A
+    // normalization *after* interpolation still swings through the poles.
+    InitialAim=(Controller?Controller->GetControlRotation():GetActorRotation()).GetNormalized();
+    if(Mode==ERunnerMove::Vista)VistaExit=-1.f;
     GetCharacterMovement()->StopMovementImmediately();
     GetCharacterMovement()->SetMovementMode(MOVE_None);
 }
@@ -811,7 +862,7 @@ void ARiverRunner::EndMove(bool bFailed)
         if(Mode==ERunnerMove::Vista)
         {
             bSurveyed=true;
-            if(Controller) Controller->SetControlRotation(FRotator(-16,180,0));
+            if(Controller && VistaExit<0.f) Controller->SetControlRotation(FRotator(-16,180,0));
             SetNote(TEXT("舆图上的雾散了。按空格跃入草车。"),4);
         }
         if(Mode==ERunnerMove::Dive)
@@ -905,7 +956,7 @@ void ARiverRunner::Unpress()
 void ARiverRunner::Spring()
 {
     LeaveCover();
-    if(Mode==ERunnerMove::Vista){if(MoveTime>.65f)EndMove();return;}
+    if(Mode==ERunnerMove::Vista){RecallVista();return;}
     if(Mode==ERunnerMove::Courtyard && Eaves){Eaves->Depart();return;}
     if(!bMap && Steel.IsValid() && !Steel->CanMove())return;
     if(Mode==ERunnerMove::Halcyon)
@@ -1139,7 +1190,7 @@ void ARiverRunner::Tick(float Dt)
         if(Mode==ERunnerMove::Vista)
         {
             // Turn with the shoulder camera before opening up the view.
-            const double Pan=FMath::SmoothStep(0.,double(GateTurn(InitialAim)),double(MoveTime));
+            const double Pan=FMath::SmoothStep(0.,double(GateTurn(InitialAim)),GateClock(MoveTime,VistaExit));
             const double Turn=FMath::UnwindDegrees(180.-InitialAim.Yaw);
             SetActorRotation(FRotator(0.,FMath::FixedTurn(GetActorRotation().Yaw,180.,174.*Dt),0.));
             if(Controller)Controller->SetControlRotation(FRotator(FMath::Lerp(InitialAim.Pitch,-16.,Pan),
@@ -1331,11 +1382,9 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
     {
         // First pass under the eaves, clear the beam, then rise above
         // the water. Lower the lens before returning under the tiled lip.
-        const double Sec=MoveTime-GateTurn(InitialAim);
-        const double Weight=FMath::SmoothStep(-.16,2.48,Sec)*(1.-FMath::SmoothStep(9.25,double(GateFlight),Sec));
-        const double Lift=FMath::SmoothStep(1.94,5.54,Sec)*(1.-FMath::SmoothStep(6.19,9.79,Sec));
-        const double Across=FMath::SmoothStep(.0,double(GateFlight),Sec);
-        const double Drift=FMath::Sin(2.*UE_PI*Across);
+        FGateLens Path(GateClock(MoveTime,VistaExit)-GateTurn(InitialAim));
+        if(VistaExit>=0.f)Path.Return(double(MoveTime-VistaExit)-GateBrake);
+        const double Weight=Path.Weight, Lift=Path.Lift, Drift=Path.Drift;
         const FVector Shot=GetActorLocation()+FVector(-333.-206.*Lift,60.+384.*Drift,155.+827.*Lift);
         const FRotator Look(-12.6-5.1*Lift,180.+16.1*Drift,0.);
         Out.Location=FMath::Lerp(Out.Location,Shot,Weight);

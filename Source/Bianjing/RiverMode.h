@@ -183,6 +183,8 @@ public:
     void EndMove(bool bFailed=false);
     bool SeekLedge();
     bool AtOutlook() const;
+    void RecallVista();
+    float VistaExit=-1.f;
     FString Hint() const;
     void SetNote(const FString& Line,float Duration=3.5f);
     void UpdatePose(float Dt);

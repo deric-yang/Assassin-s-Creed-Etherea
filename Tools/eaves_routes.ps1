@@ -87,6 +87,7 @@ $routes=[ordered]@{
     heronEavesSlateHUD='30'
     heronEavesBalcony='30'
     heronEavesBalconyGateTurn='30'
+    heronEavesBalconyGateTurnMouseKeys='30'
     heronEavesChartHUD='24 -HoldSilk'
 }
 if($Render){

@@ -229,25 +229,39 @@ void ARiverProbe::EavesShow(float Dt)
         constexpr FHeading Views[]={{0,-12,0},{43,-12,0},{104,-16,0},{-85,-10,0},
             {-138,-9,0},{167,-13,.96f},{-44,-21,5.72f},{127,-12,7.89f}};
         const bool Gate=Name.Contains(TEXT("GateTurn"));
+        // A mouse delta takes the real Tilt -> PlayerController -> camera manager path.
+        // SetControlRotation alone can leave negative pitch signed indefinitely.
+        const bool Mouse=Gate && Name.Contains(TEXT("Mouse"));
+        const bool Witness=Mouse && Name.Contains(TEXT("Witness"));
+        constexpr FHeading Sweeps[]={{150,-12,0},{0,-13,0},{104,-24,0},{-85,-17,0},
+            {-174,-49,0},{22,-19,.91f},{-149,-16,3.78f},{170,-14,7.22f}};
+        static_assert(UE_ARRAY_COUNT(Sweeps)==UE_ARRAY_COUNT(Views));
         const FMeeting* Spot=Hall.Sites.FindByPredicate([](const FMeeting& M){return M.Tag==TEXT("Reading");});
         auto* PC=Cast<APlayerController>(P->GetController());
         auto* View=PC?PC->PlayerCameraManager.Get():nullptr;
         if(!Spot || !View){Finish(false,TEXT("Reading room camera unavailable"));return;}
         if(Index>=UE_ARRAY_COUNT(Views))
         {
-            Finish((Gate?P->bSurveyed:Hall.bBench && Hall.Visits==Index) && Traits.FindRef(TEXT("departures"))==3. &&
+            Finish((Gate?P->bSurveyed && !Traits.Contains(TEXT("inverted")):Hall.bBench && Hall.Visits==Index) && Traits.FindRef(TEXT("departures"))==3. &&
                 Traits.FindRef(TEXT("balcony_views"))>100.,Gate?TEXT("Gate lookout, turn and return"):TEXT("Reading room, eaves clearance and early return"));return;
         }
-        const FHeading& H=Views[Index];
+        const FHeading& H=Mouse?Sweeps[Index]:Views[Index];
         if(!RouteStep)
         {
             if(Gate)Stand(FVector(Index==2?5132.:Index==3?4835.:4900.,Index==3?65.:0.,1063.),H.Yaw);
             else Stand(Spot->Mark,Spot->Face);
             PC->SetControlRotation(FRotator(H.Pitch,H.Yaw,0.));
+            if(Mouse)
+            {
+                auto* GC=GetWorld()->GetGameViewport();
+                PC->InputKey(FInputKeyEventArgs(GC?GC->Viewport:nullptr,FInputDeviceId::CreateFromInternalId(0),
+                    EKeys::MouseY,2.5f,Dt,1,FPlatformTime::Cycles64()));
+            }
+            HaltTime=0;
             MarkSeconds=Seconds;RouteStep=1;return;
         }
         const float T=Seconds-MarkSeconds;
-        if(T>22.f){Finish(false,TEXT("Unable to leave balcony"));return;}
+        if(T>23.f){Finish(false,TEXT("Unable to leave balcony"));return;}
         if(T>.35f)
         {
             const FVector Eye=View->GetCameraLocation();
@@ -257,9 +271,33 @@ void ARiverProbe::EavesShow(float Dt)
                 Index,T,double(View->GetFOVAngle()),Dir.Pitch,Dir.Yaw,Dir.Roll,Eye.X*.01,Eye.Y*.01,Eye.Z*.01,
                 int32(P->Mode==(Gate?ERunnerMove::Vista:ERunnerMove::Courtyard)));
             Trait(TEXT("balcony_views"));
+            if(Gate)
+            {
+                Peak(TEXT("roll"),FMath::Abs(FRotator::NormalizeAxis(Dir.Roll)));
+                Peak(TEXT("tilt"),FMath::Abs(FRotator::NormalizeAxis(Dir.Pitch)));
+                if(Dir.Quaternion().GetAxisZ().Z<=0.)Trait(TEXT("inverted"));
+                if(Mouse && Index==0 && Name.Contains(TEXT("Stills")))
+                {
+                    constexpr float Plates[]={.52f,.91f,1.05f,1.18f,1.34f,1.46f,1.61f,1.82f,1.96f,2.35f,3.31f,4.62f,6.05f,8.25f,11.69f,14.23f};
+                    if(VistaFrame<UE_ARRAY_COUNT(Plates) && T>=Plates[VistaFrame])
+                        Snap(FString::Printf(TEXT("Gate%02d"),VistaFrame++));
+                }
+                if(Witness && T>4.9f)
+                {
+                    Finish(!Traits.Contains(TEXT("inverted")),TEXT("Mouse approach at the gate"));
+                    return;
+                }
+            }
         }
         if(RouteStep==1 && T>.69f)
         {
+            if(Mouse)
+            {
+                const double Raw=PC->GetControlRotation().Pitch;
+                UE_LOG(LogTemp,Display,TEXT("BIAN gate approach %d raw %.6f view %.6f"),Index,Raw,View->GetCameraRotation().Pitch);
+                if(Raw<=180.){Finish(false,TEXT("Tilt input did not enter wrapped range"));return;}
+                Trait(TEXT("mouse_pitch"));
+            }
             P->Use();
             if(Gate?P->Mode!=ERunnerMove::Vista:(Hall.Current()!=ERiverVisit::Overlook || &Hall.Sites[Hall.Selected]!=Spot))
             {Finish(false,TEXT("Wrong lookout"));return;}
@@ -274,7 +312,11 @@ void ARiverProbe::EavesShow(float Dt)
             else Hall.Depart();
             Trait(TEXT("departures"));RouteStep=3;
         }
-        if(RouteStep>=2 && P->Mode==ERunnerMove::Free){++Index;RouteStep=0;}
+        if(RouteStep>=2 && P->Mode==ERunnerMove::Free)
+        {
+            // Keep measuring through the hand-off back to the shoulder camera.
+            if(!Gate || (HaltTime+=Dt)>.56f){++Index;RouteStep=0;}
+        }
         return;
     }
     if(Name.Contains(TEXT("Meadow"))){SpringShow(Dt);return;}

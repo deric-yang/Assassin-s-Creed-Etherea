@@ -45,6 +45,9 @@ def lens(series, tree):
     flat = np.column_stack([-np.sin(yaw), np.cos(yaw), np.zeros_like(yaw)])
     side = flat*np.cos(roll[:, None])-np.cross(aim, flat)*np.sin(roll[:, None])
     up = np.cross(aim, side)
+    # Forward alone cannot detect a barrel roll, or the pole where yaw and
+    # roll both change by 180 degrees. Test the actual camera basis too.
+    bank = np.degrees(np.arctan2(np.sin(roll), np.cos(roll)))
     speed = np.linalg.norm(np.diff(eye, axis=0), axis=1)/step
     turn = np.degrees(np.arccos(np.clip((aim[:-1]*aim[1:]).sum(1), -1., 1.)))/step
     direct = rays(eye, eye+aim*.75, tree)
@@ -56,7 +59,9 @@ def lens(series, tree):
             near.update(rays(eye, eye+direction*.15, tree))
     return dict(frames=len(series), crossing=len(cuts), near=len(near), blocked=len(direct),
                 m_s=round(float(speed.max()), 3), deg_s=round(float(turn.max()), 3),
-                at=round(float(seconds[turn.argmax()]), 3))
+                at=round(float(seconds[turn.argmax()]), 3),
+                min_up=round(float(up[:, 2].min()), 5), max_bank=round(float(abs(bank).max()), 4),
+                inverted=int(np.count_nonzero(up[:, 2] <= 0)))
 
 
 def measure(folder, check):
@@ -77,8 +82,12 @@ def measure(folder, check):
     if check:
         assert set(results) == set(range(4 if spire else 8))
         for key, shot in results.items():
-            # The gate skip on the sixth approach is deliberately pressed
-            # less than a second after entry. Measure up to that button.
+            # The gate samples now continue past the skip until control returns.
+            if gate:
+                seq = [int(row['active']) for row in rows if int(row['index']) == key]
+                assert seq[0] == seq[-1] == 0 and seq.count(1) > 0, (key, shot)
+                assert sum(a != b for a,b in zip(seq,seq[1:])) == 2, key
+                assert not shot['inverted'] and shot['min_up'] > .3 and shot['max_bank'] < .05, (key, shot)
             minimum = 880 if spire else (25 if gate and key == 5 else 50)
             assert shot['frames'] > minimum, key
             assert not (shot['crossing'] or shot['near'] or shot['blocked']), (key, shot)
