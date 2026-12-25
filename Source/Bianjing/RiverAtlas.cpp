@@ -66,8 +66,9 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         }
         E.bComplete=Best==DBL_MAX;
         E.bActive=!E.bComplete;
-        E.Lines={TEXT("两岸各有两处石阶，"),TEXT("下到水边，按 E 点灯，"),TEXT("轻轻推入河心。"),
-                 E.bComplete?TEXT("在灯阶按 E 可再看鹤归。"):TEXT("待四灯齐，白鹤自来。"),E.bComplete?TEXT("四盏河灯已随波而去。"):FString(TEXT("下一处　　"))+Next};
+        E.Lines={TEXT("两岸各有两处放灯的石阶。"),TEXT("按 E 放下第一盏灯，白鹤便来。"),
+                 TEXT("此后放灯，去留由你。"),TEXT("回到放过灯的石阶，按 E 可再观。"),
+                 E.bComplete?TEXT("四盏河灯已随波而去。"):FString(TEXT("下一处　　"))+Next};
         break;
     }
     case 4:
@@ -445,7 +446,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
     }
     // New stops along the lane and downstream. Directions name things seen at
     // the fork. A rumour does not bypass an unopened lookout.
-    case 60:case 61:case 62:case 63:case 64:case 65:
+    case 60:case 61:case 62:case 63:case 64:case 65:case 66:case 67:
     {
         struct FAddress
         {
@@ -470,7 +471,11 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("麦香汤饼"),TEXT("东水门　·　面馆"),{71.25,12.2,.326},243,244,
              TEXT("过了城门，沿大街往东。"),TEXT("酒家对面有家面馆。"),TEXT("看面案后谁在忙活。"),TEXT("已和面馆的人说过话。")},
             {TEXT("济生药铺"),TEXT("东水门　·　医药"),{88.,12.6,.326},245,246,
-             TEXT("从面馆出来，往东过街角。"),TEXT("进药铺，绕过一排药柜。"),TEXT("问问掌柜和学徒。"),TEXT("已在药铺问过话。")}
+             TEXT("从面馆出来，往东过街角。"),TEXT("进药铺，绕过一排药柜。"),TEXT("问问掌柜和学徒。"),TEXT("已在药铺问过话。")},
+            {TEXT("胡炉烤饼"),TEXT("书肆街　·　食肆"),{-63.1,-76.324,.198},269,270,
+             TEXT("沿书摊向西走到补伞铺。"),TEXT("回头看，过槐树便是胡炉。"),TEXT("找苏麦娘，问问饼里放了什么。"),TEXT("麦香从胡炉一直飘到伞铺。")},
+            {TEXT("槐下面馆"),TEXT("书肆街　·　面馆"),{-36.37,-70.95,.198},271,272,
+             TEXT("从书摊往东走，过代书铺。"),TEXT("转身找蓝布棚子，面就晾在门边。"),TEXT("问问安三，谁最爱往面里添醋。"),TEXT("夫子点一碗面，要用半碗醋。")}
         };
         static_assert(60+UE_ARRAY_COUNT(Sites)==ARiverRunner::ChartPages);
         const auto& Spot=Sites[Page-60];
@@ -492,7 +497,9 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             if(Page==61)E.Trail.Append({{63.95,152.74},{66.46,149.67},{69.6,146.8},{78.,146.7},{86.7,146.5},{94.05,146.},{94.21,142.34}});
         }
         if(Page==62)E.Trail={{-17.,-79.3},{-30.37,-81.},{-37.11,-81.17},{-46.71,-81.},{-46.71,-84.2}};
-        if(Page>=63)E.Trail={{64.3,0.},{Spot.Door.X,0.},{Spot.Door.X,Spot.Door.Y}};
+        if(Page==66)E.Trail={{-46.71,-81.},{-55.38,-81.},{-63.1,-81.},{-63.1,-76.324}};
+        if(Page==67)E.Trail={{-46.71,-81.},{-36.37,-81.},{-36.37,-70.95}};
+        if(Page>=63 && Page<=65)E.Trail={{64.3,0.},{Spot.Door.X,0.},{Spot.Door.X,Spot.Door.Y}};
         break;
     }
     default:

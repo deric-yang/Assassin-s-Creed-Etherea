@@ -45,7 +45,7 @@ def baton(drum=True):
     m=Kit(name)
     m.part='Stick'
     if drum:
-        m.rod('Oak',-X*.112,X*.416,.0184,12,.0146)
+        m.rod('Oak',-X*.074,X*.416,.0152,12,.0146)
         m.melon('RedHide',X*.431,.057,.042,.042,16,7)
         m.rod('Brass',X*.379,X*.397,.021,12)
         m.ring('Hemp',X*.414,.04,.004,14,X)
@@ -54,6 +54,12 @@ def baton(drum=True):
         m.rod('Vermilion',-X*.089,X*.311,.016,10,.011)
         m.ring('Brass',X*.321,.019,.006,10,X)
         m.melon('Burnished',X*.308,.026,.021,.021)
+    if drum:
+        m.rod('Cord',-X*.071,X*.067,.0171,12)
+        for j in range(13):
+            m.ring('DrySilk',X*(-.065+j*.0105),.0166,.0021,10,X)
+        m.rod('Burnished',-X*.078,-X*.064,.0198,12,.017)
+        return m
     m.rod('Cord',-X*.075,X*.067,.022,12)
     for j in range(11):
         m.ring('DrySilk',X*(-.069+j*.0125),.021,.0035,8,X)

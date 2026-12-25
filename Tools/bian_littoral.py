@@ -1,6 +1,7 @@
 """Carved ferry bridges, waterworn landing flights and stone riverbanks."""
 from bian_mesh import *
 import forks as f
+from bank_mitre import Mason
 from bian_roofs import roof
 from bian_goods import bundle,cask,pitcher,crate,weave
 from bian_apron import table,board,words,matwork,stems
@@ -14,7 +15,7 @@ def sill(m,p,q,k,low,high,w=.214):
     a,b=V((*p,0)),V((*q,0))
     m.beam(k,a+(low+high)*Z*.5,b+(low+high)*Z*.5,w,high-low)
 
-def quay(m,a,b):
+def quay(m,a,b,mason):
     p=V((*a,0.));q=V((*b,0.))
     side=(q-p).cross(Z).normalized()
     n=max(1,round((q-p).length/.719))
@@ -22,7 +23,17 @@ def quay(m,a,b):
         u=p.lerp(q,i/n);v=p.lerp(q,(i+1)/n)
         r=side*.101
         m.beam('Brick',u-r*.29-Z*1.232,v-r*.29-Z*1.232,.248,2.284)
-        m.beam('Grey' if i%4 else 'Stone',u+r*.467-Z*.061,v+r*.467-Z*.061,.446,.193)
+        # Separate coping stones. At turns, cut back against the last
+        # arm instead of drawing two flat cap faces through each other.
+        shape=crown_cut(tuple(u[:2]),tuple(v[:2]))
+        colour='Grey' if i%4 else 'Stone'
+        for part in mason.pieces(shape):
+            hi=[(x,y,.0355) for x,y in part]
+            lo=[(x,y,-.1575) for x,y in part]
+            m.face(colour,m.ids(hi))
+            m.face(colour,m.ids(lo[::-1]))
+            for j in range(len(hi)):
+                m.face(colour,m.ids([lo[j-1],lo[j],hi[j],hi[j-1]]))
         if i%2==0:m.beam('Moss',u-r*1.54-Z*1.638,v-r*1.54-Z*1.641,.041,.168)
         if i%3==1:
             c=v-r*1.597
@@ -36,27 +47,41 @@ def quay(m,a,b):
                 m.rod('Moss',a1,a2,.011,4)
                 for j in range(3):m.melon('Laurel',a1.lerp(a2,.145+.368*j),.038,.041,.056,5,3)
 
-def edges():
-    m=FittedKit('QuayBlocks')
+def crown_cut(a,b):
+    d=V((*b,0.))-V((*a,0.))
+    side=d.cross(Z).normalized()
+    lo,hi=-.17583,.27017
+    return [V((*p,0.))+side*k for p,k in ((a,lo),(a,hi),(b,hi),(b,lo))]
+
+
+def edge_runs():
     for a,b in each(f.SOUNDINGS):
         x,u,r,s,v=a
         X,U,R,S,V=b
-        quay(m,(x,u),(X,U))
-        quay(m,(X,V),(x,v))
+        yield (x,u),(X,U)
+        yield (X,V),(x,v)
         if s>r or S>R:
-            quay(m,(X,R),(x,r))
-            quay(m,(x,s),(X,S))
-        if X==f.SOUNDINGS[-1][0]:quay(m,(X,U),(X,V))
+            yield (X,R),(x,r)
+            yield (x,s),(X,S)
+        if X==f.SOUNDINGS[-1][0]:yield (X,U),(X,V)
         if x==13.:
-            for k,h in [(128.9,u),(r,s),(v,f.HI+.61)]:quay(m,(x,h),(x,k))
+            for k,h in [(128.9,u),(r,s),(v,f.HI+.61)]:yield (x,h),(x,k)
+
+
+def edges():
+    m=FittedKit('QuayBlocks')
+    mason=Mason()
+    for a,b in edge_runs():
+        quay(m,a,b,mason)
+        mason.mark(crown_cut(a,b))
     return m
 
-def railing(m,a,b,side,height=.84,wood='Vermilion',foot=True):
+def railing(m,a,b,side,height=.84,wood='Vermilion',foot=True,posts=True):
     a=V(a);b=V(b);d=(b-a).normalized()
     N=max(1,ceil((b-a).length/1.69))
     for i in range(N):
         p=a.lerp(b,i/N);q=a.lerp(b,(i+1)/N)
-        if foot or i:
+        if (foot or i) and (posts or 0<i<N):
             m.rod(wood,p-Z*.126,p+Z*(height+.125),.068,9,.059)
             m.rod('Burnished',p+Z*(height+.031),p+Z*(height+.116),.078,8)
             m.melon('Glaze',p+Z*(height+.168),.071,.071,.094,9,5)
@@ -69,6 +94,7 @@ def railing(m,a,b,side,height=.84,wood='Vermilion',foot=True):
             for j in (-1,1):
                 m.beam('OldLacquer',c+d*j*width+Z*(.411+(height-.84)*.5),c+Z*(.411+(height-.84)*.5+v*.171),.049,.048)
         m.ring('Brass',c+Z*(.417+(height-.84)*.5),.075,.013,12,side)
+    if not posts:return
     m.rod(wood,b-Z*.063,b+Z*(height+.109),.068,8,.059)
     m.melon('Glaze',b+Z*(height+.153),.066,.066,.101,9,5)
 
@@ -97,11 +123,7 @@ def bridge(m,a,b,w,arch=0,stairs=False,one=False,rails=True,wood='Oak',loft=Fals
             t=side*(rim-.055)*k
             m.beam(wood,p+t-Z*.19,q+t-Z*.19,.166,.36)
             m.beam('Burnished',p+t*1.038-Z*.16,q+t*1.038-Z*.16,.105,.068)
-            if loft:
-                pp=p.lerp(q,.221) if k<0 else p
-                qq=p.lerp(q,.798) if k<0 else q
-                railing(m,pp+t,qq+t,side,.832,wood)
-            elif rails and (not one or k<0) and not (arch and i in (0,5)):
+            if not loft and rails and (not one or k<0) and not (arch and i in (0,5)):
                 railing(m,p+t,q+t,side,.832,wood,not arch or i==1)
             if arch and i in (1,4):
                 t0=(p if i==1 else q)+t
@@ -126,17 +148,21 @@ def links():
             for j in range(5):m.ring('Straw',p+Z*(.177+j*.033),.097,.014,10)
     for p,q in f.ACCESS:bridge(m,p,q,1.83,stairs=True)
     bridge(m,*f.LOFT,2.18,wood='OldLacquer',loft=True)
-    # Covered bridge on a dry crown. Clear both stair landings.
-    dx,dy,dz=V(f.LOFT[1])-V(f.LOFT[0])
-    L=hypot(dx,dy)
+    # Waist rails and collision share the exact west openings.
+    for a,b in f.loft_edges():
+        railing(m,V(a),V(b),X,.832,'OldLacquer',posts=False)
+    for i,t,p in f.loft_railposts():
+        p=V(p)
+        m.post('Vermilion',*p,2.664,.081,9,.072)
+        m.ring('Brass',p+.138*Z,.09,.012,9)
+        if t==.504:lantern(m,p+Z*2.53+X*.269,.683,.632,'Lamp')
     for u in (-1.,1.):
-        for t in (.031,.281,.501,.717,.967):
-            p=V(f.LOFT[0]).lerp(V(f.LOFT[1]),t)+V((-dy,dx,0.))*u*1.043/L
-            m.post('Vermilion',*p,2.664,.073,9,.063)
-            m.ring('Brass',p+.138*Z,.08,.012,9)
-            if t==.501:lantern(m,p+Z*2.53+X*.269*u,.683,.632,'Lamp')
         m.beam('Timber',V(f.LOFT[0])+X*1.05*u+Z*2.44,V(f.LOFT[1])+X*1.05*u+Z*2.44,.166,.18)
-    for i in range(4):m.box('Deck',(51.057,141.88+i*.409,3.632),(1.871,.399,.114))
+    # The deck is already continuous under the south landing. A former
+    # patch at 3.689 m over the planks flashed between two top faces.
+    for (_,q) in f.ACCESS:
+        p=V(q)
+        m.beam('Elm',p-Z*.287-X*.51,p-Z*.287+X*.74,1.884,.209)
     return m
 def walk_roof():
     m=FittedKit('GullCanopy')
@@ -170,11 +196,24 @@ def boat():
     return m
 
 
+def paving_space():
+    room=Mason()
+    # Stay inside the real shore contour, including the pinched island.
+    for (x,u,r,s,v),(X,U,R,S,V) in each(f.SOUNDINGS):
+        for low,high,L,H in ((u,r,U,R),(s,v,S,V)):
+            room.mark([(x,low),(X,L),(X,H),(x,high)])
+    for a,b in edge_runs():room.mark(crown_cut(a,b))
+    for a,b,c,d in f.GALLERY:room.mark([(a,c),(b,c),(b,d),(a,d)])
+    for x,y,yaw,_ in f.HOMES:
+        room.mark([f.local(x,y,yaw,u,v,0.) for u,v in [(-3.35,-3.63),(3.35,-3.63),(3.35,3.63),(-3.35,3.63)]])
+    return room
+
 def pavers():
+    mason=paving_space()
     m=FittedKit('PuntWalk')
     # Mitred bend sections allow the joints to fan with the surveyed path.
     for n,(w,pts) in enumerate(f.PAVING):
-        pp=[V((*p,.018+n*.0017)) for p in pts]
+        pp=[V((*p,.022)) for p in pts]
         normals=[Z.cross(b-a).normalized() for a,b in each(pp)]
         axis=[normals[0]]
         for a,b in each(normals):axis.append((a+b)/max(.8,1.+a.dot(b)))
@@ -190,15 +229,20 @@ def pavers():
                     ends=k in (0,4)
                     t=.0016 if ends else m.rng.uniform(0.,.006)
                     if n==7 and 92.<p(i,.5).x<116.5:continue
-                    if f.afloat(*p(i,.5)[:2],-.03):continue
                     v-=.003
                     u+=.003
                     tape=[p(i+.013,u),p(i+1-.009,u),p(i+1-.009,v),p(i+.013,v)]
                     key='Grey' if ends else m.rng.choice(['Stone']*4+['Grey'])
-                    m.face(key,m.ids([pt+t*Z for pt in tape]))
-                    if not ends and i%9==k:
-                        o=tape[2];r=o.lerp(tape[1],.462)
-                        m.beam('Moss',r+Z*(t+.003),o+Z*(t+.003),.014,.004)
+                    parts=mason.pieces(tape)
+                    for part in parts:
+                        m.face(key,m.ids([(x,y,.022+t) for x,y in part]))
+                    if not ends and i%9==k and len(parts)==1 and len(parts[0])==4:
+                        o=V((*parts[0][2],.022));r=o.lerp(V((*parts[0][1],.022)),.462)
+                        if (r-o).length>.026:
+                            m.beam('Moss',r+Z*(t+.003),o+Z*(t+.003),.014,.004)
+            # Cover the joints of the main street too. A spur ends flush
+            # at its outside kerb instead of filling the kerb's joints.
+            mason.mark([p(0,0.),p(N,0.),p(N,1.),p(0,1.)])
     return m
 
 def author():

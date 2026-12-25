@@ -153,6 +153,18 @@ def generate(name,revision='Grip01',baked=False,sides='lr'):
     for side in sides:
         _,_,index,_,xyz,_,amt=data(name,side)
         posed=shape(name,side,xyz,amt)
+        if revision=='DrumGrip':
+            # A diagonal, overhand grip. Curl the four fingers around the
+            # handle first, then turn the knuckles in the palm. Leave the
+            # wrist seam undisturbed and preserve the finger/handle radii.
+            assert baked and name=='Fisher'
+            flatx=flat(name,side,xyz)[:,0]
+            s=np.clip((flatx-.67)/5.164,0.,1.)*np.clip((amt-.16)/.62,0.,1.)
+            slope=np.deg2rad(-48.)*s*s*(3.-2.*s)
+            x=posed[:,0]-9.8
+            z=posed[:,2]+1.2
+            posed[:,0]=9.8+x*np.cos(slope)-z*np.sin(slope)
+            posed[:,2]=-1.2+z*np.cos(slope)+x*np.sin(slope)
         delta=(posed-xyz)*np.array([1. if side=='l' else -1.,1.,1.])*.01
         active=np.linalg.norm(delta,axis=1)>1.e-6
         assert 110<active.sum()<1500
@@ -169,6 +181,12 @@ def generate(name,revision='Grip01',baked=False,sides='lr'):
             prim.setdefault('targets',[]).append({'POSITION':put(delta),'NORMAL':sk.put(new_normal-normal,'VEC3')})
             tags.append('Grip'+side.upper())
         dist=np.linalg.norm(posed[:,:2]-np.array([9.8,.5 if side=='l' else .9]),axis=1)
+        if revision=='DrumGrip':
+            stem=np.deg2rad(48.)
+            axis=np.array([np.sin(stem),0.,np.cos(stem)])
+            q=posed-[9.8,.5 if side=='l' else .9,-1.2]
+            dist=np.linalg.norm(q-np.outer(q@axis,axis),axis=1)
+            dist[(q@axis)<-7.5]=np.inf
         report[side]=dict(vertices=int(active.sum()),grip_radius_cm=round(float(dist[active].min()),3),
                           maximum_cm=round(float(np.linalg.norm(delta,axis=1).max()*100.),3))
     a['WEIGHTS_0']=sk.put(weights/np.maximum(1.e-5,weights.sum(axis=1,keepdims=True)),'VEC4')

@@ -1,0 +1,135 @@
+[
+  {
+    "model": "Fisher",
+    "sha256": "1e98f089a62f42b75580fdc617e0297de4407dffcb4ee9ef4444bc225edf5137",
+    "input": "SourceAssets/Characters/Fisher/Prepared/r01/Fisher.glb",
+    "source_sha256": "a9ad2fedbc32c0ac13e4d0c866e34e91e13d0bb02cbf78ddfbf7516555856f90",
+    "hands": {
+      "l": {
+        "vertices": 345,
+        "grip_radius_cm": 1.74,
+        "maximum_cm": 8.766
+      },
+      "r": {
+        "vertices": 341,
+        "grip_radius_cm": 1.74,
+        "maximum_cm": 10.602
+      }
+    },
+    "targets": []
+  },
+  {
+    "source": "SourceAssets/Characters/Fisher/Prepared/DrumGrip/Fisher.glb",
+    "sha256": "6b0dd243df96f0ae8ffd66e683788d4ff0c4fbc8cb6757ccf5de9ca6ecd930fe",
+    "model": "Fisher",
+    "variant": "DrumGrip",
+    "landmarks": {
+      "mouth": [
+        163.0,
+        126.76,
+        31.3,
+        1.7,
+        0.68
+      ],
+      "left": [
+        121.0,
+        39.0,
+        16.7,
+        10.0,
+        0.72,
+        1.64
+      ],
+      "right": [
+        201.24,
+        38.28,
+        18.2,
+        10.6,
+        -0.89,
+        1.52
+      ],
+      "scale": 0.98,
+      "beard": 116.0,
+      "laugh": 0.0,
+      "eyes": [
+        [
+          0.22558,
+          0.07151,
+          0.03575
+        ],
+        [
+          0.29719,
+          0.10332,
+          0.05344
+        ]
+      ]
+    },
+    "source_sha256": "1e98f089a62f42b75580fdc617e0297de4407dffcb4ee9ef4444bc225edf5137",
+    "vertices": 20741,
+    "triangles": 35572,
+    "bones": 23,
+    "seam": 82,
+    "targets": {
+      "Part": {
+        "affected": 3324,
+        "flipped": 0,
+        "reach_mm": 15.675806730487349
+      },
+      "Round": {
+        "affected": 2183,
+        "flipped": 0,
+        "reach_mm": 8.66243259554616
+      },
+      "Spread": {
+        "affected": 2379,
+        "flipped": 0,
+        "reach_mm": 5.0378679366120895
+      },
+      "Blink": {
+        "affected": 2245,
+        "flipped": 0,
+        "reach_mm": 8.550631648565957
+      },
+      "Lift": {
+        "affected": 1920,
+        "flipped": 0,
+        "reach_mm": 3.9448243472654556
+      },
+      "Mandible": {
+        "affected": 4784,
+        "flipped": 0,
+        "reach_mm": 9.274316044073506
+      },
+      "Malar": {
+        "affected": 8935,
+        "flipped": 0,
+        "reach_mm": 8.265399604942573
+      },
+      "Bridge": {
+        "affected": 6554,
+        "flipped": 0,
+        "reach_mm": 8.579364362018824
+      },
+      "Forehead": {
+        "affected": 7320,
+        "flipped": 0,
+        "reach_mm": 5.143294307619857
+      }
+    }
+  },
+  {
+    "asset": "/Game/River/People/Fisher/MienDrumGrip/SK_FisherMienDrumGrip",
+    "sha256": "6b0dd243df96f0ae8ffd66e683788d4ff0c4fbc8cb6757ccf5de9ca6ecd930fe",
+    "skeleton": "/Game/River/People/Fisher/SK_Fisher_Skeleton.SK_Fisher_Skeleton",
+    "targets": [
+      "Part",
+      "Round",
+      "Spread",
+      "Blink",
+      "Lift",
+      "Mandible",
+      "Malar",
+      "Bridge",
+      "Forehead"
+    ]
+  }
+]

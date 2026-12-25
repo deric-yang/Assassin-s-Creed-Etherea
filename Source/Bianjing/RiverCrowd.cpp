@@ -2,6 +2,7 @@
 #include "RiverEaves.h"
 #include "RiverPenny.h"
 #include "RiverWard.h"
+#include "RiverOutrider.h"
 #include "RiverMountain.h"
 #include "RiverRevels.h"
 #include "RiverCourt.h"
@@ -162,9 +163,11 @@ void ARiverCrowd::BeginPlay()
         if(Seen.Contains(N.Key))continue;
         Seen.Add(N.Key);
         N.Serial=FCString::Atoi(*N.Key.Mid(1));
-        // Keep the cadence, lips and recorded words of a booking together.
+        // The face and livery share a cast key. A distinct local performance
+        // supplies its own pair of spoken words and timed mouth samples.
         // Tasks, shouts, friendships and player history use the character ID.
         if(!Row->TryGetStringField(TEXT("cast"),N.CastKey))N.CastKey=N.Key;
+        if(!Row->TryGetStringField(TEXT("reading"),N.ReadingKey))N.ReadingKey=N.CastKey;
         if(Row->HasField(TEXT("seat")))N.Seat=100.f*Row->GetNumberField(TEXT("seat"));
         N.Personal=Row->GetStringField(TEXT("name"));
         N.Trade=Row->GetStringField(TEXT("trade"));
@@ -301,11 +304,11 @@ void ARiverCrowd::Assemble(FResident& N)
     {
         Wardrobe.Add(N.Kind,River::Asset<USkeletalMesh>(TEXT("People/")+N.Kind+TEXT("/SK_")+N.Kind));
     }
-    N.Voice=River::Asset<USoundBase>(TEXT("Audio/VO_")+N.CastKey);
+    N.Voice=River::Asset<USoundBase>(TEXT("Audio/VO_")+N.ReadingKey);
     if(N.Voice){AudioPool.Add(N.Voice);++VoiceCount;}
     USkeletalMesh* Skin=Wardrobe.FindRef(N.Kind);
     const bool bRod=!N.Canopy.IsNone();
-    const bool bHands=(N.Serial>=231 && N.Serial<=234) || bRod || N.Boat>=15 || !N.WorkClip.IsNone();
+    const bool bHands=N.Serial==141 || N.Serial==143 || (N.Serial>=231 && N.Serial<=234) || bRod || N.Boat>=15 || !N.WorkClip.IsNone();
     if(auto* Face=Mien.Dress(N,bRod,bHands))Skin=Face;
     else if(N.bFamily || N.bChild)return;
     else if(bHands)
@@ -470,7 +473,7 @@ double ARiverCrowd::StepHeight(const FResident& N,const FVector2D& XY)
     }
     return N.Grade.Last().Y;
 }
-void ARiverCrowd::Schedule(FResident& N,int32 I,float Dt,bool bPassing)
+void ARiverCrowd::Schedule(FResident& N,int32 I,float Dt,bool bPassing,const URiverOutrider* Mount)
 {
     if(N.Boat>=15)
     {
@@ -657,6 +660,11 @@ void ARiverCrowd::Schedule(FResident& N,int32 I,float Dt,bool bPassing)
             XY+=Divert;
             Yielding=true;
         }
+        if(Mount)
+        {
+            const FVector2D Divert=Mount->Avoidance(XY,Before,N.Ground.Z);
+            if(Divert.SizeSquared()>.01){XY+=Divert;Yielding=true;}
+        }
         // A change of waybill or a tight U-turn must not flip a walker
         // straight across the carriage. Leave the road and return on foot.
         if((Yielding || N.bLeavingRoad) && Dt>0.f && !N.Ground.IsNearlyZero())
@@ -700,6 +708,8 @@ void ARiverCrowd::Schedule(FResident& N,int32 I,float Dt,bool bPassing)
     }
     N.Yaw=Dt>0?FMath::FixedTurn(N.Yaw,Facing,Dt*220):Facing;
 }
+#include "RiverAudience.inl"
+
 void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
 {
     if(!N.Body || !N.Motion)return;
@@ -727,7 +737,7 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
         ++N.WorkInRange;
         N.WorkRangeSeconds+=Dt;
     }
-    const bool KeyPlayer=(N.Serial>=231 && N.Serial<=240) || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15;
+    const bool KeyPlayer=N.Serial==141 || N.Serial==143 || (N.Serial>=231 && N.Serial<=240) || N.bFamily || N.Serial==201 || N.Serial==202 || N.Boat==0 || N.Boat>=15;
     // A newly visible walker must already have supports in world space.
     // Otherwise a turn of the camera can expose the last stance they had
     // before the camera looked away, or even the mesh reference pose.
@@ -739,8 +749,8 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
     const bool Shadow=Distance<2050;
     if(N.Body->CastShadow!=Shadow)N.Body->SetCastShadow(Shadow);
     if(N.Headpiece && N.Headpiece->CastShadow!=Shadow)N.Headpiece->SetCastShadow(Shadow);
-    if(N.Serial==143)
-        for(auto& Hand:N.Motion->Hands)if(Hand.bStream)Hand=FRiverContact{};
+    if(N.Seat>0 || N.Serial==141 || N.Serial==143)
+        for(auto& Hand:N.Motion->Hands)Hand=FRiverContact{};
     if(P->Fair && P->Fair->Perform(N,Dt))return;
     if(P->Ward.IsValid() && P->Ward->React(N,I,Dt))return;
     if(Kin.Place(N,Dt)){Breeze.Pose(N,I);return;}
@@ -823,7 +833,7 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
         const FVector Feet=N.Ground+FVector(0,0,N.Seat-50.35f*N.Height-.9f);
         N.Body->SetWorldLocationAndRotation(Feet,FRotator(0,N.Stops[0].Yaw-90,0));
         const bool bCheer=(Revels && Revels->Applause(N)) || (Court && Court->Support(N));
-        N.Motion->Pose(bCheer?"Clap":"Stalls",Dt,N.Timing,.218f);
+        SeatedResponse(N,Dt,bCheer);
         return;
     }
     if(!N.WorkClip.IsNone() && N.Accessory && N.Motion->Ready(N.WorkClip))
@@ -975,7 +985,7 @@ void ARiverCrowd::Call(int32 I,ARiverRunner* P,bool bExplicit,const FString& Rep
     Cooldown=SpeechTime+(bExplicit?6.f:8.f);
     N.LastCall=Clock;
     N.SpeakLeft=SpeechTime;
-    if(Voice)Mien.Start(N,Special?Take:N.CastKey,Clock);
+    if(Voice)Mien.Start(N,Special?Take:N.ReadingKey,Clock);
     else Mien.Clear();
     ++N.Calls;
     if(Speech->IsPlaying())Speech->Stop();
@@ -1029,7 +1039,7 @@ bool ARiverCrowd::Talk(ARiverRunner* P)
             P->SetNote(TEXT("胡二伯递来一封信「明早我撑船」　按 B 在信札里读"),SpeechTime+4.85f);
         }
     }
-    if(Who>=241 && Who<=268)SpokenTo.Add(Who);
+    if(Who>=241 && Who<=272)SpokenTo.Add(Who);
     bLionInvite=Who>=229 && Who<=234;
     if(P->Mode==ERunnerMove::Free)Listen(P);
     return true;
@@ -1135,7 +1145,7 @@ void ARiverCrowd::Tick(float Dt)
             continue;
         }
         if(P->Ward.IsValid() && P->Ward->Shying(I))continue;
-        if(N.Link.Group==INDEX_NONE)Schedule(N,I,Dt,Passing);
+        if(N.Link.Group==INDEX_NONE)Schedule(N,I,Dt,Passing,P->Ward.IsValid()?P->Ward->Mounted.Get():nullptr);
         if(N.QuayBody && !N.WorkSteps.IsEmpty())
             N.QuayBody->SetWorldLocation(N.Ground+FVector(0.,0.,80.));
         float D=FVector::Dist2D(View,N.Ground);
@@ -1163,7 +1173,7 @@ void ARiverCrowd::Tick(float Dt)
             float Cost=Range-(N.bWalking?0.f:N.Pair==INDEX_NONE?17.f:66.f);
             // A second worker often stands on the player's side of a
             // counter. Looking across it should reach the proprietor.
-            const bool InShop=N.Serial>=241 && N.Serial<=246;
+            const bool InShop=(N.Serial>=241 && N.Serial<=246) || (N.Serial>=269 && N.Serial<=272);
             if(InShop)
             {
                 const FVector2D Sight(P->GetControlRotation().Vector());
@@ -1403,7 +1413,7 @@ void ARiverCrowd::Listen(ARiverRunner* P)
         }
         return FMath::Max(0.,21.-Clearance)*25.;
     };
-    const bool Shop=N.Serial>=241 && N.Serial<=251;
+    const bool Shop=(N.Serial>=241 && N.Serial<=251) || (N.Serial>=269 && N.Serial<=272);
     double Best=-1.e6;
     for(double Hand:{1.,-1.})for(double Skew:{.96,.62,1.33,1.68,.46})for(double Depth:{1.,.46,.12})
     {

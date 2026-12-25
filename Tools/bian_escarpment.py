@@ -78,6 +78,9 @@ def ledge(m,base,along,front,r,h,slope,skew,near=False):
     # The near face flakes off in overlapping inclined strata. One chipped
     # edge tracks through every layer. Do not raise free-standing square caps.
     u=m.rng.uniform
+    if m.name=='WesternEscarpment' and abs(base.x+217.36)<.13 and abs(base.y+151.79)<.13:
+        # Reduce the nose that projected through the retaining wall.
+        r*=.417
     width=r*u(.53,.97)
     turning=u(-.16,.17)
     sections=[]

@@ -206,6 +206,8 @@ def banks():
     apron(W-1.,-17.5,-310.,NY-1.)
     apron(W-1.,-17.5,S+1.,310.)
     m.box('Laurel',(0,0,-8.51),(880,880,5.03))
+    from bian_terrace_grade import seat
+    seat(m)
     return m
 def foliage(m,c,r,dy,dz,key,seg=9):
     u=m.rng.uniform

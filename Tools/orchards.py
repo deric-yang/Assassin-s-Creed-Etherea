@@ -49,6 +49,8 @@ def shopblock(t,q,key):
     put(3.462,0,3.18,.236,3.5,.696)
     for name,p,v,d,w,h in ROOMS[key]:put(p,v,.326+h/2,d,w,h)
 def blockout(t):
+    import noodle_lane
+    noodle_lane.blockout(t)
     for q,key in markets(t):
         x,y,a=q['x'],q['y'],q['yaw']
         cx=x-.45*cos(radians(a));cy=y-.45*sin(radians(a))

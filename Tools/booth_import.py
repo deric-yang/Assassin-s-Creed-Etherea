@@ -7,7 +7,7 @@ from flow_import import u,E,ROOT,SOURCE,ARGS,json,load,pull,read,changed
 
 def bring(name,stock,small):
     k='/Game/River/People/'+name
-    path='/Small' if small else '/Flow'
+    path='' if stock=='Halt' else '/Small' if small else '/Flow'
     sk=('/Small/SK_'+name+'Small') if small else ('/Flow/SK_Wanderer' if name=='FerryRunner' else '/SK_'+name)
     source=SOURCE/name/'Prepared'/stock
     out=ROOT/'QA'/name/stock
@@ -40,5 +40,6 @@ def bring(name,stock,small):
 if __name__=='__main__':
     for path in sorted(SOURCE.glob('*/Prepared/*/motion.json')):
         stock=path.parent.name
-        if stock in ('Booth','Acclaim','Courtyard','Clatter','PondWalk','Risers','Woodcuts','Oarside','Quay'):
+        if '-Bank=' in ARGS and stock!=ARGS.split('-Bank=')[-1].split()[0]:continue
+        if stock in ('Booth','Acclaim','Courtyard','Clatter','PondWalk','Risers','Woodcuts','Oarside','Quay','CartFall','Riding','Halt'):
             bring(path.parents[2].name,stock,stock=='Courtyard')

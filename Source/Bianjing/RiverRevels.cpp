@@ -198,11 +198,35 @@ void URiverRevels::Perform(FResident& N,float Dt)
     const float Phase=Frame(N.Serial)/float(A.Length);
     const FTransform T=Anchor(A);
     N.Ground=T.GetLocation();
+    // Leave room between the two shoulders and the drum at the top of
+    // each upstroke. The drum and sticks stay on their marks.
+    if(N.Serial==141)N.Ground-=T.GetUnitAxis(EAxis::X)*17.;
     N.Yaw=T.Rotator().Yaw;
     N.Gesture=A.Pose;
     N.Body->SetWorldLocationAndRotation(N.Ground,T.GetRotation()*FRotator(0,-90,0).Quaternion());
     N.Motion->Pose(A.Pose,Dt,0,.053f,Phase);
-    if(N.Serial==143)
+    if(N.Serial==141)
+    {
+        // The ferrules, hide contacts and sound agree on one sampled clock.
+        // Bind-space webbing is not the socket origin, and the compressed
+        // arm track alone drifts away from the rod during the fast doubles.
+        const auto& Body=N.Body->GetComponentTransform();
+        for(int I=0;I<2;++I)
+        {
+            const auto Handle=(A.Sample(I,Frame(141))*T).GetRelativeTransform(Body);
+            const double D=I?-1.:1.;
+            const FVector Web(D*9.8,-1.2,I?.9:.5);
+            // Same diagonal shaft as the drummer's closed hand skin.
+            // Change the elbow plane towards the side as the stick rises.
+            const auto Bore=Handle.GetUnitAxis(EAxis::X);
+            const double Lift=FMath::Clamp((Bore.Z-.133599)/.835,0.,1.);
+            const auto GripPlane=FRotationMatrix::MakeFromYZ(Bore,FVector(D,.476,-.621-.016*Lift)).ToQuat();
+            const auto Grasp=GripPlane*FQuat(FVector::UpVector,FMath::DegreesToRadians(48.*D));
+            const auto At=Handle.GetLocation()-Grasp.RotateVector(Web);
+            N.Motion->Hands[I].Lead(At,FVector(D*(4.-2.937*Lift),-.83,-.129-.732*Lift),Grasp,1.f,true,Web);
+        }
+    }
+    else if(N.Serial==143)
     {
         // Use the two poses that drive the batons and the ribbon trails.
         // Mirroring the finger direction also mirrors the thumb, never the
@@ -414,8 +438,16 @@ void URiverRevels::Music(ARiverRunner& P)
 bool URiverRevels::Applause(const FResident& N) const
 {
     if(!bVisible || N.Serial<144 || N.Serial>161)return false;
-    const float T=FMath::Fmod(Time-N.Offset*.339f+40.f,40.f);
+    // Reactions spread between the front benches and the garden seats.
+    // Someone who catches the coloured ball need not applaud the next trick.
+    int Beat=0;
     for(float Key:{10.04f,22.88f,30.07f,38.77f})
-        if(FMath::Fmod(T-Key+40.f,40.f)<(N.Timing*2.17f+(Key>38?.844:0)))return true;
+    {
+        const int32 Which=N.Serial+13*Beat++;
+        if((Which*7+3)%9<(Key>38.f?1:2))continue;
+        const float Delay=.037f+.134f*((N.Serial-144)/3%3)+.512f*FMath::Frac(Which*.618034f);
+        const float Length=1.14f+1.178f*FMath::Frac(Which*.4142136f)+(Key>38.f?.816f:0.f);
+        if(FMath::Fmod(Time-Key-Delay+40.f,40.f)<Length)return true;
+    }
     return false;
 }

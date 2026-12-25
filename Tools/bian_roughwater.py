@@ -148,6 +148,15 @@ def scree(db,s):
                     t=p+l*u(-4.2,4.1)+f*u(-2.68,2.68)
                     q,k=cast(db,t.x,t.y)
                     if not exposed(q,1.7) or k.z<.531 or abs(q.z-p.z)>4.6:continue
+                    # Below the two end terraces the path turns out onto
+                    # an open stair. Root the junipers down the fall line.
+                    if s<0:
+                        if -200.1<q.x<-199.3 and -138.8<q.y<-137.2:
+                            q,_=cast(db,q.x+2.42,q.y+.23)
+                        elif abs(q.x+198.66)<.09 and abs(q.y-45.56)<.09:
+                            q,_=cast(db,q.x+1.76,q.y-5.02)
+                        elif abs(q.x+199.09)<.09 and abs(q.y-143.14)<.09:
+                            q,_=cast(db,q.x+1.2,q.y+2.76)
                     crown(m,q,direction,u(3.153,6.452)/(1.+.18*i),True)
                     stats['junipers']+=1
     worst=min((edge(x,y),x,y,z) for x,y,z in m.v)
@@ -204,13 +213,111 @@ def orchard(db):
     for row in rows:
         if row[5].endswith('Court') and (row[1]>10. or row[0]<-199.):spit(m,*row)
     from bian_hillwalk import lanes
-    crossing=lanes(m,db,rows,cast,bushes)
+    crossing,passages=lanes(m,db,rows,cast,bushes)
     stats=Counter()
     def clear(p,r,front=True):
         if crossing(p,r):return False
         if not (-260.<p.x<-147. and 18.<p.y<166.):return False
         if -172<p.x and p.y<39.:return False
         return all(abs(p.x-x)>w+r+(.84 if front else 0) or abs(p.y-y)>d+r+.23 for x,y,z,w,d,*_ in rows)
+    # Preserve the RNG stream and the planted rock as a single unit.
+    # A site can be clear at the foot and still lean into the stair above.
+    thresholds = []
+    for x,y,z,w,d,key,s,yaw,_ in rows:
+        if key.endswith('Court') and (y>10. or x<-199.):
+            f=ray(radians(yaw))
+            thresholds.append((V((x,y,z))+f*(5.937*s), f, Z.cross(f), s))
+
+    def train(first, root):
+        """Keep the tree rooted. Turn a long bough away from the boardwalk
+        before considering a smaller crown. Keep the original wind lean and
+        UVs on every plant whose canopy already fits the site.
+        """
+        pts = [(x-root.x, -y-root.y, z-root.z) for x,y,z in m.v[first:]]
+        radius = max(hypot(x,y) for x,y,_ in pts)
+        low, high = min(z for _,_,z in pts), max(z for _,_,z in pts)
+        def fit(root):
+            near = []
+            for centre, axis, along, across, bottom, top in passages:
+                if root.z+low>top or root.z+high<bottom: continue
+                d = root-centre
+                if d.x*d.x+d.y*d.y > (radius+along+across)**2: continue
+                a = d.x*axis.x+d.y*axis.y
+                b = d.y*axis.x-d.x*axis.y
+                if abs(a)<along+radius and abs(b)<across+radius:
+                    near.append((axis.x,axis.y,a,b,along,across))
+            if not near: return 1.,0.,1.
+            def clear_fan(co, si):
+                for fx,fy,a,b,w,h in near:
+                    # Project the entire fan into the local axes of this stretch.
+                    nx, ny = co*fx + si*fy, co*fy - si*fx
+                    u = [a+x*nx+y*ny for x,y,_ in pts]
+                    if min(u)>w or max(u)<-w: continue
+                    v = [b+y*nx-x*ny for x,y,_ in pts]
+                    if min(v)>h or max(v)<-h: continue
+                    # A crown at a corner can be separated on a diagonal axis.
+                    dx = a-max(-w,min(w,a))
+                    dy = b-max(-h,min(h,b))
+                    if min(x*dx+y*dy for x,y in zip(u,v))>w*abs(dx)+h*abs(dy): continue
+                    return False
+                return True
+            if clear_fan(1.,0.): return 1.,0.,1.
+            for fraction in (1.,.92,.83,.74,.65):
+                for delta in range(0,181,15):
+                    for sign in (1.,-1.):
+                        angle = radians(delta*sign)
+                        co,si = cos(angle)*fraction,sin(angle)*fraction
+                        if clear_fan(co,si):
+                            return co,si,fraction
+        pick=fit(root)
+        if pick==(1.,0.,1.):return
+        if not pick:
+            # A shrub may be too close even when turned. Set the entire
+            # plant on a neighbouring patch of soil, not a suspended twig.
+            for r in (.46,.83,1.21,1.65,2.1):
+                for step in range(16):
+                    trial=root+ray(tau*step/16)*r
+                    p,n=cast(db,trial.x,trial.y)
+                    if p is None or not clear(p,.23) or n.z<.47 or abs(p.z-root.z)>1.53:continue
+                    pick=fit(p)
+                    if pick:
+                        root=p
+                        stats['replanted']+=1
+                        break
+                if pick:break
+        if not pick:
+            raise ValueError(('No clearance above footway',tuple(root),radius))
+        co,si,fraction=pick
+        m.v[first:] = [(root.x+x*co-y*si,-root.y-y*co-x*si,
+                        root.z+z*(.5+.5*fraction)) for x,y,z in pts]
+        stats['trained'] += 1
+        if fraction<1.: stats['pruned'] += 1
+
+    def verge(first,anchor):
+        for centre,front,across,s in thresholds:
+            d=anchor-centre
+            if d.x*d.x+d.y*d.y>21.16 or abs(d.z)>4.:continue
+            sign=1. if d.dot(across)>0. else -1.
+            reach=1.22*s+.232
+            for x,y,z in m.v[first:]:
+                # Kit.v has already reflected Y into Blender space.
+                u=x-centre.x
+                v=-y-centre.y
+                if abs(u*front.x+v*front.y)>1.07*s or not -1.52*s<z-centre.z<2.3:continue
+                reach=min(reach,sign*(u*across.x+v*across.y))
+            travel=1.22*s+.232-reach
+            if travel<=.001:continue
+            site=anchor+across*(sign*travel)
+            floor,_=cast(db,site.x,site.y)
+            assert floor is not None and abs(floor.z-anchor.z)<2.7
+            dx,dy,dz=floor-anchor
+            for idx in range(first,len(m.v)):
+                x,y,z=m.v[idx]
+                m.v[idx]=(x+dx,y-dy,z+dz)
+            stats['moved']+=1
+            return floor
+        return anchor
+
     m.part='Moss along the outer ledges'
     for x in range(-247,-146,3):
         for y in range(18,167,3):
@@ -230,17 +337,23 @@ def orchard(db):
                     r=u(.432,1.235)*(1.36-k.z*.456)
                     if not clear(q,r*.894,False):continue
                     height=r*u(.418,1.58)
+                    first=len(m.v)
                     tip=ledge(m,q,l,f,r,height,slope,-.159,True)
                     stats['rocks']+=1
                     if u(0,1)<.213:
                         bushes(m,tip,r*u(.421,.837),'FirSpray')
                         stats['tufts']+=1
+                    verge(first,q)
             if n.z>.492 and u(0.,1.)<mix+.117:
                 if clear(p,1.447) and u(0,1)<.716:
+                    first=len(m.v)
                     crown(m,p,angle,u(2.891,6.73),u(.0,1.)<.65)
+                    train(first,p)
                     stats['tree']+=1
                 else:
+                    first=len(m.v)
                     bushes(m,p,u(.663,1.753),'Kerria' if mix>.853 else 'ElmSpray')
+                    train(first,verge(first,p))
                     stats['brush']+=1
     print('ScreeCourt',dict(stats),len(m.v),flush=True)
     return m

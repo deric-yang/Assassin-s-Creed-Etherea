@@ -178,8 +178,10 @@ def fit_mesh(name):
     height=132 if donkey else 176
     scale=height*.01/np.ptp(vertices[:,1])
     return doc,bytearray(g.binary),vertices*scale,binds*scale,J,W,scale,height,basis,g,src
-def move(b,donkey,scale,vertices):
-    frames=31
+def move(b,donkey,scale,vertices,halt=False):
+    # 5.6 s at 60 Hz on all four feet. The posture breathes with the
+    # chest, while both the heel and toe of each hoof stay in contact.
+    frames=337 if halt else 31
     matrices=np.repeat(np.eye(4)[None,None],frames,axis=0).repeat(len(b),axis=1)
     times=np.linspace(0.,1.,frames)
     per_frame=[]
@@ -195,6 +197,9 @@ def move(b,donkey,scale,vertices):
         wave=tau*t
         rise=scale*(-.012+.0054*cos(2*wave-.14))
         shift=scale*.0094*sin(wave+.18)
+        if halt:
+            rise=scale*(-.011+.0036*cos(2*wave-.14)+.0013*sin(wave+.33))
+            shift=scale*.0058*sin(wave+.18)
         delta=np.array([shift,rise,0.])
         for j in TREE:
             parent=HIERARCHY.get(j)
@@ -205,8 +210,15 @@ def move(b,donkey,scale,vertices):
             world[j,:3,:3]=world[parent,:3,:3]
             if j in [11,9,6]:
                 world[j,:3,:3]=world[j,:3,:3]@Rx(.019*cos(2*wave+.55))@Ry(.009*sin(wave+.3))
+                if halt:
+                    # Survey the side of the road. Ease away from the bit
+                    # before tucking the head back under the rider's hand.
+                    world[j,:3,:3]=world[j,:3,:3]@Rx(.021*sin(wave))@Ry(.037*sin(wave+.24))
             if 33<=j<=38:
-                world[j,:3,:3]=world[j,:3,:3]@Rot.from_euler('z',.036*cos(wave*2+j*.43)).as_matrix()
+                swish=.036*cos(wave*2+j*.43)
+                if halt:
+                    swish+=.118*sin(3.4*wave+j*.54)*sin(.5*wave)**8
+                world[j,:3,:3]=world[j,:3,:3]@Rot.from_euler('z',swish).as_matrix()
         ground=[]
         for k,chain in enumerate(LIMBS):
             phase=(t+[.25,.75,.5,.0][k])%1
@@ -214,6 +226,9 @@ def move(b,donkey,scale,vertices):
             progress=clamp((phase-contact)/(1-contact),0.,1.)
             amount=sin(pi*progress)**1.5
             distance=lengths[k]*((contact*.5-phase)+(3-2*progress)*progress*progress)
+            if halt:
+                amount=progress=phase=0.
+                distance=(.075,-.082,-.059,.071)[k]*scale
             a=b[chain].copy()
             basep=a+delta
             end=a[3].copy()
@@ -231,8 +246,8 @@ def move(b,donkey,scale,vertices):
                 world[j,:3,:3]=swing(a[i+1]-a[i],ps[i+1]-ps[i]) if i<3 else tilt
             if phase<=contact:ground.append(k)
         per_frame.append(ground)
-    return times,matrices,feet,per_frame
-def bake_animal(name,revision='r01'):
+    return times*(5.6 if halt else 1.),matrices,feet,per_frame
+def bake_animal(name,revision='r01',halt=False):
     donkey=name=='Miller'
     d,buf,v,b,J,W,scale,height,basis,g,src=fit_mesh(name)
     def put(arr,shape,bounds=False,integral=False):
@@ -271,8 +286,9 @@ def bake_animal(name,revision='r01'):
     d['meshes'][0]['name']=name
     for i,m in enumerate(d['materials']):m['name']=name+'Hide'+str(i)
     for i,im in enumerate(d['images']):im['name']=name+'Surface'+str(i)
-    times,world,feet,contacts=move(b,donkey,scale,v)
-    clip=dict(name='Walk',samplers=[],channels=[])
+    times,world,feet,contacts=move(b,donkey,scale,v,halt)
+    motion='AtRest' if halt else 'Walk'
+    clip=dict(name=motion,samplers=[],channels=[])
     inp=put(times[:,None],'SCALAR',True)
     for i in TREE:
         P=HIERARCHY.get(i)
@@ -289,7 +305,7 @@ def bake_animal(name,revision='r01'):
     folder.mkdir(exist_ok=True,parents=True)
     output=folder/(name+'.glb')
     sha=serialize(d,buf,output)
-    # Measure actual skinned vertices at all 31 keys.
+    # Measure skinned vertices at every key, including the seam.
     local=v[:,None,:]-b[J]
     floors=[];stance=[];slides=[];last={}
     for f,mat in enumerate(world):
@@ -297,14 +313,14 @@ def bake_animal(name,revision='r01'):
         floors.append([round(100*float(np.min(vertices[ids,1])),3) for ids in feet.values()])
         for i in contacts[f]:
             stance.append(floors[-1][i])
-            point=vertices[feet[i],2].mean()+(1 if not donkey else .8333)*times[f]
+            point=vertices[feet[i],2].mean()+(0 if halt else 1 if not donkey else .8333)*times[f]
             if last.get(i) and last[i][0]==f-1:slides.append(abs(point-last[i][1])*100)
             last[i]=(f,point)
     qa=dict(hooves_cm=floors,stance_min_cm=min(stance),stance_max_cm=max(stance),max_slide_cm_per_frame=max(slides),
             loop_max_error=float(np.max(abs(world[0]-world[-1]))),min_support=min(map(len,contacts)))
-    report=dict(model=name,source=src.name,height_cm=height,joints=count,animations={'Walk':{'frames':len(times),'duration':1.0}},
+    report=dict(model=name,source=src.name,height_cm=height,joints=count,animations={motion:{'frames':len(times),'duration':times[-1],'seconds':times[-1]}},
                 sha256=sha,sha256_raw=hashlib.sha256(src.read_bytes()).hexdigest(),vertices=len(v),triangles=len(g.accessor(prim['indices']))//3,
-                rig_source='../Chestnut/rig.glb' if donkey else 'rig.glb',solver='Four beats, analytic leg targets, two new hoof joints',
+                rig_source='../Chestnut/rig.glb' if donkey else 'rig.glb',solver=('Rest on four planted feet, neck and tail follow-through' if halt else 'Four beats, analytic leg targets, two new hoof joints'),
                 basis=basis.tolist(),measurements=qa)
     (folder/'motion.json').write_text(json.dumps(report,indent=1))
     print(name,'stance cm',min(stance),max(stance),'max slide cm',max(slides),'cycle',qa['loop_max_error'],flush=True)
@@ -315,10 +331,13 @@ def bake_animal(name,revision='r01'):
     panel=Image.new('RGB',(1360,682))
     glb=GLB(output)
     for j,t in enumerate([.00,.14,.25,.375,.50,.634,.75,.875]):
-        scene=scene_at(glb,clip,t)
+        scene=scene_at(glb,clip,t*times[-1])
         part=view(scene,74 if j<4 else -74,[0,height*.00479,0],height*(.01428 if donkey else .01214),340,341)
         ImageDraw.Draw(part).text((8,8),name+' / '+str(t),fill='white')
         panel.paste(part,((j%4)*340,j//4*341))
     panel.save(target/'poses.jpg',quality=94)
 if __name__=='__main__':
-    for n in ['Chestnut','Miller']:bake_animal(n,sys.argv[1] if len(sys.argv)>1 else 'r01')
+    if '--halt' in sys.argv:
+        bake_animal('Chestnut','Halt',True)
+    else:
+        for n in ['Chestnut','Miller']:bake_animal(n,sys.argv[1] if len(sys.argv)>1 else 'r01')

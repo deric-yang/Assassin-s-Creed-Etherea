@@ -2,6 +2,8 @@
 #include "RiverBridle.h"
 #include "RiverAssets.h"
 #include "RiverMode.h"
+#include "RiverWard.h"
+#include "RiverOutrider.h"
 #include "RiverSound.h"
 #include "RiverCrowd.h"
 #include "RiverMotion.h"
@@ -46,6 +48,25 @@ namespace
             Rect(Point,Face,Big?103.:86.,Big?39.:31.));
     }
 }
+// Signed lateral clearance from a rider crossing the street at X. Project
+// the cab, shafts and animal separately. During the gate U-turn the horse
+// can already be on the other side of the axle.
+double FMarketCart::AcrossGate(double X,double Lead)const
+{
+    const bool Big=Offset>250.;
+    const auto S=Get(Arc+Lead);
+    const FVector2D Axis=Bearing(S.Yaw);
+    const auto Gap=[&](FVector2D Centre,FVector2D Face,double L,double W)
+    {
+        const double DX=FMath::Abs(Centre.X-X)-L*FMath::Abs(Face.X)-W*FMath::Abs(Face.Y);
+        const double DY=FMath::Abs(Centre.Y)-L*FMath::Abs(Face.Y)-W*FMath::Abs(Face.X)-478.;
+        return FMath::Max(DX,DY);
+    };
+    return FMath::Min3(Gap(S.Axle+Axis*(Big?14.:0.),Axis,Big?136.:83.,Big?91.:68.),
+        Gap(S.Axle+Axis*Offset*.61,Axis,Offset*.39,Big?56.:44.),
+        Gap(Hitch(S,Offset),Bearing(S.Yaw+S.Bend),Big?103.:86.,Big?39.:31.));
+}
+
 void FMarketCart::Load(const TSharedPtr<FJsonObject>& Routes,const FString& Name)
 {
     auto Read=[&](const FString& Key,TArray<FUSpur>& Path,TArray<double>& Stops)
@@ -315,6 +336,8 @@ void FMarketCart::Step(ARiverTraffic& Owner,ARiverRunner* Hero,double Seconds,fl
             if(Halt)break;
         }
     }
+    if(!Halt && Hero && Hero->Ward.IsValid() && Hero->Ward->Mounted)
+        Halt=Hero->Ward->Mounted->HasPassage(*this);
     if(Halt)Pause=.367;
     else Pause=FMath::Max(0.,Pause-Dt);
     const bool Stop=Halt || Pause>0.;

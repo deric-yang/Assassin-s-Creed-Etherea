@@ -323,8 +323,11 @@ void URiverCourt::UpdateSilks()
 
 bool URiverCourt::Support(const FResident& N) const
 {
-    return N.Serial>=179 && N.Serial<=186 && CrowdAge>N.Offset*.17f &&
-        CrowdAge<(bActive?2.433:1.493)+.25*N.Timing;
+    if(N.Serial<179 || N.Serial>186)return false;
+    const float Reaction=FMath::Frac(.618034f*N.Serial);
+    const float ResponseDelay=.069f+.513f*Reaction;
+    const float Length=(bActive?1.79f:.978f)+1.13f*FMath::Frac(.4142136f*N.Serial);
+    return CrowdAge>ResponseDelay && CrowdAge<ResponseDelay+Length;
 }
 
 void URiverCourt::Tempo(URiverMotion* M,int32 Serial,float Dt) const

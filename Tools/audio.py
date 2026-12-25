@@ -70,7 +70,10 @@ extra=json.loads((ROOT/'Content/River/Data/Responses.json').read_text())
 assert all(row['owner'] in cast and any('一'<=c<='鿿' for c in row['subtitle']) and
            not any(c.isascii() and c.isalpha() for c in row['subtitle']) for row in extra.values())
 assert {'VO_'+k for k in extra}.issubset({s['name'] for s in files})
-assert len(files)==len(cast)+len(settings)+len(extra), len(files)
+kitchen=set(json.loads((ROOT/'Design/TwoBanks/Voices.json').read_text(encoding='utf8')))
+assert not kitchen.intersection(cast.union(extra))
+assert {'VO_'+k for k in kitchen}.issubset({s['name'] for s in files})
+assert len(files)==len(cast)+len(settings)+len(extra)+len(kitchen),len(files)
 assert {r['name'] for r in files if r['name'].startswith('S_')}=={'S_'+row['name'] for row in settings}
 dest.write_text(json.dumps(files,indent=1))
 u.log('BIAN audio clip verification '+str(len(files))+' written '+str(len(changed)))

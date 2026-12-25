@@ -1,0 +1,50 @@
+{
+  "B269": {
+    "performer": "Matilda",
+    "service": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "duration": 5.36,
+    "line": "胡饼要趁热掰开。闻见胡椒香了吧？我爹从西边捎来的。",
+    "master": "413b794444e6c5428d53712e08a9fef524b0d4b3b20d3f309dc99f6f4679e9a8",
+    "wave": "b283f65b872ac61167375727d1e9db16a43a0c6a2d194655de1d46d235a00c13",
+    "samples": 323,
+    "rate": 60,
+    "visemes": "109f1ff2a2835ca389df1a61fe1f4ced438a687bedf915367caeef7149bdc515"
+  },
+  "B270": {
+    "performer": "Jessica",
+    "service": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "duration": 6.48,
+    "line": "对面的书生拿诗换饼。昨天那首真好，我多给了他一张。",
+    "master": "7fd4d03c2cc78bc6a7107bd374040fea785ed3152cd8bcf8ca1461a256bc194a",
+    "wave": "a4b13ff0292ff2a276d4d45e239f2dbd13e311d78fc09fa5101691c06f1acf8d",
+    "samples": 390,
+    "rate": 60,
+    "visemes": "8808a88a743c25afb6f182e01ee710ea1154dca4c95aaf5e964fe0a41e894465"
+  },
+  "B271": {
+    "performer": "Matilda",
+    "service": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "duration": 5.28,
+    "line": "你猜谁最能吃酸？书院那位夫子，一碗面，半碗醋！",
+    "master": "d3d79e87c1d68784d5b357c52b88f069cf75309fa4d9961f65df4c591d5d9163",
+    "wave": "745f45c1eafdbfe344326675c58c0591a1b2fb407dcea58e7ec7bd8a2a7862e8",
+    "samples": 318,
+    "rate": 60,
+    "visemes": "587adbb71a24db5f65e180fbcfa9c7b4bfc9a5b592f74e81402a1fe0f24ac60e"
+  },
+  "B272": {
+    "performer": "Sarah",
+    "service": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "duration": 6.96,
+    "line": "窗边那碗先别收。小书生看榜去了，说好了，回来加个蛋。",
+    "master": "34543d15823e2d7a35d28555192ce46b5b3436fcd4c873c51e587a82df439915",
+    "wave": "3e2f06ff9f300eb4bdc24367a591322d801c2032b56ca6839cfeb37cbab6f9cb",
+    "samples": 419,
+    "rate": 60,
+    "visemes": "e8663490419d5d95f68d8d11ebade1159224d433aa5dac53d91db5ed045e7dcd"
+  }
+}

@@ -197,6 +197,74 @@ void ARiverProbe::WatchCheck()
         return;
     }
     const float T=A.Time;
+    if(Name.Contains(TEXT("Baton")))
+    {
+        // Independent check. Observe the evaluated bones and props rather
+        // than the targets assigned earlier in the crowd update.
+        const auto* Drum=A.Get(141);
+        const auto* Act=A.Acts.Find(141);
+        if(!Drum || !Drum->Body || !Act || Act->Props.Num()!=2){Finish(false,TEXT("Drum not set"));return;}
+        const bool Seats=Name.Contains(TEXT("Bench"));
+        const FVector EyePoint=Act->Origin.TransformPosition(FVector(217.,-151.,175.));
+        if(!Seats)Scope(EyePoint,Act->Origin.TransformPosition(FVector(36.,0.,131.)),55.f);
+        else Scope(FVector(3003.,-7554.,212.),FVector(3035.,-7063.,128.),64.f);
+        if(WindowCSV.IsEmpty())
+        {
+            WindowCSV.Reserve(4*1024*1024);
+            WindowCSV=TEXT("clock,beat,id,side,live,blend,phase,x,y,z,dot,error,tip,joint,reach,shaft\n");
+        }
+        if(P->MoveTime>.22f)
+        for(const auto& N:P->Crowd->Locals)
+        {
+            if(N.Serial!=141 && (N.Serial<144 || N.Serial>161))continue;
+            if(!N.Body || !N.Motion){Finish(false,TEXT("Unseated spectator"));return;}
+            const auto& Ref=N.Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+            for(int I=0;I<2;++I)
+            {
+                const bool Beat=N.Serial==141;
+                const FName Finger=I?TEXT("hand_r"):TEXT("hand_l");
+                const auto Palm=N.Body->GetSocketTransform(Finger);
+                const auto Rest=Ref.GetBoneAbsoluteTransform(Ref.FindBoneIndex(Finger));
+                const auto Body=N.Body->GetComponentTransform();
+                const FVector Web=Beat?FVector(I?-9.8:9.8,-1.2,I?.9:.5):FRiverContact::BowlPad(I);
+                const FVector At=Palm.TransformPosition(Rest.GetRotation().UnrotateVector(Web));
+                const FVector Local=Body.InverseTransformPosition(At);
+                const FVector Normal=Body.GetRotation().UnrotateVector(Palm.GetRotation().RotateVector(
+                                  Rest.GetRotation().UnrotateVector(FVector::DownVector)));
+                const auto Shoulder=N.Body->GetSocketLocation(I?TEXT("upperarm_r"):TEXT("upperarm_l"));
+                const auto Elbow=N.Body->GetSocketLocation(I?TEXT("lowerarm_r"):TEXT("lowerarm_l"));
+                const FVector Upper=Elbow-Shoulder,Lower=Palm.GetLocation()-Elbow;
+                const double Joint=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(
+                    Upper.GetSafeNormal(),Lower.GetSafeNormal()),-1.,1.)));
+                double Error=0.,Tip=0.,Shaft=0.;
+                if(Beat)
+                {
+                    const auto* Stick=Act->Props[I];
+                    if(!Stick){Finish(false,TEXT("Missing stick"));return;}
+                    Error=FVector::Distance(At,Stick->GetComponentLocation());
+                    const FVector Rod(I?-.743144825:.743144825,.669130606,0.);
+                    const auto Bore=Palm.GetRotation().RotateVector(Rest.GetRotation().UnrotateVector(Rod));
+                    Shaft=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Bore.Dot(Stick->GetForwardVector()),-1.,1.)));
+                    Tip=Act->Origin.InverseTransformPosition(
+                        Stick->GetComponentTransform().TransformPosition(FVector(43.1,0.,0.))).Z-121.4;
+                }
+                WindowCSV+=FString::Printf(TEXT("%.5f,%.5f,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.4f\n"),
+                    Seconds,T,N.Serial,I,int32(N.Motion->State=="Clap"),N.Motion->Blend,N.Motion->LiveTime,
+                    Local.X,Local.Y,Local.Z,Normal.X*(I?1.:-1.),Error,Tip,Joint,(Upper+Lower).Size(),Shaft);
+            }
+        }
+        const double At=Seats?10.38:2.48;
+        if(T>At && T<At+.88)
+        {
+            const int32 K=FMath::FloorToInt((T-At)*20.);
+            const FString Plate=FString::Printf(TEXT("Copper%02d"),K);
+            if(!Traits.Contains(Plate))
+            {
+                Snap(Plate);
+                Trait(*Plate);
+            }
+        }
+    }
     if(Name.Contains(TEXT("SilkClose")))
     {
         // Continuous coverage for checking the whole eight-second arm

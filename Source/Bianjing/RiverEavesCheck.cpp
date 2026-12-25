@@ -239,10 +239,10 @@ void ARiverProbe::EavesShow(float Dt)
         // The camera manager clamps the pitch after mouse processing. Check the
         // two stops in opposite headings, the yaw seam, and three return times.
         constexpr FHeading Stops[]={{0,51,0},{0,-67,0},{179.9f,51,0},{-179.9f,-67,0},
-            {-.1f,51,0},{180,-67,.72f},{-75,51,4.78f},{105,-67,8.32f}};
+            {-.1f,51,0},{180,-67,.72f},{-75,51,4.78f},{105,-67,21.61f}};
         static_assert(UE_ARRAY_COUNT(Stops)==UE_ARRAY_COUNT(Views));
         constexpr FHeading Sweeps[]={{150,-12,0},{0,-13,0},{104,-24,0},{-85,-17,0},
-            {-174,-49,0},{22,-19,.91f},{-149,-16,3.78f},{170,-14,7.22f}};
+            {-174,-49,0},{22,-19,.91f},{-149,-16,15.52f},{170,-14,23.36f}};
         static_assert(UE_ARRAY_COUNT(Sweeps)==UE_ARRAY_COUNT(Views));
         const FMeeting* Spot=Hall.Sites.FindByPredicate([](const FMeeting& M){return M.Tag==TEXT("Reading");});
         auto* PC=Cast<APlayerController>(P->GetController());
@@ -273,7 +273,7 @@ void ARiverProbe::EavesShow(float Dt)
             MarkSeconds=Seconds;RouteStep=1;return;
         }
         const float T=Seconds-MarkSeconds;
-        if(T>23.f){Finish(false,TEXT("Unable to leave balcony"));return;}
+        if(T>(Gate?49.f:23.f)){Finish(false,TEXT("Unable to leave balcony"));return;}
         if(T>.35f)
         {
             const FVector Eye=View->GetCameraLocation();
@@ -290,7 +290,7 @@ void ARiverProbe::EavesShow(float Dt)
                 if(Dir.Quaternion().GetAxisZ().Z<=0.)Trait(TEXT("inverted"));
                 if(Mouse && Index==0 && Name.Contains(TEXT("Stills")))
                 {
-                    constexpr float Plates[]={.52f,.91f,1.05f,1.18f,1.34f,1.46f,1.61f,1.82f,1.96f,2.35f,3.31f,4.62f,6.05f,8.25f,11.69f,14.23f};
+                    constexpr float Plates[]={ .52f,1.2f,1.7f,2.35f,3.31f,4.62f,6.05f,8.25f,10.9f,12.2f,14.23f,16.35f,18.54f,20.12f,22.32f,24.08f,26.16f,28.04f,30.85f,33.6f,35.79f,37.48f};
                     if(VistaFrame<UE_ARRAY_COUNT(Plates) && T>=Plates[VistaFrame])
                         Snap(FString::Printf(TEXT("Gate%02d"),VistaFrame++));
                 }
@@ -339,6 +339,14 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(RouteStep>=2 && P->Mode==ERunnerMove::Free)
         {
+            if(!Index && !Traits.Contains(TEXT("handover")))
+            {
+                if(!P->bMap || P->Scroll.OpeningView!=FRiverScroll::Vista(Gate?0:6))
+                {Finish(false,TEXT("Chart did not open at the unlocked lookout"));return;}
+                P->Leave();
+                Trait(TEXT("handover"));
+            }
+            if(P->bMap){Finish(false,TEXT("Unexpected repeat chart"));return;}
             // Keep measuring through the hand-off back to the shoulder camera.
             if(!Gate || (HaltTime+=Dt)>.56f){++Index;RouteStep=0;}
         }
@@ -679,7 +687,7 @@ void ARiverProbe::EavesShow(float Dt)
                 RouteStep,Index,Paper.Clear,int(P->Mode),*P->GetActorLocation().ToCompactString());
             Finish(false,Detail);
         };
-        if(Seconds>32.*Paper.Views){Fail(TEXT("No return from map or lookout"));return;}
+        if(Seconds>40.*Paper.Views){Fail(TEXT("No return from map or lookout"));return;}
         auto Tap=[&](int I){
             Paper.bOnPaper=true;
             Paper.Pointer=Paper.Now.Paper(Paper.Landmark(*P,I));
@@ -889,16 +897,49 @@ void ARiverProbe::EavesShow(float Dt)
         {
             if(T<1.18f)return;
             if(P->Mode!=ERunnerMove::Free)return;
-            const int32 Expected=Paper.Clear|(1<<Places[Index]);
-            if(Paper.Unveiled(*P)!=Expected){Fail(TEXT("Unexpected district after lookout"));return;}
+            int32 Expected=0;
+            for(int I=0;I<=Index;++I)Expected|=1<<Places[I];
+            if(!P->bMap || P->ChartPage || Paper.Clear!=Expected || Paper.Prior!=(Expected^(1<<Places[Index])) ||
+               Paper.Unveiled(*P)!=Expected || Paper.OpeningView!=Paper.Vista(Places[Index]) || Paper.Now.Zoom<1.7)
+            {Fail(TEXT("Automatic opening, focus or district after lookout"));return;}
+            Trait(TEXT("opened_without_key"));
             ++Index;
-            P->ShowMap();Next(6);return;
+            Next(6);return;
         }
         if(RouteStep==6)
         {
-            if(T<.61f)return;
-            if(Index==1 || Index==2 || Index==7 || Index==9)Plate(0,FString::Printf(TEXT("Unfurl%d"),Index));
-            if(T>=1.76f){RouteStep=1;}
+            if(!P->bMap){Fail(TEXT("Premature chart closing"));return;}
+            if(Index==1 || Index==2 || Index==7 || Index==9)
+            {
+                if(T>=.09f)Plate(0,FString::Printf(TEXT("Veiled%d"),Index));
+                if(T>=.65f)Plate(0,FString::Printf(TEXT("Unfurl%d"),Index));
+                if(T>=1.16f)Plate(0,FString::Printf(TEXT("Part%d"),Index));
+                if(T>=2.21f)Plate(0,FString::Printf(TEXT("Clear%d"),Index));
+            }
+            if(T>=1.04f && Traits.FindRef(TEXT("tested_clouds"))<Index)
+            {
+                int Left=0,Right=0;
+                for(const auto& Node:Paper.Clouds)
+                {
+                    const float Shift=Paper.Drift(Node);
+                    Left+=Shift<-1.f;
+                    Right+=Shift>1.f;
+                    if(Paper.Fog(Node)+.001f<Node.After || Paper.Fog(Node)>Node.Before+.001f ||
+                       (Node.After>.9999f && FMath::Abs(Shift)>.02f))
+                    {Fail(TEXT("Cloud leaked into adjacent district"));return;}
+                }
+                if(!Left || !Right){Fail(TEXT("Cloud did not part in both directions"));return;}
+                Trait(TEXT("tested_clouds"));
+            }
+            if(T>=4.04f)
+            {
+                if(Paper.Now.Zoom>1.01 || Paper.OpeningView!=INDEX_NONE)
+                {Fail(TEXT("Unfurl did not restore overview"));return;}
+                for(const auto& Node:Paper.Clouds)
+                    if(FMath::Abs(Paper.Fog(Node)-Node.After)>.001f || Paper.Drift(Node)!=0.f)
+                    {Fail(TEXT("Cloud edge moved after reveal"));return;}
+                RouteStep=1;
+            }
             return;
         }
         if(RouteStep==8)
@@ -1494,7 +1535,7 @@ void ARiverProbe::EavesShow(float Dt)
         }
         if(RouteStep==5)
         {
-            if(P->Mode==ERunnerMove::Free){RouteStep=0;++Index;return;}
+            if(P->Mode==ERunnerMove::Free){if(P->bMap)P->Leave();RouteStep=0;++Index;return;}
             if(T>4.)Stuck(TEXT("unable to leave"));return;
         }
         if(P->Mode!=ERunnerMove::Courtyard){Stuck(TEXT("early return"));return;}

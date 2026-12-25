@@ -1,5 +1,7 @@
 #include "RiverEaves.h"
 #include "RiverRitual.h"
+#include "RiverLaneShow.h"
+#include "RiverParade.h"
 #include "RiverRetrieval.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
@@ -84,6 +86,17 @@ const FMeeting* ARiverEaves::Nearest() const
             if(GetWorld()->LineTraceTestByChannel(Foot+Up,S.Mark+Up,ECC_Pawn,Test))continue;
         }
         Picked=&S;Best=Gap;
+    }
+    // A witness and a drum can share an approach on the silk market.
+    // The witness's conversation mark is where the guest stands, not the
+    // face the player is aiming at. Resolve once for the hint and use key.
+    if(Picked && Picked->Work==ERiverVisit::Rumour && People.IsValidIndex(Picked->Person)
+        && Player->Fair && Player->Fair->Spot(*Player)==ELaneGame::Dance)
+    {
+        const FVector Aim=Player->GetControlRotation().Vector().GetSafeNormal2D();
+        const FVector Face=(People[Picked->Person].At-Foot).GetSafeNormal2D();
+        const FVector Drum=(FRiverLion::Drum-Foot).GetSafeNormal2D();
+        if((Aim|Drum)>.72 && (Aim|Drum)>(Aim|Face)+.05)return nullptr;
     }
     return Picked;
 }

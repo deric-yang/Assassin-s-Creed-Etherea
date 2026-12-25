@@ -30,7 +30,7 @@ namespace
             {4,-153,-9,34},{4,-151,-8},{4,-105,-10},{4,-86,7},{4,-114,27},
             {5,-163,-133,56},{5,-163,-133,22},{5,-120,-135,16},{5,-110,-82,9},
             {5,-155,-50,7},{5,-116,-50,3},{5,-163,-93,15},{5,-105,-46,3},{5,-101,-83.5,9.2},
-            {6,-91,-112,8},{6,-72,-130,1.25},{6,-62,-112},{6,-87,-134},{6,-72,-96},
+            {6,-91,-112,8},{6,-72,-130,1.25},{6,-62,-112},{6,-87,-134},{6,-72,-96},{6,-63,-76},{6,-36,-71},{6,-46,-84},
             {7,-28,21,9},{7,-31,1},{7,-43,-34,7},{7,-56,-30,5.4},{7,-53,28},{7,-17,-19},
             {7,-16,35},{7,-37,56},
             {8,-28,-180,7.44},{8,-15,-190},{8,24,-148},{8,-83,-211},
@@ -136,27 +136,47 @@ void FRiverScroll::LayMist()
         const float H=Noise(.0051)*26.f+Noise(.0183)*7.f;
         const float G=Noise(.0077)*19.f+Noise(.0264)*6.f;
         const FDistances D(A+FVector2D(G,H));
-        float Delay=1.f;
+        const float Old=D.Cover(Prior),After=D.Cover(Clear);
+        float Delay=2.f,Wind=0.f;
         for(int32 I=0;I<Views;++I)
         {
-            const int32 K=Outlooks[I];
-            if((Clear & ~Prior) & (1<<I))
-                Delay=FMath::Min(Delay,float(FVector2D::Distance(A,Site(Entries[K].Destination)))/521.f);
+            if(!((Clear & ~Prior) & (1<<I)))continue;
+            const FVector2D Gap=A-Site(Entries[Outlooks[I]].Destination);
+            const float Along=float(Gap.X)+G*.71f;
+            // First open a narrow cleft at the bell. Turbulence and the
+            // vertical lag keep the moving edges from forming straight bars.
+            const float Time=FMath::Clamp(FMath::Abs(Along)/246.f+.0024f*FMath::Abs(float(Gap.Y)+H)
+                +.13f*Noise(.0091),.0f,1.47f);
+            if(Time>=Delay)continue;
+            Delay=Time;
+            Wind=FMath::Clamp(Along/17.f,-1.f,1.f)*FMath::Min(126.f,.83f*FMath::Abs(Along))
+                *(1.f+.17f*Noise(.0077));
         }
-        Clouds.Add({D.Cover(Prior),D.Cover(Clear),Delay*.72f+.087f*Noise(.0076)});
+        Clouds.Add({Old,After,Delay,Wind*(Old-After)});
     }
 }
 float FRiverScroll::Fog(const FCloud& C)const
 {
-    const float D=FMath::SmoothStep(.025f,.83f,float(OpenTime)-C.Delay);
+    const float D=FMath::SmoothStep(.22f,.94f,float(OpenTime)-C.Delay);
     return FMath::Lerp(C.Before,C.After,D);
+}
+float FRiverScroll::Drift(const FCloud& C)const
+{
+    if(!C.Drift || OpenTime>=2.42)return 0.f;
+    // Advect the printed silk underneath a fixed survey mask. The ink
+    // moves apart, but no adjacent, undiscovered streets are exposed.
+    return C.Drift*FMath::SmoothStep(.11f,1.5f,float(OpenTime)-.37f*C.Delay)
+        *(1.f-FMath::SmoothStep(.75f,.94f,float(OpenTime)-C.Delay));
 }
 float FRiverScroll::Reveal(int32 Page)const
 {
     if(ViewIndex(Page)>=0 || Page==0)return 1.f;
     if(!CanShow(Page))return 0.f;
-    if(Prior & (1<<District(Site(Entries[Page].Destination))))return 1.f;
-    return FMath::SmoothStep(.52f,1.22f,float(OpenTime));
+    const auto At=Site(Entries[Page].Destination);
+    if((Prior & (1<<District(At))) || Clouds.IsEmpty() || OpenTime>2.52)return 1.f;
+    const int32 X=FMath::Clamp(FMath::RoundToInt(At.X*U/Width),0,U);
+    const int32 Y=FMath::Clamp(FMath::RoundToInt(At.Y*V/Height),0,V);
+    return FMath::SmoothStep(.67f,1.03f,float(OpenTime)-Clouds[Y*(U+1)+X].Delay);
 }
 void FRiverScroll::Arrange(const ARiverRunner& R,int32 Unlocked)
 {

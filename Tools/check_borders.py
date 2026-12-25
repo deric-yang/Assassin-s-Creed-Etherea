@@ -2,6 +2,7 @@
 Local dependencies are the same as shelter.py. The cooked game does not
 read GLBs. Root and triangle measurements are at rest, in metres.
 """
+from collections import Counter
 from functools import lru_cache
 from itertools import combinations
 import json
@@ -27,13 +28,20 @@ def rows(path):
                                            scale=(sx, sy, sz), radius=radius)
 
 
+from noodle_lane import PLOTS
+
+
 def gaps(tree, q, cells, buildings):
     # A triangle has to be entirely on the clear side of at least one
     # oriented edge. All tests against pitched roofs use XY only.
     reach = float(np.linalg.norm(q[:, :2] - tree['p'][:2], axis=1).max())
     for item in buildings:
         x, y = item['p'][:2]
-        a, b = FRONT*item['scale'][0], SIDE*item['scale'][1]
+        if item['mesh'] in PLOTS:
+            d,w=PLOTS[item['mesh']][2:4]
+            a,b=d*.5+.075,w*.5+.075
+        else:
+            a, b = FRONT*item['scale'][0], SIDE*item['scale'][1]
         if math.dist(tree['p'][:2], (x, y)) > reach + math.hypot(a, b) + 2:
             continue
         turn = math.radians(item['yaw'])
@@ -58,8 +66,10 @@ def measure(things, plantings, catalog):
         frame = np.frombuffer(pose(**o), '<f4').reshape(4, 4)
         return model @ frame[:3, :3] + frame[3, :3], cells
 
-    courts = [o for o in things if o['mesh'] in SETS.values()]
-    playable = [o for o in courts if o['folder'] in ('Courts', 'Beyond the walls')]
+    kitchens = [o for o in things if o['mesh'] in PLOTS]
+    assert Counter(o['mesh'] for o in kitchens) == Counter(PLOTS.keys())
+    courts = [o for o in things if o['mesh'] in SETS.values()] + kitchens
+    playable = [o for o in courts if o['folder'] in ('Courts', 'Beyond the walls', 'Copyists/Kitchens')]
     hedges = [o for o in things if o['mesh'] in ('Grove0', 'Grove1')]
     assert len(playable) == 117
     selected = {origin for origin, _ in plantings}

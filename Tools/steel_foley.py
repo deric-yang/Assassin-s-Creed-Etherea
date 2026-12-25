@@ -4,6 +4,7 @@ The four takes of a family share a transient time, not a random leading pad.
 from sow_sound import ROOT,OUT,HZ,np,signal,sf,json,hashlib
 from pathlib import Path
 import csv
+import argparse
 KEYS=['Bare','Pack','Rise','Turn','Drop','Porcelain','Timber','Chip','Shear','Loam','Shoal','Rein','Hoof','Brace','Ford','Handles']
 def generate(key,k):
     r=np.random.default_rng(92299+k+KEYS.index(key)*14711)
@@ -170,9 +171,14 @@ def utter(key):
     a[-431:]*=np.linspace(1.,.0,431)
     return np.tanh(a/(a.std()*4.9))*.81
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--patrol',action='store_true',help='Prepare just the new mounted and wall sentry lines')
+    patrol=parser.parse_args().patrol
     source='Tools/steel_foley.py'
     ledger=OUT.parent/'field_manifest.json'
-    keep=[v for v in json.loads(ledger.read_text(encoding='utf-8')) if v.get('source')!=source]
+    old=json.loads(ledger.read_text(encoding='utf-8'))
+    def new_line(name):return name.startswith(('Outrider','Keep'))
+    keep=[v for v in old if v.get('source')!=source or (patrol and not new_line(v['name']))]
     def save(name,y,voice=False):
         path=OUT/('S_'+name+'.wav')
         sf.write(path,y,HZ,subtype='PCM_16')
@@ -185,7 +191,7 @@ def main():
         if voice:data.update(performer='ElevenLabs',model='eleven_v3',script='Design/alarm.tsv')
         keep.append(data)
     reel=[]
-    for key in KEYS:
+    for key in ([] if patrol else KEYS):
         for k in range(4):
             data=generate(key,k)
             if not k:reel.extend([data,np.zeros(int(.08*HZ))])
@@ -194,8 +200,8 @@ def main():
         rows=list(csv.DictReader(f,delimiter='|'))
     for item in rows:
         name=item['Id']
-        save(name,utter(name),True)
+        if not patrol or new_line(name):save(name,utter(name),True)
     assert len({r['name'] for r in keep})==len(keep)
     ledger.write_text(json.dumps(keep,indent=1,ensure_ascii=False),encoding='utf-8')
-    sf.write(ROOT/'QA/NightHeron/Cues.wav',np.concatenate(reel),HZ)
+    if reel:sf.write(ROOT/'QA/NightHeron/Cues.wav',np.concatenate(reel),HZ)
 if __name__=='__main__':main()

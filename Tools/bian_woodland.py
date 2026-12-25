@@ -103,6 +103,14 @@ def outcrops(m):
         if any(abs(x-a)<w+1.81 and abs(y-b)<d+1.31 for a,b,_,w,d,*_ in nearby(x,y) if a<-196.):continue
         high=min(r.uniform(1.9,5.81),.34*(max(faces)-min(faces))+1.78)
         rx=r.uniform(1.227,3.841); ry=rx*r.uniform(.571,1.21)
+        # A narrow stair under the southern gable once passed through
+        # the overhang of two contiguous sandstone shelves.
+        if -201.4<x<-197.8 and -152.7<y<-150.1:
+            x+=1.51
+            rx*=.64
+            ry*=.82
+            high*=.824
+            top=earth(x,y)
         sides=r.randint(7,10)
         fan=[k*tau/sides+r.uniform(-.11,.11) for k in range(sides)]
         scale=[r.uniform(.693,1.12) for _ in fan]

@@ -5,6 +5,7 @@
 
 class ARiverRunner;
 class URiverMotion;
+class URiverOutrider;
 class USkeletalMeshComponent;
 class UProceduralMeshComponent;
 class UCapsuleComponent;
@@ -30,6 +31,16 @@ struct FSentry
     float Pose=0.f,Speed=0.f;
     int32 Way=1,Steps=0;
     bool bRaised=false;
+    FVector LastStep=FVector::ZeroVector,Post=FVector::ZeroVector;
+    double HomeYaw=0.,Alert=0.;
+    int32 Company=INDEX_NONE;
+    bool bReturning=false;
+};
+struct FWatchCompany
+{
+    FVector Axis=FVector::ZeroVector;
+    int32 First=0,Way=1,Turns=0;
+    double Travel=0.,Length=0.,Wait=0.,Speed=0.,Pace=0.;
 };
 struct FFlight
 {
@@ -46,8 +57,14 @@ class ARiverWard final : public AActor
 public:
     ARiverWard();
     friend class ARiverProbe;
+    friend class URiverOutrider;
+    UPROPERTY(Transient) TObjectPtr<URiverOutrider> Mounted;
     void Muster(ARiverRunner& Hero);
     void Warn();
+    void Alarm(const FVector& Store);
+    int32 Alarms=0,Incensed=0;
+    double Pursuit=0.;
+    TArray<FWatchCompany> Companies;
     virtual void Tick(float Dt) override;
     bool Shying(int32 I)const;
     bool React(FResident& N,int32 I,float Dt);
@@ -63,6 +80,11 @@ private:
     double Clock=0.,LastDanger=0.,NextCall=0.,LastScare=0.;
     int32 Previous=-1,LastFright=-1;
     void Arm(FVector From,double Heading,FVector To=FVector::ZeroVector,EGateArm Style=EGateArm::Spear);
+    double NextAlarm=0.,CallDelay=0.;
+    int32 WhoCalls=INDEX_NONE;
+    void File(const FVector& From,const FVector& To,double HalfWidth,float Speed,double First);
+    void MarchFiles(float Dt);
+    bool Intercept(FSentry& S,float Dt);
     void Walk(FSentry& S,float Dt,int32 I);
     void Voice(int32 Cue,const FVector& At,const FString& Name);
     bool Clear(const FVector& A,const FVector& B)const;

@@ -1,11 +1,16 @@
 #include "RiverProbe.h"
 #include "RiverMode.h"
 #include "RiverSteel.h"
+#include "RiverGarden.h"
 #include "RiverWard.h"
+#include "RiverTraffic.h"
+#include "RiverOutrider.h"
+#include "Components/BoxComponent.h"
 #include "RiverCrowd.h"
 #include "RiverMotion.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
 #include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInterface.h"
 
@@ -13,10 +18,25 @@ void ARiverProbe::WardShow(float Dt)
 {
     ARiverWard* City=P->Ward.Get();
     auto* S=P->Steel.Get();
-    if(!City || !S || City->Sentinels.Num()!=13 || !P->Crowd)
+    if(!City || !S || City->Sentinels.Num()!=38 || City->Companies.Num()!=3 || !P->Crowd)
     {Finish(false,TEXT("Missing watch"));return;}
     const float T=Seconds;
     auto Once=[&](float A){return T>=A && T-Dt<A;};
+    if(Name.Contains(TEXT("Mounted")))
+    {
+#include "RiverMountedCheck.inl"
+        return;
+    }
+    if(Name.Contains(TEXT("Crossings")))
+    {
+#include "RiverCrossingCheck.inl"
+        return;
+    }
+    if(Name.Contains(TEXT("Stores")))
+    {
+#include "RiverStoresCheck.inl"
+        return;
+    }
     const bool bCompany=Name.Contains(TEXT("Kin"));
     if(bCompany && P->Crowd->Kin.Pairs.IsEmpty()){Finish(false,TEXT("Missing family"));return;}
     if(bCompany)

@@ -74,6 +74,8 @@ class Layout:
         posts.blockout(self)
         import forks
         forks.blockout(self)
+        import bailey
+        bailey.blockout(self)
     def box(self,name,p,size,material='Street',yaw=0,pitch=0,block=True,dress=True):
         assert min(size)>0
         self.boxes.append(dict(name=name,p=p,size=size,mat=material,yaw=yaw,pitch=pitch,block=block,dress=dress))

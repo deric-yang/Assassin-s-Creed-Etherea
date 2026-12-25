@@ -72,6 +72,7 @@ struct FMarketCart
     int32 Stops=0,Restarts=0,Hoves=0,Laps=0,Turnouts=0;
     bool bBlocked=false,bWait=false;
     FUSpur Get(double At)const;
+    double AcrossGate(double X,double Lead)const;
 
     void Bridle(ARiverTraffic& Owner,double Seconds,float Dt);
     void Step(ARiverTraffic& Traffic,ARiverRunner* Runner,double Seconds,float Dt);

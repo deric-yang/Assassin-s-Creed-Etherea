@@ -1,0 +1,19 @@
+{
+  "model": "FerryRunner",
+  "bind": "Rover",
+  "sha256": "8ffc75f71c134a69db9a332c0ba75a86a22b2a77fcb56c0e8a4274f4933487b8",
+  "animations": {
+    "Sheaf": {
+      "seconds": 5.2,
+      "frames": 313,
+      "source": "FerryRunner / Flow / Dive + Rest, original cart recovery",
+      "operation": "Two-hand rail support, trailing leg vault, asymmetric stone landing",
+      "dive_frames": 100,
+      "cart_frames": 212,
+      "peak": [
+        13.992,
+        255
+      ]
+    }
+  }
+}

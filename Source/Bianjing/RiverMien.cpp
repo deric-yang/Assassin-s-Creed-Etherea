@@ -108,7 +108,8 @@ USkeletalMesh* FRiverMien::Dress(FResident& N,bool bRod,bool bHands)
     if(!Guide.Contains(N.CastKey))return nullptr;
     const int32 CastIndex=FCString::Atoi(*N.CastKey.Mid(1));
     ++Requested;
-    const FString Form=N.bFamily?TEXT("Clasp"):N.bChild?TEXT("Small"):bRod?TEXT("MienPaperGrip"):bHands?TEXT("MienToolGrip"):TEXT("Mien");
+    const FString Form=N.bFamily?TEXT("Clasp"):N.bChild?TEXT("Small"):bRod?TEXT("MienPaperGrip"):
+        N.Serial==141?TEXT("MienDrumGrip"):bHands?TEXT("MienToolGrip"):TEXT("Mien");
     auto* Mesh=River::Asset<USkeletalMesh>(TEXT("People/")+N.Kind+TEXT("/")+Form+TEXT("/SK_")+N.Kind+Form);
     if(!N.Expression.Fit(Mesh,N.Serial))return nullptr;
     if(CastIndex>0 && CastIndex<=UE_ARRAY_COUNT(Features))

@@ -48,7 +48,8 @@ def add(name,variant):
 
 
 if __name__=='__main__':
-    entries=json.loads((ROOT/'Design/mien.json').read_text())['imports']
+    entries=({'Fisher':['MienDrumGrip']} if '-DrumGrip' in u.SystemLibrary.get_command_line()
+             else json.loads((ROOT/'Design/mien.json').read_text())['imports'])
     for name,variants in entries.items():
         for variant in variants:add(name,variant)
     u.log('BIAN actor controls '+str(len(entries)))

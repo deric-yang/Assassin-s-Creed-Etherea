@@ -152,13 +152,14 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
         Air=Batch(TEXT("Surfaces/M_Suspended"));
         Prints=Batch(TEXT("Surfaces/M_Sole"));
     }
+    StockRampart();
     UE_LOG(LogTemp,Display,TEXT("BIAN garden pots=%d replaced=%d herbs=%d"),Jars,Cleared,Beds);
 }
 bool ARiverGarden::NearLow(const FVector& Foot,const FVector& Ahead)const
 {
     for(const FTarget& T:Targets)
     {
-        if(T.Gone)continue;
+        if(T.Gone || (T.Kind==EWork::Arsenal && T.Height>128.))continue;
         const FVector D=T.Base-Foot;
         if(FMath::Abs(D.Z)>72. || D.SizeSquared2D()>FMath::Square(241.+T.Width))continue;
         const double Along=Ahead.Dot(D);
@@ -205,6 +206,12 @@ int32 ARiverGarden::Sweep(const FTransform& A,const FTransform& B,int32 Stroke,d
             FTarget& T=Targets[K];
             if(T.Gone || FMath::Min(Start.Z,Edge.Z)>T.Base.Z+T.Height+1.6 ||
                FMath::Max(Start.Z,Edge.Z)<T.Base.Z)continue;
+            if(T.Kind==EWork::Arsenal)
+            {
+                FVector Contact;
+                if(StoreCut(T,Start,Edge,Contact)){Hit(T,Contact,Push);++Result;}
+                continue;
+            }
             // Clip the edge to the actual height of the vessel. The foot,
             // rounded belly and mouth use different radii.
             double Lo=0.,Hi=1.;
@@ -240,6 +247,7 @@ void ARiverGarden::Hit(FTarget& T,FVector At,FVector Kick)
     if(T.Model.IsValid())T.Model->SetActorHiddenInGame(true);
     if(T.Skin.IsValid())T.Skin->SetVisibility(false);
     T.Gone=true;
+    if(T.Kind==EWork::Arsenal){ScatterStore(T,At,Kick);return;}
     if(T.Kind==EWork::Jar)
     {
         FHandwork H;

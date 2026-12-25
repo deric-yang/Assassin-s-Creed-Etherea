@@ -50,4 +50,7 @@ def atlas():
     locations()
 
 if __name__=='__main__':
-    atlas()
+    if 'OnlyInk' in u.SystemLibrary.get_command_line():
+        locations()
+    else:
+        atlas()

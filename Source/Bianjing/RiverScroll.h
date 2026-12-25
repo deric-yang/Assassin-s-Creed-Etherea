@@ -32,7 +32,12 @@ struct FRiverScroll
     };
     FView Now,Goal;
     int32 Clear=0,Prior=0;
-    struct FCloud {float Before,After,Delay;};
+    // Capture discovery at the start of the action. Some bells ring midway
+    // through their animation, well before the player regains control.
+    int32 BeforeLookout=0,OpeningView=INDEX_NONE;
+    void AfterLookout(ARiverRunner& R);
+    struct FCloud {float Before,After,Delay,Drift;};
+    float Drift(const FCloud& C) const;
     TArray<FCloud> Clouds;
     TArray<FVector2D> Marks;
     TArray<FAtlasEntry> Entries;

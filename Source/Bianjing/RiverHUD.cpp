@@ -184,30 +184,32 @@ namespace
             if(Artwork && Artwork->GetResource())Sheet(Artwork,X,Y,1600,900,Alpha(FLinearColor::White,A));
             else Rect(X,Y,1600,900,Alpha(FLinearColor(.708f,.639f,.517f),A));
 
-            constexpr TCHAR Title[]=TEXT("汴水听澜");
-            const FVector2D Pen[]={{140.,226.},{251.,254.},{367.,235.},{480.,258.}};
-            constexpr float Pressure[]={164.f,140.f,156.f,168.f};
-            constexpr float Tilt[]={-5.5f,3.f,-2.5f,2.5f};
-            for(int I=0;I<4;++I)
+            // Hand-inked two-line inscription. The middle dot sits between the
+            // lines. Advance the pen independently of the aspect-ratio mount.
+            constexpr TCHAR Title[]=TEXT("刺客信条·清明上河图");
+            constexpr float Pressure[]={61,59,63,66,0,134,118,131,120,134};
+            constexpr float Tilt[]={-3.f,.5f,2.f,-3.f,0,-5.5f,3.f,-4.f,2.f,-2.5f};
+            const FVector2D Pen[]={{190.,94.},{263.,91.},{342.,95.},{414.,92.},{304.,151.},
+                                    {99.,223.},{204.,237.},{301.,228.},{401.,234.},{502.,239.}};
+            for(int I=0;I<10;++I)
             {
-                const float T=FMath::SmoothStep(.047f+.141f*I,.436f+.141f*I,Time);
-                InkRune(InkMarks,Title[I],X+Pen[I].X,Y+Pen[I].Y,Pressure[I],
+                const float T=FMath::SmoothStep(.023f+.085f*I,.359f+.085f*I,Time);
+                if(I==4)
+                {
+                    Field(X+Pen[I].X,Y+Pen[I].Y,5.1f,Alpha(Lacquer,A*T),9);
+                    for(int D:{-1,1})Rect(X+304+69*D-49,Y+151,98,1.1f,Alpha(Faded,.46f*A*T));
+                }
+                else InkRune(InkMarks,Title[I],X+Pen[I].X,Y+Pen[I].Y,Pressure[I],
                     Alpha(Ink,A*FMath::SmoothStep(0.f,.39f,T)),Tilt[I],T);
             }
-            const float Fade=FMath::SmoothStep(.62f,1.12f,Time)*A;
-            Text(TEXT("RAIN ON THE BIAN"),X+305,Y+343,18,Alpha(Faded,Fade),4,.5f,389,false,257);
-            for(int I:{-1,1})
-            {
-                const float U=X+305+I*192.;
-                Rect(U-20,Y+360,40,1.22f,Alpha(Faded,Fade*.7f));
-                Field(U+I*25,Y+360,2.13f,Alpha(Faded,Fade),4);
-            }
+            const float Fade=FMath::SmoothStep(.81f,1.25f,Time)*A;
+            Text(TEXT("ALONG THE RIVER AT QINGMING"),X+304,Y+330,17,Alpha(Faded,Fade),3,.5f,431,false,144);
             if(Fade>.02f)
             {
-                Rect(X+557,Y+273,36,47,Alpha(Lacquer,Fade*.93f));
-                Border(X+560,Y+276,30,41,Alpha(Parchment,Fade*.815f));
+                Rect(X+565,Y+270,36,47,Alpha(Lacquer,Fade*.93f));
+                Border(X+568,Y+273,30,41,Alpha(Parchment,Fade*.815f));
                 for(int I=0;I<2;++I)InkRune(InkMarks,I?TEXT('京'):TEXT('汴'),
-                    X+575,Y+286+20*I,21,Alpha(Letter,Fade),-3.f);
+                    X+583,Y+283+20*I,21,Alpha(Letter,Fade),-3.f);
             }
             const float Breath=FMath::SmoothStep(1.82f,2.14f,Time)*A;
             const float L=X+1209,V=Y+846;
@@ -244,6 +246,8 @@ namespace
         if(Tower!=INDEX_NONE)return River::CourtName(Tower);
         if(P.X>84. && P.X<139. && P.Y>126. && P.Y<166.4)return TEXT("长庆狮馆");
         if(P.X>=13. && P.X<=84. && P.Y>120.8 && P.Y<169.)return TEXT("双汊埠");
+        if(P.X> -67.78 && P.X< -58.42 && P.Y> -77.87 && P.Y< -68.92 && P.Z<3.51)return TEXT("胡炉烤饼");
+        if(P.X> -39.23 && P.X< -32.89 && P.Y> -73.63 && P.Y< -63.67 && P.Z<3.63)return TEXT("槐下面馆");
         if(P.X> -76. && P.X< -20. && P.Y> -88.8 && P.Y< -74.8)return TEXT("书肆街");
         if(P.X>66.98 && P.X<75.52 && P.Y< -7.21 && P.Y> -15.86 && P.Z<3.29)return TEXT("汴梁酒家");
         if(P.X>66.98 && P.X<75.52 && P.Y>7.21 && P.Y<15.86 && P.Z<3.29)return TEXT("麦香汤饼");
@@ -563,7 +567,7 @@ void ARiverHUD::DrawHUD()
         if(Fade>0 && !P->bClear)
         {
             B.Wash(0,H-127,531,106,.68f*Fade);
-            B.Text(TEXT("四处灯阶"),58,H-115,12,Alpha(Brass,Fade),2,0,381,true,114);
+            B.Text(TEXT("汴河灯阶"),58,H-115,12,Alpha(Brass,Fade),2,0,381,true,114);
             B.Text(TEXT("鹤过汴水"),58,H-90,26,Alpha(Parchment,Fade),1);
             B.Wash(W-341,H-91,377,49,.56f*Fade,true);
             B.Text(TEXT("E ／ X　回到岸上"),W-50,H-78,15,Alpha(Letter,Fade),2,1,275,true);

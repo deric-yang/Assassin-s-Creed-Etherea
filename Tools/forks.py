@@ -45,9 +45,9 @@ BRIDGES=[
 # into a narrow side lane. Modules are 6.5 deep and 7.2 wide.
 HOMES=[
  (25.66,132.7,81,1),(33.68,129.56,67,2),
- (42.93,127.97,72,1),(51.47,125.97,87,2),
+ (42.96,125.09,84,1),(51.47,125.97,87,2),
  (61.49,126.93,104,2),(70.72,129.92,119,1),(79.5,133.2,107,2),
- (42.84,148.44,-111,1),(51.36,147.68,-94,2),
+ (42.98,148.99,-95,1),(51.36,147.68,-94,2),
  (61.23,147.63,-82,2),(67.25,164.46,-108,1),
  (77.89,162.27,-102,2),
 ]
@@ -183,6 +183,23 @@ ROOFLINE=((0.,2.21),(1.48,1.31),(2.8,.71),(3.71,.451),(4.58,.332))
 ACCESS=[((43.34,131.53,.052),(50.84,131.53,3.69)),((42.95,142.38,.04),(50.22,142.38,3.69))]
 # A few pitches are solid actors in the dressed city. Use the same
 # roof traces in both levels, keeping the festival arena open to the sky.
+def loft_edges():
+    """The two stairways arrive from the west. Rails, not the stair
+    treads, must leave a gap on that side of the covered gallery."""
+    (x,y,z),(X,Y,_)=LOFT
+    radius=1.035*hypot(X-x,Y-y)/(Y-y)
+    for west in (True,False):
+        low,high=(ACCESS[0][1][1]+.86,ACCESS[1][1][1]-.86) if west else (y+.11,Y-.11)
+        def point(v):
+            return x+(X-x)*(v-y)/(Y-y)+(-radius if west else radius),v,z
+        yield point(low),point(high)
+
+def loft_railposts():
+    # Paired columns. Keep the lower parts out of the two stair mouths.
+    for i,(a,b) in enumerate(loft_edges()):
+        for t in ((0.,.32,.672,1.) if not i else (.022,.286,.504,.735,.978)):
+            yield i,t,tuple(p+t*(q-p) for p,q in zip(a,b))
+
 def hall(t):
     for x1,x2,y1,y2 in GALLERY:t.slab('Drum_Gallery',x1,x2,y1,y2,4.1,.287,'Deck',dress=False)
     for p,q,b,h,style in parapets():
@@ -228,10 +245,7 @@ def blockout(t):
     for a,b,w in LANDINGS:bridge(t,a,b,w,rails=False)
     bridge(t,*LOFT,2.18,rails=False)
     # One unobstructed side at either end connects to both sets of steps.
-    a,b=LOFT
-    for side in (-1,1):
-        p=(a[0]+side*1.04,a[1]+(2.61 if side==-1 else .06))
-        q=(b[0]+side*1.04,b[1]-(2.39 if side==-1 else .06))
+    for p,q in loft_edges():
         ramparts(t,'Fork_Rail',p,q,3.69,4.54)
     for a,b in ACCESS:bridge(t,a,b,1.83)
     t.slab("Fork_Step",50.05,51.96,141.33,143.42,3.69,.218,"Deck",dress=False)

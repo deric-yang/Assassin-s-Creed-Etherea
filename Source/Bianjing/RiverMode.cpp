@@ -102,7 +102,9 @@ namespace
 #endif
     }
 
-    constexpr float GateFlight=11.73f;
+    constexpr double Liftoff=9.94;
+    constexpr double Circuit=15.94;
+    constexpr float GateFlight=float(2.*Liftoff+Circuit);
     // SmoothStep peaks at 1.5 times average velocity. Size the turn for the
     // whole arc, even if already facing west but looking high or steeply down.
     float GateTurn(const FRotator& Aim)
@@ -120,28 +122,68 @@ namespace
         return Exit+GateBrake*U*(1.-.5*U);
     }
 
+    // In centimetres. The western lip of the gate roof is at 50.44 m.
+    // Pass under it before rising, then travel around the lookout itself.
+    // Both the nodal point and the look direction make a full revolution.
     struct FGateLens
     {
-        double Weight,Lift,Drift;
+        double Weight,Height,Arc,Heading;
+        static double Revolution(double Time)
+        {
+            // Integrate a short, smooth speed ramp. Most of the turn is at a
+            // constant angular speed, without a rush past the outer suburbs.
+            const double T=FMath::Clamp(Time,0.,Circuit);
+            constexpr double Ease=1.42;
+            const double Nearer=FMath::Min(T,Circuit-T);
+            const double S=FMath::Min(Nearer/Ease,1.);
+            const double Area=Ease*S*S*S*(1.-.5*S)+FMath::Max(0.,Nearer-Ease);
+            const double Deg=360.*Area/(Circuit-Ease);
+            return T<Circuit*.5?Deg:360.-Deg;
+        }
         explicit FGateLens(double Sec)
-            : Weight(FMath::SmoothStep(-.16,2.48,Sec)*(1.-FMath::SmoothStep(9.25,double(GateFlight),Sec))),
-              Lift(FMath::SmoothStep(1.94,5.54,Sec)*(1.-FMath::SmoothStep(6.19,9.79,Sec))),
-              Drift(FMath::Sin(2.*UE_PI*FMath::SmoothStep(.0,double(GateFlight),Sec)))
-        {}
-        // Never cut diagonally through the canopy on a skip. Ease out, lower
-        // the lens in front of the beam, then go back under it to the shoulder.
+        {
+            const double Hand=FMath::Min(Sec,double(GateFlight)-Sec);
+            Weight=FMath::SmoothStep(-.16,2.38,Hand);
+            Height=FMath::SmoothStep(1.92,Liftoff,Hand);
+            Arc=Revolution(Sec-Liftoff);
+            Heading=Arc;
+        }
         double Lowering() const
         {
-            return FMath::Max(.08,.0031*FVector(-206.*Lift,384.*Drift,827.*Lift).Size());
+            const double Angle=FMath::Abs(FMath::UnwindDegrees(Heading));
+            // Near the beam nearly all travel is vertical. The high side of
+            // the orbit gains another 5.62 m. Allow for both in the return time.
+            const double Far=.5-.5*FMath::Cos(FMath::DegreesToRadians(Arc));
+            const double Seconds=(12.36-4.25*Height+1.71*Far)*Height;
+            return FMath::Max3(.08,Seconds,Angle*.0367);
         }
         double Back() const{return Lowering()+FMath::Max(.08,2.12*Weight);}
         void Return(double T)
         {
             const double Lower=Lowering();
-            const double H=1.-FMath::SmoothStep(0.,Lower,T);
             Weight*=1.-FMath::SmoothStep(Lower,Back(),T);
-            Lift*=H;
-            Drift*=H;
+            const double At=1.-FMath::SmoothStep(0.,Lower,T);
+            // Hold the plan position on the circle. Return along a chord above
+            // the tiles, then drop clear of the eaves. Never interpolate yaw
+            // the long way round, even on a skip just before the turn closes.
+            Height*=At;
+            Heading=FMath::UnwindDegrees(Arc)*At;
+        }
+        void Apply(const FVector& Here,FMinimalViewInfo& Out)const
+        {
+            if(Weight<=0.)return;
+            const double Theta=FMath::DegreesToRadians(Arc);
+            const double A=.5-.5*FMath::Cos(Theta);
+            const FVector Low=Here+FVector(-333.,60.,155.);
+            const FVector High(5225.+1025.*FMath::Cos(Theta),1025.*FMath::Sin(Theta),3400.+562.*A);
+            // Quadratic Bezier. Lift nearly vertically and round the corner
+            // above the ridge. This is also safe for the far corner of the deck.
+            FVector Eye=FMath::Lerp(Low,High,Height*Height);
+            Eye.Z=FMath::Lerp(Low.Z,High.Z,Height*(2.-Height));
+            const FRotator Look(-12.6-(14.1+3.9*A)*Height,180.+Heading,0.);
+            Out.Location=FMath::Lerp(Out.Location,Eye,Weight);
+            Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),Look.Quaternion(),Weight).Rotator();
+            Out.FOV=FMath::Lerp(Out.FOV,float(71.+18.*Height),float(Weight));
         }
     };
 }
@@ -391,7 +433,7 @@ void ARiverRunner::BeginPlay()
         if(auto* M=Cast<URiverMotion>(GetMesh()->GetAnimInstance()))
         {
             M->LoadLibrary(TEXT("FerryRunner"),{"Rest","Walk","Jog","Run","Land","Float","Climb","Tuck","Gaze","Dive","Sail","Kneel","Seat","Sit","Stand","Lower","Offer","Reverence","Taste","Gather","Pass","DrawCord","Lift","Drive","Guard","Release","Roller"});
-            if(bWanderer)M->LoadLibrary(TEXT("FerryRunner"),{"Soar","Bound","Swim","Tread","Ascend","Traverse","Crown","Vault","Wade","Crawl","Oarside","Springboard","Underbeam","StepAbove","StepBelow","RushAbove","RushBelow"});
+            if(bWanderer)M->LoadLibrary(TEXT("FerryRunner"),{"Soar","Bound","Swim","Tread","Ascend","Traverse","Crown","Vault","Wade","Crawl","Oarside","Springboard","Underbeam","StepAbove","StepBelow","RushAbove","RushBelow","Sheaf"});
             if(bHeron)M->LoadLibrary(TEXT("FerryRunner"),{"CutA","CutB","CutC","LowA","LowB","LowC","Watch","Draw"});
             M->Pose("Rest",0);
         }
@@ -624,6 +666,7 @@ void ARiverRunner::ResetToQuay()
     if(Mode==ERunnerMove::Sluice && Mill)Mill->Release();
     if(RiverLights)RiverLights->Stop(*this);
     if(Mode==ERunnerMove::Passage && Passage)Passage->DetachRider();
+    ClearStraw();
     Mode=ERunnerMove::Free;bHelp=bMap=false;
     SettleKite();
     GetCharacterMovement()->StopMovementImmediately();
@@ -837,11 +880,16 @@ void ARiverRunner::BeginMove(ERunnerMove Next,float Time,FVector End)
     // normalization *after* interpolation still swings through the poles.
     InitialAim=(Controller?Controller->GetControlRotation():GetActorRotation()).GetNormalized();
     if(Mode==ERunnerMove::Vista)VistaExit=-1.f;
+    if(Next==ERunnerMove::Vista || Next==ERunnerMove::Watchtower || Next==ERunnerMove::Votive ||
+        Next==ERunnerMove::Courtyard)Scroll.BeforeLookout=FRiverScroll::Unveiled(*this);
     GetCharacterMovement()->StopMovementImmediately();
     GetCharacterMovement()->SetMovementMode(MOVE_None);
 }
 void ARiverRunner::EndMove(bool bFailed)
 {
+    const bool bLookout=Mode==ERunnerMove::Vista || Mode==ERunnerMove::Watchtower ||
+        Mode==ERunnerMove::Votive || Mode==ERunnerMove::Courtyard;
+    if(Mode==ERunnerMove::Recover || (Mode==ERunnerMove::Dive && bFailed))ClearStraw();
     if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->Release();
     if(Mode==ERunnerMove::Votive && Votive)Votive->Release();
     if(Mode==ERunnerMove::Market && Fair)Fair->Close(*this,bFailed);
@@ -859,16 +907,16 @@ void ARiverRunner::EndMove(bool bFailed)
     {
         if(Mode==ERunnerMove::Climb)++Climbs;
         if(Mode==ERunnerMove::Vault)++Vaults;
+        if(Mode==ERunnerMove::Recover)bDove=true;
         if(Mode==ERunnerMove::Vista)
         {
             bSurveyed=true;
             if(Controller && VistaExit<0.f) Controller->SetControlRotation(FRotator(-16,180,0));
-            SetNote(TEXT("舆图上的雾散了。按空格跃入草车。"),4);
+            SetNote(TEXT("空格　跃入草车"),4);
         }
         if(Mode==ERunnerMove::Dive)
         {
-            bDove=true;
-            BeginMove(ERunnerMove::Recover,.62f,GetActorLocation());
+            BeginMove(ERunnerMove::Recover,212.f/60.f,FVector(3579.,0.,92.2));
             return;
         }
     }
@@ -881,6 +929,7 @@ void ARiverRunner::EndMove(bool bFailed)
     Move->FindFloor(GetActorLocation(),Floor,false);
     const bool Standing=Floor.IsWalkableFloor() && Floor.GetDistanceToFloor()<=3.51f;
     Move->SetMovementMode(Standing?MOVE_Walking:MOVE_Falling);
+    if(bLookout && !bFailed && !bMap)Scroll.AfterLookout(*this);
 }
 bool ARiverRunner::SeekLedge()
 {
@@ -980,7 +1029,8 @@ void ARiverRunner::Spring()
     {
         SetActorRotation(FRotator(0,180,0));
         if(Controller)Controller->SetControlRotation(FRotator(-16,180,0));
-        BeginMove(ERunnerMove::Dive,1.67f,FVector(3900,0,229));
+        BeginMove(ERunnerMove::Dive,100.f/60.f,FVector(3900.,0.,227.6));
+        StrawStep();
         NoteTime=0;
     }
     else if(!SeekLedge() && !(Traverse && Traverse->Grab()))
@@ -1182,6 +1232,7 @@ void ARiverRunner::Tick(float Dt)
         if(Mode==ERunnerMove::Courtyard && Eaves)Eaves->ActStep(Dt);
         if(Mode==ERunnerMove::Votive && Votive)Votive->Play(Dt);
         if(Mode==ERunnerMove::Offer && RiverLights)RiverLights->Animate(*this);
+        if(Mode==ERunnerMove::Recover)StrawStep();
         if(Mode==ERunnerMove::Market && Fair)Fair->Advance(*this,Dt);
         if(Mode==ERunnerMove::Tea)TeaTick();
         if(Mode==ERunnerMove::Cuju && Crowd && Crowd->Court)Crowd->Court->Travel(*this,Dt);
@@ -1410,22 +1461,9 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
         // the water. Lower the lens before returning under the tiled lip.
         FGateLens Path(GateClock(MoveTime,VistaExit)-GateTurn(InitialAim));
         if(VistaExit>=0.f)Path.Return(double(MoveTime-VistaExit)-GateBrake);
-        const double Weight=Path.Weight, Lift=Path.Lift, Drift=Path.Drift;
-        const FVector Shot=GetActorLocation()+FVector(-333.-206.*Lift,60.+384.*Drift,155.+827.*Lift);
-        const FRotator Look(-12.6-5.1*Lift,180.+16.1*Drift,0.);
-        Out.Location=FMath::Lerp(Out.Location,Shot,Weight);
-        Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),Look.Quaternion(),Weight).Rotator();
-        Out.FOV=FMath::Lerp(Out.FOV,float(71.+7.8*Lift),float(Weight));
+        Path.Apply(GetActorLocation(),Out);
     }
-    else if(Mode==ERunnerMove::Dive)
-    {
-        const float T=FMath::Clamp(MoveTime/MoveDuration,0.f,1.f);
-        const float W=FMath::Sin(PI*T);
-        const FVector P=GetActorLocation();
-        Out.Location=FMath::Lerp(Out.Location,P+FVector(350,270,490),W);
-        Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(P-Out.Location).Rotation().Quaternion(),W).Rotator();
-        Out.FOV+=8*W;
-    }
+    else if(Mode==ERunnerMove::Dive || Mode==ERunnerMove::Recover)StrawCamera(Out);
 #if !UE_BUILD_SHIPPING
     static const bool TraceWharf=FParse::Param(FCommandLine::Get(),TEXT("WharfTrace"));
     if(TraceWharf && bWanderer && Boom && (Mode==ERunnerMove::Free || Mode==ERunnerMove::Offer))
@@ -1546,8 +1584,8 @@ void ARiverRunner::UpdatePose(float Dt)
         case ERunnerMove::Lantern:
         case ERunnerMove::Watchtower:
         case ERunnerMove::Vista: M->Pose("Gaze",Dt,.8f,.36f);break;
-        case ERunnerMove::Dive: M->Pose("Dive",Dt,1,.13f,T);break;
-        case ERunnerMove::Recover: M->Pose("Land",Dt,1,.09f,T);break;
+        case ERunnerMove::Dive:
+        case ERunnerMove::Recover: StrawPose(*M,Dt);break;
         default:
             if(M->bTraveller && (AirTime>.081f || (AirTime>0 && FMath::Abs(GetVelocity().Z)>125)))
             {

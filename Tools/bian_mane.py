@@ -75,7 +75,11 @@ def portico():
         side=1-2*i
         x,y=b
         lo,hi=sorted((x-1.684*side,x+.047*side))
-        m.box('Oak',((lo+hi)*.5,y,3.977),(hi-lo,2.91,.246))
+        # The boardwalk already owns the floor right up to its inner edge.
+        # Recess the support and end the step *at* that edge.
+        rim=134. if side>0 else 158.
+        far=y+side*1.455
+        m.box('Oak',((lo+hi)*.5,(rim+far)*.5,3.977),(hi-lo,abs(far-rim)-.004,.246))
         railing(m,(lo,y+side*1.11,4.1),(hi,y+side*1.11,4.1),Y)
         for k in (-1,1):
             p=V((*b,0.))+k*Y*.856-side*X*.169

@@ -182,11 +182,13 @@ void ARiverProbe::SpireShow(float Dt)
             if(!Ties->Has(N) || Ties->Prompt().IsEmpty() || P->Mode!=ERunnerMove::Free ||
                 Ties->Tied!=N+1 || Ties->Seen!=N*2+1)
             {Finish(false,TEXT("Tie or prompt missing"));return;}
+            if(!P->bMap){Finish(false,TEXT("Bell did not open chart"));return;}
+            P->Leave();
             P->Use();
         }
         if(T>=30.11)
         {
-            if(P->Mode!=ERunnerMove::Free || !Ties->Has(N) || Ties->Seen!=N*2+2 || Ties->Grip!=0.f)
+            if(P->bMap || P->Mode!=ERunnerMove::Free || !Ties->Has(N) || Ties->Seen!=N*2+2 || Ties->Grip!=0.f)
             {Finish(false,TEXT("Bell revisit failed"));return;}
             if(!N)Trait(TEXT("interruptions"));
             ++TestCount;MarkSeconds=0;

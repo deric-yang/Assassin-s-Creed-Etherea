@@ -119,7 +119,7 @@ public:
     float LowPose=0.f,ClimbFromLow=0.f;
     float BoomHeight=36.f;
     double PileLift=0.;
-    static constexpr int32 ChartPages=66;
+    static constexpr int32 ChartPages=68;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);
@@ -184,6 +184,12 @@ public:
     bool SeekLedge();
     bool AtOutlook() const;
     void RecallVista();
+    void StrawStep();
+    void StrawCamera(FMinimalViewInfo& Out) const;
+    void StrawPose(URiverMotion& Motion,float Dt);
+    void ClearStraw();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Chaff;
+    FVector StrawSeat=FVector::ZeroVector;
     float VistaExit=-1.f;
     FString Hint() const;
     void SetNote(const FString& Line,float Duration=3.5f);

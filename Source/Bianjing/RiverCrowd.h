@@ -35,7 +35,7 @@ struct FBarrow
 };
 struct FResident
 {
-    FString Key, CastKey, Personal, Trade, Words, Kind, Rhythm;
+    FString Key, CastKey, ReadingKey, Personal, Trade, Words, Kind, Rhythm;
     FName Prop,Canopy,Pitch;
     float Height=1,Width=1,Speed=120,Timing=1,Cycle=0,Age=0,Offset=0;
     float Yaw=0,SpeakLeft=0,LastCall=-1000,FacingTime=0;
@@ -184,7 +184,7 @@ private:
     static double StepHeight(const FResident& N,const FVector2D& XY);
     void Assemble(FResident& N);
     void WheelMarket(FResident& N,float Dt);
-    void Schedule(FResident& N,int32 I,float Dt,bool bPassing);
+    void Schedule(FResident& N,int32 I,float Dt,bool bPassing,const class URiverOutrider* Mount=nullptr);
     void Call(int32 I,ARiverRunner* P,bool bExplicit,const FString& Reply=FString(),bool bAnswer=false);
     void Place(FResident& N,ARiverRunner* P,int32 I,float Dt);
     void Pour(FResident& N,const FTransform& Station,float Extent);

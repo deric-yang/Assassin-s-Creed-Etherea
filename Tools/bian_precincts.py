@@ -244,7 +244,46 @@ def terraces():
                     m.box('Stone',f(L/2,j,-.527),(.216,.684,.269),a)
     m.part='North bench'
     m.box('Deck',(-110.48,-112.605,7.96),(3.49,3.21,.38))
-    m.box('Deck',(-89.345,-99.705,5.045),(5.05,2.49,.29))
+    # Pegged oak boards and a continuous handrail around the half-landing.
+    # Both stair openings and the 2.8 m traverse come from school_edges.
+    m.box('Timber',(-89.345,-99.705,5.018),(5.05,2.49,.255))
+    for j in range(14):
+        m.box('Deck' if j%4 else 'Elm',(-89.345,-100.95+(j+.5)*2.49/14,5.164),
+              (5.05,2.49/14-.003,.052))
+    for x in (-91.651,-87.039):
+        m.post('Stone',x,-98.68,.005,.31,.201,8)
+        m.post('Grey',x,-98.68,.26,.122,.167,8)
+        m.post('Elm',x,-98.68,.363,4.603,.129,10)
+        m.ring('Brass',(x,-98.68,.51),.13,.017,12,Z)
+        m.box('OldLacquer',(x,-98.68,4.81),(.41,.414,.191))
+        m.beam('Elm',(x,-98.68,3.76),(x,-99.71,4.963),.146,.144)
+        m.beam('Elm',(x,-98.68,3.76),((x-89.345)*.5,-98.68,4.963),.146,.144)
+    joins=set()
+    for a,b in pl.school_edges():
+        if a[2]!=b[2]:continue   # the inclined rails are made with their steps
+        a,b=V(a),V(b)
+        across=(b-a).normalized()
+        n=max(1,ceil((b-a).length/1.43))
+        for i in range(n+1):
+            p=a.lerp(b,i/n)
+            address=tuple(round(v,3) for v in p)
+            if address in joins:continue
+            joins.add(address)
+            if p.z>7. and (abs(p.x+96.19)<.01 or abs(p.x+85.31)<.01):continue
+            m.post('Vermilion',*p,.994,.088,8)
+            m.post('Brass',*p,.096,.103,8)
+            m.post('Brass',*(p+Z*.861),.042,.094,8)
+            m.melon('Brass',p+Z*1.016,.084,.084,.115,7,4)
+        for h in (.132,.572,.94):
+            m.beam('Vermilion',a+Z*h,b+Z*h,.156,.106)
+        for i in range(n):
+            c=a.lerp(b,(i+.5)/n)
+            for sign in (-1,1):
+                v=across*sign*min(.177,.24*(b-a).length/n)
+                m.beam('OldLacquer',c+v+Z*.166,c+v+Z*.904,.049,.053)
+                for h in (.184,.528):
+                    m.beam('Elm',c+v+Z*.356,c+Z*h,.039,.039)
+            m.ring('Brass',c+Z*.745,.075,.014,12,across.cross(Z))
     m.box('Timber',(-90.75,-112.5,pl.READ_TOP-.187),(11.1,11.82,.371))
     for yy in arc(-118.35,-106.65,56):
         m.box(m.rng.choice(['Elm','Oak','Timber']),(-90.75,yy,pl.READ_TOP-.024),(11.1,.201,.052))

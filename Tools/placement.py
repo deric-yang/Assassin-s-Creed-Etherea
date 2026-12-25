@@ -61,6 +61,12 @@ class Scheme:
         forks.place(self)
         import ward_roofs
         ward_roofs.arrange(self)
+        import noodle_lane
+        noodle_lane.install(self)
+        import bailey
+        bailey.install(self)
+        import terrace_copse
+        terrace_copse.adjust(self.things)
     def put(self,key,p,yaw=0,s=1,folder='Wharf',limit=0,pitch=0,roll=0,shadow=True):
         size=(s,s,s) if isinstance(s,(float,int)) else s
         self.things.append(dict(mesh=key,p=tuple(p),yaw=yaw,pitch=pitch,roll=roll,scale=size,folder=folder,cull=limit,shadow=shadow))
@@ -508,6 +514,8 @@ def describe(plan):
 def store(plan):
     import gate_hang
     gate_hang.export()
+    import bailey
+    bailey.export()
     (ROOT/'Design/city.json').write_text(json.dumps(dict(objects=plan.things,solids=plan.solids,lights=plan.lights),indent=1),encoding='utf8')
     (ROOT/'QA/city.json').write_text(json.dumps(describe(plan),indent=1))
 if __name__=='__main__':

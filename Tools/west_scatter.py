@@ -179,6 +179,33 @@ def grounded(g, row, detailed=False):
     return True
 
 
+def planting_id():
+    text = OUTPUT.read_text(encoding='utf8')
+    return hashlib.sha256(text.encode('utf8')).hexdigest()
+
+
+def planted(g):
+    """Use the reviewed layout. A change to one crown or stair alters the
+    next random draw in settle(), otherwise moving stones across the valley.
+    The *current* house and slope geometry is still tested for every row.
+    """
+    path = ROOT / 'Design/Terraces/Western.json'
+    if not path.exists():
+        return settle(g)
+    plan = json.loads(path.read_bytes())
+    assert plan['stairs'] == CATALOGUE['ScreeCourt']['sha256']
+    assert plan['planting'] == planting_id(), 'Inspect new plantings before updating the plan'
+    rows = []
+    for line in OUTPUT.read_text(encoding='utf8').splitlines():
+        key, *values = line.strip(' {},').split(',')
+        assert 0 <= int(key) < len(KIT_NAMES) and len(values) == 7
+        row = KIT_NAMES[int(key)], *map(float,values)
+        assert min(row[-3:]) > 0. and all(math.isfinite(x) for x in row[1:])
+        rows.append(row)
+    assert rows and len(set(r[1:3] for r in rows)) == len(rows)
+    return rows
+
+
 def settle(g):
     rng = random.Random(10869)
     u = rng.uniform
@@ -277,7 +304,7 @@ def main():
     if not __debug__:
         raise SystemExit('Keep geometry assertions enabled')
     g = Garden()
-    rows = settle(g)
+    rows = settle(g) if args.output else planted(g)
     count = Counter(r[0] for r in rows)
     total = sum(len(piece(key)[1])*n for key, n in count.items())
     print(dict(count), total, 'triangles on the western terraces')

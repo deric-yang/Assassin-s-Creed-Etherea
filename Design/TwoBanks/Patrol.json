@@ -1,0 +1,121 @@
+{
+  "Riding": {
+    "model": "GateClerk",
+    "bind": "Flow",
+    "sha256": "52e7a12f739b80ba26c2d96560dfd280b4546c7f36dfdb8bfca7e921234120fa",
+    "animations": {
+      "InSaddle": {
+        "seconds": 2.5,
+        "frames": 151,
+        "author": "Tools/ward_saddle.py",
+        "seat": "Chestnut/Spine_4",
+        "reference": "GateClerk/Flow/Rest",
+        "peak": [
+          0.795,
+          75
+        ]
+      },
+      "CallRoad": {
+        "seconds": 2.5,
+        "frames": 151,
+        "author": "Tools/ward_saddle.py",
+        "seat": "Chestnut/Spine_4",
+        "reference": "GateClerk/Flow/Rest",
+        "peak": [
+          5.34,
+          60
+        ]
+      }
+    },
+    "installed": {
+      "InSaddle": {
+        "asset": "/Game/River/People/GateClerk/Flow/Moves/GateClerkInSaddle",
+        "seconds": 2.5
+      },
+      "CallRoad": {
+        "asset": "/Game/River/People/GateClerk/Flow/Moves/GateClerkCallRoad",
+        "seconds": 2.5
+      }
+    }
+  },
+  "Halt": {
+    "model": "Chestnut",
+    "source": "rig.glb",
+    "height_cm": 176,
+    "joints": 53,
+    "animations": {
+      "AtRest": {
+        "frames": 337,
+        "duration": 5.6,
+        "seconds": 5.6
+      }
+    },
+    "sha256": "e998e850370c332d57ded69d6114ec55f9002db9e32597fb028798ff8bb4f5d5",
+    "sha256_raw": "8c567f09289bcc59061da78f2d9ea2c86e74a92c659a4e70d1d7bd76d291a011",
+    "vertices": 13988,
+    "triangles": 20830,
+    "rig_source": "rig.glb",
+    "solver": "Rest on four planted feet, neck and tail follow-through",
+    "installed": {
+      "AtRest": {
+        "asset": "/Game/River/People/Chestnut/Moves/ChestnutAtRest",
+        "seconds": 5.6
+      }
+    },
+    "checked": {
+      "stance_min_cm": 0.192,
+      "stance_max_cm": 0.205,
+      "max_slide_cm_per_frame": 0.00013517839582699587,
+      "loop_max_error": 2.220446049250313e-16,
+      "min_support": 4
+    }
+  },
+  "Outrider1": {
+    "studio": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "script": "Design/alarm.tsv",
+    "master": "e281d95511585d51c60d3a5427e4d4424fb81992d963c049bccf8386c566c473",
+    "wave": "2ddfb0970407fe5deaf48a486ac113e377d68791f6e229882ea9f0a3944fcc2f",
+    "duration": 3.02073
+  },
+  "Outrider2": {
+    "studio": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "script": "Design/alarm.tsv",
+    "master": "6d16ca8239c45dc0b87997b5c41ad5f0a10c5a1d064c4baf7c062ea1d05dadca",
+    "wave": "3f732854c09777333fe5423a09c8d8e3151c193362c5149e1a202897c5b161d8",
+    "duration": 1.83629
+  },
+  "Outrider3": {
+    "studio": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "script": "Design/alarm.tsv",
+    "master": "5511845bc8a059de41c8aa60d3aa187b942958bf19aafec6ac2d70315df882f3",
+    "wave": "91db015f557e329c485770d2d304a2177a478ccb9614008c1ed309e6af01cd54",
+    "duration": 2.17608
+  },
+  "Outrider4": {
+    "studio": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "script": "Design/alarm.tsv",
+    "master": "bb3adfac9ab1f7487a5f3beeec15bcf4cdd880ba808b1ee1270837b38330a3b1",
+    "wave": "5e0363f0f7e733b6d6450ede582a39f51481db337ffe11648790fbc1d4f2fced",
+    "duration": 3.15842
+  },
+  "Keep1": {
+    "studio": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "script": "Design/alarm.tsv",
+    "master": "17ec3535ab2f6606d625767a89260e12de34880086730731e0dc57d2242b51d5",
+    "wave": "d9c6b76c2c7c068811a67203df46fdaa6b2a9b9e7e2e4976e5303d296bdc95b3",
+    "duration": 3.2519
+  },
+  "Keep2": {
+    "studio": "ElevenLabs eleven_v3",
+    "language": "zh",
+    "script": "Design/alarm.tsv",
+    "master": "01cae51e8b2f102a862378152f17c28fe1cba31eec6e10efe398b337324d7208",
+    "wave": "85885a7bc57e1d974836d56674ee0d572ea452268b2b72564356dabdd54e9401",
+    "duration": 2.4686
+  }
+}

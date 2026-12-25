@@ -531,6 +531,7 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
         }
         Add(-16.45,0); Add(0,0,4.55,TEXT("Rainbow")); Add(16.4,0);
         Call(1,21.5,TEXT("Granary"));
+        if(Name.Contains(TEXT("Encore")))Call(1,21.5,TEXT("Encore"));
         Call(1,-38,TEXT("Oil"));
         Add(16.41,-62); Add(0,-62,3.5,TEXT("Reed")); Add(-16.41,-62);
         Call(-1,-38,TEXT("Dyers"));
@@ -696,7 +697,7 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
         Add(57.45,13.3,10.6);Add(57.45,0,10.6);
         Add(49,0,10.6,TEXT("Outlook"),TEXT("survey"));
         Add(49,0,10.6,TEXT("Leap"),TEXT("dive"));
-        Add(39,0,1.35,TEXT("Straw"));
+        Add(35.79,0,0,TEXT("Straw"));
         Add(34,0,0,TEXT("Return"));
     }
     else if(Name.StartsWith(TEXT("vault")))
@@ -1284,7 +1285,7 @@ void ARiverProbe::Finish(bool bPassed,const FString& Why)
         J->SetNumberField(TEXT("splashes"),P->RiverLights->Landings.FilterByPredicate([](const auto& L){return L.bContact;}).Num());
         J->SetNumberField(TEXT("stairs"),P->RiverLights->Landings.Num());
         const auto& W=P->RiverLights->Wings;
-        J->SetBoolField(TEXT("seededLamps"),Name.StartsWith(TEXT("riverwalkFlight")));
+        J->SetBoolField(TEXT("seededLamps"),false);
         J->SetNumberField(TEXT("cranePlays"),W.Plays);
         J->SetNumberField(TEXT("craneEnds"),W.Endings);
         J->SetNumberField(TEXT("craneExits"),W.Exits);
@@ -1400,7 +1401,8 @@ void ARiverProbe::Tick(float Dt)
         }
         HeronShow(Dt);return;
     }
-    if(Inspection && Name.Contains(TEXT("SilkClose")) && P->Mode!=ERunnerMove::Watch)
+    const bool StageInspection=Name.Contains(TEXT("SilkClose")) || Name.Contains(TEXT("Baton"));
+    if(Inspection && StageInspection && P->Mode!=ERunnerMove::Watch)
     {
         auto* PC=CastChecked<APlayerController>(P->GetController());
         PC->SetViewTarget(P);
@@ -1479,7 +1481,7 @@ void ARiverProbe::Tick(float Dt)
     if(Inspection && Name.StartsWith(TEXT("barrow"))){MarketTest(Dt);return;}
     if(Inspection && Name.StartsWith(TEXT("parasol"))){PaperCheck(Dt);return;}
     if(Inspection && Name.StartsWith(TEXT("quayCast"))){LandingCheck(Dt);return;}
-    if(Inspection && !Name.Contains(TEXT("SilkClose")) &&
+    if(Inspection && !StageInspection &&
        !FParse::Param(FCommandLine::Get(),TEXT("KneelStudy"))){Study(Dt);return;}
     const FVector Pos=P->GetActorLocation();
     auto* C=P->GetCharacterMovement();
@@ -1616,16 +1618,16 @@ void ARiverProbe::Tick(float Dt)
             if(!N || !N->Waits || N->Resumed!=N->Waits || N->WorkPause<.91 || N->WorkRate<.69f)
             {Finish(false,TEXT("The porter did not resume"));return;}
         }
-        if(Name.StartsWith(TEXT("riverwalk")) && !Name.StartsWith(TEXT("riverwalkOne")))
+        if(Name.StartsWith(TEXT("riverwalk")))
         {
             if(!P->RiverLights){Finish(false,TEXT("No landings"));return;}
             const auto& W=P->RiverLights->Wings;
-            if(W.Plays!=1+int32(Name.Contains(TEXT("Encore"))) || W.Endings!=1 || W.Exits!=W.Plays ||
+            if(W.Plays!=1+int32(Name.Contains(TEXT("Encore"))) || W.Endings<1 || W.Endings>W.Plays || W.Exits!=W.Plays ||
                W.BeatMask!=255 || W.bVisible || W.bWatching || W.Seen!=20 || W.Shine!=108 || W.PoseTicks<200)
             {Finish(false,TEXT("The lamp flight did not complete"));return;}
         }
-        const bool bOutcome=CourtResult() && bWatched && !Name.Contains(TEXT("Reset")) && bMooring && bAsk && bMill && bKite && bFerry && (!Name.StartsWith(TEXT("rise"))||(P->bSurveyed && P->bDove))
-                         && (!Name.StartsWith(TEXT("riverwalk"))||(P->RiverLights && P->RiverLights->Count==(Name.StartsWith(TEXT("riverwalkOne"))?1:4)))
+        const bool bOutcome=CourtResult() && bWatched && !Name.Contains(TEXT("Reset")) && bMooring && bAsk && bMill && bKite && bFerry && (!Name.StartsWith(TEXT("rise"))||(P->bSurveyed && P->bDove && Traits.FindRef(TEXT("charted"))==1. && Traits.FindRef(TEXT("buried"))>=2. && P->Chaff.IsEmpty()))
+                         && (!Name.StartsWith(TEXT("riverwalk"))||(P->RiverLights && P->RiverLights->Count==((Name.StartsWith(TEXT("riverwalkOne")) || Name.StartsWith(TEXT("riverwalkFlight")))?1:4)))
                          && (!Name.Contains(TEXT("Tea"))||P->Servings==(Name.Contains(TEXT("Skip"))?0:1))
                          && (!Name.StartsWith(TEXT("paper"))||MaxHeight>(Name.Contains(TEXT("Fly"))?694:533))
                          && (!Name.StartsWith(TEXT("mountain"))||(bSprings && !P->Springs && !P->Climbs &&
@@ -1670,7 +1672,50 @@ void ARiverProbe::Tick(float Dt)
         }
     }
     MarkSeconds+=Dt;
-    if(MarkSeconds>(Mark.Action==TEXT("swing") || Mark.Action==TEXT("barge") || Mark.Action==TEXT("wake") || Mark.Action==TEXT("yield") || Mark.Action==TEXT("cross") || Mark.Action==TEXT("hail") || Mark.Action==TEXT("watch") || Mark.Action==TEXT("float") || Mark.Action==TEXT("shoot")?96:(Mark.Action==TEXT("tea") || Mark.Action==TEXT("ring")?21:16))){Finish(false,TEXT("Timed out toward ")+Mark.Goal.ToCompactString());return;}
+    if(Mark.Action==TEXT("dive") && bIssued && Name.StartsWith(TEXT("rise")))
+    {
+        const bool Air=P->Mode==ERunnerMove::Dive;
+        const double Time=Air?P->MoveTime-100./60.:P->MoveTime;
+        const auto* Mesh=P->GetMesh();
+        if(const auto* Camera=CastChecked<APlayerController>(P->GetController())->PlayerCameraManager.Get())
+        {
+            const auto& Live=Camera->GetCameraCacheView();
+            if(WindowCSV.IsEmpty())WindowCSV=TEXT("index,clock,fov,pitch,yaw,roll,x,y,z,active,head,hip,palm_l,palm_r,ankle_l,ankle_r,thigh_l,knee_l,straw\n");
+            WindowCSV+=FString::Printf(TEXT("0,%.6f,%.4f,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%d"),
+                Time,double(Live.FOV),Live.Rotation.Pitch,Live.Rotation.Yaw,Live.Rotation.Roll,
+                Live.Location.X*.01,Live.Location.Y*.01,Live.Location.Z*.01,int32(Air));
+            for(const FName Bone: {FName("Head"),FName("pelvis"),FName("hand_l"),FName("hand_r"),FName("foot_l"),
+               FName("foot_r"),FName("thigh_l"),FName("calf_l")})
+                WindowCSV+=FString::Printf(TEXT(",%.4f"),Mesh->GetSocketLocation(Bone).Z);
+            int32 Spray=0;
+            for(const auto& Bit:P->Chaff)if(Bit && Bit->IsVisible())++Spray;
+            WindowCSV+=FString::Printf(TEXT(",%d\n"),Spray);
+        }
+        if(Time>=.161 && Time<=.404)
+        {
+            if(Mesh->GetSocketLocation("Head").Z>136. || Mesh->GetSocketLocation("pelvis").Z>126.)
+            {Finish(false,TEXT("Body remained above the straw"));return;}
+            Trait(TEXT("buried"));
+        }
+        constexpr double Fall[]={-1.42,-1.176,-.58,-.31,-.106,-.02,.083,.237,.455,.682,.922,1.147,1.415,1.63,
+            1.876,2.097,2.27,2.43,2.572,2.737,2.98,3.296};
+        for(int I=0;I<UE_ARRAY_COUNT(Fall);++I)
+            if(Time>=Fall[I])Plate(0,FString::Printf(TEXT("Hay%02d"),I));
+    }
+    if(bIssued && P->Mode==ERunnerMove::Free && (Mark.Action==TEXT("ring") || Mark.Action==TEXT("survey")))
+    {
+        if(!P->bMap || P->Scroll.OpeningView!=FRiverScroll::Vista(Mark.Action==TEXT("survey")?0:1))
+        {Finish(false,TEXT("Missing chart after the overlook"));return;}
+        const double Page=P->Scroll.OpenTime;
+        if(Page>=.15)Plate(0,TEXT("SilkVeil"));
+        if(Page>=.63)Plate(0,TEXT("SilkWind"));
+        if(Page>=1.18)Plate(0,TEXT("SilkPart"));
+        if(Page>=2.19)Plate(0,TEXT("SilkStreet"));
+        if(Page<2.52)return;
+        P->Leave();
+        Trait(TEXT("charted"));
+    }
+    if(MarkSeconds>(Mark.Action==TEXT("survey") || Mark.Action==TEXT("swing") || Mark.Action==TEXT("barge") || Mark.Action==TEXT("wake") || Mark.Action==TEXT("yield") || Mark.Action==TEXT("cross") || Mark.Action==TEXT("hail") || Mark.Action==TEXT("watch") || Mark.Action==TEXT("float") || Mark.Action==TEXT("shoot")?96:(Mark.Action==TEXT("tea") || Mark.Action==TEXT("ring")?21:16))){Finish(false,TEXT("Timed out toward ")+Mark.Goal.ToCompactString());return;}
     if(P->Mode!=ERunnerMove::Free)
     {
         if(P->Mode==ERunnerMove::Halcyon)
@@ -1813,6 +1858,8 @@ void ARiverProbe::Tick(float Dt)
         if(P->Mode==ERunnerMove::Offer && P->RiverLights && P->RiverLights->Watching())
         {
             const auto& W=P->RiverLights->Wings;
+            if((W.Plays==1 && P->RiverLights->Count!=1) || (W.Plays>1 && Mark.Label!=TEXT("Encore")))
+            {Finish(false,TEXT("Unrequested repeat or late first flight"));return;}
             const float At[]={0.6f,1.25f,2.26f,3.47f,4.42f,5.1f,6.6f,8.2f,9.1f,10.62f,12.117f,13.955f,15.89f,18.01f,18.981f,21.804f,23.121f,25.51f,26.56f,27.34f,29.82f,30.77f,32.58f,34.51f,36.621f,37.66f};
             if(WingFrame<UE_ARRAY_COUNT(At) && W.Now>At[WingFrame])
             {
@@ -1847,7 +1894,7 @@ void ARiverProbe::Tick(float Dt)
         }
         if(P->Mode==ERunnerMove::Vista && VistaFrame<9)
         {
-            const float T[]={.354f,.811f,1.372f,2.345f,3.357f,4.49f,5.412f,5.977f,6.451f};
+            const float T[]={.54f,1.37f,2.11f,2.82f,3.49f,4.17f,4.87f,5.64f,6.38f};
             const TCHAR* FrameNames[]={TEXT("Lift"),TEXT("Arch"),TEXT("South"),TEXT("Crossing"),TEXT("Panorama"),TEXT("Quarter"),TEXT("North"),TEXT("VistaReturn"),TEXT("Perch")};
             if(P->MoveTime>P->MoveDuration*T[VistaFrame]/6.8f){Snap(FrameNames[VistaFrame]);++VistaFrame;}
         }
@@ -1978,17 +2025,9 @@ void ARiverProbe::Tick(float Dt)
         {
             Frame=0;
             WingFrame=0;
-            if(Name.StartsWith(TEXT("riverwalkFlight")) && P->RiverLights && P->RiverLights->Count==0)
-            {
-                // Diagnostic only. Full riverwalk visits all four stairs.
-                for(auto& L:P->RiverLights->Landings)
-                    if(FVector::Dist2D(L.Foot,P->GetActorLocation())>100.)
-                    {
-                        ++P->RiverLights->Count;
-                        L.bLaunched=true;
-                        L.Started=.01;
-                    }
-            }
+            if(Mark.Label==TEXT("Encore") && (!P->RiverLights ||
+               !P->RiverLights->Hint(*P).Contains(TEXT("再观"))))
+            {Finish(false,TEXT("No encore invitation"));return;}
             P->Use();
             if(P->Mode!=ERunnerMove::Offer){Finish(false,TEXT("No lamp within reach"));return;}
         }

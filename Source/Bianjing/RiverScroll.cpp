@@ -24,7 +24,7 @@ FString FRiverScroll::Stamp(int32 Page)
         TEXT("风"),TEXT("鲤"),TEXT("童"),TEXT("狮"),TEXT("笺"),TEXT("鹤"),TEXT("愿"),TEXT("月"),TEXT("潮"),TEXT("云"),TEXT("章"),
         TEXT("阁"),TEXT("风"),TEXT("学"),TEXT("镜"),TEXT("卦"),TEXT("殿"),TEXT("佛"),TEXT("钟"),TEXT("经"),TEXT("绡"),
         TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影"),TEXT("禾"),TEXT("潮"),TEXT("渠"),TEXT("网"),TEXT("鱼"),TEXT("丝"),TEXT("竹"),TEXT("壶"),TEXT("燕"),TEXT("觞"),TEXT("货"),TEXT("窟"),
-        TEXT("埠"),TEXT("桩"),TEXT("肆"),TEXT("酒"),TEXT("面"),TEXT("济")};
+        TEXT("埠"),TEXT("桩"),TEXT("肆"),TEXT("酒"),TEXT("面"),TEXT("济"),TEXT("饼"),TEXT("槐")};
     static_assert(UE_ARRAY_COUNT(Stamps)==ARiverRunner::ChartPages);
     return Stamps[FMath::Clamp(Page,0,int(UE_ARRAY_COUNT(Stamps))-1)];
 }
@@ -111,8 +111,26 @@ void FRiverScroll::Open(ARiverRunner& R)
     Arrange(R,Unveiled(R));
     Turn(R,R.ChartPage,false);
 }
+void FRiverScroll::AfterLookout(ARiverRunner& R)
+{
+    const int32 Added=Unveiled(R)&~BeforeLookout;
+    if(!Added || !R.CanLook() || R.bFraming || R.bMap)return;
+    // Open on the new region, never on a previously selected or bookmarked
+    // shop. Leave the player's existing guide and the pin on the roof alone.
+    R.ChartPage=0;
+    Clear=BeforeLookout;
+    R.ShowMap();
+    if(!R.bMap)return;
+    OpeningView=Vista(FMath::CountTrailingZeros(uint32(Added)));
+    if(!Entries.IsValidIndex(OpeningView))return;
+    Goal.Zoom=1.86;
+    Goal.Centre=Site(Entries[OpeningView].Destination);
+    Goal.Confine();
+    Now=Goal;
+}
 void FRiverScroll::Close(ARiverRunner& R)
 {
+    OpeningView=INDEX_NONE;
     R.bMap=false;
     bBare=bRoofPage=false;
     Leaf=INDEX_NONE;
@@ -128,6 +146,7 @@ void FRiverScroll::ZoomBy(double Ratio,const FVector2D& At)
 {
     if(Leaf!=INDEX_NONE)return;
     FVector2D Anchor=Goal.Unroll(At);
+    OpeningView=INDEX_NONE;
     Goal.Zoom=FMath::Clamp(Goal.Zoom*Ratio,1.,bRoofPage?4.6:2.66);
     Goal.Centre+=Anchor-Goal.Unroll(At);
     Goal.Confine();
@@ -135,6 +154,7 @@ void FRiverScroll::ZoomBy(double Ratio,const FVector2D& At)
 void FRiverScroll::Turn(ARiverRunner& R,int32 Page,bool bAnimate)
 {
     Leaf=INDEX_NONE;
+    OpeningView=INDEX_NONE;
     const int32 K=(Page+ARiverRunner::ChartPages)%ARiverRunner::ChartPages;
     Shown=R.ChartPage=CanShow(K)?K:0;
     TurnTime=0.;
@@ -160,6 +180,7 @@ void FRiverScroll::Toggle(ARiverRunner& R)
         else FocusOnRoof(FocusRoof);
         return;
     }
+    OpeningView=INDEX_NONE;
     Goal.Zoom=Goal.Zoom>1.02?1.:1.95;
     Goal.Centre=R.ChartPage?Landmark(R,R.ChartPage):Traveller(R);
     Goal.Confine();
@@ -246,7 +267,7 @@ void FRiverScroll::Pan(ARiverRunner& R,float Dt)
     auto* PC=Owner(R);
     if(!PC)return;
     if(Shown!=R.ChartPage)Turn(R,R.ChartPage);
-    OpenTime+=Dt;TurnTime+=Dt;
+    OpenTime+=FMath::Min(Dt,.1f);TurnTime+=Dt;
     Bounds(Now,*PC);Goal.Size=Now.Size;
     if(Leaf!=INDEX_NONE)return;
     int32 W=0,H=0;
@@ -271,6 +292,17 @@ void FRiverScroll::Pan(ARiverRunner& R,float Dt)
     auto Press=[&](const FKey& K){return PC->IsInputKeyDown(K)?1.:0.;};
     FVector2D Drive(Press(EKeys::D)-Press(EKeys::A)+PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX),
             Press(EKeys::S)-Press(EKeys::W)-PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY));
+    if(OpeningView!=INDEX_NONE)
+    {
+        if(bDown || bBare || bRoofPage || Drive.Size()>.19 || Shown || OpenTime>3.72)OpeningView=INDEX_NONE;
+        else
+        {
+            // Keep the district still while its clouds part. Ease out only
+            // after the seals appear. Direct input immediately takes over.
+            Goal.Zoom=1.86-.86*FMath::SmoothStep(2.28,3.62,OpenTime);
+            Goal.Centre=Site(Entries[OpeningView].Destination);
+        }
+    }
     if(!bDown && Drive.Size()>.19)
     {
         Goal.Zoom=FMath::Max(1.24,Goal.Zoom);

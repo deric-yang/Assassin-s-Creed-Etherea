@@ -1,4 +1,5 @@
 #include "RiverWard.h"
+#include "RiverOutrider.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
 #include "RiverJoinery.h"
@@ -194,13 +195,40 @@ void ARiverWard::Muster(ARiverRunner& Hero)
         Arm({5224.,Sign*367.,1.},180.+Sign*16.);
         Arm({6286.,Sign*364.,1.},-Sign*18.);
         Arm({5567.,Sign*1192.,1061.},Sign*90.,{5567.,Sign*3583.,1061.},Sign>0?EGateArm::Spear:EGateArm::Sword);
-        Arm({5976.,Sign*2938.,1061.},-Sign*90.,{5976.,Sign*961.,1061.},Sign>0?EGateArm::Lantern:EGateArm::Sabre);
+        Arm({5946.,Sign*2938.,1061.},-Sign*90.,{5946.,Sign*961.,1061.},Sign>0?EGateArm::Lantern:EGateArm::Sabre);
     }
     Arm({5227.,-3405.,1.},177.,{},EGateArm::Sword);
     Arm({6275.,-3854.,1.},17.,{},EGateArm::Lantern);
-    Arm({6501.,366.,1.},0.,{8837.,366.,1.},EGateArm::Sword);
-    Arm({9084.,-204.,1.},180.,{7470.,-204.,1.},EGateArm::Sabre);
-    Arm({6854.,-397.,1.},0.,{7962.,-397.,1.},EGateArm::Lantern);
+    Arm({9438.,325.,1.},0.,{9978.,325.,1.},EGateArm::Sword);
+    Arm({9092.,-359.,1.},180.,{7919.,-359.,1.},EGateArm::Sabre);
+    Arm({6722.,-344.,1.},0.,{7578.,-344.,1.},EGateArm::Lantern);
+    Arm({5668.,-643.,1061.},90.,{},EGateArm::Lantern);
+    Arm({5814.,604.,1061.},-90.,{},EGateArm::Sword);
+    for(double Sign:{-1.,1.})
+    {
+        Arm({5532.,4696.*Sign,1061.},Sign*32.,{},EGateArm::Sword);
+        Arm({5968.,6809.*Sign,1061.},180.-Sign*32.,{},EGateArm::Lantern);
+        const double Approach=Sign<0.?-8346.:7665.;
+        Arm({5551.,Approach,1061.},-Sign*90.,{},EGateArm::Sabre);
+        Arm({5942.,Approach,1061.},-Sign*90.,{},EGateArm::Spear);
+    }
+    File({5750.,-4108.,1061.},{5750.,-7764.,1061.},112.,112.f,.6);
+    File({5750.,3971.,1061.},{5750.,7164.,1061.},112.,119.f,.19);
+    File({6877.,352.,1.},{8965.,352.,1.},54.,103.f,.44);
+    Mounted=Movable<URiverOutrider>(this,GetRootComponent());
+    if(Mounted->Muster(*this))
+    {
+        auto* Body=Mounted->Clerk.Get();
+        const auto& Bind=Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+        auto* Crest=Plume(EGateArm::Sabre).Make(this,Body);
+        Crest->AttachToComponent(Body,FAttachmentTransformRules::SnapToTargetIncludingScale,"Head");
+        Crest->SetRelativeTransform(Bind.GetBoneAbsoluteTransform(Bind.FindBoneIndex("Head")).Inverse());
+    }
+    else
+    {
+        UE_LOG(LogTemp,Error,TEXT("BIAN missing mounted patrol assets"));
+        Mounted=nullptr;
+    }
     UE_LOG(LogTemp,Display,TEXT("BIAN gate watch %d"),Sentinels.Num());
 }
 void ARiverWard::Arm(FVector From,double Heading,FVector To,EGateArm Style)
@@ -208,7 +236,7 @@ void ARiverWard::Arm(FVector From,double Heading,FVector To,EGateArm Style)
     auto* Mesh=Asset<USkeletalMesh>(TEXT("People/GateClerk/Watch/SK_Watch"));
     if(!Mesh)return;
     FSentry& S=Sentinels.AddDefaulted_GetRef();
-    S.From=S.Here=From;S.To=To.IsZero()?From:To;
+    S.LastStep=S.From=S.Here=From;S.To=To.IsZero()?From:To;
     S.Span=(S.From-S.To).Length();
     S.Yaw=S.Facing=Heading;
     S.Breath=Seed.FRandRange(0.f,1.f);
@@ -299,17 +327,24 @@ bool ARiverWard::Clear(const FVector& A,const FVector& B)const
 }
 void ARiverWard::Voice(int32 Cue,const FVector& At,const FString& Name)
 {
-    static const FName Keys[]={"Halt1","Halt2","Halt3","Halt4","Fright1","Fright2","Fright3","Fright4","Shield1","Shield2"};
+    static const FName Keys[]={"Halt1","Halt2","Halt3","Halt4","Fright1","Fright2","Fright3","Fright4","Shield1","Shield2",
+        "Keep1","Keep2","Outrider1","Outrider2","Outrider3","Outrider4"};
     static const TCHAR* Lines[]={TEXT("住手！闹市之中，速速收剑！"),TEXT("收剑！休要惊扰百姓！"),
         TEXT("站住！把剑收起来！"),TEXT("大胆！城门前岂容动武！"),TEXT("哎呀！快躲开！"),TEXT("当心，有人拔剑了！"),
-        TEXT("快让开！快让开！"),TEXT("哎哟！吓死我了！"),TEXT("快，到我身后来！"),TEXT("孩子，快跟紧我！")};
-    const bool Guard=Cue<4;
-    if(Player->Sound)Player->Sound->Theatre(Keys[Cue],At,Guard?1.06f:.89f);
+        TEXT("快让开！快让开！"),TEXT("哎哟！吓死我了！"),TEXT("快，到我身后来！"),TEXT("孩子，快跟紧我！"),
+        TEXT("住手！敢砸军械，给我围住他！"),TEXT("有人砸了兵器架！拦住他！"),
+        TEXT("都让开！巡街呢，快给我让开！"),TEXT("还愣着干什么？靠边！"),
+        TEXT("快让开！没瞧见马过来吗？"),TEXT("好大的架子，还要我下马请你不成？")};
+    static constexpr float Duration[]={3.34f,2.58f,3.12f,1.94f,2.28f,3.26f};
+    static_assert(UE_ARRAY_COUNT(Keys)==UE_ARRAY_COUNT(Lines) && UE_ARRAY_COUNT(Keys)==UE_ARRAY_COUNT(Duration)+10);
+    if(Cue<0 || Cue>=UE_ARRAY_COUNT(Keys))return;
+    const bool Guard=Cue<4 || Cue>=10;
+    if(Player->Sound)Player->Sound->Theatre(Keys[Cue],At,Cue>=12?1.34f:Guard?1.06f:.89f);
     auto* C=Player->Crowd.Get();
     if(!C)return;
     C->ClearHearing(.117f);
     C->Speaker=Name;C->Subtitle=Lines[Cue];
-    C->SpeechTime=Guard?2.51f:1.97f;
+    C->SpeechTime=Cue>=10?Duration[Cue-10]:Guard?2.51f:1.97f;
     C->Cooldown=C->SpeechTime+3.4f;
     ++Voices;
 }
@@ -339,16 +374,28 @@ void ARiverWard::Warn()
         int32 Cue=Seed.RandRange(0,3);
         if(Cue==Previous)Cue=(Cue+Seed.RandRange(1,3))%4;
         FSentry& Leader=Sentinels[Best];
-        Voice(Cue,Leader.Here+FVector(0,0,151),TEXT("守城军士"));
-        Leader.Talk=1.73;
+        // On the wall the first few frames of a swing may hit the armoury.
+        // Leave time for the impact so the two shouts never play on top of one another.
+        if(Leader.Here.Z>800.)
+        {
+            WhoCalls=Best;
+            CallDelay=.481;
+        }
+        else
+        {
+            Voice(Cue,Leader.Here+FVector(0,0,151),TEXT("守城军士"));
+            Leader.Talk=1.73;
+            ++Orders;
+        }
         NextCall=3.91;
-        Previous=Cue;++Orders;
+        Previous=Cue;
     }
     RunAway(At,Best!=INDEX_NONE || NextCall>1.3);
 }
 void ARiverWard::Walk(FSentry& S,float Dt,int32 I)
 {
     const FVector Here=Player->GetActorLocation();
+    const bool bDeployment=Intercept(S,Dt);
     const FVector ToPlayer=Here-S.Here;
     const double Range=ToPlayer.Size2D();
     const bool Awake=ToPlayer.SizeSquared()<FMath::Square(6410.);
@@ -370,7 +417,7 @@ void ARiverWard::Walk(FSentry& S,float Dt,int32 I)
     }
     else if(S.Pose<.28f)S.bRaised=false;
     const double Prior=S.Walk;
-    if(S.Span>5. && !Stop && S.Pose<.02f)
+    if(!bDeployment && S.Span>5. && !Stop && S.Pose<.02f)
     {
         const double Heading=(S.To-S.From).Rotation().Yaw;
         if(S.Turn>0.)
@@ -387,7 +434,6 @@ void ARiverWard::Walk(FSentry& S,float Dt,int32 I)
             S.Walk=FMath::Clamp(S.Walk+Dt*S.Way*S.Speed,0.,S.Span);
             if(S.Walk>=S.Span || S.Walk<=0.){S.Way*=-1;S.Turn=1.74;}
             S.Here=FMath::Lerp(S.From,S.To,S.Walk/S.Span);
-            S.Hull->SetWorldLocation(S.Here+FVector(0,0,85));
             Patrolled+=FMath::Abs(S.Walk-Prior);
         }
     }
@@ -397,20 +443,24 @@ void ARiverWard::Walk(FSentry& S,float Dt,int32 I)
     const double Cross=1.-FMath::SmoothStep(153.,242.,Range);
     const double Face=Stop?ToPlayer.Rotation().Yaw+(S.Style==EGateArm::Spear?Sweep*(35.45-76.*Cross):0.):S.Facing;
     S.Yaw=FMath::FixedTurn(S.Yaw,Face,(Stop?416.:233.)*Dt);
+    const double Travel=FVector::Distance(S.Here,S.LastStep);
+    const bool Moving=Travel>.011;
+    if(Moving)S.Hull->SetWorldLocation(S.Here+FVector(0,0,85));
+    S.LastStep=S.Here;
     if(!Awake)return;
     S.Body->SetWorldLocationAndRotation(S.Here,FRotator(0.,S.Yaw-90.,0.));
     const bool Near=Range<2210.;
     const float Interval=Near?0.f:.078f;
     if(S.Body->GetComponentTickInterval()!=Interval)S.Body->SetComponentTickInterval(Interval);
-    const bool Moving=FMath::Abs(Prior-S.Walk)>.011;
+    const float MarchSpeed=Moving?static_cast<float>(FMath::Min(171.,Travel/FMath::Max(double(Dt),.0001))):0.f;
     if(S.Pose>.0f)S.Motion->Pose(S.Check,Dt,0.f,.14f,S.Pose);
-    else if(Moving)S.Motion->Pose(S.March,Dt,S.Speed/133.f,.18f);
+    else if(Moving)S.Motion->Pose(S.March,Dt,MarchSpeed/133.f,.18f);
     else S.Motion->Pose(S.Rest,Dt,.89f+.21f*S.Breath,.191f);
     if(S.Lamp)
     {
         // The load hangs from the hand, independent of wrist pitch.
         // A damped pendulum catches up on starts, stops and turns.
-        const double Speed=Moving?S.Speed:0.;
+        const double Speed=MarchSpeed;
         S.Rate-=.035*(Speed-S.Pace);
         S.Pace=Speed;
         const double Drive=(Moving?5.72:1.19)*FMath::Sin(.06183*S.Walk+Clock*.93+S.Breath*9.);
@@ -435,7 +485,17 @@ void ARiverWard::Tick(float Dt)
 {
     Super::Tick(Dt);
     if(!Player || Player->bMap || Player->bHelp || Player->bQuitConfirm || Player->bTitle)return;
-    Clock+=Dt;LastDanger-=Dt;NextCall-=Dt;LastScare-=Dt;
+    Clock+=Dt;LastDanger-=Dt;NextCall-=Dt;LastScare-=Dt;NextAlarm-=Dt;
+    if(WhoCalls!=INDEX_NONE && (CallDelay-=Dt)<=0.)
+    {
+        auto& S=Sentinels[WhoCalls];
+        Voice(Previous,S.Here+FVector(0,0,151),TEXT("守城军士"));
+        S.Talk=1.73;
+        ++Orders;
+        WhoCalls=INDEX_NONE;
+    }
+    MarchFiles(Dt);
+    if(Mounted)Mounted->Advance(*this,*Player,Dt);
     for(int32 I=0;I<Sentinels.Num();I++)Walk(Sentinels[I],Dt,I);
     Escape(Dt);
 }

@@ -143,7 +143,7 @@ void URiverSound::Open(ARiverRunner* Player)
     };
     for(const FName Key:StreetSounds())Bank(Key,4);
     Bank("PanTile",4);Bank("Footbridge",4);Bank("Hawser",4);
-    Bank("Halt",4);Bank("Fright",4);Bank("Shield",2);
+    Bank("Halt",4);Bank("Fright",4);Bank("Shield",2);Bank("Keep",2);Bank("Outrider",4);
     for(int32 I=0;I<UE_ARRAY_COUNT(Layers);++I)
     {
         USoundBase* Clip=River::Asset<USoundBase>(FString(TEXT("Audio/S_"))+Layers[I]);
@@ -551,7 +551,8 @@ void URiverSound::Theatre(FName Key,const FVector& At,float Gain)
         if(Key=="VolleyNet")++Net;
         const float Vol=Gain*Show.FRandRange(.96f,1.039f);
         const float Pitch=Show.FRandRange(1.f-Vary,1.f+Vary);
-        if((Street || Take.ToString().StartsWith(TEXT("Halt")) || Take.ToString().StartsWith(TEXT("Shield")) || Take.ToString().StartsWith(TEXT("Fright"))) && FParse::Param(FCommandLine::Get(),TEXT("RiverFoley")))
+        if((Street || Take.ToString().StartsWith(TEXT("Keep")) || Take.ToString().StartsWith(TEXT("Outrider")) ||
+            Take.ToString().StartsWith(TEXT("Halt")) || Take.ToString().StartsWith(TEXT("Shield")) || Take.ToString().StartsWith(TEXT("Fright"))) && FParse::Param(FCommandLine::Get(),TEXT("RiverFoley")))
             UE_LOG(LogTemp,Display,TEXT("BIAN street %s %.5f %.6f %.6f"),*Take.ToString(),P->Clock,Pitch,Vol);
         if(bBlown && FParse::Param(FCommandLine::Get(),TEXT("RiverFoley")))
             UE_LOG(LogTemp,Display,TEXT("BIAN toy %s %.5f %.6f %.6f"),*Take.ToString(),P->Clock,Pitch,Vol);

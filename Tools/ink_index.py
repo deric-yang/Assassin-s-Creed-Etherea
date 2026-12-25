@@ -14,12 +14,13 @@ BASIS = (CAMERA, "Source/Bianjing/RiverSpire.h", "Design/city.json",
          "Content/River/Maps/L_Bian.umap", "Content/River/Data/Precincts.json",
          "Content/River/Data/Lofts.json", "Source/Bianjing/RiverHarvestGear.cpp",
          "Source/Bianjing/RiverSpring.cpp", "Source/Bianjing/RiverSpringGear.cpp",
-         "Source/Bianjing/RiverForkLines.inl", "Content/River/Data/Littoral.json")
+         "Source/Bianjing/RiverForkLines.inl", "Content/River/Data/Littoral.json",
+         "Content/River/Data/Bailey.json")
 # Reimporting a tower mesh or the gorge keeps the same actor reference.
 # The map package by itself would then miss a change in skyline.
 def silhouettes():
     stems = ("Precinct", "Falls", "Cloisters", "CloudSpur", "Gorge", "Ridge",
-             "TerraceWays", "CaveShell", "CupStream", "CupStudio", "Apricots",
+             "WesternEscarpment", "EasternEscarpment", "TerraceWays", "CaveShell", "CupStream", "CupStudio", "Apricots",
              "HangingFern", "Headwaters", "OrchardRidge", "Cypress", "SpringGrove",
              "CourtShrine", "Sunward", "CloudHall", "Scree", "TemplePine", "WildAzalea", "RockFern", "Trace",
              "Fork", "Mane", "Ferry", "Punt", "Quay", "GullCanopy", "SailBridges",
@@ -27,7 +28,7 @@ def silhouettes():
              "ScribesCover", "BookCover", "BambooInn", "WheatKitchen", "Dispensary",
              "ReedWest", "ReedEast", "ReedMiddle", "OilNorth", "OilSouth", "Shop1_",
              "Shop2_", "BrewCourt", "MealCourt", "FeltCourt", "InkCourt", "KilnCourt",
-             "FlaxCourt", "WillowCrown", "PeonyCrown", "Gate", "DyeRoof", "SnowRoof")
+             "FlaxCourt", "SilkOven", "ElmNoodles", "BellEnd", "BeaconEnd", "WillowCrown", "PeonyCrown", "Gate", "DyeRoof", "SnowRoof")
     towers = tuple(base + part for base in ("Sutra", "Incense", "Tide", "Votive")
                    for part in ("Crown", "Ring"))
     return tuple(sorted(f.relative_to(ROOT).as_posix()

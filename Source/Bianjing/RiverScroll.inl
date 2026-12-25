@@ -360,7 +360,7 @@
         // over the survey afterwards. Corners cannot expose the city at zoom.
         void MountainMist(const FRiverScroll& S,UTexture2D* T)
         {
-            if(S.Clear==FRiverScroll::All && (S.Prior==S.Clear || S.OpenTime>1.71))return;
+            if(S.Clear==FRiverScroll::All && (S.Prior==S.Clear || S.OpenTime>2.42))return;
             const auto& View=S.Now;
             const auto Start=View.Paper(FVector2D::ZeroVector);
             const auto Width=FRiverScroll::Width*View.InkScale(),Height=FRiverScroll::Height*View.InkScale();
@@ -396,6 +396,7 @@
                     const float A=S.Fog(S.Clouds[Y*Row+X]);
                     V.UV={double(X)/M,double(Y)/N};
                     V.P=(Start+V.UV*FVector2D(Width,Height))*Scale;
+                    V.UV.X=FMath::Clamp(V.UV.X-S.Drift(S.Clouds[Y*Row+X])/FRiverScroll::Width,.0,1.);
                     V.Ink=Silk;
                     V.Ink.A=A;
                     if(X==Tiny || Y==High)continue;
@@ -654,7 +655,9 @@
             {
                 Text(Here,X,Dock.Min.Y+1,41,Letter,1,0,430,true,44);
                 Brushstrokes(X,Dock.Min.Y+73,360,Letter);
-                Text(Scroll.Aside(R),X,Dock.Min.Y+91,16,Letter,0,0,391,true);
+                const bool Opening=Scroll.OpeningView!=INDEX_NONE;
+                Text(Opening ? Name(Scroll.OpeningView)+TEXT("　·　云开雾散") : Scroll.Aside(R),
+                    X,Dock.Min.Y+91,16,Letter,0,0,391,true);
                 Text(FString::Printf(TEXT("登高　%d ／ %d%s"),Count,FRiverScroll::Views,Count==FRiverScroll::Views?TEXT("　·　十景尽收"):TEXT("")),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
             }
             const auto Guide=[&](float X0,const TCHAR* Button,const TCHAR* Caption)
@@ -729,7 +732,7 @@
             Seal(Left,Top+11,41);
             Text(R.bGuideLeaves?TEXT("行囊与异闻"):TEXT("行路指引"),Left+67,Top,33,Letter,1,0,390,true,105);
             Text(R.bGuideLeaves?TEXT("‹　行路指引　　 二 ／ 二"):TEXT("一 ／ 二　　 行囊与异闻　›"),Mid+32,Top+19,17.5f,Brass,0,.5f,470,true,74);
-            Text(TEXT("汴水听澜"),Mid+638,Top+1,35,Parchment,3,1,300,true,112);
+            Text(TEXT("刺客信条·清明上河图"),Mid+638,Top+6,25,Parchment,2,1,324,true,78);
             Rect(Left,Top+80,1272,1.3f,Alpha(Parchment,.61f));
             Text(TEXT("键鼠"),Left+3,Top+103,15,Brass);
             Text(TEXT("手柄"),Left+180,Top+103,15,Brass);

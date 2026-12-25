@@ -7,6 +7,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "GameFramework/Controller.h"
 
 namespace
 {
@@ -71,7 +72,18 @@ void ARiverProbe::Courtyard(float Dt)
     if(!bIssued && !Watch && Seconds>=Wait)
     {
         bIssued=true;
-        if(F->Spot(*P)!=ELaneGame::Dance || P->Hint().IsEmpty()){Finish(false,TEXT("Drum prompt missing"));return;}
+        if(Name.Contains(TEXT("Turn")))
+        {
+            auto* C=P->GetController();
+            if(!C){Finish(false,TEXT("Missing controller"));return;}
+            const auto Look=C->GetControlRotation();
+            C->SetControlRotation(FRotator(0.,-135.,0.));
+            const auto Guest=P->Hint();
+            C->SetControlRotation(Look);
+            if(!Guest.Contains(TEXT("沈婆婆"))){Finish(false,TEXT("Cannot turn to the witness"));return;}
+            Trait(TEXT("lion_witness"));
+        }
+        if(F->Spot(*P)!=ELaneGame::Dance || P->Hint()!=L.Hint(*P)){Finish(false,TEXT("Drum prompt missing"));return;}
         P->Use();
         if(F->Game!=ELaneGame::Dance){Finish(false,TEXT("Did not join lion dance"));return;}
     }

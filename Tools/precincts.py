@@ -82,6 +82,19 @@ READ_TOP=7.93
 LADDERS=[
  ((-90.75,-106.,2.45),(-90.75,-100.95,5.19)),
  ((-87.94,-100.95,5.19),(-87.94,-106.65,READ_TOP))]
+# Stair rails on the two long sides, shared landing sides and a short rail
+# between the two stair mouths. Keep the cross-landing route unobstructed.
+def school_edges():
+    for a,b in LADDERS:
+        for d in (-1.,1.):
+            yield ((a[0]+d,*a[1:]),(b[0]+d,*b[1:]))
+    for polyline in (
+            ((-91.75,-100.95),(-91.75,-98.57),(-86.94,-98.57),(-86.94,-100.95)),
+            ((-89.75,-100.95),(-88.94,-100.95))):
+        for p,q in zip(polyline,polyline[1:]):
+            yield ((*p,5.19),(*q,5.19))
+    for a,b in ((-96.19,-88.94),(-86.94,-85.31)):
+        yield ((a,-106.71,READ_TOP),(b,-106.71,READ_TOP))
 # Locations of solid objects for the first route pass.
 TABLES=[
  (-72.,-130.21,1.25,3.74,1.08,.936),(-58.28,-133.,.015,3.1,1.28,.84),
@@ -142,6 +155,10 @@ def blockout(s):
     # The library staircase turns outside the south facade.
     for a,b in LADDERS:s.ramp('School_Step',a,b,a[2],b[2],2.22,.25,'Deck',dress=False)
     s.slab('School_Rest',-91.87,-86.82,-100.95,-98.46,5.19,.27,'Deck',dress=False)
+    for x in (-91.651,-87.039):
+        s.box('School_LandingPost',(x,-98.68,2.48),(.246,.246,4.94),'Timber',dress=False)
+    for a,b in school_edges():
+        s.ramp('School_Handrail',a,b,a[2]+.992,b[2]+.992,.148,.904,'Vermilion',dress=False)
     for x,y,z,w,d,h in TABLES:
         if x in chambers.LECTURE_X and y in chambers.LECTURE_Y:
             # Match the solid parts in bian_precincts.furniture. Leave

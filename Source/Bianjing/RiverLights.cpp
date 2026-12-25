@@ -90,7 +90,7 @@ int32 ARiverLights::Nearest(const ARiverRunner& Runner) const
     {
         const FWharfLamp& L=Landings[I];
         const FVector Gap=At-L.Foot;
-        if(Gap.Size2D()<82 && FMath::Abs(Gap.Z)<25 && (L.Started<0 || (Count==Landings.Num() && Wings.bReady)))return I;
+        if(Gap.Size2D()<82 && FMath::Abs(Gap.Z)<25 && (L.Started<0 || (L.bLaunched && Wings.bReady)))return I;
     }
     return INDEX_NONE;
 }
@@ -99,7 +99,8 @@ FString ARiverLights::Hint(const ARiverRunner& Runner) const
 {
     const int32 I=Nearest(Runner);
     if(Landings.IsValidIndex(I) && Landings[I].bLaunched)return TEXT("E　再观鹤过汴水");
-    return Landings.IsValidIndex(I)? TEXT("E　放河灯　·　")+Landings[I].Place : FString();
+    if(!Landings.IsValidIndex(I))return FString();
+    return (Wings.Plays?TEXT("E　放河灯　·　放后可选再观"):TEXT("E　放河灯　·　")+Landings[I].Place);
 }
 
 bool ARiverLights::TryLaunch(ARiverRunner& Runner)
@@ -130,13 +131,17 @@ void ARiverLights::Animate(ARiverRunner& Runner)
     const double K=FMath::SmoothStep(0.,.468,double(Runner.MoveTime));
     Runner.SetActorLocationAndRotation(FMath::Lerp(Runner.Origin,Runner.Destination,K),
         FQuat::Slerp(Facing.Quaternion(),L.Toward.Rotation().Quaternion(),K),true);
-    if(Count==Landings.Num() && Wings.bReady && !Wings.bWatching && Runner.MoveTime>=(bRepeat?.47f:Wings.Start))
+    // The first offering invites the cranes. From then on an unlit wharf
+    // always returns control after the release. Only a second E on a lit
+    // stair can take the camera again, even if the birds are still flying.
+    if((bRepeat || (L.bLaunched && Wings.Plays==0)) && Wings.bReady &&
+       !Wings.bWatching && Runner.MoveTime>=(bRepeat?.47f:Wings.Start))
         Wings.Begin(Runner,Clock);
     if(bRepeat)return;
     if (Runner.MoveTime>2.15f && !L.bLaunched)
     {
         ++Count;
-        if(Count==Landings.Num() && Wings.bReady)Runner.MoveDuration=Wings.Start+Wings.Span+.15f;
+        if(!Wings.Plays && Wings.bReady)Runner.MoveDuration=Wings.Start+Wings.Span+.15f;
         L.bLaunched=true;
         UE_LOG(LogTemp,Display,TEXT("BIAN lamp %d afloat %d of %d"),Active,Count,Landings.Num());
     }
@@ -157,11 +162,14 @@ void ARiverLights::Stop(ARiverRunner& Runner)
 {
     if(!Landings.IsValidIndex(Active))return;
     FWharfLamp& L=Landings[Active];
+    const bool Seen=Wings.bWatching;
     Wings.Leave(Runner);
     bRepeat=false;
     L.HeldAge=-1.;
     if(!L.bLaunched){L.Started=-1;L.Lamp->SetWorldLocationAndRotation(L.Position(Clock),L.Toward.Rotation());}
-    else Runner.SetNote(Count==Landings.Num()?TEXT("四盏河灯皆已入水"):FString::Printf(TEXT("%s　　河灯入水　%d／%d"),*L.Place,Count,Landings.Num()),4.f);
+    else if(!Seen && Wings.Plays)
+        Runner.SetNote(FString::Printf(TEXT("河灯入水　%d／%d　　按 E 再观，或径自离开"),Count,Landings.Num()),3.3f);
+    else Runner.SetNote(Count==Landings.Num()?TEXT("四盏河灯皆已入水"):FString::Printf(TEXT("%s　　河灯入水　%d／%d"),*L.Place,Count,Landings.Num()),2.3f);
     Active=INDEX_NONE;
 }
 void ARiverLights::Tick(float Dt)

@@ -1,7 +1,7 @@
 """Additional working positions using the project's intact market performances.
 
-Each booking has its own identity and chronology. Skin, guise, accents, speech
-and lip curve are one casting. Never substitute words for a recorded line.
+Each booking has its own identity and chronology. The default is to share the entire performance.
+A new take must supply its own script, lip curve and recorded voice.
 Run after the main Riverfolk table. Positions are in floor coordinates.
 """
 from pathlib import Path
@@ -56,10 +56,25 @@ def write():
     hire(13,'胡二伯','摆渡人',47.14,141.237,.039,-69,'Wave')
     hire(188,'严四','送行头的',86.551,148.197,.038,-67,'Nod')
     hire(149,'滕师傅','狮馆铜匠',94.417,138.255,.013,79,'Talk')
+    # Across the book lane. Keep their face bookings, but give the two
+    # shops their own four conversations and matching mouth curves.
+    from noodle_lane import BAKE,SOUP,mark
+    hire(6,'苏麦娘','胡炉掌灶',*mark(BAKE,-1.388,-1.795),-68,'Nod')
+    hire(42,'芝兰','胡饼铺伙计',*mark(BAKE,2.199,-1.871),-48,'Talk')
+    hire(53,'安三','槐下掌勺',*mark(SOUP,-1.411,1.373),-104,'Nod')
+    hire(156,'槐姐','面馆掌柜',*mark(SOUP,3.232,-1.752),-37,'Talk')
+    from oven_call import DESIGN,parts
+    evidence=json.loads((DESIGN/'Voices.json').read_bytes())
+    for resident,performance in zip(extra[-4:],parts()):
+        key=resident['id']
+        assert key==performance['Id'] and resident['name']==performance['Name']
+        assert evidence[key]['line']==performance['Mandarin'] and evidence[key]['performer']==performance['Voice']
+        resident.update(reading=key,line=performance['Mandarin'],voice=performance['Voice'])
     # Never infer missing voice files from the text table.
     for r in extra:
         for stem,base in [('VO_','Audio'),('MI_','People/Livery')]:
-            p=DATA.parent/base/(stem+r['cast']+'.uasset')
+            key=r.get('reading',r['cast']) if stem=='VO_' else r['cast']
+            p=DATA.parent/base/(stem+key+'.uasset')
             assert p.is_file(),str(p)
     buf=json.dumps({'residents':extra},ensure_ascii=False,separators=(',',':'))+'\n'
     (DATA/'Littoral.json').write_bytes(buf.encode())

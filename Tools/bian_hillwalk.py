@@ -21,6 +21,12 @@ def lanes(m, db, rows, cast, bush):
     def level(p,z):
         return V((p.x,p.y,z))
 
+    passages=[]
+    def keep(a,b,width):
+        flat = level(b-a,0.)
+        passages.append(((a+b)*.5,flat.normalized(),flat.length*.5+.06,
+                         width,min(a.z,b.z)-.225,max(a.z,b.z)+2.1))
+
     def brace(p,q,wide):
         """A pair of supports with stone shoes, a sill and two knee braces."""
         side=q.cross(Z).normalized()
@@ -76,11 +82,14 @@ def lanes(m, db, rows, cast, bush):
             m.box('Gritstone',c-Z*.142,(.327*scale,(2.386-.076*j)*scale,.286),yaw)
             if j%2==0:brace(c,F,2.09*scale)
         for j in range(5):
-            centre=p+F*scale*(j-2)*.345
-            m.box('Elm' if j==1 else 'Oak',centre-Z*.083,(.339*scale,2.558*scale,.16),yaw)
+            # At an uphill landing the full-width end board used to sit
+            # across most of the last stone. Keep the joint on the far side.
+            width=.1695 if not j and climb<0. else .339
+            centre=p+F*scale*((j-2)*.345+(.339-width)*.5)
+            m.box('Elm' if j==1 else 'Oak',centre-Z*.083,(width*scale,2.558*scale,.16),yaw)
         for s in (-1,1):
-            brace(p+L*s*.896*scale,L,1.68*scale)
-            m.beam('Charred',p-F*.762*scale+L*s*.866*scale-Z*.199,
+            brace(p+L*s*.896*scale,L,(1.374 if climb<0. else 1.68)*scale)
+            m.beam('Charred',p-F*(.645 if climb<0. else .762)*scale+L*s*.866*scale-Z*.199,
                    p+F*.776*scale+L*s*.866*scale-Z*.199,.183,.179)
         if i%4!=2 or ht-soil(p+F*1.076*scale)>.57:
             posts=[]
@@ -89,6 +98,7 @@ def lanes(m, db, rows, cast, bush):
                 m.post('Charred',pt.x,pt.y,pt.z-.082,1.08,.083,6,.068)
                 posts.append(pt)
             for a,b in each(posts):rail(a,b)
+        keep(base+F*(5.19*scale),p+F*(.86*scale),1.24*scale)
         reservations.append((p,p,1.6))
 
     # Join the landings that follow the same contour. Do not attempt a
@@ -141,6 +151,8 @@ def lanes(m, db, rows, cast, bush):
                     m.beam('Charred',a1-Z*.192,b1-Z*.192,.162,.2)
                     rail(a1,b1)
             links.update(((i,1),(j,-1)))
+            for start in range(0,count,5):
+                keep(points[start],points[min(start+5,count)],.711)
             reservations.append((a,b,.8))
             counts['walks']+=1
             counts['treads']+=count
@@ -162,8 +174,18 @@ def lanes(m, db, rows, cast, bush):
                     m.post('Oak',pt.x,pt.y,pt.z-.042,1.,.071,6)
                 rail(end-f*.763*s,end+f*.763*s)
                 if sign==-1 and i%3:
-                    m.post('BeddedStone',a.x,a.y,a.z,.481,.238,8,.347)
-                    bush(m,a+Z*.438,.806,'ElmSpray')
+                    # A shelf outside the closed rail leaves room to turn
+                    # at the return. Two short braces tie it into the beams.
+                    box = end+along*.407
+                    state=m.rng.getstate()
+                    m.box('Elm',box-Z*.121,(.867,.814,.186),yaw)
+                    for side in (-1.,1.):
+                        anchor=box+f*(side*.286)-Z*.187
+                        m.beam('Charred',anchor-along*.961,anchor+along*.294,.122,.14)
+                        m.beam('Oak',anchor+along*.251,anchor-along*.861-Z*.528,.08,.078)
+                    m.rng.setstate(state)
+                    m.post('BeddedStone',box.x,box.y,box.z-.04,.481,.238,8,.347)
+                    bush(m,box+Z*.414,.585,'ElmSpray')
                 continue
             steps=max(4,ceil(abs(diff)/.176))
             for j in range(steps):
@@ -173,6 +195,7 @@ def lanes(m, db, rows, cast, bush):
                 m.box('Gritstone' if j%3 else 'BeddedStone',level(pt,(pt.z+below)/2.),
                       (2.71/steps+.016,1.284,pt.z-below),yaw)
             counts['flights']+=1
+            keep(a,view+Z*diff,.695)
             reservations.append((a,view,.743))
 
     assert counts['walks']>=6 and counts['landing']>=25,counts
@@ -184,4 +207,4 @@ def lanes(m, db, rows, cast, bush):
             t=max(0.,min(1.,offset.dot(d)/max(.001,d.length_squared)))
             if (d*t-offset).length_squared<(r+width)**2:return True
         return False
-    return crosses
+    return crosses,passages

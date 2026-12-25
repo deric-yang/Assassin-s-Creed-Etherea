@@ -78,13 +78,38 @@ def measure(folder, check):
     results = {}
     for k in sorted({int(row['index']) for row in rows}):
         series = [row for row in rows if int(row['index']) == k]
-        results[k] = lens(series, tree)
+        shot = results[k] = lens(series, tree)
+        if gate and k < 5:
+            # Check the actual flight, not just the rotator. A stationary
+            # panorama or a partial sway cannot pass the second measurement.
+            ring = np.array([[float(row[f]) for f in ('x','y','z','yaw')] for row in series
+                             # FOV reaches its hard stop only on the ring.
+                             # The ascending approach has already rounded the
+                             # top to within 1 cm while still ~70 cm inboard.
+                             if float(row['fov']) >= 89. and float(row['z'])>=33.99])
+            if not ring.size:
+                shot.update(turn=0., orbit=0.)
+                continue
+            x,y,z,yaw=ring.T
+            radial=np.unwrap(np.arctan2(y,x-52.25))
+            azimuth=np.unwrap(np.radians(yaw))
+            facing=np.abs(np.cos(radial-azimuth)+1.)
+            shot.update(turn=round(np.degrees(azimuth[-1]-azimuth[0]),4),
+                        orbit=round(np.degrees(radial[-1]-radial[0]),4),
+                        min_radius=round(float(np.hypot(x-52.25,y).min()),3),
+                        altitude=round(float(z.max()),3),
+                        backwards=round(np.degrees(np.minimum(0.,np.diff(azimuth))).sum(),4),
+                        heading_error=round(np.degrees(np.arccos(np.clip(1.-facing.max(),-1.,1.))),4))
     print(json.dumps(dict(case=folder.name, trials=results), separators=(',', ':')))
     if check:
         assert set(results) == set(range(4 if spire else 8))
         for key, shot in results.items():
             # The gate samples now continue past the skip until control returns.
             if gate:
+                if key<5:
+                    assert abs(shot['turn']-360.)<.05 and abs(shot['orbit']-360.)<.05, (key,shot)
+                    assert shot['min_radius']>=10.20 and shot['altitude']>39., (key,shot)
+                    assert shot['backwards']>-.005 and shot['heading_error']<.02, (key,shot)
                 seq = [int(row['active']) for row in rows if int(row['index']) == key]
                 if 'MouseLimits' in folder.name:
                     pitch = float(next(row['pitch'] for row in rows if int(row['index']) == key))
