@@ -233,6 +233,14 @@ void ARiverProbe::EavesShow(float Dt)
         // SetControlRotation alone can leave negative pitch signed indefinitely.
         const bool Mouse=Gate && Name.Contains(TEXT("Mouse"));
         const bool Witness=Mouse && Name.Contains(TEXT("Witness"));
+        if(Mouse && !Name.Contains(TEXT("Keys")))
+        {Finish(false,TEXT("Use the Keys route for bound mouse input"));return;}
+        const bool Limits=Mouse && Name.Contains(TEXT("Limits"));
+        // The camera manager clamps the pitch after mouse processing. Check the
+        // two stops in opposite headings, the yaw seam, and three return times.
+        constexpr FHeading Stops[]={{0,51,0},{0,-67,0},{179.9f,51,0},{-179.9f,-67,0},
+            {-.1f,51,0},{180,-67,.72f},{-75,51,4.78f},{105,-67,8.32f}};
+        static_assert(UE_ARRAY_COUNT(Stops)==UE_ARRAY_COUNT(Views));
         constexpr FHeading Sweeps[]={{150,-12,0},{0,-13,0},{104,-24,0},{-85,-17,0},
             {-174,-49,0},{22,-19,.91f},{-149,-16,3.78f},{170,-14,7.22f}};
         static_assert(UE_ARRAY_COUNT(Sweeps)==UE_ARRAY_COUNT(Views));
@@ -245,17 +253,21 @@ void ARiverProbe::EavesShow(float Dt)
             Finish((Gate?P->bSurveyed && !Traits.Contains(TEXT("inverted")):Hall.bBench && Hall.Visits==Index) && Traits.FindRef(TEXT("departures"))==3. &&
                 Traits.FindRef(TEXT("balcony_views"))>100.,Gate?TEXT("Gate lookout, turn and return"):TEXT("Reading room, eaves clearance and early return"));return;
         }
-        const FHeading& H=Mouse?Sweeps[Index]:Views[Index];
+        const FHeading& H=Limits?Stops[Index]:(Mouse?Sweeps[Index]:Views[Index]);
         if(!RouteStep)
         {
             if(Gate)Stand(FVector(Index==2?5132.:Index==3?4835.:4900.,Index==3?65.:0.,1063.),H.Yaw);
             else Stand(Spot->Mark,Spot->Face);
-            PC->SetControlRotation(FRotator(H.Pitch,H.Yaw,0.));
+            // Begin within reach of the stop so the delta must actually land
+            // there. A discarded mouse event should fail this test.
+            if(Gate)VistaFrame=0;
+            const float StartPitch=Limits?H.Pitch-FMath::Sign(H.Pitch)*1.25f:H.Pitch;
+            PC->SetControlRotation(FRotator(StartPitch,H.Yaw,0.));
             if(Mouse)
             {
                 auto* GC=GetWorld()->GetGameViewport();
                 PC->InputKey(FInputKeyEventArgs(GC?GC->Viewport:nullptr,FInputDeviceId::CreateFromInternalId(0),
-                    EKeys::MouseY,2.5f,Dt,1,FPlatformTime::Cycles64()));
+                    EKeys::MouseY,Limits?(H.Pitch>0.f?36.f:-36.f):2.5f,Dt,1,FPlatformTime::Cycles64()));
             }
             HaltTime=0;
             MarkSeconds=Seconds;RouteStep=1;return;
@@ -282,6 +294,12 @@ void ARiverProbe::EavesShow(float Dt)
                     if(VistaFrame<UE_ARRAY_COUNT(Plates) && T>=Plates[VistaFrame])
                         Snap(FString::Printf(TEXT("Gate%02d"),VistaFrame++));
                 }
+                if(Limits && Index==6 && Name.Contains(TEXT("Stills")))
+                {
+                    constexpr float Edge[]={.52f,.76f,.92f,1.043f,1.09f,1.127f,1.166f,1.26f,1.4f,1.72f,2.1f,3.47f,4.91f,5.89f};
+                    if(VistaFrame<UE_ARRAY_COUNT(Edge) && T>=Edge[VistaFrame])
+                        Snap(FString::Printf(TEXT("Beam%02d"),VistaFrame++));
+                }
                 if(Witness && T>4.9f)
                 {
                     Finish(!Traits.Contains(TEXT("inverted")),TEXT("Mouse approach at the gate"));
@@ -295,7 +313,14 @@ void ARiverProbe::EavesShow(float Dt)
             {
                 const double Raw=PC->GetControlRotation().Pitch;
                 UE_LOG(LogTemp,Display,TEXT("BIAN gate approach %d raw %.6f view %.6f"),Index,Raw,View->GetCameraRotation().Pitch);
-                if(Raw<=180.){Finish(false,TEXT("Tilt input did not enter wrapped range"));return;}
+                if(Limits)
+                {
+                    const double Signed=FRotator::NormalizeAxis(Raw);
+                    if(FMath::Abs(Signed-H.Pitch)>.1 || FMath::Abs(View->GetCameraRotation().Pitch-H.Pitch)>.2)
+                    {Finish(false,TEXT("The lookout did not start at the pitch limit"));return;}
+                    Trait(H.Pitch>0.f?TEXT("gate_lookup"):TEXT("gate_lookdown"));
+                }
+                if(H.Pitch<0.f && Raw<=180.){Finish(false,TEXT("Tilt input did not enter wrapped range"));return;}
                 Trait(TEXT("mouse_pitch"));
             }
             P->Use();

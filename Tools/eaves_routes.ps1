@@ -88,6 +88,7 @@ $routes=[ordered]@{
     heronEavesBalcony='30'
     heronEavesBalconyGateTurn='30'
     heronEavesBalconyGateTurnMouseKeys='30'
+    heronEavesBalconyGateTurnMouseLimitsKeys='30'
     heronEavesChartHUD='24 -HoldSilk'
 }
 if($Render){
@@ -269,6 +270,10 @@ foreach($key in $routes.Keys){
     }
     if($key -like 'heronEavesBalcony*' -and ($r.departures -ne 3 -or $r.balcony_views -lt 2400)){
         throw "Missing early returns or gallery views in $probe"
+    }
+    if($key -like 'heronEavesBalconyGateTurnMouse*' -and ($r.mouse_pitch -ne 8 -or $r.inverted -or
+       ($key -like '*LimitsKeys' -and ($r.gate_lookup -ne 4 -or $r.gate_lookdown -ne 4)))){
+        throw "Missing real mouse approaches at the water gate in $probe"
     }
     if($key -like 'heronSpireSilk*' -and ($r.panorama_sharp -or $r.pinches -le 100 -or $r.bell_clips -ne 8 -or
        $r.interruptions -ne 1 -or $r.camera_degrees_per_sec -gt 43 -or $r.camera_cm_per_sec -gt 570 -or

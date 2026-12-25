@@ -60,6 +60,7 @@ def lens(series, tree):
     return dict(frames=len(series), crossing=len(cuts), near=len(near), blocked=len(direct),
                 m_s=round(float(speed.max()), 3), deg_s=round(float(turn.max()), 3),
                 at=round(float(seconds[turn.argmax()]), 3),
+                travel_at=round(float(seconds[speed.argmax()]), 3),
                 min_up=round(float(up[:, 2].min()), 5), max_bank=round(float(abs(bank).max()), 4),
                 inverted=int(np.count_nonzero(up[:, 2] <= 0)))
 
@@ -85,6 +86,11 @@ def measure(folder, check):
             # The gate samples now continue past the skip until control returns.
             if gate:
                 seq = [int(row['active']) for row in rows if int(row['index']) == key]
+                if 'MouseLimits' in folder.name:
+                    pitch = float(next(row['pitch'] for row in rows if int(row['index']) == key))
+                    assert abs(pitch - (51 if key%2 == 0 else -67)) < .2, (key,pitch)
+                    height = min(float(r['z']) for r in rows if int(r['index']) == key)
+                    assert height >= 10.91, (key,height)
                 assert seq[0] == seq[-1] == 0 and seq.count(1) > 0, (key, shot)
                 assert sum(a != b for a,b in zip(seq,seq[1:])) == 2, key
                 assert not shot['inverted'] and shot['min_up'] > .3 and shot['max_bank'] < .05, (key, shot)

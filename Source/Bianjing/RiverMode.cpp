@@ -1302,6 +1302,32 @@ void ARiverRunner::ClearRail(float Dt,FMinimalViewInfo& Out)
 void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
 {
     Super::CalcCamera(Dt,Out);
+    // Looking up from the lookout can put the desired shoulder camera
+    // below the deck. When the collision probe clears the edge of the last
+    // plank it can release over a metre of travel in one frame. Shape the
+    // *unobstructed* orbit first. The actual collision arm may still be
+    // shorter. Use the same limit before, during and after the turn.
+    if(Boom && !bFraming && (Mode==ERunnerMove::Vista || Mode==ERunnerMove::Free))
+    {
+        const FVector Here=GetActorLocation();
+        if(FMath::Abs(Here.Y)<435. && FMath::Abs(Here.X-4980.)<503. && FMath::Abs(Here.Z-1152.)<205.)
+        {
+            const FVector Pivot=Here+Boom->TargetOffset;
+            const FVector Arm=Boom->GetUnfixedCameraPosition()-Pivot;
+            if(Arm.Z<0.)
+            {
+                const double Zone=(1.-FMath::SmoothStep(175.,435.,FMath::Abs(Here.Y)))*
+                    (1.-FMath::SmoothStep(226.,503.,FMath::Abs(Here.X-4980.)))*
+                    (1.-FMath::SmoothStep(74.,205.,FMath::Abs(Here.Z-1152.)));
+                // The top boards sit at 1060 cm. Approach, but never dip
+                // below, 1094 cm. Flat and downward views retain full reach.
+                const double Drop=FMath::Max(Pivot.Z-1094.,44.);
+                const double Scale=1./FMath::Sqrt(1.+FMath::Square(Arm.Z/Drop));
+                const double Reach=Arm.Size()*FMath::Lerp(1.,Scale,Zone);
+                Out.Location=Pivot+(Out.Location-Pivot).GetClampedToMaxSize(Reach);
+            }
+        }
+    }
     if(PileLift>0. && Boom && Mode==ERunnerMove::Free && !bFraming)
     {
         // Keep the sightline through the normal shoulder even on the
