@@ -4,6 +4,7 @@
 #include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Engine/StaticMeshActor.h"
+#include "Components/InstancedStaticMeshComponent.h"
 
 using namespace River;
 
@@ -29,6 +30,108 @@ void GroundRing(FHandwork& H,double R,double Top,int32 Sides)
     }
 }
 }
+
+// Set the chips back into the cut below the western terraces. Their heels
+// follow the original rock surface. These banks sit outside the paths.
+void ARiverGarden::WestLedges()
+{
+    struct FSlab
+    {
+        uint8 Kind;
+        double X,Y,Z,Turn,SX,SY,SZ;
+    };
+    static const FSlab Cut[]={
+        #include "RiverTalus.inl"
+    };
+    static const TCHAR* const Shapes[]={TEXT("ScreeStone"),TEXT("Limestone"),TEXT("PloverPine"),TEXT("Shale"),TEXT("RockFern")};
+    int32 Placed=0;
+    for(int32 Id=0;Id<int32(UE_ARRAY_COUNT(Shapes));++Id)
+    {
+        auto* Model=Asset<UStaticMesh>(FString(TEXT("Kit/SM_"))+Shapes[Id]);
+        if(!Model)
+        {
+            UE_LOG(LogTemp,Warning,TEXT("BIAN missing terrace piece %s"),Shapes[Id]);
+            continue;
+        }
+        TArray<FTransform> Outcrops;
+        for(const FSlab& R:Cut)
+        {
+            if(R.Kind!=Id)continue;
+            Outcrops.Emplace(FRotator(0.,R.Turn,0.),FVector(R.X,R.Y,R.Z)*100.,FVector(R.SX,R.SY,R.SZ));
+        }
+        if(Outcrops.IsEmpty())continue;
+        auto* Parts=Movable<UInstancedStaticMeshComponent>(this,GetRootComponent());
+        Parts->SetStaticMesh(Model);
+        Parts->AddInstances(Outcrops,false,true,false);
+        Placed+=Outcrops.Num();
+    }
+    UE_LOG(LogTemp,Display,TEXT("BIAN western terrace %d/%d pieces"),Placed,int32(UE_ARRAY_COUNT(Cut)));
+}
+
+
+// The horizon groups predate the promenade along the wall. Some of their
+// crowns were wider than the gap between two pitched courts. Fit the
+// same high-detail planting used on the bank to those seven borders.
+// This is a single replacement on load, common to the survey and player
+// views. The houses, rear walls and playable collision do not move.
+void ARiverGarden::FitMargins(const TArray<AActor*>& Hedges)
+{
+    struct FStem
+    {
+        double OldX,OldY;
+        const TCHAR* Key;
+        double X,Y,Turn,SX,SY,SZ,Radius;
+    };
+    static const FStem BedsAlongWall[]={
+        #include "RiverMargins.inl"
+    };
+    TMap<FName,UStaticMesh*> Kit;
+    for(const FStem& Stem:BedsAlongWall)
+    {
+        const FName Key(Stem.Key);
+        if(Kit.Contains(Key))continue;
+        auto* AssetMesh=Asset<UStaticMesh>(FString(TEXT("Kit/SM_"))+Stem.Key);
+        if(!AssetMesh)
+        {
+            UE_LOG(LogTemp,Warning,TEXT("BIAN missing garden tree %s, retaining distance groups"),Stem.Key);
+            return;
+        }
+        Kit.Add(Key,AssetMesh);
+    }
+    TMap<FName,TArray<FTransform>> Groups;
+    int32 Borders=0,Plants=0;
+    for(auto* Hedge:Hedges)
+    {
+        const FVector Place=Hedge->GetActorLocation()*.01;
+        bool bTrimmed=false;
+        for(const FStem& Stem:BedsAlongWall)
+        {
+            if(FMath::Abs(Place.X-Stem.OldX)>.015 || FMath::Abs(Place.Y-Stem.OldY)>.015)continue;
+            const FName Key(Stem.Key);
+            const FVector S(Stem.SX,Stem.SY,Stem.SZ);
+            const FVector P(100.*Stem.X,100.*Stem.Y,0.);
+            Groups.FindOrAdd(Key).Emplace(FRotator(0.,Stem.Turn,0.),P,S);
+            FHandwork Bed;
+            GroundRing(Bed,Stem.Radius*100.,Key=="Thicket"?9.:16.,18);
+            auto* C=Bed.Make(this,GetRootComponent());
+            C->SetWorldLocation(P);
+            C->SetCullDistance(5640.f);
+            ++Plants;
+            bTrimmed=true;
+        }
+        if(!bTrimmed)continue;
+        Hedge->SetActorHiddenInGame(true);
+        ++Borders;
+    }
+    for(const auto& Pair:Groups)
+    {
+        auto* Group=Movable<UInstancedStaticMeshComponent>(this,GetRootComponent());
+        Group->SetStaticMesh(Kit.FindChecked(Pair.Key));
+        Group->AddInstances(Pair.Value,false,true,false);
+    }
+    UE_LOG(LogTemp,Display,TEXT("BIAN hedge fit %d patches %d/%d clumps"),Borders,Plants,int32(UE_ARRAY_COUNT(BedsAlongWall)));
+}
+
 void ARiverGarden::Plantings(const TArray<AActor*>& Plants)
 {
     for(auto* A:Plants)

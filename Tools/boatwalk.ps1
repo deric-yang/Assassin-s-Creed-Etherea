@@ -20,11 +20,17 @@ $routes=[ordered]@{
     Inner='inner'
     Outer='outer'
     Posts='Posts'
+    Ranks='Ranks'
+    Answer='Answer'
     ClayBreak='Clay'
     ClayKeep='ClayKeep'
     ClayNamed='ClayNamed'
+    ClayRopes='ClayNamed'
 }
-if($Render){$routes.Add('Shoes','Shoes')}
+if($Render){
+    $routes.Add('Shoes','Shoes')
+    $routes.Add('Borders','Borders')
+}
 foreach($id in $Include){
     if(!$routes.Contains($id)){throw "Unknown case $id. Use -Render to check the sightline from the gallery."}
 }
@@ -47,8 +53,33 @@ foreach($id in $routes.Keys){
     }elseif($id -ne 'Posts'){
         $ref=if($id.StartsWith('Clay')){"Design/Walks/$walk.txt"}else{"Design/Boatwalk/$walk.txt"}
         Copy-Item -LiteralPath (Join-Path $root $ref) -Destination $file
+        if($id -eq 'ClayRopes'){
+            # Return along the already walked east path for Jin's red fibre
+            # after hearing the child. The normal ending routes stay intact.
+            $legs=[Collections.Generic.List[string]]::new()
+            $placed=0
+            foreach($row in (Get-Content -LiteralPath $file -Encoding UTF8)){
+                $legs.Add($row)
+                if($row -ceq '-155.5 -50 6.8' -and $legs.Contains('talk Fa remember 1:cable')){
+                    foreach($cue in (Get-Content -LiteralPath (Join-Path $root 'Design/Boatwalk/RedThread.txt') -Encoding UTF8)){
+                        $legs.Add($cue)
+                    }
+                    ++$placed
+                }
+            }
+            if($placed -ne 1){throw 'Check the table beside the east screen in the walk to Fa'}
+            [IO.File]::WriteAllLines($file,$legs,[Text.UTF8Encoding]::new($false))
+        }
+    }
+    if($id -eq 'Answer'){
+        & $Python (Join-Path $PSScriptRoot 'gallery_window.py')
+        if($LASTEXITCODE){throw 'Check the two uprights, pennants and the rail'}
     }
     $opts='-CoreLimit=6 -RiverFoley'
+    if($id -eq 'Ranks'){
+        if($Hz -notin 20,30,60){throw 'Use 20, 30 or 60 Hz for the Ranks check'}
+        $opts+=' -RankTrace'
+    }
     if($Name){
         & "$PSScriptRoot/test_game.ps1" -Name $Name -Probe $probe -Quiet -Hz $Hz -Options $opts -Timeout 1800 -NoGraphics:(!$Render)|Out-Null
     }else{
@@ -56,9 +87,29 @@ foreach($id in $routes.Keys){
     }
     $r=Get-Content -LiteralPath (Join-Path $out report.json) -Raw -Encoding utf8|ConvertFrom-Json
     if(!$r.pass -or $r.resets -or $r.case -cne $probe -or $r.null_rhi -eq [bool]$Render){throw "Check $out"}
+    if($id -eq 'Ranks'){
+        $logPath=if($Name){"QA/Standalone/$Name/$probe.log"}else{"QA/play_$probe.log"}
+        & $Python (Join-Path $PSScriptRoot 'stage_sight.py') (Join-Path $root $logPath) --hz $Hz
+        if($LASTEXITCODE){throw "Sightlines failed in $probe"}
+    }
+    if($id -eq 'Answer' -and ($r.drum_rounds -ne 3 -or $r.prize_drums -ne 1 -or $r.checked_beats -ne 8 -or
+        $r.took_batons -ne 4 -or $r.returned_batons -ne 4 -or $r.interrupted_drum -ne 1 -or $r.drum_answers -ne 9 -or
+        $r.baton_sounds -ne 11 -or $r.baton_keys -ne 13 -or $r.best_streak -ne 4)){throw 'Review the guest musician and both sets of shoes'}
+    if($id -eq 'ClayRopes' -and ($r.leaf_opens -ne 13 -or $r.clay_fibre -ne 1 -or $r.leaf_returns -ne $r.leaf_opens -or $r.leaf_tabs -ne $r.leaf_opens*5 -or $r.leaf_summaries -lt 4)){throw 'Review the three witnesses and the two cords'}
     if($id -eq 'Gauge' -and ($r.tile_misses -or $r.tile_verticals -or $r.tile_checks -lt 1404)){throw "Review the six pitches in $probe"}
     if($id -eq 'Branch' -and ($r.wet_marks -ne 19 -or $r.dry_marks -ne 1)){throw 'The two streams did not connect'}
     if($id -eq 'Crest' -and $r.on_foot -ne 12){throw 'Did not traverse all crests'}
     if($id -eq 'Shoes' -and $r.satchel_checks -ne 6){throw 'Check the witness and the cabinet'}
+    if($id -in 'Shoes','Borders'){
+        $groups=if($id -eq 'Shoes'){1}else{2}
+        if($r.audience_upstairs -ne (12*$groups) -or $r.audience_samples -ne (162*$groups) -or
+            $r.audience_shoes -ne (36*$groups) -or $r.audience_children -ne (3*$groups)){
+            throw "Check the spectators in $probe"
+        }
+        if($id -eq 'Borders'){
+            $images=Get-ChildItem -LiteralPath $out -Filter '*.png' -File
+            if(@($images).Count -ne 51){throw "Review all sightlines in $probe"}
+        }
+    }
     Write-Output "$probe  $($r.seconds) s  $($r.metres) m"
 }

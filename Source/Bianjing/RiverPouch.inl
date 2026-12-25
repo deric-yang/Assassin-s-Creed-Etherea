@@ -208,7 +208,7 @@
                 }
                 Controls(Reading?TEXT("上下　换卷　　 左右　翻阅　　 Q　换人　　 回车　听原话"):
                     D.bEnd?TEXT("上下　选异闻　　左右　重读　　Q　选人　　回车　循迹　　R　重叙"):
-                    TEXT("上下　选异闻　　左右　重读各折与旧结局　　Q　选人　　回车　循迹"),TEXT("B　查看行囊"));
+                    TEXT("上下　选异闻　　左右　重读各折与旧结局　　Q　选人　　回车　循迹"),J.BoatAvailable(E)?TEXT("G　看渡船图　　 B　查看行囊"):TEXT("B　查看行囊"));
                 return;
             }
             const int32 Count=J.Listing.Num();

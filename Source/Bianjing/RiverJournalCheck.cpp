@@ -890,6 +890,22 @@ void ARiverProbe::JournalTrek(float Dt)
             if(!J.bMenu || !J.bDiary){Fail(TEXT("Notebook closed"));return;}
             for(int K=0;K<J.Tales.Num() && J.Book!=I;++K)Key(EKeys::Down);
             if(J.Book!=I){Fail(TEXT("Cannot turn to lead"));return;}
+            if(Name.Contains(TEXT("Ropes")))
+            {
+                const int Initial=J.Seek;
+                if(!Story.Found() && J.BoatAvailable(H)){Fail(TEXT("Premature painting"));return;}
+                if(Story.Found())
+                {
+                    Key(EKeys::G);
+                    if(!J.Flood.Showing() || !J.bDiary ||
+                        (Story.Now().Id==TEXT("cable") && J.Flood.Known()))
+                    {Fail(TEXT("Summary exposed a later event"));return;}
+                    Key(EKeys::Four);Key(EKeys::G);
+                    if(J.Flood.Showing() || H.FerrySilk || J.Seek!=Initial || J.Book!=I || !J.bMenu)
+                    {Fail(TEXT("Painting changed notebook"));return;}
+                    Trait(TEXT("leaf_summaries"));
+                }
+            }
             if(!bClue)
             {
                 auto AtName=[&](){return Story.Cast.IsValidIndex(J.Seek) && Story.Cast[J.Seek].Key==Expected;};
@@ -900,6 +916,8 @@ void ARiverProbe::JournalTrek(float Dt)
             if(J.Trail!=I || J.Guide!=Expected){Fail(TEXT("Lost the selected lead"));return;}
             Advance(1);return;
         }
+        if(Name.Contains(TEXT("Ropes")) && Name.Contains(TEXT("HUD")) && Delta>.13f)
+            Plate(0,TEXT("Diary_")+Story.Now().Id);
         if(Delta<(bHear?1.35f:.19f))return;
         Key(EKeys::N);
         if(J.bMenu || J.Guide!=Expected){Fail(TEXT("Could not follow lead"));return;}
@@ -1030,6 +1048,63 @@ void ARiverProbe::JournalTrek(float Dt)
     const auto& Expected=Story.Now().Lines.FindChecked(Parts[0]);
     if(J.Recording.IsEmpty() || J.Recording!=Expected.Voice || H.Speech!=Expected.Line)
     {Fail(TEXT("Wrong dialogue card"));return;}
+    if(Name.Contains(TEXT("Ropes")) && Delta>.32f && !J.Timed())
+    {
+        const FString Scene=Story.Now().Id;
+        const FString Tag=Picture+Scene+TEXT("_Leaf");
+        if(!Lessons.Contains(Tag))
+        {
+            if(!J.Flood.Showing())
+            {
+                int32 PartIndex=Parts[0]==TEXT("Fa")?0:Parts[0]==TEXT("Jin")?1:2;
+                Key(EKeys::G);
+                if(J.Flood.Subject!=PartIndex || J.Flood.Heading!=Story.Now().Title ||
+                    (!GUsingNullRHI && !H.FerrySilk))
+                {Fail(TEXT("Wrong subject on the river"));return;}
+                if((Scene==TEXT("start") && J.Flood.Two()) ||
+                   (Scene==TEXT("remember") && (J.Flood.Two()!=(Parts[0]==TEXT("Fa")) || J.Flood.Known())) ||
+                   (Scene==TEXT("cable") && (!J.Flood.Two() || J.Flood.Known()!=(Parts[0]==TEXT("Zou")))) ||
+                   Story.Now().bEnd!=J.Flood.Signed())
+                {Fail(TEXT("Wrong line or ending on the river"));return;}
+                if(Scene==TEXT("cable") && Parts[0]==TEXT("Jin"))
+                {
+                    if(J.Flood.Stage!=FRiverFlood::Page::Fibre || !FString(J.Flood.Entry().Body).Contains(TEXT("红丝")))
+                    {Fail(TEXT("Mother's thread is missing"));return;}
+                    Trait(TEXT("clay_fibre"));
+                }
+                Trait(TEXT("leaf_opens"));
+                Key(EKeys::Gamepad_RightShoulder);
+                if(J.Flood.Subject!=(PartIndex+1)%4){Fail(TEXT("Rope shoulder"));return;}
+                Key(EKeys::Left);
+                if(J.Flood.Subject!=PartIndex){Fail(TEXT("Rope left"));return;}
+                return;
+            }
+            const int TabIndex=int(Traits.FindRef(TEXT("leaf_tabs")))%5;
+            if(Delta<.62f)return;
+            if(TabIndex<4)
+            {
+                const FKey TabKeys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four};
+                Key(TabKeys[TabIndex]);
+                const auto Note=J.Flood.Entry();
+                if(J.Flood.Subject!=TabIndex || !*Note.Head || !*Note.Body || !*Note.Thought ||
+                    J.bMenu || Story.Now().Id!=Scene || H.Selected!=Site)
+                {Fail(TEXT("Rope numbers answered a question"));return;}
+                Trait(TEXT("leaf_tabs"));
+                if(Name.Contains(TEXT("HUD")))Plate(0,Tag+FString::FromInt(TabIndex));
+                return;
+            }
+            Key(EKeys::Gamepad_FaceButton_Right);
+            if(J.Flood.Showing() || H.FerrySilk || H.Selected!=Site || Story.Now().Id!=Scene)
+            {Fail(TEXT("Could not return from the painting"));return;}
+            Lessons.Add(Tag);
+            Trait(TEXT("leaf_tabs"));
+            Key(EKeys::Gamepad_Special_Right);
+            if(!J.Flood.Showing()){Fail(TEXT("Rope menu button"));return;}
+            Key(EKeys::E);
+            Trait(TEXT("leaf_returns"));
+            return;
+        }
+    }
     if(Delta>.98f)Shot(Story.Now().Id);
     if(Delta<1.25f)return;
     if(bHear && Delta<H.Recital.Length(J.Recording)+.74f)return;

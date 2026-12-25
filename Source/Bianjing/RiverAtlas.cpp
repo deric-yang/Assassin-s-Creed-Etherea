@@ -259,17 +259,20 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         break;
     }
     case 16:
+    {
+        const FVector2D EastBend=ARiverMountain::PotterTurn();
         E.Kind=TEXT("陶市灯会");
         E.Title=TEXT("鳌山灯市");
         E.bActive=P.Mountain && P.Mountain->bBuilt;
         E.bComplete=P.Mountain && P.Mountain->Shows>0;
         E.Destination=FVector(113.825,36.,0.);
         E.Trail={{-31.,-1.5},{-16.25,-1.5},{16.,-1.5},{20.,-2.85},{47.,-2.85},{55.,0.},
-                 {95.5,0.},{95.5,18.19},{102.516,18.19},{102.516,36.},{113.825,36.}};
-        E.Lines={TEXT("穿过东水门，"),TEXT("在绢市往南拐。"),
+                 {EastBend.X,0.},EastBend,{102.516,EastBend.Y},{102.516,36.},{113.825,36.}};
+        E.Lines={TEXT("穿过东水门，"),TEXT("在绢市往南拐，从槐树东侧过。"),
             TEXT("走到两方荷池中间，"),TEXT("或到楼上绞车旁，按 E 开灯。"),
             E.bComplete?TEXT("六匹走马掠过瓦顶。"):TEXT("按空格可边走边看。")};
         break;
+    }
     case 17:
         E.Kind=TEXT("茶行北口");
         E.Title=TEXT("团儿簪花");
@@ -459,7 +462,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("双汊埠"),TEXT("芦湾　·　水镇"),{53.95,152.48,0.},252,266,
              TEXT("沿汴河东岸往南，过堤门。"),TEXT("水分两汊，先过两座小桥，"),TEXT("再向东沿石板路去找连廊。"),TEXT("在埠头听过了水边人家的故事。")},
             {TEXT("长庆狮馆"),TEXT("芦湾　·　高桩醒狮"),{94.21,142.34,0.},267,268,
-             TEXT("从双汊埠的连廊往东走。"),TEXT("过拱桥，循鼓声穿过红门。"),TEXT("桩场两头都有楼梯上看台。"),TEXT("已和狮馆的人打过招呼。")},
+             TEXT("从双汊埠的连廊往东走。"),TEXT("过拱桥，循鼓声穿过红门。"),TEXT("桩场两头上楼，南廊能接鼓。"),TEXT("已和狮馆的人打过招呼。")},
             {TEXT("书肆街"),TEXT("书院　·　文房"),{-46.71,-84.2,.2},247,251,
              TEXT("从月轮塔往西，绕到南面。"),TEXT("顺着卖纸的摊子一直走。"),TEXT("摊后就是书院。"),TEXT("在书摊边和人攀谈过。")},
             {TEXT("汴梁酒家"),TEXT("东水门　·　临街酒肆"),{71.25,-11.32,.326},241,242,

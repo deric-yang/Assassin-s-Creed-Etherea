@@ -1050,7 +1050,51 @@ void ARiverRunner::Tick(float Dt)
         FMath::Lerp(bGroundView?36.f:65.f,bAtCover?130.f:63.f,LeanWeight);
     BoomHeight=FMath::FInterpTo(BoomHeight,Look,Dt,8.5f);
     Boom->TargetOffset.Z=BoomHeight+Bias-44.*CoverDepth();
+    // Move the whole sweep above the nearby lion-dance ranks. Raising only
+    // the socket leaves the short end of the sweep inside the tallest steps.
+    // Envelopes bound the high treads in Tools/forks.py (PILES, metres there).
+    PileLift=0.;
+    if(bGroundView && !bAtCover && !bFraming && Here.X>9510. && Here.X<11700. &&
+       Here.Y>13460. && Here.Y<15640. && Here.Z<326. && Here.Z>0.)
+    {
+        struct FRank { double X,Y,HalfX,HalfY,Top; };
+        constexpr FRank Ranks[]={{10484.,14616.,322.,71.,236.},
+                                 {10210.,13926.,141.,51.,203.},
+                                 {11149.,15160.,121.,65.,172.}};
+        for(const FRank& Rank:Ranks)
+        {
+            const double DX=FMath::Max(0.,FMath::Abs(Here.X-Rank.X)-Rank.HalfX);
+            const double DY=FMath::Max(0.,FMath::Abs(Here.Y-Rank.Y)-Rank.HalfY);
+            const double Near=1.-FMath::SmoothStep(99.,398.,FMath::Sqrt(DX*DX+DY*DY));
+            PileLift=FMath::Max(PileLift,Near*(Rank.Top+23.-128.));
+        }
+        const double Incline=FMath::Abs(Boom->GetTargetRotation().GetNormalized().Pitch);
+        PileLift*=(1.-FMath::SmoothStep(103.,326.,Here.Z))*(1.-FMath::SmoothStep(26.,68.,Incline));
+        Boom->TargetOffset.Z+=PileLift;
+    }
     Boom->SocketOffset.Y=FMath::FInterpTo(Boom->SocketOffset.Y,42.+(bAtCover?22.:5.7)*LeanWeight,Dt,13.);
+    // At each lantern stair the quay rises 171 cm behind the visitor.
+    // Lift the trailing eye before the edge shortens the spring arm.
+    // Keep the pivot and collision sweep; the player can still turn away.
+    Boom->SocketOffset.Z=0.;
+    if(RiverLights && bWanderer && !bFraming && !bAtCover &&
+       (Mode==ERunnerMove::Free || Mode==ERunnerMove::Offer))
+    {
+        for(const FWharfLamp& Lamp:RiverLights->Landings)
+        {
+            const FVector Gap=Here-Lamp.Foot;
+            if(FMath::Abs(Gap.Y)>149. || FMath::Abs(Gap.X)>489. || Gap.Z>355. || Gap.Z<22.)continue;
+            const double Forward=Gap|Lamp.Toward;
+            const FRotator Seeing=Boom->GetTargetRotation().GetNormalized();
+            const double Facing=Seeing.Vector().GetSafeNormal2D()|Lamp.Toward;
+            const double Ramp=FMath::SmoothStep(-479.,-141.,Forward)*(1.-FMath::SmoothStep(51.,138.,Forward));
+            const double Across=1.-FMath::SmoothStep(61.,145.,FMath::Abs(Gap.Y));
+            const double Level=FMath::SmoothStep(24.,76.,Gap.Z)*(1.-FMath::SmoothStep(251.,351.,Gap.Z));
+            const double Tilt=FMath::SmoothStep(-42.,-17.,Seeing.Pitch)*(1.-FMath::SmoothStep(7.,24.,Seeing.Pitch));
+            Boom->SocketOffset.Z=103.*Ramp*Across*Level*Tilt*FMath::SmoothStep(.46,.893,Facing);
+            break;
+        }
+    }
     Lens->FieldOfView=FMath::FInterpTo(Lens->FieldOfView,FMath::Lerp(Field,bAtCover?65.f:58.f,LeanWeight),Dt,6);
     if(Mode!=ERunnerMove::Free && !UsingHands())
     {
@@ -1194,6 +1238,21 @@ void ARiverRunner::ClearRail(float Dt,FMinimalViewInfo& Out)
 void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
 {
     Super::CalcCamera(Dt,Out);
+    if(PileLift>0. && Boom && Mode==ERunnerMove::Free && !bFraming)
+    {
+        // Keep the sightline through the normal shoulder even on the
+        // highest row. Only change the final view, never controller input.
+        const FVector Look=Out.Rotation.Vector()*Boom->TargetArmLength-FVector(0.,0.,PileLift);
+        Out.Rotation.Pitch=Look.Rotation().Pitch;
+    }
+    if(Boom && Boom->SocketOffset.Z>0. && !bFraming &&
+       (Mode==ERunnerMove::Free || Mode==ERunnerMove::Offer))
+    {
+        // Re-aim through the old centre in boom space. This changes only
+        // the viewing direction, not the heading used for movement.
+        Out.Rotation.Pitch-=FMath::RadiansToDegrees(FMath::Atan2(Boom->SocketOffset.Z,double(FMath::Max(1.f,Boom->TargetArmLength))));
+        Out.Rotation.Normalize();
+    }
     ClearRail(Dt,Out);
     if(!bFraming && Mode==ERunnerMove::Free)Skylight.Guide(*this,Dt,Out);
     else Skylight.Leave();
@@ -1277,6 +1336,19 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
         Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(P-Out.Location).Rotation().Quaternion(),W).Rotator();
         Out.FOV+=8*W;
     }
+#if !UE_BUILD_SHIPPING
+    static const bool TraceWharf=FParse::Param(FCommandLine::Get(),TEXT("WharfTrace"));
+    if(TraceWharf && bWanderer && Boom && (Mode==ERunnerMove::Free || Mode==ERunnerMove::Offer))
+    {
+        const FVector Here=GetActorLocation();
+        const FVector Eye=Out.Location;
+        const double Arm=FVector::Dist(Here+Boom->TargetOffset,Eye);
+        const int32 State=Mode==ERunnerMove::Free?0:((RiverLights && RiverLights->Watching())?2:1);
+        UE_LOG(LogTemp,Display,TEXT("BIAN wharf %llu %d %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.3f %.3f"),
+            static_cast<unsigned long long>(GFrameCounter),State,Boom->SocketOffset.Z,Arm,
+            Here.X,Here.Y,Here.Z,Eye.X,Eye.Y,Eye.Z,Out.Rotation.Yaw,Out.Rotation.Pitch);
+    }
+#endif
 }
 void ARiverRunner::UpdatePose(float Dt)
 {
@@ -1436,7 +1508,8 @@ void ARiverRunner::UpdatePose(float Dt)
         const float Sprint=M->bTravelling?FMath::SmoothStep(144.f,534.f,Speed):0.f;
         const bool bHold=Mode==ERunnerMove::Sluice || Mode==ERunnerMove::ReturnKite || Mode==ERunnerMove::Tea;
         const bool Thread=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::String && Fair->Strings;
-        const bool Baton=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Dance;
+        const bool Baton=Mode==ERunnerMove::Market && Fair &&
+            (Fair->Game==ELaneGame::Dance || Fair->Game==ELaneGame::Answer);
         const bool Pour=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Bait && Fair->Pool;
         const float Pinch=Pour?Fair->Pool->Curl:0.f;
         const float Leaf=Pour?float(Fair->Pool->Fold):0.f;

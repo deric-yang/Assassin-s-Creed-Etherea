@@ -111,6 +111,39 @@ struct FRiverTroupe
     int32 Flights=0,Drums=0;
     float Applause=0.f;
     bool Greeted=false;
+    // A visitor on the south gallery plays the answering stroke. Use the
+    // actual rear performer's landing clock, including the delay of his rig.
+    struct FGalleryDrum
+    {
+        enum EMark:uint8 { Waiting, Early, Good, Clean, Late, Silent };
+        static constexpr int Passes=4;
+        FRiverLion::FStick Batons[2];
+        UStaticMeshComponent* Hide=nullptr;
+        ARiverFair* Fair=nullptr;
+        double Landing[Passes]{};
+        EMark Marks[Passes]{};
+        double Now=0.,Stroke=-100.,Cheer=-100.,Flash=-100.,React=-100.;
+        int32 Front=0,Heard=0,Correct=0,Streak=0,Best=0,Perfect=0,Rounds=0;
+        bool Active=false,Locked=false,Left=false,Gift=false,Hit=false;
+        static const FVector Stance;
+        static const FVector Stand;
+        bool Prepare(ARiverFair& Owner);
+        bool CanPlay(const ARiverRunner& P) const;
+        void Begin(ARiverRunner& P);
+        void Strike(ARiverRunner& P);
+        void Step(ARiverRunner& P,bool FeetDown,double Moment);
+        void Finish(ARiverRunner& P,bool Failed);
+        void Withdraw(ARiverRunner& P);
+        void Pose(ARiverRunner& P,URiverMotion& M,float Dt);
+        void Frame(const ARiverRunner& P,FMinimalViewInfo& Out) const;
+        FString Prompt(const ARiverRunner& P) const;
+        const TCHAR* Advice() const;
+        double Until() const {return Front<Passes?Landing[Front]-Now:100.;}
+        bool Running() const {return Front<Passes && Active;}
+    };
+    FGalleryDrum Lesson;
+    static constexpr double LeadSpeed=1.045,LeadOffset=4.18;
+    static constexpr double FirstLanding=5.579,SecondLanding=9.179;
     bool Open(ARiverFair& Owner);
     void Update(ARiverFair& Owner,ARiverRunner& P,float Dt);
 };

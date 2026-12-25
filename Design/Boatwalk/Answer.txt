@@ -1,0 +1,50 @@
+place - 106.77 160.51 4.1 -90 -12
+wait Offer .44
+souvenir - Overstep 0
+join -
+wait Near 1.88
+mark Wait 0 -1.24
+answer - 0 -.65
+answer - 0 .11
+mark Early 0 .51 early
+answer - 1 .66
+mark Late 1 1.19 late
+mark Silent 2 1.32 silent
+answer - 3 .12 1
+mark First 3 .62 clean
+result Short 1 1 3 0
+putdown Rack
+souvenir - Overstep 0
+join -
+mark Spring 0 -.33
+mark Down 0 .031
+answer - 0 .12
+mark Grip 0 .336
+mark Hide 0 .492
+mark Return 0 .72 clean
+answer - 1 .383
+mark Good 1 .85 good
+answer - 2 .11 1
+mark Cheer 2 .53 clean
+mark HighEnd 3 -.148
+answer - 3 .11
+mark Clean 3 .61 clean
+result Prize 4 3 4 1
+putdown Awarded
+souvenir - Overstep 1
+join -
+mark High 0 -.37
+answer - 0 .09
+mark Open 0 .21
+leave -
+putdown Close
+souvenir - Overstep 1
+join -
+answer - 0 .10
+answer - 1 .12
+answer - 2 .09
+answer - 3 .12
+result Again 4 4 4 0
+putdown ReturnHome
+souvenir - Overstep 1
+audience -

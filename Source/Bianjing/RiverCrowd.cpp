@@ -28,6 +28,7 @@
 #include "AudioMixerDevice.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
@@ -976,12 +977,15 @@ void ARiverCrowd::Call(int32 I,ARiverRunner* P,bool bExplicit,const FString& Rep
     {
         // An edit can move the listener across the entire canal before the
         // crowd tick knows the new eye. Do not cull an active line on a cut.
-        // Keep directional panning for the two guided plays and restore
-        // ordinary distance falloff on every street conversation.
-        Speech->AttenuationOverrides.bAttenuate=P->Mode!=ERunnerMove::Halcyon && P->Mode!=ERunnerMove::Grain;
+        // The far-side cuju captain is up to 23 m from the returning
+        // camera. Keep the direction, but carry the call across the court
+        // until the line ends. Restore falloff on street conversations.
+        const bool CourtCall=P->Mode==ERunnerMove::Cuju && N.Serial>=173 && N.Serial<=179;
+        Speech->AttenuationOverrides.bAttenuate=!CourtCall && P->Mode!=ERunnerMove::Halcyon && P->Mode!=ERunnerMove::Grain;
         Speech->SetWorldLocation(N.LipsWorld());
         Speech->SetSound(Voice);
-        Speech->SetVolumeMultiplier(P->Mode==ERunnerMove::Halcyon?.975f:P->Mode==ERunnerMove::Grain?.913f:(bExplicit?1.f:.86f));
+        const float Gain=CourtCall && N.Serial!=173?.705f:(bExplicit?1.f:.86f);
+        Speech->SetVolumeMultiplier(P->Mode==ERunnerMove::Halcyon?.975f:P->Mode==ERunnerMove::Grain?.913f:Gain);
         Speech->Play();
     }
     if(bExplicit){P->NoteTime=0;++Requests;LastConversation=N.Key;}
@@ -1572,6 +1576,188 @@ void ARiverCrowd::VoicesStep(float Dt,bool Dusk)
     }
     else ListenGaze=FMath::Lerp(ListenGaze,Aim,A);
 }
+// A player can turn from rest just a few centimetres from the corner of
+// a bridge. Prediction alone has no warning in that case. Keep a gradual
+// stand-off around each visible cell near the shoulder-to-lens segment.
+// Across the image the margin is wider, so the floor and lintels don't
+// pull the camera down a whole staircase. This cost is optical only.
+static double QuayClearance(const FRiverCover& Screen,const FVector& Pivot,const FVector& Back,double Limit)
+{
+    const FVector Across=FVector::CrossProduct(Back,FVector::UpVector).GetSafeNormal();
+    if(Across.IsNearlyZero())return Limit;
+    const FVector High=FVector::CrossProduct(Across,Back);
+    // The high gallery is only four and a half metres deep. Even a
+    // modest turn puts the side of a column across the long end of the
+    // arm. Leave more space there, fading in while still on the stair.
+    const double Range=FMath::Max(FMath::Abs(Pivot.X-10450.),FMath::Abs(Pivot.Y-14600.));
+    const double Deck=FMath::SmoothStep(325.,529.,Pivot.Z)*(1.-FMath::SmoothStep(590.,744.,Pivot.Z)) *
+        FMath::SmoothStep(1050.,1295.,Range)*(1.-FMath::SmoothStep(1670.,1850.,Range));
+    const double Margin=FMath::Lerp(2.83,1.73,Deck);
+    constexpr double Lift=6.1;
+    const double Room=Limit-106.;
+    const double Width=16.+Room/Margin,Height=7.+Room/Lift;
+    const FVector Pad=Across.GetAbs()*Width+High.GetAbs()*Height;
+    const FVector A=Pivot+Back*(59.-Room/4.5);
+    const FVector B=Pivot+Back*(Limit+24.);
+    const FVector Low=A.ComponentMin(B)-Pad;
+    const FVector Top=A.ComponentMax(B)+Pad;
+    auto Brick=[](const FVector& V)
+    {
+        return FIntVector(FMath::FloorToInt(V.X/80.),FMath::FloorToInt(V.Y/80.),FMath::FloorToInt(V.Z/80.));
+    };
+    const FIntVector First=Brick(Low),Last=Brick(Top);
+    for(int32 X=First.X;X<=Last.X;++X)
+    for(int32 Y=First.Y;Y<=Last.Y;++Y)
+    for(int32 Z=First.Z;Z<=Last.Z;++Z)
+    {
+        const int32* Page=Screen.Lookup.Find(FIntVector(X,Y,Z));
+        if(!Page)continue;
+        // 8x8 columns packed into the same 80 cm brick as Screen.Solid.
+        const FVector Origin=FVector(X,Y,Z)*80.+FVector(5.)-Pivot;
+        for(int32 J=0;J<64;++J)
+        {
+            uint32 Bits=Screen.Cells[*Page+J];
+            if(!Bits)continue;
+            const FVector Column=Origin+FVector((J>>3)*10.,(J&7)*10.,0.);
+            while(Bits)
+            {
+                const FVector D=Column+FVector(0.,0.,FPlatformMath::CountTrailingZeros(Bits)*10.);
+                Bits&=Bits-1;
+                const double Along=FVector::DotProduct(D,Back);
+                const double Front=FMath::Max(106.,Along-24.);
+                if(Front>=Limit)continue;
+                const double H=FMath::Max(0.,FMath::Abs(FVector::DotProduct(D,Across))-16.)*Margin;
+                if(Front+H>=Limit)continue;
+                const double V=FMath::Max(0.,FMath::Abs(FVector::DotProduct(D,High))-7.)*Lift;
+                const double Near=FMath::Max(0.,59.-Along)*4.5;
+                const double Cost=H*H+V*V+Near*Near;
+                if(Cost<FMath::Square(Limit-Front))Limit=Front+FMath::Sqrt(Cost);
+            }
+        }
+    }
+    return Limit;
+}
+
+namespace
+{
+    struct FStageRim
+    {
+        double X,Y,Z,R;
+    };
+    constexpr FStageRim Stands[]={
+#include "RiverPileLines.inl"
+    };
+
+    // Sweep the sightline to the shoulder, not just the physical boom.
+    // The space under the drum skins is open; it cannot be treated as
+    // a wall, and the performers are moving even when the player stops.
+    double ClearRanks(const ARiverRunner& P,const FRiverTroupe& Show,const FVector& Change,
+        double DeltaYaw,double LastPitch,double Dt,FMinimalViewInfo& Out)
+    {
+        const FVector Centre=P.GetActorLocation()+FVector(0.,0.,35.);
+        const FVector Offset=Out.Location-Centre;
+        const double Range=Offset.Size();
+        const double Elevation=Offset.Rotation().Pitch;
+        if(Range<100. || Elevation>78. || P.bAtCover || P.bFraming)return -90.;
+        const double Near=1.-FMath::SmoothStep(181.,335.,Centre.Z);
+        const double Open=FMath::SmoothStep(0.,170.,FMath::Min(
+            FMath::Min(Centre.X-9300.,11579.-Centre.X),FMath::Min(Centre.Y-13420.,15780.-Centre.Y)));
+        const double Weight=Near*Open*FMath::SmoothStep(-33.,-2.,Elevation);
+        if(Weight<.0001)return -90.;
+        const bool Follow=LastPitch> -89. && Dt>.0001 && Dt<.125;
+        const FVector Stride=Follow?(Change*.33/Dt).GetClampedToMaxSize(211.):FVector::ZeroVector;
+        const double Turn=Follow?FMath::Clamp(DeltaYaw*.33/Dt,-53.,53.):0.;
+        const FVector Initial=Offset.GetSafeNormal2D();
+        double Need=Elevation,Now=Elevation;
+        const int32 Steps=Follow?4:0;
+        for(int32 I=0;I<=Steps;++I)
+        {
+            const double U=I*.25;
+            const FVector At=Centre+Stride*U;
+            const FVector Back=Initial.RotateAngleAxis(Turn*U,FVector::UpVector);
+            double Target=Elevation;
+            auto Avoid=[&](double X,double Y,double Top,double Radius)
+            {
+                const double DX=X-At.X,DY=Y-At.Y;
+                const double Ahead=DX*Back.X+DY*Back.Y;
+                if(Ahead<=-122. || Top+17.<=At.Z)return;
+                const double Side=FMath::Abs(DX*Back.Y-DY*Back.X);
+                if(Side>=Radius+172.)return;
+                const double Gap=FMath::Sqrt(DX*DX+DY*DY)-Radius;
+                if(Gap>=430.)return;
+                const double Face=FMath::SmoothStep(-122.,43.,Ahead);
+                const double Across=1.-FMath::SmoothStep(Radius*.83+13.,Radius+172.,Side);
+                const double Forward=1.-FMath::SmoothStep(172.,430.,Gap);
+                const double High=FMath::RadiansToDegrees(FMath::Atan2(Top+17.-At.Z,FMath::Max(18.,Gap+1.)));
+                Target=FMath::Max(Target,FMath::Lerp(Elevation,FMath::Min(76.,High),Face*Across*Forward*Weight));
+            };
+            for(const auto& Rim:Stands)Avoid(Rim.X,Rim.Y,Rim.Z,Rim.R);
+            for(const auto& Team:Show.Pair)
+            {
+                const auto& L=Team.Rig;
+                const FVector Head=L.Origin.TransformPosition(L.Now.Head);
+                const FVector Drapery=L.Origin.TransformPosition(FVector(0.,-49.,FMath::Max(133.,L.Now.Head.Z-6.)));
+                const FVector Tail=L.Origin.TransformPosition(L.Now.Belt+L.TailShift+FVector(0.,-132.,0.));
+                Avoid(Head.X,Head.Y,Head.Z+53.,57.);
+                Avoid(Drapery.X,Drapery.Y,Drapery.Z,53.);
+                Avoid(Tail.X,Tail.Y,Tail.Z+40.,46.);
+            }
+            if(I==0)Now=Target;
+            Need=FMath::Max(Need,FMath::Lerp(Target,Elevation,FMath::SmoothStep(0.,1.,U)));
+        }
+        if(Follow)
+        {
+            // Look ahead into a turn, but let the previous row ease out
+            // behind a runner. Avoid bobbing with the lion head.
+            const double Rate=Need>LastPitch?24.:8.;
+            const double Step=(Need-LastPitch)*(1.-FMath::Exp(-Rate*Dt));
+            Need=FMath::Max(Now-5.,LastPitch+FMath::Clamp(Step,-88.*Dt,126.*Dt));
+        }
+        const double Raise=Need-Elevation;
+        if(Raise>.01)
+        {
+            const double Span=FMath::Lerp(Range,FMath::Min(302.,Range),FMath::SmoothStep(0.,49.,Raise));
+            const double Arc=FMath::DegreesToRadians(Need);
+            Out.Location=Centre+Span*(Initial*FMath::Cos(Arc)+FVector::UpVector*FMath::Sin(Arc));
+            Out.Rotation.Pitch=FMath::Max(-84.,Out.Rotation.Pitch-Raise);
+        }
+        return FMath::Max(Need,Elevation);
+    }
+
+#if !UE_BUILD_SHIPPING
+    // Check actual moving triangles, independent of the three points
+    // used by the camera. Trace both views in the same animation sample.
+    int32 ClothCover(const FRiverTroupe& Show,const FVector& Eye,const FVector& Here)
+    {
+        int32 Covered=0;
+        for(const auto& Team:Show.Pair)
+        {
+            const auto& L=Team.Rig;
+            if(L.Indices.IsEmpty())continue;
+            const FVector From=L.Origin.InverseTransformPosition(Eye);
+            const FVector At=L.Origin.InverseTransformPosition(Here);
+            FBox Bounds(ForceInit);
+            for(const auto& Point:L.Vertices)Bounds+=Point;
+            for(int32 K=0;K<3;++K)
+            {
+                if(Covered&(1<<K))continue;
+                const FVector To=At+FVector(0.,0.,19.+25.*K);
+                if(!FMath::LineBoxIntersection(Bounds,From,To,To-From))continue;
+                FVector Where,Normal;
+                for(int32 J=0;J+2<L.Indices.Num();J+=3)
+                {
+                    if(!FMath::SegmentTriangleIntersection(From,To,L.Vertices[L.Indices[J]],
+                        L.Vertices[L.Indices[J+1]],L.Vertices[L.Indices[J+2]],Where,Normal))continue;
+                    Covered|=1<<K;
+                    break;
+                }
+            }
+        }
+        return Covered;
+    }
+#endif
+}
+
 void ARiverCrowd::ClearAwning(const ARiverRunner& P,float Dt,FMinimalViewInfo& Out)
 {
     // Most hanging lamps, serving boards and bridge scrolls do not block
@@ -1579,7 +1765,7 @@ void ARiverCrowd::ClearAwning(const ARiverRunner& P,float Dt,FMinimalViewInfo& O
     // walls. Use the physical boom as the outer limit and ease back out.
     const FVector Here=P.GetActorLocation();
     const bool Quay=Here.Y>12000. && Here.Y<17100. && Here.X>700. && Here.X<13800. && Here.Z<760.;
-    const bool Books=Here.Y< -7100. && Here.Y> -9280. && Here.X> -7470. && Here.X< -1830. && Here.Z<410.;
+    const bool Books=Here.Y< -7100. && Here.Y> -11240. && Here.X> -7470. && Here.X< -1830. && Here.Z<410.;
     const bool Kitchens=FMath::Abs(Here.Y)<1870. && FMath::Abs(Here.X-7860.)<1630. && Here.Z<410.;
     // Courtyard branches are outside the ridge but can still cross the
     // boom when the player turns around at the verge. House roofs use
@@ -1590,32 +1776,122 @@ void ARiverCrowd::ClearAwning(const ARiverRunner& P,float Dt,FMinimalViewInfo& O
         (River::IsPantile(Cast<UStaticMeshComponent>(Walk->CurrentFloor.HitResult.GetComponent())) ||
         (Walk->IsFalling() && PorchLimit<498.));
     if(!(Quay || Books || Kitchens || AtEave) || P.bTitle || Screen.Lookup.IsEmpty())
-    {PorchLimit=500.;return;}
-    const FVector Pivot=Here+FVector(0.,0.,45.);
+    {
+        PorchLimit=500.;
+        PorchFrame=0;
+        return;
+    }
+
+    const FVector Pivot=Here+FVector(0.,0.,45.+P.PileLift);
     const FVector Ray=Out.Location-Pivot;
     const double Length=Ray.Size();
-    if(Length<108. || Length>510.){PorchLimit=500.;return;}
-    const FVector Back=Ray/Length;
-    const FVector Side=FVector::CrossProduct(Back,FVector::UpVector).GetSafeNormal()*9.;
-    double Limit=Length;
-    // Test body centre and shoulders. Thin crossed strings alone must not
-    // launch a close-up. A lamp fills several adjacent samples.
-    int32 Streak=0;
-    for(double D=59.;D<=Length+8.;D+=5.)
+    const bool Track=GFrameCounter!=0 && PorchFrame+1==GFrameCounter && Dt>.0001f && Dt<.125f &&
+        FVector::DistSquared(LastPorchPivot,Pivot)<FMath::Square(100.);
+    const FVector Change=Pivot-LastPorchPivot;
+    const FRotator Turn=(Out.Rotation-LastPorchAim).GetNormalized();
+    LastPorchPivot=Pivot;
+    LastPorchAim=Out.Rotation;
+    PorchFrame=GFrameCounter;
+    if(!Track)PorchLimit=500.;
+    if(Length<108. || Length>510.)
     {
-        const FVector Mid=Pivot+Back*D;
-        const bool Hit=Screen.Solid(Mid) ||
-            (AtEave && Screen.Solid(Mid+FVector(0.,0.,32.*FMath::Max(0.,1.-D/Length))));
-        const bool Wide=Screen.Solid(Mid+Side) || Screen.Solid(Mid-Side);
-        Streak=(Hit || Wide)?Streak+1:0;
-        if((Hit && Wide) || Streak>=3)
+        // Do not immediately spring back out when the physical arm clears a corner.
+        PorchLimit=Length<108.?108.:500.;
+        return;
+    }
+    auto Depth=[&](const FVector& Start,const FVector& Back)
+    {
+        const FVector Side=FVector::CrossProduct(Back,FVector::UpVector).GetSafeNormal()*9.;
+        // Do not treat an isolated thin string as a lamp.
+        int32 Streak=0;
+        for(double D=59.;D<=Length+8.;D+=5.)
         {
-            Limit=FMath::Min(Length,FMath::Max(106.,D-24.));
-            break;
+            const FVector Mid=Start+Back*D;
+            const bool Hit=Screen.Solid(Mid) ||
+                (AtEave && Screen.Solid(Mid+FVector(0.,0.,32.*FMath::Max(0.,1.-D/Length))));
+            const bool Wide=Screen.Solid(Mid+Side) || Screen.Solid(Mid-Side);
+            Streak=(Hit || Wide)?Streak+1:0;
+            if((Hit && Wide) || Streak>=3)
+                return FMath::Min(Length,FMath::Max(106.,D-24.));
+        }
+        return Length;
+    };
+
+    const FVector Back=Ray/Length;
+    const double Now=Depth(Pivot,Back);
+    double Limit=Now;
+    // The first solid 10 cm cell used to pull the lens in by up to two metres in one
+    // frame. Follow the moving shoulder and pan through a short arc, tightening before
+    // a post enters the sightline. Keep both the actual spring arm and depth as hard
+    // limits, even for a sudden change of direction. Never change the controller aim.
+    if(Track && Now>110. && P.Boom && !AtEave)
+    {
+        constexpr double Horizon=.292;
+        const FVector Travel=(Change*(Horizon/Dt)).GetClampedToMaxSize(179.);
+        const double Yaw=FMath::Clamp(Turn.Yaw*Horizon/Dt,-42.,42.);
+        const double Pitch=FMath::Clamp(Turn.Pitch*Horizon/Dt,-18.,18.);
+        const double Motion=Travel.Size()+Length*FMath::DegreesToRadians(FMath::Abs(Yaw)+FMath::Abs(Pitch));
+        const int32 Count=FMath::Clamp(FMath::CeilToInt(Motion/16.),0,12);
+        const FVector ArmBase=Here+P.Boom->TargetOffset;
+        const FCollisionShape Shape=FCollisionShape::MakeSphere(P.Boom->ProbeSize);
+        FCollisionQueryParams Test(SCENE_QUERY_STAT(PorchCorner),false,&P);
+        for(int32 I=1;I<=Count;++I)
+        {
+            const double U=double(I)/(Count+1);
+            const double Ease=FMath::SmoothStep(0.,1.,U);
+            if(FMath::Lerp(106.,Length,Ease)>=Limit)break;
+            const FVector Next=Pivot+Travel*U;
+            FRotator Bearing=Back.Rotation();
+            Bearing.Yaw+=Yaw*U;
+            Bearing.Pitch-=Pitch*U;
+            const FVector Way=Bearing.Vector();
+            double Ahead=Depth(Next,Way);
+            FHitResult Hit;
+            const FVector Start=ArmBase+Travel*U;
+            if(GetWorld()->SweepSingleByChannel(Hit,Start,Next+Way*Ahead,FQuat::Identity,
+                ECC_Camera,Shape,Test) && !Hit.bStartPenetrating)
+                Ahead=FMath::Min(Ahead,FMath::Max(106.,FVector::Dist(Next,Hit.Location)));
+            Limit=FMath::Min(Limit,FMath::Lerp(Ahead,Length,Ease));
         }
     }
+    if(Quay && !AtEave && Limit>106. && Track)
+        Limit=QuayClearance(Screen,Pivot,Back,Limit);
+    // Only the speculative part of the correction can be rate-limited.
+    // A real overlap this frame still wins over both forms of smoothing.
+    if(Track)Limit=FMath::Min(Now,FMath::Max(Limit,PorchLimit-1140.*Dt));
     PorchLimit=FMath::Min(Limit,PorchLimit+(Length-PorchLimit)*(1.-FMath::Exp(-5.7*Dt)));
     if(PorchLimit<Length)Out.Location=Pivot+Back*PorchLimit;
+#if !UE_BUILD_SHIPPING
+    static const bool Trace=FParse::Param(FCommandLine::Get(),TEXT("PorchTrace"));
+    if(Trace)
+    {
+        UE_LOG(LogTemp,Display,TEXT("BIAN awning %llu %.1f %.1f %.1f %.1f %.1f %.1f %.1f %.2f %.2f %.1f %.1f %.1f"),
+            static_cast<unsigned long long>(GFrameCounter),Length,Now,Limit,PorchLimit,Pivot.X,Pivot.Y,Pivot.Z,
+            Out.Rotation.Yaw,Out.Rotation.Pitch,Out.Location.X,Out.Location.Y,Out.Location.Z);
+    }
+#endif
+    // Record the length on the physical arm above. The court may then
+    // orbit the eye over a rim. RankTrace checks that final view.
+    const auto* Troupe=P.Fair?P.Fair->Troupe.Get():nullptr;
+    if(Troupe && Troupe->Ready && Troupe->Awake && FMath::Abs(Here.X-10450.)<1280. &&
+       FMath::Abs(Here.Y-14600.)<1220. && Here.Z<315.)
+    {
+#if !UE_BUILD_SHIPPING
+        const FVector Before=Out.Location;
+#endif
+        RankPitch=ClearRanks(P,*Troupe,Change,Turn.Yaw,Track?RankPitch:-90.,Dt,Out);
+#if !UE_BUILD_SHIPPING
+        static const bool TestRanks=FParse::Param(FCommandLine::Get(),TEXT("RankTrace"));
+        if(TestRanks)
+        {
+            const FVector& Eye=Out.Location;
+            UE_LOG(LogTemp,Display,TEXT("BIAN stageview %llu %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %d %d"),
+                static_cast<unsigned long long>(GFrameCounter),Here.X,Here.Y,Here.Z,Before.X,Before.Y,Before.Z,
+                Eye.X,Eye.Y,Eye.Z,Out.Rotation.Yaw,Out.Rotation.Pitch,ClothCover(*Troupe,Before,Here),ClothCover(*Troupe,Eye,Here));
+        }
+#endif
+    }
+    else RankPitch=-90.;
 }
 
 void ARiverCrowd::ListenFrame(const ARiverRunner& P,FMinimalViewInfo& Out) const

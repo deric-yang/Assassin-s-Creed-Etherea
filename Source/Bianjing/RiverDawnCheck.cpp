@@ -3,6 +3,12 @@
 #include "RiverEaves.h"
 #include "InputKeyEventArgs.h"
 #include "RiverTraverse.h"
+#include "RiverLaneShow.h"
+#include "RiverParade.h"
+#include "RiverLaneSteps.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "RiverMotion.h"
 #include "Camera/CameraActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -161,6 +167,90 @@ void ARiverProbe::DawnWalk(float Dt)
         }
         if(MarkSeconds+.00001>=Value(2,.45))Next();
         return;
+    }
+#include "RiverAnswerCheck.inl"
+    if(Op==TEXT("audience"))
+    {
+        if(!P->Fair || !P->Fair->Troupe || !P->Fair->Troupe->Ready)
+        {Finish(false,TEXT("Troupe not ready"));return;}
+        const auto& Group=P->Fair->Troupe->Gallery;
+        if(Group.Num()!=18){Finish(false,TEXT("Missing spectator"));return;}
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(VisitorFooting),false,P);
+        const FVector Up(0.,0.,28.);
+        int32 Upper=0,YoungCount=0,FailedSeats=0;
+        for(int32 I=0;I<Group.Num();++I)
+        {
+            auto* Actor=Group[I].Body;
+            if(!Actor || !Actor->GetSkeletalMeshAsset() || !Actor->IsVisible()){Finish(false,TEXT("Missing audience body"));return;}
+            const FVector Anchor=Actor->GetComponentLocation();
+            const bool bUpper=Anchor.Z>300.;
+            Upper+=bUpper?1:0;
+            bool bGood=true;
+            // These points bracket both shoes during the idle, wave and
+            // call cycles. The clay finish sits 2.1 cm above the solid.
+            for(int32 K=0;K<9;++K)
+            {
+                const double A=K*(UE_DOUBLE_PI/4.);
+                const FVector PosOnFloor=Anchor+FVector(FMath::Cos(A),FMath::Sin(A),0.)*(K?32.:0.);
+                FHitResult Hit;
+                const bool bFloor=GetWorld()->LineTraceSingleByChannel(Hit,PosOnFloor+Up,PosOnFloor-Up,ECC_Pawn,Query);
+                const double Target=bUpper?410.:0.;
+                const double Gap=bFloor?FMath::Abs(Hit.ImpactPoint.Z-Target):100.;
+                if(Gap>(bUpper?1.:4.5) || Hit.ImpactNormal.Z<.95 ||
+                   FMath::Abs(Anchor.Z-(bUpper?410.:2.1))>.4)bGood=false;
+                Peak(TEXT("audience_floor_cm"),Gap);
+                Trait(TEXT("audience_samples"));
+            }
+            const auto* Motion=Group[I].Motion;
+            if(!Motion){Finish(false,TEXT("Missing spectator motion"));return;}
+            if(Motion->bSmall)++YoungCount;
+            const auto Shape=BianStreet::Soles(Motion->ShoeName,Motion->bSmall);
+            const auto& Ref=Actor->GetSkeletalMeshAsset()->GetRefSkeleton();
+            double Support=999.;
+            for(int32 Side=0;Side<2;++Side)
+            {
+                const auto& Pins=Shape.Shape[Side];
+                if(Pins.IsEmpty()){Finish(false,TEXT("Missing spectator shoes"));return;}
+                const FName Lower=Side?"calf_r":"calf_l",End=Side?"foot_r":"foot_l",Point=Side?"ball_r":"ball_l";
+                if(Actor->GetBoneIndex(Lower)<0 || Actor->GetBoneIndex(End)<0 || Actor->GetBoneIndex(Point)<0)
+                {Finish(false,TEXT("Missing spectator bone"));return;}
+                auto Skin=[&](FName Bone)
+                {
+                    return Ref.GetBoneAbsoluteTransform(Actor->GetBoneIndex(Bone)).Inverse()*Actor->GetSocketTransform(Bone);
+                };
+                const auto Shin=Skin(Lower),Insole=Skin(End),Toe=Skin(Point);
+                FVector Contact=Anchor+Up;
+                for(const auto& V:Pins)
+                {
+                    const FVector Rest(V.X,V.Y,V.Z);
+                    const FVector H=Insole.TransformPosition(Rest);
+                    const FVector Tip=H+(Shin.TransformPosition(Rest)-H)*V.Shin+(Toe.TransformPosition(Rest)-H)*V.Toe;
+                    if(Tip.Z<Contact.Z)Contact=Tip;
+                }
+                FHitResult Floor;
+                const bool Below=GetWorld()->LineTraceSingleByChannel(Floor,Contact+Up,Contact-Up,ECC_Pawn,Query);
+                const double Offset=Contact.Z-Anchor.Z;
+                Support=FMath::Min(Support,Offset);
+                Peak(TEXT("audience_lift_cm"),Offset);
+                Peak(TEXT("audience_below_cm"),-Offset);
+                if(!Below || Floor.ImpactNormal.Z<.95 || FMath::Abs(Floor.ImpactPoint.Z-Anchor.Z)>4.5)bGood=false;
+                Trait(TEXT("audience_shoes"));
+            }
+            Peak(TEXT("audience_support_cm"),FMath::Abs(Support));
+            if(FMath::Abs(Support)>1.9)
+            {
+                UE_LOG(LogTemp,Warning,TEXT("BIAN gallery sole %d %s %.2f cm"),I,*Motion->ShoeName,Support);
+            }
+            if(!bGood)
+            {
+                UE_LOG(LogTemp,Warning,TEXT("BIAN unsupported gallery %d %s"),I,*Anchor.ToString());
+                ++FailedSeats;
+            }
+        }
+        Trait(TEXT("audience_upstairs"),Upper);
+        Trait(TEXT("audience_children"),YoungCount);
+        if(FailedSeats || Upper!=12 || YoungCount!=3){Finish(false,TEXT("Gallery edge overhang"));return;}
+        Next();return;
     }
     if(Op==TEXT("pitch"))
     {

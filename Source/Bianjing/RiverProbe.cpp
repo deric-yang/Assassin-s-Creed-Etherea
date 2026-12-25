@@ -586,9 +586,10 @@ void ARiverProbe::Init(ARiverRunner* Runner,const FString& Case)
     {
         // All three entries use the same trip across the bridge and into the potters' walk.
         Add(33,-2.85);Add(47,-2.85);
-        Add(55,0,0,TEXT("EastGate"));Add(95.5,0,0,TEXT("Hinge"));
-        Add(95.5,18.19,0,TEXT("Porcelain"));
-        Add(102.516,18.19,0,TEXT("Turning"));
+        const FVector2D EastBend=ARiverMountain::PotterTurn();
+        Add(55,0,0,TEXT("EastGate"));Add(EastBend.X,0,0,TEXT("Hinge"));
+        Add(EastBend.X,EastBend.Y,0,TEXT("Porcelain"));
+        Add(102.516,EastBend.Y,0,TEXT("Turning"));
         Add(102.516,29.4,0,TEXT("Potters"));Add(102.516,36.,0,TEXT("Lights"));
         const bool bShow=Name.Contains(TEXT("Show"));
         Add(113.825,36.,0,TEXT("Mountain"),bShow && !Name.Contains(TEXT("Steps"))?TEXT("wake"):TEXT(""));

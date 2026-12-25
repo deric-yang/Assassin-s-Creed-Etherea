@@ -137,8 +137,37 @@ struct FBianParting
     }
 };
 
+// A drawing in the traveller's notes. It is rebuilt from the page on
+// view. It never writes a second account of the choices into the save.
+struct FRiverFlood
+{
+    enum class EChapter:uint8 {Notice,Child,Cords,Fibre,Cut,Charcoal,Notch,Consent,Witness,Winter,Names};
+    using Page=EChapter;
+    struct FNote
+    {
+        const TCHAR* Head;
+        const TCHAR* Body;
+        const TCHAR* Thought;
+    };
+    int32 Subject=INDEX_NONE;
+    EChapter Stage=Page::Notice;
+    FString Heading;
+    bool Showing() const {return Subject!=INDEX_NONE;}
+    bool Two() const {return Stage>=Page::Cords;}
+    bool Known() const {return Stage>=Page::Cut;}
+    bool Signed() const {return Stage>=Page::Witness;}
+    static EChapter Proof(const FString& Scene,const FString& Speaker);
+    FNote Entry() const;
+    const TCHAR* Name(int32 Person) const;
+    const TCHAR* Focus() const;
+};
+
 struct FRiverJournal
 {
+    FRiverFlood Flood;
+    bool BoatAvailable(const ARiverEaves& H) const;
+    bool BoatKey(ARiverEaves& H,const FKey& K,bool Press);
+    void FoldBoat(ARiverEaves& H);
     FGleanBook Glean;
     TArray<FBianArticle> Ware;
     TArray<FBianCache> Caches;

@@ -80,6 +80,7 @@ public:
     UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> Specimen;
     UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> WovenSample;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> AfterSilk;
+    UPROPERTY(Transient) TObjectPtr<class UTexture2D> FerrySilk;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> GleanSilk;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> GleanView;
     FRiverChimes Chimes;

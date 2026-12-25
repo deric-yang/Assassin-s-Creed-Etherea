@@ -84,5 +84,7 @@ private:
     void UpdateChips(float Dt);
     void UpdateDust(float Dt);
     void Herb(FVector Ground,double Size,AActor* Existing=nullptr,bool Wet=false);
+    void WestLedges();
+    void FitMargins(const TArray<AActor*>& Hedges);
     void Plantings(const TArray<AActor*>& Plants);
 };

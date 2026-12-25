@@ -154,6 +154,10 @@ private:
     void VoicesStep(float Dt,bool Dusk);
     FRiverCover Screen;
     double PorchLimit=500.;
+    double RankPitch=-90.;
+    FVector LastPorchPivot=FVector::ZeroVector;
+    FRotator LastPorchAim=FRotator::ZeroRotator;
+    uint64 PorchFrame=0;
     UPROPERTY() TObjectPtr<class UPointLightComponent> Reflection;
     int32 Conversant=INDEX_NONE;
     bool bDuetView=false;

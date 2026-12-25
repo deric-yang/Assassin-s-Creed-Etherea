@@ -22,6 +22,12 @@
 
 《泥中有耳》联名结局中把五个字移到两道绳之间，碑座的位置和外形没动。[改字前的登记表](../Design/Survey/NinthStudy/BeforeLetters.json)与现版比对，除碑上这块网格，其他场景文件、地点和画作校验值均相同。为确认山水、道路和桥梁没有变化，再拍全景，与铺装修整后的底图同幅对照。现用底图和下列开雾记录均为改字后重拍。
 
+### 狮馆南廊的视线
+
+第九稿沿用了原先的画面构图。修整树篱后重走了水岸，长庆狮馆又添了接鼓的位置。收紧彩旗时保留了两端绳结，旗尖向上收，给最后两根低桩留出视线。书肆街也共用这串旗。可运行 `python Tools/gallery_window.py` 和 `./Tools/boatwalk.ps1 -Include Answer -Render`，对照落脚和鼓槌。
+
+[修整前](../Design/Survey/NinthStudy/BeforeHedges.json)与[收旗前](../Design/Survey/NinthStudy/BeforePennants.json)的登记表保留了原始校验值。收旗前后的场景清单中，只有 `SM_ManeSpan` 改变。街巷、河道、建筑位置和望点都在原处。重新拍摄了全景和十次开雾，核对过实景，保留原画。新增区域或移动建筑时仍要按上面的步骤更新画作。
+
 ## 在浏览器中对照
 
 在本地仓库中可直接打开 [Tools/ink_view.html](../Tools/ink_view.html)。要带走单独的文件，从仓库根目录运行 `python Tools/ink_view.py --base-only`，双击 `Distribution/Films/InkStudy.html`。左边是实机轴测图，右边是水墨画稿。拖动中线可对照屋脊、渡口和寺院，放大后拖动图面可移图。画稿为非等比构图，个别檐角和山脊经过取舍。核对印记用游戏输出的注册误差。

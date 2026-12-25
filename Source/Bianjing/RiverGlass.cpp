@@ -533,6 +533,17 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
     Out.Location=FMath::Lerp(Out.Location,From,double(B));
     Out.Rotation=FQuat::Slerp(Out.Rotation.Quaternion(),(To-From).Rotation().Quaternion(),B).Rotator();
     Out.FOV=FMath::Lerp(Out.FOV,Fov,B);
+    if(S.Work==V::Parcel && S.Tag==TEXT("SeekSplice") && B>0.f && B<1.f)
+    {
+        // The low plinth is close to the kneeling player. Follow the
+        // outer shoulder both ways, easing onto the cord before the
+        // satchel opens. Leave the settled inspection pose untouched.
+        const double Arc=4.*B*(1.-B);
+        Out.Location+=F.RotateVector({0.,94.,27.})*Arc;
+        FRotator Sight=(To-Out.Location).Rotation();
+        Sight.Yaw+=5.8*Arc;
+        Out.Rotation=FQuat::Slerp(Behind.Quaternion(),Sight.Quaternion(),FMath::SmoothStep(0.f,.50f,B)).Rotator();
+    }
     if(S.Work==V::Overlook)
     {
         // A visitor facing away from the railing needs longer to pan

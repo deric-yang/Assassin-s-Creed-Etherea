@@ -202,16 +202,17 @@ def stand():
 
 def ribbons():
     m=FittedKit('ManeSpan')
+    # Pull the cord tight between its original end knots. See the front
+    # and rear landings from the visitor drum above the south rail.
     for j in range(14):
-        x=3.*j/14.-1.5
-        a=lambda v:V((v*1.5,0.,.462*v*v-.46))
+        a=lambda v:V((v*1.5,0.,.249*v*v-.247))
         p=a((j-7)*2/14.)
         q=a((j-6)*2/14.)
         v=(q-p).normalized()
         t=p.lerp(q,.5)
         m.rod('Cord',p,q,.016,7)
         key=('Vermilion','DrySilk','OldLacquer','WovenGold')[j%4]
-        c=t-Z*(.361+.142*(j%3==0))+Y*.099
+        c=t-Z*(.255+.041*(j%3==0))+Y*.099
         for f in (1,-1):m.face(key,m.ids([p-.015*Z,q-.015*Z,c][::f]))
         if j%2:m.ring('GoldCord',t-Z*.13+Y*.038,.048,.01,9,Y)
     return m

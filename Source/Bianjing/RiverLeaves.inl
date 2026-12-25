@@ -157,7 +157,7 @@
                         Say(Phrases(Scene.Hint,20),Y+54.f,18.1f,30.f,Brown);
                     }
                     Text(Scene.bEnd?TEXT("这一折已记入异闻"):Scene.Title,L,Foot,16.2f,Red,0,0,Span-161);
-                    Text(TEXT("离席后 N　异闻"),R,Foot,15.5f,Brown,0,1,147);
+                    Text(Folio.BoatAvailable(E)?TEXT("G　看渡船图"):TEXT("离席后 N　异闻"),R,Foot,15.5f,Brown,0,1,147);
                 }
             }
             else if(E.Current()==ERiverVisit::Wells)

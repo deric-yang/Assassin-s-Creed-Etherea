@@ -566,8 +566,38 @@ bool FRiverTroupe::FPlayer::Prepare(ARiverFair& Owner,int32 Copy,const TArray<FN
         EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     Motion=Cast<URiverMotion>(Body->GetAnimInstance());
     if(!Motion)return false;
+    Motion->bSmall=Source->bChild;
     Motion->LoadLibrary(Source->Kind,Moves);
     return Motion->Ready(Moves[0]);
+}
+
+
+// The player shares the instrument model, hand poses and measured baton
+// racks of the market drum. All components here belong to this gallery.
+const FVector FRiverTroupe::FGalleryDrum::Stance(10677.,15949.,502.35);
+const FVector FRiverTroupe::FGalleryDrum::Stand(10677.,15888.8,410.15);
+
+bool FRiverTroupe::FGalleryDrum::Prepare(ARiverFair& Owner)
+{
+    if(!Owner.Lion || !Owner.Lion->Visitors)return false;
+    Fair=&Owner;
+    Hide=River::Item(&Owner,Owner.GetRootComponent(),TEXT("RedStaves"));
+    if(!Hide)return false;
+    Hide->SetWorldLocation(Stand);
+    Hide->SetCullDistance(6150.f);
+    const FTransform Old(FRotator(0.,FRiverLion::Face,0.),FRiverLion::Step);
+    const FTransform Local(FRotator(0.,-90.,0.),Stance);
+    for(int32 Side=0;Side<2;++Side)
+    {
+        auto& Hand=Batons[Side];
+        Hand.Mesh=River::Item(&Owner,Owner.GetRootComponent(),TEXT("LionStick"));
+        if(!Hand.Mesh)return false;
+        Hand.Rack=Owner.Lion->StickSet[0][Side].Rack.GetRelativeTransform(Old)*Local;
+        Hand.Mesh->SetWorldTransform(Hand.Rack);
+        Hand.Mesh->SetCullDistance(6150.f);
+    }
+    DrumBase(Owner,Stand);
+    return true;
 }
 
 bool FRiverTroupe::Open(ARiverFair& Owner)
@@ -647,14 +677,18 @@ bool FRiverTroupe::Open(ARiverFair& Owner)
         }
         DrumBase(Owner,Stage+FVector(53.1,0.,0.),24.,72.);
     }
-    // The rail stands below the sightline. Both landings remain clear.
+    if(!Lesson.Prepare(Owner))return false;
+    // The open floor is 13400 < Y < 15800. Keep the outer rows on the
+    // deck side of the two inner rails, with room to point and turn.
+    // Stagger pairs between the columns. Both stair landings stay clear.
+    // The three children stand with an adult, in front of the rear posts.
     struct FSeat { int32 Id; double X,Y,Z; float Yaw; };
-    const FSeat Seats[]={{2,9634,15728,410,-64},{12,9741,15733,410,-61},{5,10331,15719,410,-88},
-        {4,11212,15729,410,-115},{17,11307,15741,410,-118},{20,9140,14948,410,-13},
-        {10,9912,13467,410,61},{13,10265,13458,410,78},{11,10750,13447,410,102},
-        {33,10844,13451,410,106},{26,11774,14317,410,167},{35,11769,14493,410,178},
-        {1,9363,14212,4,24},{32,9432,14127,4,38},{16,9568,15234,4,-39},
-        {18,10402,15436,4,-90},{25,10327,15465,4,-72},{37,11463,13858,4,147}};
+    const FSeat Seats[]={{230,9711,15912,410,-64},{12,9827,15932,410,-61},{5,10331,15918,410,-88},
+        {4,11038,15934,410,-115},{17,11154,15911,410,-118},{20,9140,14948,410,-13},
+        {10,9912,13286,410,61},{13,10265,13274,410,78},{11,10617,13287,410,102},
+        {226,10751,13267,410,106},{26,11774,14317,410,167},{35,11769,14493,410,178},
+        {1,9363,14212,2.1,24},{32,9432,14127,2.1,38},{16,9568,15234,2.1,-39},
+        {18,10402,15436,2.1,-90},{224,10327,15465,2.1,-72},{37,11463,13858,2.1,147}};
     Gallery.Reserve(UE_ARRAY_COUNT(Seats));
     for(const auto& Q:Seats)
     {
@@ -721,8 +755,8 @@ void FRiverTroupe::Update(ARiverFair& Owner,ARiverRunner& P,float Dt)
     {
         auto& Team=Pair[i];
         auto& L=Team.Rig;
-        const double Offset=i==0?4.18:i==1?.262:7.307;
-        const double Full=Clock*(i==0?1.045:i==1?.946:1.09)+Offset;
+        const double Offset=i==0?LeadOffset:i==1?.262:7.307;
+        const double Full=Clock*(i==0?LeadSpeed:i==1?.946:1.09)+Offset;
         const double T=FMath::Fmod(Full,FRiverLion::Run);
         L.Origin=FTransform(FRotator(0.,i==0?0.:i==1?40.:-134.,0.),i==0?
             Tread(T,FMath::FloorToInt(Full/FRiverLion::Run)):
@@ -730,7 +764,9 @@ void FRiverTroupe::Update(ARiverFair& Owner,ARiverRunner& P,float Dt)
         if(i==0)
         {
             L.TailShift=Tread(T-.079,FMath::FloorToInt(Full/FRiverLion::Run))-L.Origin.GetLocation();
-            const bool BothDown=(Last<5.579 && T>=5.579) || (Last<9.179 && T>=9.179);
+            const bool BothDown=(Last<FirstLanding && T>=FirstLanding) ||
+                (Last<SecondLanding && T>=SecondLanding);
+            Lesson.Step(P,BothDown,Clock);
             if(BothDown)++Flights;
             Last=T;
             if(P.Eaves && !P.Eaves->Journal.Satchel.Contains(TEXT("Overstep")))
@@ -745,7 +781,7 @@ void FRiverTroupe::Update(ARiverFair& Owner,ARiverRunner& P,float Dt)
                     Place.X>9260. && Place.X<9660. && Place.Z<190. && P.NoteTime<=.031f)
                 {
                     Greeted=true;
-                    P.SetNote(TEXT("上二楼看狮子落桩，留神底下那两双鞋。"),4.8f);
+                    P.SetNote(TEXT("上二楼看狮尾落桩。南廊那面鼓，正等人接呢！"),4.8f);
                 }
                 // A glance past the school, a covered lens or an open menu
                 // cannot earn this. Test the live view, including the pitch.
@@ -796,9 +832,15 @@ void FRiverTroupe::Update(ARiverFair& Owner,ARiverRunner& P,float Dt)
         for(int32 i=0;i<Gallery.Num();++i)
         {
             auto& Watch=Gallery[i];
+            const double Range2=FVector::DistSquared(P.GetActorLocation(),Watch.Body->GetComponentLocation());
+            Watch.Motion->bLane=Range2<FMath::Square(2200.);
+            const bool bCast=Range2<FMath::Square(Watch.Body->CastShadow?1740.:1480.);
+            if(bool(Watch.Body->CastShadow)!=bCast)Watch.Body->SetCastShadow(bCast);
             const double T=FMath::Fmod(Clock+.681*i,5.792+i%5);
             const auto Show=i%3==0?"Wave":i%3==1?"Point":"Nod";
-            Watch.Motion->Pose(T<1.92?Show:"Rest",Dt,.971f,.287f);
+            const double Wait=Clock-Lesson.Cheer-(i%6)*.067;
+            const bool Clap=Wait>0. && Wait<1.62 && (Lesson.Streak>=2 || i%3==0);
+            Watch.Motion->Pose(Clap?(i%2?"Call":"Wave"):T<1.92?Show:"Rest",Dt,.971f,.287f);
             Watch.Motion->Look(Nose,.798f,Dt);
         }
     }

@@ -19,7 +19,7 @@ class UTexture2D;
 
 // These actors, unlike instances of street furniture, share a clock with
 // the visitor, the people in the crowd and a playhead on the visitor's rig.
-enum class ELaneGame:uint8 { None, Wheel, Dance, Kick, Bait, Print, String };
+enum class ELaneGame:uint8 { None, Wheel, Dance, Kick, Bait, Print, String, Answer };
 
 UCLASS()
 class ARiverFair final: public AActor

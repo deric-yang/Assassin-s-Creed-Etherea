@@ -167,7 +167,7 @@ void FRiverJournal::Clerk(ARiverEaves& H)
 }
 void FRiverJournal::Choose(ARiverEaves& H,int32 Choice)
 {
-    if(!H.Choices.IsValidIndex(Choice) || Latest==GFrameCounter || H.Act<.46f || H.Act-H.Start<.17f)return;
+    if(Flood.Showing() || !H.Choices.IsValidIndex(Choice) || Latest==GFrameCounter || H.Act<.46f || H.Act-H.Start<.17f)return;
     Latest=GFrameCounter;
     const int32 Before=Satchel.Num();
     const auto Kind=H.Current();
@@ -231,6 +231,7 @@ void FRiverJournal::Finish(ARiverEaves& H)
 }
 void FRiverJournal::Leave(ARiverEaves& H)
 {
+    FoldBoat(H);
     Finish(H);
     EndPainting(H);
     bEpilogue=false;
@@ -279,6 +280,7 @@ void FRiverJournal::Direct(ARiverEaves& H,int Which,int32 Person)
 void FRiverJournal::Update(ARiverEaves& H,float Dt)
 {
     if(!bReady)return;
+    if(Flood.Showing() && !BoatAvailable(H))FoldBoat(H);
     if(ParcelLamp && ParcelLamp->IsVisible())
     {
         if(H.Current()==ERiverVisit::Parcel)

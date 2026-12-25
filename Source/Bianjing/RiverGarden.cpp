@@ -22,7 +22,7 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
     Player=&Hero;
     if(Player->Steel.IsValid())AddTickPrerequisiteActor(Player->Steel.Get());
     TArray<AStaticMeshActor*> Crocks,Boxes;
-    TArray<AActor*> Plants;
+    TArray<AActor*> Plants,Hedges;
     for(TActorIterator<AStaticMeshActor> It(GetWorld());It;++It)
     {
         auto* Part=It->GetStaticMeshComponent();
@@ -30,6 +30,7 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
         if(!Mesh)continue;
         const FName Key=Mesh->GetFName();
         if(Key=="SM_Jars")Crocks.Add(*It);
+        else if(Key=="SM_Grove0" || Key=="SM_Grove1")Hedges.Add(*It);
         else if(Key=="SM_Plantain" || Key=="SM_Willow0" || Key=="SM_Willow1" || Key=="SM_Thicket" ||
                 Key=="SM_Sophora" || Key=="SM_Osier" || Key=="SM_ApricotTree" || Key=="SM_WhitePlum" || Key=="SM_GreyPine")
             Plants.Add(*It);
@@ -63,6 +64,8 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
     Jar({-3011,-491,.5},1.23,1);
     Herb({-2841,-374,.2},1.18);
     Plantings(Plants);
+    FitMargins(Hedges);
+    WestLedges();
     // Warm both materials while the title is still showing. The first step
     // on the paving and the first muddy print used to force synchronous loads.
     if(!GUsingNullRHI)

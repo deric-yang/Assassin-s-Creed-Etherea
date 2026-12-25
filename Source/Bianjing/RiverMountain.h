@@ -15,6 +15,10 @@ class ARiverMountain final : public AActor
     GENERATED_BODY()
 public:
     ARiverMountain();
+
+    // Metres. The path around the locust tree (95.555, 16.877) is
+    // shared by the painted directions and the physical walkthrough.
+    static FVector2D PotterTurn() { return {97.44,18.94}; }
     virtual void BeginPlay() override;
     virtual void Tick(float Dt) override;
     bool Use(ARiverRunner& P);

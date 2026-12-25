@@ -2,6 +2,7 @@
 #include "RiverEaves.h"
 #include "RiverTraverse.h"
 #include "RiverLaneShow.h"
+#include "RiverParade.h"
 #include "RiverPress.h"
 #include "RiverAtlas.h"
 #include "RiverSpire.h"
@@ -157,6 +158,8 @@ namespace
 #include "RiverGlean.inl"
 #include "RiverPouch.inl"
 #include "RiverAfterword.inl"
+#include "RiverTwoRopes.inl"
+#include "RiverAnswer.inl"
         void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks,UTexture2D* Artwork)
         {
             const float Time=Hero.TitleTime;
@@ -400,6 +403,7 @@ void ARiverHUD::DrawHUD()
     if(P->bTitle){B.Frontispiece(*P,Calligraphy,SwordDance);return;}
     const float W=B.W,H=B.H,Mid=W*.5f;
     if(P->Eaves && P->Eaves->Journal.Parting.bOpen){B.Afterword(*P->Eaves,RicePaper,Vapour,Painting);return;}
+    if(P->Eaves && P->Eaves->Journal.Flood.Showing()){B.TwoRopes(*P->Eaves,RicePaper,Vapour);return;}
     if(P->Eaves && P->Eaves->Journal.bMenu){B.Pouch(*P->Eaves,RicePaper,Vapour);return;}
     if(P->bWaitingForPrint)return;
     if(P->PrintTime>0)
@@ -693,6 +697,9 @@ void ARiverHUD::DrawHUD()
             B.Text(P->bHeron && P->Clock>5.5f ? TEXT("左键　连击　　 Q　拔剑或收剑　　 E　空处试袖剑　　 C　换装　　 M　舆图") : TEXT("W A S D　移动　　 Shift　疾跑　　 空格　跳跃或攀墙　　 E　交谈"),Mid,H-87,15,Letter,2,.5f,818,true);
         }
     }
+    if(!P->bClear && P->Fair && P->Fair->Game==ELaneGame::Answer && P->Fair->Troupe &&
+       !P->Fair->bQuitting && P->MoveTime>.4f && P->MoveDuration-P->MoveTime>.725f)
+        B.AnswerDrum(P->Fair->Troupe->Lesson);
     const FString Prompt=P->NoteTime>0?P->Note:P->Hint();
     if(!Offering && !Prompt.IsEmpty() && (!CastList || CastList->Listening<.15f || P->bQuitConfirm) && (bTravel || P->Mode==ERunnerMove::Market || P->Mode==ERunnerMove::Passage || (P->Mode==ERunnerMove::Tea && !bSpeech) || P->bQuitConfirm) && (!P->bClear || P->bQuitConfirm))
     {

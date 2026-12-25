@@ -137,6 +137,50 @@ def parse(path):
     return meta
 
 
+def check_clay_pages(stages, paths, clue):
+    """Catch missing setup before the player commits. A reader still needs to judge clarity."""
+    cues = {
+        "who was lost": "卖瓜.{0,4}母女|母女.{0,7}冲走",
+        "what the inscription omits": "(?:无一人|没人)遇难",
+        "the sealed memory": "佛耳|封进|封住|泥里",
+        "two lines": "两条绳",
+        "the child held on": "从没松手|没松手|一直攥着岸上",
+        "Master Zou cut the line": "割断.{0,13}邹师傅|邹师傅.{0,12}割断|我割的是",
+        "the other boat in danger": "一起沉|往下拽|一起翻",
+        "the twelve households": "十二户",
+        "who will keep warm": "冬",
+        "changing the inscription delays the payment": "炭钱.{0,12}(?:暂扣|等|才发)|缓发.{0,8}炭钱",
+    }
+    outcomes = set()
+    for ending, order in paths:
+        scene = "start"
+        pages = []
+        previous = None
+        for actor, choice in order:
+            part = stages[scene]["parts"][actor]
+            if previous != actor:
+                pages.append(part)
+            target = part["lines"][choice]["next"]
+            if target in {"keep", "break", "consent"}:
+                # Only count required speech and observations already on the page.
+                heard = "\n".join(p["text"] + p.get("observation", "") for p in pages)
+                missing = [cue for cue, exp in cues.items() if not re.search(exp, heard)]
+                if target == "consent":
+                    if not clue or "第二道刀口" not in heard:
+                        missing.append("the other knife mark")
+                if missing:
+                    raise ValueError(("Clay", ending, order, missing))
+                outcomes.add(ending)
+                break
+            scene, previous = target, actor
+            pages.append(stages[scene]["parts"][actor])
+        else:
+            raise ValueError(("Unreviewed decision in Clay", ending, order))
+    expected = {"keep", "break", "named"} if clue else {"keep", "break"}
+    if outcomes != expected:
+        raise ValueError(("Missing Clay outcomes", outcomes, expected))
+
+
 def test_story(story):
     stages={s['id']:s for s in story['scenes']}
     endings={k for k,s in stages.items() if s['end']}
@@ -175,6 +219,8 @@ def test_story(story):
             assert advanced,(story['title'],k,seen)
         visit('start',set(),set(),None,[])
         got={k for k,order in paths}
+        if story['id'] == 'Clay':
+            check_clay_pages(stages, paths, clue)
         if clue:assert endings==got,(story['title'],endings-got)
         else:assert len(got)>=2 and endings!=got,(story['title'],got)
         if __name__=='__main__':print(story['title'],'clue' if clue else 'open',len(paths),'paths',len(got),'endings',len(timed),'timers')

@@ -344,6 +344,35 @@ void ARiverProbe::JournalHistory(float Dt)
                     J.Use(H);
                     if(J.Echo.IsEmpty() || J.Echo!=Leaf->Lines.FindChecked(Witness.Key).Voice || J.bReview)
                     {Finish(false,TEXT("Missing account in a remembered scene"));return;}
+                    if(T.Key==TEXT("Clay"))
+                    {
+                        const FString Echo=J.Echo;
+                        const auto Saved=J.Witness;
+                        const auto Guide=J.Guide;
+                        const auto View=J.Featured;
+                        const auto Count=T.Route.Num();
+                        auto Press=[&](FKey Key)
+                        {
+                            if(auto* PC=Cast<ARiverController>(P->GetController()))
+                            {
+                                PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key,IE_Pressed,1.f));
+                                PC->InputKey(FInputKeyEventArgs::CreateSimulated(Key,IE_Released,0.f));
+                            }
+                        };
+                        Press(EKeys::G);
+                        if(!J.Flood.Showing() || J.Flood.Heading!=Leaf->Title ||
+                            J.Flood.Signed()!=Leaf->bEnd ||
+                            (Leaf->Id==TEXT("start") && J.Flood.Stage!=FRiverFlood::Page::Notice) ||
+                            (Leaf->Id==TEXT("cable") && J.Flood.Known()!=(Witness.Key==TEXT("Zou"))))
+                        {Finish(false,TEXT("Memory mixed with a later ending"));return;}
+                        Press(EKeys::Four);Press(EKeys::D);
+                        if(J.Flood.Subject!=0){Finish(false,TEXT("Cannot wrap the painting"));return;}
+                        Press(EKeys::Escape);
+                        if(J.Echo!=Echo || J.Witness!=Saved || J.Featured!=View || J.Guide!=Guide ||
+                            J.Flood.Showing() || H.FerrySilk || J.Recall()!=Leaf || T.Route.Num()!=Count)
+                        {Finish(false,TEXT("Painting consumed a diary page"));return;}
+                        Trait(TEXT("leaf_recalls"));
+                    }
                     Trait(TEXT("recorded_accounts"));
                     J.Recount(H,1);
                 }

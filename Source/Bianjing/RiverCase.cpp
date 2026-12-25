@@ -295,6 +295,7 @@ bool FRiverJournal::KeyEvent(ARiverEaves& H,ARiverController& Controller,const F
     const bool Press=Args.Event==IE_Pressed,Key=Press || Args.Event==IE_Repeat;
     const bool Sat=K==EKeys::B || K==EKeys::I || K==EKeys::Gamepad_LeftThumbstick;
     const bool Rum=K==EKeys::N;
+    if(Key && K!=EKeys::F9 && K!=EKeys::F11 && K!=EKeys::F12 && K!=EKeys::Tilde && BoatKey(H,K,Press))return true;
     if(Parting.bOpen && K!=EKeys::F9 && K!=EKeys::F11 && K!=EKeys::F12 && K!=EKeys::Tilde)
     {
         if(Press)PageKey(H,K);
