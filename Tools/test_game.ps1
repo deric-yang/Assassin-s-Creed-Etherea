@@ -227,10 +227,20 @@ if($ExpectedCast -ge 137 -and ($Options -notmatch '-RiverTrial')){
         $check.work_B127 -ge 10 -and $check.work_B128 -ge 10 -and $check.work_B129 -ge 10 -and $check.work_B133 -ge 10
     $shopActive=$check.workers_gripping -eq 4 -and $check.mill_staff -eq 4 -and ($check.mill_cycles -ge 1 -or $reactivated)
     $culledShop=($distantWall -or $remoteStall) -and $check.mill_rigs -eq 4 -and $check.mill_staff -eq 0 -and $check.mill_cycles -eq 0
-    # Heron camera paths may see only the edge of the shop's streaming
+    # Turning from Shen to the drum in place must change the prompt and
+    # still attach both sticks. The approach stays in the eastern silk market.
+    if($Probe -match '^yard(Lion|Drum)Turn'){
+        $beats=if($Probe -match 'Leave|Reset'){1}else{3}
+        if($check.lion_witness -ne 1 -or $check.lion_grip_samples -lt 2 -or
+           $null -eq $check.lion_hand_open -or $check.lion_hand_open -ge .01 -or
+           $check.lion_player -ne $beats -or $check.lion_cue -ne $beats -or $check.lion_hits -ne $beats){
+            throw "Check the witness prompt, grips and drum strokes. See $file"
+        }
+    }
+    # Heron and lion camera paths may see only the edge of the shop's streaming
     # radius. All four rigs must still load. Check actual poses against
     # an independent in-range count for each worker, including re-entry.
-    if($Probe -match '^heron' -and $null -ne $check.mill_in_range){
+    if($Probe -match '^(heron|yardLion)' -and $null -ne $check.mill_in_range){
         $count=0
         foreach($id in 127,128,129,133){
             $eligible=[int]$check."eligible_B$id"
