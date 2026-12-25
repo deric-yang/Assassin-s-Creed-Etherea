@@ -3,6 +3,8 @@
 #include "RiverSteel.h"
 #include "RiverSound.h"
 #include "RiverAssets.h"
+#include "RiverCopse.h"
+#include "Engine/StaticMesh.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/StaticMeshActor.h"
@@ -10,6 +12,70 @@
 #include "Materials/MaterialInterface.h"
 
 using namespace River;
+
+// Swap only the non-interactive, batched ground cover. In particular,
+// SM_Plantain actors in the market remain visitors of Herb() below.
+// Keep the installed scenery intact if any replacement failed to load.
+namespace
+{
+void DressTowpath(ARiverGarden* Owner)
+{
+    struct FDrift
+    {
+        const TCHAR* Name;
+        FVector Pivot;
+        UStaticMesh* Model=nullptr;
+    };
+    FDrift Drifts[]={
+        {TEXT("TowNettles"),{1600.,9250.,0.}},
+        {TEXT("TowSorrel"), {1600.,11100.,0.}},
+        {TEXT("TowFlags"),  {1900.,13100.,0.}}
+    };
+    for(auto& D:Drifts)
+    {
+        D.Model=Asset<UStaticMesh>(FString(TEXT("Kit/SM_"))+D.Name);
+        if(!D.Model)
+        {
+            UE_LOG(LogTemp,Warning,TEXT("BIAN towpath dressing unavailable %s"),D.Name);
+            return;
+        }
+    }
+
+    int32 Lifted=0;
+    for(TActorIterator<ARiverCopse> It(Owner->GetWorld());It;++It)
+    {
+        auto* Clump=Cast<UInstancedStaticMeshComponent>(It->GetRootComponent());
+        if(!Clump || Clump->IsCollisionEnabled() || !Clump->GetStaticMesh())continue;
+        const FName Key=Clump->GetStaticMesh()->GetFName();
+        if(Key!="SM_FenGrass" && Key!="SM_Berm" && Key!="SM_Plantain")continue;
+        TArray<int32> Old;
+        for(int32 J=Clump->GetInstanceCount()-1;J>=0;--J)
+        {
+            FTransform X;
+            if(!Clump->GetInstanceTransform(J,X,true))continue;
+            const FVector P=X.GetTranslation();
+            if(P.X>=1200. && P.X<=2200. && P.Y>=8400. && P.Y<=14100. && FMath::Abs(P.Z)<1.)
+                Old.Add(J);
+        }
+        if(!Old.IsEmpty() && Clump->RemoveInstances(Old,true))Lifted+=Old.Num();
+    }
+    UMaterialInterface* Paver=Asset<UMaterialInterface>(TEXT("Surfaces/M_PilgrimStone"));
+    for(const auto& D:Drifts)
+    {
+        auto* Bank=Movable<UStaticMeshComponent>(Owner,Owner->GetRootComponent());
+        Bank->SetWorldLocation(D.Pivot);
+        Bank->SetStaticMesh(D.Model);
+        if(Paver)
+        {
+            for(int32 I=0;I<Bank->GetNumMaterials();++I)
+                if(auto* M=Bank->GetMaterial(I);M && M->GetFName()=="M_Grey")Bank->SetMaterial(I,Paver);
+        }
+        Bank->SetCullDistance(7160.f);
+        Bank->SetCastShadow(false);
+    }
+    UE_LOG(LogTemp,Display,TEXT("BIAN towpath dressing %d drifts, %d static clumps replaced"),int32(UE_ARRAY_COUNT(Drifts)),Lifted);
+}
+}
 
 ARiverGarden::ARiverGarden()
 {
@@ -66,6 +132,7 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
     Plantings(Plants);
     FitMargins(Hedges);
     WestLedges();
+    DressTowpath(this);
     // Warm both materials while the title is still showing. The first step
     // on the paving and the first muddy print used to force synchronous loads.
     if(!GUsingNullRHI)

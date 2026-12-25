@@ -28,6 +28,7 @@ $routes=[ordered]@{
     TradeTalk='TradeTalk'
     CounterBack='CounterBack'
     Fare='Fare'
+    Verge='Verge'
     ClayBreak='Clay'
     ClayKeep='ClayKeep'
     ClayNamed='ClayNamed'
@@ -109,6 +110,10 @@ foreach($id in $routes.Keys){
         if([int]$r.counter_reloads -ne $reloads[$id] -or $r.counter_gifts -ne 3){throw "Check the saved articles in $probe"}
     }
     if($id -eq 'CounterBack' -and ($r.counter_chats -ne 3 -or $r.counter_weights -ne 5)){throw "Review the boatman's replies and the second weighing"}
+    if($id -eq 'Verge'){
+        & $Python (Join-Path $PSScriptRoot 'check_verge.py') --walk $out
+        if($LASTEXITCODE){throw "Check the banks at the fork in $probe"}
+    }
     if($id -eq 'TradeTalk'){
         if($r.trade_cues -ne 28){throw "Missing trade calls in $probe"}
         if($Render -and ($r.trade_portraits -ne 28 -or $r.trade_trimmed)){

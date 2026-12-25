@@ -17,6 +17,17 @@ def paving():
     cover=rain_cover.tex(g)
     import river_fields
     routes=river_fields.road_distance(g)
+    # A local bed tied to the same seed positions as each grass blade.
+    # The sampler is wrapped by default. Pad its border and reject the
+    # other tiles to avoid a repeating stripe in the neighbouring streets.
+    river_fields.prepare('T_RootBed')
+    roots=g.custom(3,"""
+float2 q=(P.xy-float2(1100.,8000.))/float2(1600.,6400.);
+float2 du=ddx(q),dv=ddy(q);
+[branch] if(any(q<=0.) || any(q>=1.) || abs(P.z)>6.)return float3(0.,0.,0.);
+float edge=min(min(q.x,q.y),min(1.-q.x,1.-q.y));
+return Texture2DSampleGrad(Mat,MatSampler,q,du,dv).rgb*smoothstep(.006,.028,edge);
+""",'Leaf litter below the two willows',P=pos,Mat=g.tex(BASE+'/Textures/T_RootBed','MASKS'))
     earthwork=g.custom(4,"""
 float2 xy=P.xy*.01;
 float2 tile=xy*float2(.3981,-.4673);
@@ -176,17 +187,25 @@ dampGrass*=.791+.218*scale+.216*drift;
 float3 outer=lerp(brown,dampGrass,.507*lawn+.431*sward);
 outer=lerp(outer,brass,wheelpath)*(.94+.159*scale);
 brown=lerp(brown,outer,border);
+// Underbrush cuts the dry straw tone without tinting the ruts or stones.
+float mat=saturate(Roots.r*.66+Roots.g*.66);
+float grass=smoothstep(.16,.89,mat+.418*(scale-.52)+.194*(saturate(grit*8.)-.391));
+float3 mossy=brown*float3(.32,.562,.169)+float3(.0034,.0058,.0015);
+float3 bed=lerp(brown*float3(.66,.58,.548),mossy,.913*grass);
+brown=lerp(brown,bed,mat*(1.-.756*track))*(1.-.24*Roots.b);
 
 return max(.0029,lerp(ans,brown,Clay.x));
-""",'Stone, soil and dark joints',Lane=routes,Clay=earthwork,Hit=hit,P=pos,Stone=stone[0],Soil=leaves[0],Depth=depth)
+""",'Stone, soil and dark joints',Roots=roots,Lane=routes,Clay=earthwork,Hit=hit,P=pos,Stone=stone[0],Soil=leaves[0],Depth=depth)
     g.result('ROUGHNESS',1,common+"""
 float r=Texture2DSample(StoneR,StoneRSampler,uv).r;
 float leaf=Texture2DSample(LitterR,LitterRSampler,over).r;
 float grain=Texture2DSample(Depth,DepthSampler,over*4.811).r;
 float matte=lerp(.364+.93*(r-.731)+.438*(grain-.572),.471+.46*(leaf-.851),mulch);
 matte=lerp(matte,.627+.42*(leaf-.851)-.173*Clay.y,Clay.x);
-return clamp(lerp(matte,.108+.067*grain,wet),.096,.794);
-""",'Damp stone and shallow puddles',Clay=earthwork,Hit=hit,StoneR=stone[2],LitterR=leaves[2],Depth=depth)
+float result=lerp(matte,.108+.067*grain,wet);
+result=lerp(result,.537+.182*grain,Clay.x*saturate(.73*Roots.r+.26*Roots.g));
+return clamp(result,.096,.794);
+""",'Damp stone and shallow puddles',Roots=roots,Clay=earthwork,Hit=hit,StoneR=stone[2],LitterR=leaves[2],Depth=depth)
     g.result('NORMAL',3,common+"""
 float2 a=Texture2DSample(StoneN,StoneNSampler,uv).rg*2.-1.;
 float2 b=Texture2DSample(LitterN,LitterNSampler,over).rg*2.-1.;
