@@ -112,6 +112,8 @@ def parse(path):
         assert all(p in stops and a in actors for a,p in s['moves'].items())
         assert len(s['notice'])<=57
         for who,part in s['parts'].items():
+            bottom=folio_bottom(s['notice'],part['text'],part.get('observation',''))
+            assert bottom<=536, (meta['title'],s['id'],who,'recalled text reaches the progress rule',bottom)
             voice=actors[who]['voice']
             record=(voice,part['text'])
             # Immutable IDs per approved text and voice. Inserting lines can't
@@ -137,20 +139,46 @@ def parse(path):
     return meta
 
 
+def folio_bottom(hint, line, note):
+    """Authoring check in RiverPouch's design units, including hanging punctuation from RiverRice."""
+    def rows(body, width):
+        count=0
+        for text in body.splitlines():
+            if not text: count+=1
+            while text:
+                stop=min(width,len(text))
+                while stop<len(text) and text[stop] in '！？。」，；、〕》”’：……）—』': stop+=1
+                while stop>1 and text[stop-1] in '「《（“‘『': stop-=1
+                text=text[stop:]
+                count+=1
+        return count
+
+    top=20+144
+    witness=top+31*rows(hint,22)+16
+    end=witness+35+30*rows(line,23)
+    return end+47+28*rows(note,24) if note else end
+
+
 def check_clay_pages(stages, paths, clue):
     """Catch missing setup before the player commits. A reader still needs to judge clarity."""
     cues = {
-        "who was lost": "卖瓜.{0,4}母女|母女.{0,7}冲走",
-        "what the inscription omits": "(?:无一人|没人)遇难",
-        "the sealed memory": "佛耳|封进|封住|泥里",
-        "two lines": "两条绳",
-        "the child held on": "从没松手|没松手|一直攥着岸上",
-        "Master Zou cut the line": "割断.{0,13}邹师傅|邹师傅.{0,12}割断|我割的是",
-        "the other boat in danger": "一起沉|往下拽|一起翻",
-        "the twelve households": "十二户",
-        "who will keep warm": "冬",
-        "changing the inscription delays the payment": "炭钱.{0,12}(?:暂扣|等|才发)|缓发.{0,8}炭钱",
+        "the lost family": r"卖瓜.{0,5}母女",
+        "promised inscription": r"无一人遇难",
+        "the sealed memory": r"封进佛耳",
+        "two lines": r"两条绳",
+        "the child held on": r"他没松手.{0,15}救命绳",
+        "the speaker cut the towline": r"拴小船.{0,5}我割断的",
+        "the sinking boats": r"渡船一起往下沉|两条船都要沉",
+        "the twelve families": r"十二户",
+        "what they stand to lose": r"过冬",
+        "cost of testimony": r"炭钱.{0,4}得等",
     }
+    for ending in ("named", "break"):
+        recalled = stages[ending]["parts"]["Fa"]["text"]
+        if not re.search(r"松手.{0,3}师父.{0,3}别割", recalled):
+            raise ValueError(("Unanswered call in Clay", ending))
+    if "别割" in stages["keep"]["parts"]["Fa"]["text"]:
+        raise ValueError("The sealed memory must remain inaccessible this winter")
     outcomes = set()
     for ending, order in paths:
         scene = "start"
@@ -162,8 +190,8 @@ def check_clay_pages(stages, paths, clue):
                 pages.append(part)
             target = part["lines"][choice]["next"]
             if target in {"keep", "break", "consent"}:
-                # Only count required speech and observations already on the page.
-                heard = "\n".join(p["text"] + p.get("observation", "") for p in pages)
+                # Every route must carry this evidence in speech, even without the field notes.
+                heard = "\n".join(p["text"] for p in pages)
                 missing = [cue for cue, exp in cues.items() if not re.search(exp, heard)]
                 if target == "consent":
                     if not clue or "第二道刀口" not in heard:

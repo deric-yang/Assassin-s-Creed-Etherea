@@ -158,18 +158,22 @@
                 }
                 PageTitle(T.Title,Reading?TEXT("阅"):T.Now().bEnd?TEXT("终"):TEXT("记"));
                 Small(Upper+99,Reading?TEXT("旧闻"):T.Found()?TEXT("这一折"):TEXT("未闻"),D.Title);
-                float InkY=Paragraph(D.Hint,Upper+157,20.5f,37,17,Soot())+23;
+                // A remembered page also holds the witness and a margin note.
+                // Use the full sheet width there. Leave the ordinary route page
+                // and its larger heading alone.
+                float InkY=Reading?Paragraph(D.Hint,Upper+144,19.1f,31,22,Soot())+16:
+                                    Paragraph(D.Hint,Upper+157,20.5f,37,17,Soot())+23;
                 if(Reading)
                 {
                     const auto& Lead=T.Cast[J.Witness];
                     Text(FString::Printf(TEXT("%d ／ %d"),J.Witness+1,T.Cast.Num()),R,InkY,16.f,Bark(),0,1,90);
                     Text(Lead.Name+TEXT("当日说"),L,InkY,18.f,Rubric(),1,0,302.f,false,27);
                     const auto& Voice=D.Lines.FindChecked(Lead.Key);
-                    InkY=Paragraph(Voice.Line,InkY+41,17.4f,31,19,Bark());
+                    InkY=Paragraph(Voice.Line,InkY+35,18.f,30,23,Bark());
                     if(!Voice.Observation.IsEmpty())
                     {
-                        Text(TEXT("手记"),L,InkY+18,16.9f,Rubric(),1,0,128.f,false,27);
-                        Paragraph(Voice.Observation,InkY+55,16.7f,29.f,20,Soot());
+                        Text(TEXT("手记"),L,InkY+11,16.9f,Rubric(),1,0,128.f,false,27);
+                        Paragraph(Voice.Observation,InkY+47,17.35f,28.f,24,Soot());
                     }
                 }
                 else if(T.Found())

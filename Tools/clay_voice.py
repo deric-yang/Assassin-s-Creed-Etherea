@@ -82,17 +82,16 @@ def cut(master,who,caption):
 
 def publish(verify):
     masters=[r for r in json.loads((VOICES/'tales.json').read_text(encoding='utf8')) if r['key'].startswith('Q2')]
-    source=(ROOT/'Design/Reeds/2_Clay.txt').read_text(encoding='utf8').splitlines()
-    quotes=[l.split('|')[0].split(' ',1) for l in source if l.startswith(('Jin ','Zou ','Fa '))]
-    assert len(masters)==len(quotes)==36
-    actors={r[1:].split('|')[0]:r.split('|')[3] for r in source if r.startswith('@')}
+    # Frozen first-edition edit decisions. Later readings are new takes,
+    # not sentence cuts that can be recovered from the original recording.
+    source=(VOICES/'ClayEdits.txt').read_text(encoding='utf8').splitlines()
+    quotes=dict(line.split('|',1) for line in source if line)
+    assert len(masters)==36 and len(quotes)==12
     results={}
     files={}
-    for row,(actor,txt) in zip(masters,quotes):
-        voice=actors[actor]
-        assert voice==row['voice']
-        if row['text']==txt:continue
-        r,body=cut(row,voice,txt)
+    for row in masters:
+        if row['key'] not in quotes:continue
+        r,body=cut(row,row['voice'],quotes[row['key']])
         files[WAV/('VO_'+r['key']+'.wav')]=body
         results[row['key']]=r
         print(r['key'],round(r['start'],3),round(r['end'],3),r['editRms'],r['text'])

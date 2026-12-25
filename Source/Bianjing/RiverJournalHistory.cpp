@@ -167,6 +167,52 @@ void ARiverProbe::JournalHistory(float Dt)
 {
     auto& H=*P->Eaves;
     auto& J=H.Journal;
+    if(Name.Contains(TEXT("HistoryClayPages")))
+    {
+        // Read every page in a temporary menu. Do not synthesise a path or
+        // grant any endings: some of these memories are mutually exclusive.
+        if(!J.bIsolated || J.bWritable || !J.Tales.IsValidIndex(1) || J.Tales[1].Key!=TEXT("Clay"))
+        {Finish(false,TEXT("Isolated Clay folio required"));return;}
+        const auto& Story=J.Tales[1];
+        if(!RouteAction)
+        {
+            if(Seconds<.82f)return;
+            if(J.Change!=4 || J.Satchel.Num()!=4 || Story.Found() || !Story.Endings.IsEmpty())
+            {Finish(false,TEXT("Expected a fresh traveller and an unread folio"));return;}
+            if(!J.Show(H,true)){Finish(false,TEXT("Cannot open the ink folio"));return;}
+            J.Book=1;J.IndexPages();
+            J.Memories.Reset();
+            Story.Scenes.GenerateKeyArray(J.Memories);
+            J.Memories.Sort();
+            RouteAction=1;Index=0;MarkSeconds=Seconds;
+        }
+        if(Seconds-MarkSeconds<.23f)return;
+        if(RouteAction==2)
+        {
+            const auto* Page=J.Recall();
+            if(!Page || J.Echo!=Page->Lines.FindChecked(Story.Cast[J.Witness].Key).Voice)
+            {Finish(false,TEXT("Witness line changed mid-page"));return;}
+            Snap(FString::Printf(TEXT("Page_%s_%s"),*Page->Id,*Story.Cast[J.Witness].Key));
+            Trait(TEXT("clay_pages"));++Index;
+            RouteAction=1;MarkSeconds=Seconds;
+            return;
+        }
+        if(Index>=J.Memories.Num()*Story.Cast.Num())
+        {
+            Trait(TEXT("folio_coins"),J.Change);
+            Trait(TEXT("folio_items"),J.Satchel.Num());
+            Trait(TEXT("folio_missing"),H.Recital.Missing);
+            Finish(Index==42 && J.Change==4 && J.Satchel.Num()==4 && !Story.Found() &&
+                   Story.Endings.IsEmpty() && H.Recital.Missing==0,
+                   TEXT("The three voices on all fourteen pages of Clay"));
+            return;
+        }
+        if(Index%Story.Cast.Num()==0)J.Tab(H,1);else J.Recount(H,1);
+        if(J.Witness!=Index%Story.Cast.Num() || J.Featured!=Index/Story.Cast.Num() || !J.Recall())
+        {Finish(false,TEXT("Skipped a witness in the folio"));return;}
+        J.Use(H);
+        MarkSeconds=Seconds;RouteAction=2;return;
+    }
     // Read a copy from an older *test* installation. Neither game may
     // read a player profile or use a real save as a scratch destination.
     if(Name.Contains(TEXT("HistoryCarry")))
