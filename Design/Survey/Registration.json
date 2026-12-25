@@ -1,14 +1,14 @@
 {
   "version": 4,
   "plate": {
-    "probe": "heronEavesSurvey20261226000137",
+    "probe": "heronEavesSurvey20261226013824",
     "size": [
       3072,
       1728
     ],
     "points": 76,
     "projection_error_px": 0.00028773231933612386,
-    "capture": "dac98e0bd920184a35f7acb4ebc0d86637f9d4e782d62366ffc4bc681b536f9b",
+    "capture": "73ca582dab39804085eb2777061cd1cacdf4d189ef4a524c6eb8ce924d268d05",
     "basis": {
       "Source/Bianjing/RiverSurvey.h": "6d1481e2e3ce3bf8e582b62367001eb2118f060d2c3bbcf42b04b129bcc2c418",
       "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
@@ -76,7 +76,7 @@
       "Content/River/Kit/SM_KilnCourt.uasset": "e564a1fc3a3d545a0c4557ffe56a60d40439856f96019b0b00c7ccc366f583f7",
       "Content/River/Kit/SM_ManeBench.uasset": "ad6c98de8af396f079232fcba58bf1e872f4eb2a6ab1a9c98345ab06a1ac784d",
       "Content/River/Kit/SM_ManeField.uasset": "c0314c06805e54fdc5f8bfbd442a6eebb8d4a4089d6b8300d9fd4aaca22286c2",
-      "Content/River/Kit/SM_ManeGallery.uasset": "3b7dd12d9112f7a9b5d5744f118976cfeb07afbbc0e86383a40875f1466cf4ea",
+      "Content/River/Kit/SM_ManeGallery.uasset": "8c548135523351f92ca134c4b629e4dc1461d87b78fd3d62157634367821c4b2",
       "Content/River/Kit/SM_ManeGong.uasset": "f40d6add924330c88e55c24969a8d7874748f99f10707701e8776b9eb180c38b",
       "Content/River/Kit/SM_ManeLoom.uasset": "f7e465448437a6b1ee4721f9f2c32477fde28ed5d5d6a20fada3958c423ecb37",
       "Content/River/Kit/SM_ManeReturn.uasset": "fa013e12c6a396b7b8716e7fe85dbf25f03feff85c26689c9d4b4b292f3fd8b7",
@@ -244,7 +244,7 @@
     941
   ],
   "chart": {
-    "probe": "heronEavesChartHUD20261226002658",
+    "probe": "heronEavesChartHUD17202",
     "revealed": 67,
     "covered": [
       0.9486457409088533,
@@ -330,7 +330,7 @@
     "Content/River/Kit/SM_KilnCourt.uasset": "e564a1fc3a3d545a0c4557ffe56a60d40439856f96019b0b00c7ccc366f583f7",
     "Content/River/Kit/SM_ManeBench.uasset": "ad6c98de8af396f079232fcba58bf1e872f4eb2a6ab1a9c98345ab06a1ac784d",
     "Content/River/Kit/SM_ManeField.uasset": "c0314c06805e54fdc5f8bfbd442a6eebb8d4a4089d6b8300d9fd4aaca22286c2",
-    "Content/River/Kit/SM_ManeGallery.uasset": "3b7dd12d9112f7a9b5d5744f118976cfeb07afbbc0e86383a40875f1466cf4ea",
+    "Content/River/Kit/SM_ManeGallery.uasset": "8c548135523351f92ca134c4b629e4dc1461d87b78fd3d62157634367821c4b2",
     "Content/River/Kit/SM_ManeGong.uasset": "f40d6add924330c88e55c24969a8d7874748f99f10707701e8776b9eb180c38b",
     "Content/River/Kit/SM_ManeLoom.uasset": "f7e465448437a6b1ee4721f9f2c32477fde28ed5d5d6a20fada3958c423ecb37",
     "Content/River/Kit/SM_ManeReturn.uasset": "fa013e12c6a396b7b8716e7fe85dbf25f03feff85c26689c9d4b4b292f3fd8b7",
@@ -475,7 +475,7 @@
     "SourceAssets/Handscroll/Clouds.png": "ada29c57022cdb10220eef0b93d52bf5ffcb22f191e9d4e5415e77d5c46820e1",
     "SourceAssets/Handscroll/Locations.png": "5f4b64e003b80c93748f298414992a1b5d15e3147104ae27d9f829f51b126685",
     "SourceAssets/Handscroll/SwordDance.png": "a2dc10f749a74ea8fe4d139196d654b7451600a76b0f966532b717627d61ba97",
-    "SourceAssets/Handscroll/Survey.png": "dac98e0bd920184a35f7acb4ebc0d86637f9d4e782d62366ffc4bc681b536f9b",
+    "SourceAssets/Handscroll/Survey.png": "73ca582dab39804085eb2777061cd1cacdf4d189ef4a524c6eb8ce924d268d05",
     "Content/River/Scroll/T_City.uasset": "2905578096448063558e49c3ec51b6dde49080470a2271891e3df7501fba2d63",
     "Content/River/Scroll/T_Clouds.uasset": "8fa429129ace55582b564c9edb4112e52eb27a4682623695bb086d86da504dc3",
     "Content/River/Scroll/T_Locations.uasset": "48d48b59de456d047f63fd6b429a22b48b7755496b71f7249090d162986b0065",

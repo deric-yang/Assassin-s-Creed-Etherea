@@ -166,6 +166,34 @@ def paving_survey(receipt, ref):
     return ref
 
 
+def gallery_survey(receipt, ref):
+    """Preserve an approved painting for a measured repair under the same eaves."""
+    from landing_fit import check, joinery_signature
+    prior = json.loads(MANIFEST.read_text("utf-8"))
+    record = json.loads(receipt.read_text("utf-8"))
+    part = "Content/River/Kit/SM_ManeGallery.uasset"
+    old = prior["plate"]
+    if (set(prior["files"]) != set(FILES) or prior["pins"] != pin_revision() or
+            {k for k in FILES if sha(ROOT/k) != prior["files"][k]} != {part}):
+        raise ValueError("Only the two landings in the existing gallery can differ")
+    if (ref != capture(ref["probe"]) or ref["probe"] == old["probe"] or
+            ref["size"] != old["size"] or ref["points"] != old["points"]):
+        raise ValueError("Recapture and inspect the court from the same survey camera")
+    if record["piece"] != part or sha(ROOT/"Design/layout.json") != record["layout"]:
+        raise ValueError("Unexpected gallery or collision layout")
+    for plate, mark in ((old, record["prior"]), (ref, record["dressed"])):
+        if plate["probe"] != mark["probe"] or plate["basis"][part] != mark["asset"]:
+            raise ValueError("Gallery receipt and measured survey differ")
+    imported = json.loads((ROOT/"QA/kit_import.json").read_text("utf-8"))["ManeGallery"]
+    if (imported["source"] != "SourceAssets/Architecture/SM_ManeGallery.glb" or
+            imported["sha256"] != record["dressed"]["source"] or
+            sha(ROOT/imported["source"]) != imported["sha256"] or
+            list(joinery_signature()) != record["outside"]):
+        raise ValueError("Check the source mesh and the unchanged roof and exterior")
+    check()
+    return ref
+
+
 def registered_art():
     record = json.loads(MANIFEST.read_text("utf-8"))
     before = record["files"]
@@ -198,9 +226,12 @@ if __name__ == "__main__":
                        help="After a new survey and visual review, check the editor paving receipt")
     minor.add_argument("--prior-cast", type=Path,
                         help="After a fresh survey and visual check, verify that only cast yaw changed")
+    minor.add_argument("--prior-gallery", type=Path,
+                       help="Verify the two landing joints against the previous exterior and a fresh survey")
     args = parser.parse_args()
-    if (args.prior_cast or args.prior_paving) and not args.refresh_pins:
-        parser.error("Use --prior-cast or --prior-paving with --refresh-pins")
+    receipt = args.prior_cast or args.prior_paving or args.prior_gallery
+    if receipt and not args.refresh_pins:
+        parser.error("A prior survey check requires --refresh-pins")
     note = ROOT/"QA/SurveyStamp.json"
     if args.capture:
         ref = capture(args.capture)
@@ -226,9 +257,10 @@ if __name__ == "__main__":
     elif args.refresh_pins:
         # A clean checkout has the signed-off plate but no local QA folder.
         # Do not allow a new chart pass to approve changes to the actual art.
-        if args.prior_cast or args.prior_paving:
-            check = posed_survey if args.prior_cast else paving_survey
-            ref = check(args.prior_cast or args.prior_paving, json.loads(note.read_text("utf-8")))
+        if receipt:
+            check = (posed_survey if args.prior_cast else
+                     paving_survey if args.prior_paving else gallery_survey)
+            ref = check(receipt, json.loads(note.read_text("utf-8")))
             # Keep the last artwork and replace only its orthographic proof.
             proof_img = ART/"Survey.png"
             original = proof_img.read_bytes()

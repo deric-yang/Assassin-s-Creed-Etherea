@@ -14,6 +14,7 @@ if(!$Python){
 $base=if($Name){Join-Path $root "QA/Standalone/$Name/Saved/Checks"}else{Join-Path $root "Saved/Checks"}
 $routes=[ordered]@{
     Banks='Banks'
+    Seams='Seams'
     Branch='Branch'
     Gauge='Gauge'
     Crest='Crest'
@@ -110,6 +111,9 @@ foreach($id in $routes.Keys){
         if([int]$r.counter_reloads -ne $reloads[$id] -or $r.counter_gifts -ne 3){throw "Check the saved articles in $probe"}
     }
     if($id -eq 'CounterBack' -and ($r.counter_chats -ne 3 -or $r.counter_weights -ne 5)){throw "Review the boatman's replies and the second weighing"}
+    if($id -eq 'Seams' -and ($r.blocked -or $r.metres -lt 49 -or $r.metres -gt 53)){
+        throw "Check both stair returns in $probe"
+    }
     if($id -eq 'Verge'){
         & $Python (Join-Path $PSScriptRoot 'check_verge.py') --walk $out
         if($LASTEXITCODE){throw "Check the banks at the fork in $probe"}

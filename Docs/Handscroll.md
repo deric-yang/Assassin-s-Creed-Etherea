@@ -65,9 +65,19 @@
 
 第九稿的东门三家铺子增加了能亲手用的汤壶、面案和小秤。[旧底图](../Design/Survey/NinthStudy/BeforeCounters.png)与[旧登记表](../Design/Survey/NinthStudy/BeforeCounters.json)记录改动前的位置。重拍全城底图后，三处铺面之外的测绘文件没有改变。三件旧物与胡二伯的信不另占图签。寻人时可沿原来的铺子与渡口走，当时沿用了第九稿画卷。
 
+## 醒狮馆转角与第十稿复核
+
+醒狮馆的两处梯顶原先各有一段木板盖住侧廊面板。现在托木仍然承重，上层面板止于廊边，转角短栏和楼梯共用柱头。目测可从馆内登两侧楼梯，贴近栏杆转进侧廊，再原路下楼。核对前后的[两处尺寸记录](../Design/Survey/GalleryLandings.json)和[实机路线](../Design/Boatwalk/Seams.txt)。
+
+改动都在檐下。原图的地形、建筑外形、街巷、路标和通行区域没有改变。按原机位重新截取[全城实景](../SourceAssets/Handscroll/Survey.png)，逐项核对原有的 76 个定位点。第十稿保留，原先作画用的底图和登记表存于[第十稿作画记录](../Design/Survey/TenthStudy/)。
+
+在带有美术源文件的工程中，运行 `./Local/py/Scripts/python.exe Tools/landing_fit.py` 检查两侧楼梯、连廊、沿河铺地与书院平台。用 `./Tools/boatwalk.ps1 -Include Seams,Banks -Render -Hz 30` 检查实机行走。两项检查各自负责面板、扶手位置和实际通行情况，仍要观察转角近景。
+
+`ink_index.py --refresh-pins` 的 `--prior-gallery` 参数只用于这次校核。需要同时对上旧登记表、重测底图、实际导入的模型、碰撞布置以及两个接头范围以外的三角面，还要重新检查十个望点的开雾。改建街道和增建城区仍按上面的作画步骤执行。
+
 ## 图画和题字出处
 
-- 第十稿以本轮[轴测图](../SourceAssets/Handscroll/Survey.png)和[上一版原画](../Design/Survey/NinthFinal/City.png)为两张输入，用 OpenAI 图像生成重绘。《[绘图说明](../Design/Survey/City.txt)》记录了构图和配色。[第九稿归档](../Design/Survey/NinthFinal/)保留了画稿、全城实景、登记表、校准表和绘图说明。
+- 第十稿以[作画时的轴测图](../Design/Survey/TenthStudy/Survey.png)和[上一版原画](../Design/Survey/NinthFinal/City.png)为两张输入，用 OpenAI 图像生成重绘。《[绘图说明](../Design/Survey/City.txt)》记录了构图和配色。[第九稿归档](../Design/Survey/NinthFinal/)保留了画稿、全城实景、登记表、校准表和绘图说明。
 - [第九稿作画时的底图](../Design/Survey/NinthStudy/Survey.png) 来自当时的轴测截图。将[底图缩样](../Design/Survey/NinthStudy/Reference.jpg)和[第八稿](../Design/Survey/EighthFinal/City.png)一同交给 OpenAI 图像生成重绘。之后在远山加栈道、岩层和树丛，重新截图校核。远处小径和隐在林下的檐角都有省略。四塔与桥路的形制、通行处以实景为准。[云气说明](../Design/Survey/Clouds.txt) 单列。
 - 片头以本作侠客、出剑瞬间和虹桥为依据。[绘图说明](../Design/Survey/SwordDance.txt) 同目录下的三幅参考图来自 `heronCowlE4c/Near`、`heronEavesFrontE11c/Sword05` 和 `heronEavesFrontE11c/Rainbow`。游戏另行绘制泼墨题名、英文副题和操作提示。
 - 字图由 [ink_names.py](../Tools/ink_names.py) 生成。[字体出处](TYPE.md) 按字体列出。Windows 启动画面取自游戏题页的实际渲染帧。

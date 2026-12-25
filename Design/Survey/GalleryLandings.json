@@ -1,0 +1,23 @@
+{
+  "piece": "Content/River/Kit/SM_ManeGallery.uasset",
+  "layout": "fe69ba1e7262f5411b17f59630351ea7da0d58280dcc0865ce7383804fd97241",
+  "prior": {
+    "probe": "heronEavesSurvey20261226000137",
+    "asset": "3b7dd12d9112f7a9b5d5744f118976cfeb07afbbc0e86383a40875f1466cf4ea",
+    "source": "33355caddc500379b9b62a9ccfc4d1e65137c0ddab1f1a987901d0eb473bf6b3",
+    "top_m2": 1.0376328,
+    "rail_m2": 0.0223996
+  },
+  "dressed": {
+    "probe": "heronEavesSurvey20261226013824",
+    "asset": "8c548135523351f92ca134c4b629e4dc1461d87b78fd3d62157634367821c4b2",
+    "source": "31bd8c0c3cb03c797498b2e8041b0f19d6fe5ac1e6776217c34ae942248b7273",
+    "top_m2": 0,
+    "rail_m2": 0
+  },
+  "outside": [
+    201832,
+    "69611d53da4eaf2edf9145d7b53294771b7a243c5bf28acbc27ef153aa8e968e"
+  ],
+  "route": "heronDawnHUDSeams17201"
+}

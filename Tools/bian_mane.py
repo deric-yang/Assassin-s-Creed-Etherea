@@ -74,13 +74,24 @@ def portico():
         bridge(m,(*a,.02),(*b,4.1),2.25,stairs=True,one=True,wood='Vermilion')
         side=1-2*i
         x,y=b
-        lo,hi=sorted((x-1.684*side,x+.047*side))
-        # The boardwalk already owns the floor right up to its inner edge.
-        # Recess the support and end the step *at* that edge.
-        rim=134. if side>0 else 158.
-        far=y+side*1.455
-        m.box('Oak',((lo+hi)*.5,(rim+far)*.5,3.977),(hi-lo,abs(far-rim)-.004,.246))
-        railing(m,(lo,y+side*1.11,4.1),(hi,y+side*1.11,4.1),Y)
+        # Each short deck meets the cross gallery AND the side gallery.
+        # The 18.4 cm bearing at the side has no second visible top face.
+        lo,hi,rim,far=f.landing_deck(i)
+        centre=(lo+hi)*.5
+        m.box('Timber',(centre,(rim+far)*.5,3.935),(hi-lo-.002,far-rim-.004,.162))
+        n=round((far-rim)/.314)
+        depth=(far-rim)/n
+        for j in range(n):
+            m.box('Oak' if j%3 else 'Deck',(centre,rim+depth*(j+.5),4.057),
+                  (hi-lo-.002,depth-.004,.086))
+        # Shoulder the return into the face of the existing long rail.
+        # Share the stair's top newel instead of placing a second finial.
+        joint=V((f.RETURN_RAIL_X[i]+side*.058,y+side*1.11,4.1))
+        top=V((x,y+side*(2.25*.5-.055),4.1))
+        railing(m,joint,top,Y,posts=False)
+        m.rod('OldLacquer',joint-Z*.063,joint+Z*.94,.073,9,.065)
+        m.rod('Burnished',joint+Z*.874,joint+Z*.94,.079,8)
+        m.melon('Glaze',joint+Z*.988,.069,.069,.094,9,5)
         for k in (-1,1):
             p=V((*b,0.))+k*Y*.856-side*X*.169
             m.post('Vermilion',*p,3.86,.114)

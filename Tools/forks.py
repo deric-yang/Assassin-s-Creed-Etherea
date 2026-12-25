@@ -74,6 +74,27 @@ POSTS=[(x,y) for x in (88.5,92.11,96.16,100.3,104.5,108.7,112.84,116.89,120.5)
        for y in (129.92,133.72,158.28,162.08)]
 POSTS+=[(x,y) for x in (88.5,92.11,116.89,120.5)
         for y in (137.43,141.2,143.75,148.25,150.8,154.57)]
+# The top plank bears on the existing two gallery beams. Collision
+# includes the tenons. Only the exposed rectangle receives floorboards.
+RETURN_RAIL_X=(92.36,116.64)
+
+def landing_seat(i):
+    x,y=STAIRS[i][1]
+    side=1-2*i
+    lo,hi=sorted((x-1.684*side,x+.047*side))
+    return lo,hi,y-1.455,y+1.455
+
+def landing_deck(i):
+    lo,hi,a,b=landing_seat(i)
+    across=GALLERY[i]
+    along=GALLERY[2+i]
+    if i==0:
+        lo,a=along[1],across[3]
+    else:
+        hi,b=along[0],across[2]
+    assert hi-lo>1.45 and b-a>2.8
+    return lo,hi,a,b
+
 # Guard gaps at the heads of the two stairs. Each tuple is a horizontal
 # screen, waist rail, or plaster wall, with a bottom and a top.
 def parapets():
@@ -84,7 +105,7 @@ def parapets():
         for a,b in ((129.78,143.75),(148.25,162.22)):
             yield (x,a),(x,b),0.,3.97,'wall'
         yield (x,129.89),(x,162.11),4.1,5.02,'rail'
-    for x in (92.36,116.64):yield (x,134.06),(x,157.94),4.1,4.94,'rail'
+    for x in RETURN_RAIL_X:yield (x,134.06),(x,157.94),4.1,4.94,'rail'
     for y,a,b in ((133.87,96.15,116.52),(158.13,92.47,112.85)):
         yield (a,y),(b,y),4.1,4.94,'rail'
     # A through door to the rear garden. Its outer wall is pierced facing
@@ -209,8 +230,8 @@ def hall(t):
         x,y=b
         bridge(t,(*a,.02),(*b,4.10),2.25,0.,True,True)
         side=1-2*i
-        lo,hi=sorted((x-1.684*side,x+.047*side))
-        t.slab('Drum_Landing',lo,hi,y-1.455,y+1.455,4.10,.245,'Deck',dress=False)
+        lo,hi,low,high=landing_seat(i)
+        t.slab('Drum_Landing',lo,hi,low,high,4.10,.245,'Deck',dress=False)
         ramparts(t,'Drum_Rail',(lo,y+side*1.11),(hi,y+side*1.11),4.1,4.94)
     for x,y,h,r in PILES:
         t.box('Drum_Step',(x,y,h/2),(1.455*r,1.455*r,h),'Vermilion',45.,dress=False)
