@@ -704,6 +704,11 @@ void ARiverCrowd::Place(FResident& N,ARiverRunner* P,int32 I,float Dt)
 {
     if(!N.Body || !N.Motion)return;
     N.Motion->bLane=false;
+    if(N.Serial>=FRiverUtterance::First && N.Serial<=FRiverUtterance::Last)
+    {
+        const bool Addressing=I==Current && SpokenReply.IsEmpty() && N.Gesture==TEXT("Talk");
+        N.Motion->Reply.Update(N.Serial,Clock-N.LastCall,Addressing?N.SpeakLeft:0.f,Dt);
+    }
     const FVector Viewer=P->GetActorLocation();
     const float Distance=FMath::Min(FVector::Distance(N.Ground,RenderView),FVector::Distance(N.Ground,Viewer));
     bool bVisible=Distance<9200;
@@ -1473,6 +1478,16 @@ void ARiverCrowd::Listen(ARiverRunner* P)
     bDuetView=Pair;
     ListenSpan=FMath::Max(Pair?186.:167.,FVector::Dist(Face,Other)*1.32+82.);
     bKinView=Family;
+    // Keep the speaker's raised hand and the hair knot together, clear of
+    // the two subtitle lines. Set this once per encounter, never on a hand
+    // position that changes from frame to frame.
+    if(!Pair && N.Serial>=FRiverUtterance::First && N.Serial<=FRiverUtterance::Last)
+    {
+        int32 W=0,H=0;
+        if(const auto* PC=Cast<APlayerController>(P->GetController()))PC->GetViewportSize(W,H);
+        const double Aspect=H>0?FMath::Max(1.60,double(W)/H):16./9.;
+        ListenSpan=FMath::Max(ListenSpan,(WideBrim?119.:112.)*FMath::Max(.98,double(N.Height))*Aspect);
+    }
     if(Family)
     {
         // Frame both crowns, the joined hands and the smaller child's

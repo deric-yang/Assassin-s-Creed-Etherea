@@ -350,8 +350,11 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             if(!Person.Exhibit.IsNone())
             {
                 // Include the full object and the palm supporting its base.
-                To.Z-=3.8*Size;
-                Fov=59.1f;
+                // Include Jin's full double bun and the lower edge of
+                // the proof as she tips it, even at the end of her line.
+                const bool Jin=Person.Witness=="Jin";
+                To.Z-=(Jin?.5:3.8)*Size;
+                Fov=Jin?65.f:59.1f;
             }
         }
         else if(S.Work==V::Divination)

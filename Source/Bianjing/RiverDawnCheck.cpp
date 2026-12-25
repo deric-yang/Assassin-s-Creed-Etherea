@@ -70,6 +70,7 @@ void ARiverProbe::DawnWalk(float Dt)
             Inspection->Destroy(); Inspection=nullptr;
         }
     };
+#include "RiverMannersCheck.inl"
 #include "RiverSupperCheck.inl"
     if(Op==TEXT("place"))
     {

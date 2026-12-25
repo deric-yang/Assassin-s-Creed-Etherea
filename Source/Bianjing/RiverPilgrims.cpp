@@ -208,10 +208,21 @@ void ARiverEaves::Populate()
 namespace
 {
     using River::FHandwork;
+    void PrayerLoop(FHandwork& H)
+    {
+        const River::FFinish Brass(0xba8746,.56f,.43f),Ink(0x463328);
+        for(int32 J=0;J<36;++J)
+        {
+            const double A=J*2.*UE_DOUBLE_PI/36.;
+            const FVector Knot(3.4*FMath::Sin(A),.77*FMath::Cos(A*3.),9.*(FMath::Cos(A)-1.));
+            H.Oval(Knot,FVector(.712),J%9?Ink:Brass,7,5);
+        }
+        H.Rod({0.,0.,-18.},{0.,0.,-25.},.51,1.34,0x983c24);
+    }
     UProceduralMeshComponent* HandTool(AActor* In,USkeletalMeshComponent* Body,const FString& Job)
     {
         FHandwork H;
-        const River::FFinish Brass(0xba8746,.56f,.43f),Cedar(0x72402b),Fibre(0xd3b072),Paper(0xe9d6a0),Ink(0x463328);
+        const River::FFinish Cedar(0x72402b),Fibre(0xd3b072),Paper(0xe9d6a0);
         if(Job==TEXT("Study") || Job==TEXT("Sutra"))
         {
             for(double D:{-1.,1.})
@@ -224,13 +235,7 @@ namespace
         }
         else if(Job==TEXT("Beads") || Job==TEXT("Prayer"))
         {
-            for(int32 J=0;J<36;++J)
-            {
-                const double A=J*2.*UE_DOUBLE_PI/36.;
-                const FVector Knot(3.4*FMath::Sin(A),.77*FMath::Cos(A*3.),9.*(FMath::Cos(A)-1.));
-                H.Oval(Knot,FVector(.712),J%9?Ink:Brass,7,5);
-            }
-            H.Rod({0.,0.,-18.},{0.,0.,-25.},.51,1.34,0x983c24);
+            PrayerLoop(H);
         }
         else if(Job==TEXT("Sweep"))
         {
@@ -419,15 +424,40 @@ void ARiverEaves::PeopleStep(float Dt)
             FVector(0,0,N.Size*(N.Seated?(Chant?84.:148.):Chant?113.:Beads?102.:65.));
         FVector Listener=Here+FVector(0,0,63);
         if(Lecturer && Focus)Listener=FMath::Lerp(Listener,At+FVector(121.,166.,161.),double(Blend()));
+        if(Statement && Beads && !N.Exhibit.IsNone())
+        {
+            // A glance at the paper or at his wrist, then back to the visitor.
+            const double Hold=FMath::Max(1.72,double(Length)*.64);
+            const double Attend=FMath::SmoothStep(.15,.94,double(LineTime))*
+                (1.-FMath::SmoothStep(Hold,Hold+1.07,double(LineTime)));
+            const auto Detail=N.Body->GetComponentTransform().TransformPosition(FVector(3.,31.,125.));
+            Listener=FMath::Lerp(Listener,Detail,.925*Attend);
+        }
         Recital.Expression(N,I,Respond?Listener:WatchAt,Respond || Chant || Beads || N.Seated,Range);
         M.Look(Respond?Listener:WatchAt,Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
         if(!N.Witness.IsNone())
         {
+            if(Beads && N.Exhibit.IsNone() && !N.Crafted.IsNone() && N.Tool)
+            {
+                // Reuse the component. A palm marking was attached to the
+                // skinned wrist, while the prayer loop is in body space.
+                if(!N.Tool->GetAttachSocketName().IsNone())
+                    N.Tool->AttachToComponent(N.Body,FAttachmentTransformRules::SnapToTargetIncludingScale);
+                FHandwork Prayer;
+                PrayerLoop(Prayer);
+                Prayer.Apply(N.Tool);
+                N.Crafted=NAME_None;
+            }
             const float Finish=FMath::Max(1.96f,Length*.66f);
             const float Lift=FMath::SmoothStep(.13f,1.161f,LineTime)*(1.f-FMath::SmoothStep(Finish,Finish+1.13f,LineTime));
-            if(River::Testimony::Business(*this,N,Lift,Statement))
+            const float Presence=Focus?Blend():0.f;
+            const float Reveal=Focus && N.Exhibit=="DoubleMark"?
+                FMath::SmoothStep(.98f,2.17f,Exit>=0.f?Exit:Act)*Blend():0.f;
+            // Only readers and Jin use a second, articulated prop.
+            if(N.Leaf && N.Leaf->IsVisible() && (N.Exhibit!="TabletProof" || N.Flinch>0.f))
+                N.Leaf->SetVisibility(false);
+            if(River::Testimony::Business(*this,N,Statement?Lift:0.f,Presence,Reveal))
             {
-                if(N.Leaf && N.Leaf->IsVisible())N.Leaf->SetVisibility(false);
                 continue;
             }
         }

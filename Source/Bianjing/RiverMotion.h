@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "RiverContact.h"
+#include "RiverUtterance.h"
 #include "RiverMotion.generated.h"
 
 class UAnimSequence;
@@ -31,6 +32,7 @@ public:
     FString ShoeName;
     bool bLane=false,bLaneMove=false;
     FRiverContact Hands[2];
+    FRiverUtterance Reply;
     float WristGuard=0.f;
     // Component yaw/pitch offsets in degrees. The eye material resolves
     // the remaining gaze against the animated head, not the capsule.

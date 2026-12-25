@@ -79,6 +79,22 @@ python Tools/reed_walk.py HearHUD145 --check --readings
 
 导出时会复核通行距离、选择顺序、见证人、拾取、限时、前后留物、舆图登记和地名索引。若仅改过某一卷且其余五卷仍是同一版场景，可用 `python Tools/reed_walk.py HearHUD128 --replace Glass=HearHUD128b --replace Clay=HearHUD128a` 合并相应编号。城的布局或导航画有变动时，应先按[舆图流程](Handscroll.md)复核，再重走六卷。
 
+## 近看「泥中有耳」
+
+先别替无闻作决定。看金嫂的簪子指着哪五个字，再看邹师傅捧的领炭册。听完无闻，回去看看金嫂手里的红线。留下红印的，是通往岸上的救命绳，还是系住小船的缆绳？若已经看过结尾，想在本机检查三个选择，可以用下列独立行程，不动自己的游玩存档。
+
+在项目目录、编辑器已经编译的情况下运行。第二次检查请换一个未用过的编号。
+
+```powershell
+./Tools/boatwalk.ps1 -Include ClayRopes,ClayKeep,ClayBreak,ClayNamed -Tag 156981 -Render -Hz 30
+./Tools/play.ps1 -Probe heronEavesReedsSittingsExhibitsLingerHUD156981 -Offscreen -Hz 30 -Options '-CoreLimit=6 -RiverFoley -RiverQuiet'
+./Local/py/Scripts/python.exe Tools/testimony_check.py Saved/Checks/heronEavesReedsSittingsExhibitsLingerHUD156981
+./Local/py/Scripts/python.exe Tools/testimony.py --verify
+./Local/py/Scripts/python.exe Tools/rope_scars.py --verify
+```
+
+第一条在听过无闻后折返找金嫂复核红丝，再走署名结局。第二条先给十二户领炭，第三条当众开封作证，第四条不折返，直接走署名结局。持物检查会记录手心朝向、接触点、簪尖位置与腕角。它用两只手的实测点和物件表面抽检，衣袖、指尖或换镜瞬间仍要看画面。绳印和红线只在对话时出现，不占行囊。
+
 ## 听对白和另存六首小曲
 
 在有声复走和路线检查完成后执行。第一条用虚幻编辑器读出工程里的声音，第二条采用与拍照时相同的编号。

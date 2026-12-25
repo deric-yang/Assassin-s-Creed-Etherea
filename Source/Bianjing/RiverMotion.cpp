@@ -327,6 +327,8 @@ namespace
             Pose[Joint].SetRotation((Base.Inverse()*Lower*Base*Pose[Joint].GetRotation()).GetNormalized());
         }
     }
+#include "RiverManners.inl"
+
     void Answer(FCompactPose& Pose,const FVector2D& Turn)
     {
         const double Arc=Turn.X,Along=Turn.Y;
@@ -386,6 +388,7 @@ namespace
         double ArmPart=1.;
         float CanopyTime=0,LineTime=-1.f;
         FRiverContact Hands[2];
+        FRiverUtterance Reply;
         float WristGuard=0.f;
         FVector2D Attention=FVector2D::ZeroVector;
         FVector2D Greeting=FVector2D::ZeroVector;
@@ -421,6 +424,7 @@ namespace
             if(Mate)TM=M->NormalizedStep*Mate->GetPlayLength();
             Hands[0]=M->Hands[0];Hands[1]=M->Hands[1];WristGuard=M->WristGuard;
             Greeting=M->Greeting;
+            Reply=M->Reply;
             Attention=M->Attention;
             bCanopy=M->bCanopy;
             CanopyTime=M->CanopyTime;
@@ -512,6 +516,7 @@ namespace
                 if(Lane)Lane->Apply(Output.Pose);
                 if(Greeting.X!=0.)Answer(Output.Pose,Greeting);
                 if(Hands[1].LeanIn>0.f)Incline(Output.Pose,Hands[1].LeanIn);
+                if(!bHero && Reply.Speaker!=0)Market::Speak(Output.Pose,Reply);
                 Follow(Output.Pose,Attention);
                 if(bCanopy)GripStave(Output.Pose,CanopyTime);
                 if(LineTime>=0.f)Dismount(Output.Pose,LineTime);

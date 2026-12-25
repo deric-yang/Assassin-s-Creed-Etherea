@@ -1,5 +1,6 @@
 #include "RiverTestimony.h"
 #include "RiverJoinery.h"
+#include "RiverCurios.h"
 #include "Engine/World.h"
 #include "RiverEaves.h"
 #include "RiverMotion.h"
@@ -20,6 +21,17 @@ namespace River::Testimony
         };
         if(Role=="Wei" && !Given(TEXT("CallingCard")))return TEXT("CallingCard");
         if(Role=="Zou" && !Given(TEXT("Roll")))return TEXT("Roll");
+        if(Role=="Jin")
+        {
+            if(P.Id==TEXT("start"))return TEXT("TabletProof");
+            if(P.Id==TEXT("saved"))return TEXT("LacquerSeal");
+            if(P.Id==TEXT("cable"))return TEXT("Filament");
+        }
+        if(Role=="Fa")
+        {
+            if(P.Id==TEXT("saved") || P.Id==TEXT("remember"))return TEXT("PalmMark");
+            if(P.Id==TEXT("cable"))return TEXT("DoubleMark");
+        }
         if(Role=="Mo")return TEXT("TableMirror");
         if(Role=="He" && !Given(TEXT("Coin")))return TEXT("Coin");
         if(Role=="Su")
@@ -70,6 +82,7 @@ namespace River::Testimony
     namespace
     {
         const FFinish Cord(0x9c3129),Rim(0xd5a859,.47f,.33f),Walnut(0x522f25),Verdigris(0x286659);
+#include "RiverClayHands.inl"
         void Coat(FHandwork& Part,const FQuat& R,double Scale,FVector C)
         {
             for(auto& P:Part.P)P=C+R.RotateVector(P*Scale);
@@ -134,7 +147,7 @@ namespace River::Testimony
         }
     }
 
-    bool Business(ARiverEaves& Hall,FVisitor& N,float Emphasis,bool Listening)
+    bool Business(ARiverEaves& Hall,FVisitor& N,float Emphasis,float Presence,float Reveal)
     {
         if(N.Exhibit.IsNone())
         {
@@ -147,10 +160,15 @@ namespace River::Testimony
         const auto Exhibit=N.Exhibit;
         const bool Tray=Exhibit=="Coin",Jar=Exhibit=="CricketFlask",Bronze=Exhibit=="StageGong";
         const bool Glass=Exhibit=="TableMirror";
+        const bool Lines=Exhibit=="PalmMark" || Exhibit=="DoubleMark";
         if(Exhibit!=N.Crafted || !N.Tool)
         {
             FHandwork Model;
-            if(Jar)Flask(Model);
+            if(Lines)PalmLines(Model);
+            else if(Exhibit=="TabletProof")Rubbing(Model);
+            else if(Exhibit=="LacquerSeal")InkPad(Model);
+            else if(Exhibit=="Filament")RedSilk(Model);
+            else if(Jar)Flask(Model);
             else if(Bronze)Gong(Model);
             else if(Exhibit=="PromptBook")
             {
@@ -175,21 +193,41 @@ namespace River::Testimony
                 N.Tool->SetLightingChannels(true,false,true);
             }
             else Model.Apply(N.Tool);
+            if(Lines)
+            {
+                static const FName Bone(TEXT("hand_l"));
+                const auto BoneIndex=N.Body->GetBoneIndex(Bone);
+                if(BoneIndex==INDEX_NONE)return false;
+                const auto& Ref=N.Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+                const auto Inv=Ref.GetBoneAbsoluteTransform(BoneIndex).GetRotation().Inverse();
+                N.Tool->AttachToComponent(N.Body,FAttachmentTransformRules::SnapToTargetIncludingScale,Bone);
+                N.Tool->SetRelativeLocationAndRotation(FVector::ZeroVector,Inv);
+            }
             N.Crafted=Exhibit;
+        }
+        if(Lines)
+        {
+            OpenPalm(Hall,N,Emphasis,Presence,Reveal);
+            return true;
         }
         if(N.Tool->IsVisible()!=(N.Flinch<=0.f))N.Tool->SetVisibility(N.Flinch<=0.f);
         if(N.Flinch>0.f)return true;
         // Both hands follow the same local frame as the relic, including
         // when a speaker tilts a sheet or turns the decorated side of a mirror.
         const double Breath=FMath::Sin(1.86*(Hall.GetWorld()->GetTimeSeconds()+N.Phase));
-        const double U=Listening?Emphasis:0.;
+        const double U=Emphasis;
         const bool Roll=Exhibit=="Roll",Card=Exhibit=="CallingCard";
-        const double Z=Tray?115.5:Glass?118.:Bronze?115.:Jar?113.:Roll?124.:Card?121.:118.;
-        const double Forward=Tray?27.1:Glass?30.7:Jar?26.7:Roll?26.4:Card?28.3:29.4;
-        const FVector Origin(1.72*Breath,Forward+4.4*U,Z+6.82*U+1.04*Breath);
-        const double Tilt=Tray?-.284-.23*U:Jar?.067:Glass?.12+.22*U:.29+.057*Breath;
-        const FQuat Rot=FQuat(FVector::ZAxisVector,-.152+.054*Breath-(Glass?.325:.096)*U)*
-            FQuat(FVector::XAxisVector,Tilt)*FQuat(FVector::YAxisVector,(Jar?.134:.048)*Breath);
+        const bool Proof=Exhibit=="TabletProof",CordEnd=Exhibit=="Filament",Box=Exhibit=="LacquerSeal";
+        const bool Mother=Proof || CordEnd || Box;
+        const double Attend=Mother?.59*Presence+.41*U:U;
+        const double Z=Proof?102.3:CordEnd?108.15:Box?104.3:Tray?115.5:Glass?118.:Bronze?115.:Jar?113.:Roll?124.:Card?121.:118.;
+        const double Forward=Proof?24.3:Mother?23.9:Tray?27.1:Glass?30.7:Jar?26.7:Roll?26.4:Card?28.3:29.4;
+        const FVector Origin(1.72*Breath-(Mother?1.9:0.),Forward+(Mother?2.86:4.4)*Attend,Z+(Mother?7.45:6.82)*Attend+1.04*Breath);
+        const double Tilt=Proof?.142+.225*Attend:Box?-.155-.333*Attend:CordEnd?.122+.025*Breath:
+            Tray?-.284-.23*U:Jar?.067:Glass?.12+.22*U:.29+.057*Breath;
+        const double Turn=Mother?-.061-.157*Attend:-.152-(Glass?.325:.096)*U;
+        const FQuat Rot=FQuat(FVector::ZAxisVector,Turn+.054*Breath)*
+            FQuat(FVector::XAxisVector,Tilt)*FQuat(FVector::YAxisVector,(Jar?.134:CordEnd?.128:.048)*Breath);
         N.Tool->SetRelativeLocationAndRotation(Origin,Rot);
         struct FContact
         {
@@ -204,7 +242,15 @@ namespace River::Testimony
         for(const auto& Point:Points)if(Point.Part==Exhibit)
         {
             const int I=Point.Side;
-            const FVector Pin=Origin+Rot.RotateVector(Point.At);
+            FVector At=Point.At;
+            if(Proof && I==1)
+            {
+                const double Read=FMath::SmoothStep(1.12,2.86,double(Hall.Act))*Presence;
+                // Her hand and pin move together, beside the final clause.
+                At.Z+=-1.3+3.12*Presence-4.54*Read;
+                Indicate(N,At,-.87+.53*Presence+.735*Read+.028*Breath);
+            }
+            const FVector Pin=Origin+Rot.RotateVector(At);
             const FQuat Hold=(Rot*Point.Facing).GetNormalized();
             const FVector Wrist=Pin-Hold.RotateVector(Point.Pad);
             const double Low=1.-FMath::SmoothStep(48.,138.,Wrist.Z);

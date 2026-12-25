@@ -95,7 +95,17 @@ void ARiverProbe::WitnessCheck()
                     FString Key=T.Key+TEXT("_")+Person.Key+TEXT("_")+(Where?*Where:Person.Key);
                     if(Objects)
                     {
-                        if(Person.Key==TEXT("Su") && Page==TEXT("last"))Key+=TEXT("_Gong");
+                        if(T.Key==TEXT("Clay") && Person.Key==TEXT("Jin"))
+                        {
+                            if(Page!=TEXT("start") && Page!=TEXT("saved") && Page!=TEXT("cable"))continue;
+                            Key+=TEXT("_")+Page;
+                        }
+                        else if(T.Key==TEXT("Clay") && Person.Key==TEXT("Fa"))
+                        {
+                            if(Page!=TEXT("saved") && Page!=TEXT("remember") && Page!=TEXT("cable"))continue;
+                            Key+=TEXT("_")+Page;
+                        }
+                        else if(Person.Key==TEXT("Su") && Page==TEXT("last"))Key+=TEXT("_Gong");
                         else if(Page!=TEXT("start") || Hall.People[Person.Guest].Exhibit.IsNone())continue;
                     }
                     if(Views.Contains(Key))continue;
@@ -114,13 +124,13 @@ void ARiverProbe::WitnessCheck()
         }
         if(Route.IsEmpty() || !PC || !PC->PlayerCameraManager || !J.Path.IsEmpty())
         {Finish(false,TEXT("No isolated viewport or empty portrait set"));return;}
-        TreadLog={TEXT("shot,page,type,t,scale,rest_cm,landmark,screen_x,screen_y,x,y,z,eye_x,eye_y,eye_z,front_x,front_y,front_z,angle,gesture,relic,pad_cm,inward,l_gap,l_axis,l_goal,l_span,l_limit,l_px,l_py,l_pz,l_qx,l_qy,l_qz,l_qw,r_gap,r_axis,r_goal,r_span,r_limit,r_px,r_py,r_pz,r_qx,r_qy,r_qz,r_qw")};
+        TreadLog={TEXT("shot,page,type,t,scale,rest_cm,landmark,screen_x,screen_y,x,y,z,eye_x,eye_y,eye_z,front_x,front_y,front_z,angle,gesture,relic,pad_cm,inward,l_gap,l_axis,l_goal,l_span,l_limit,l_px,l_py,l_pz,l_qx,l_qy,l_qz,l_qw,r_gap,r_axis,r_goal,r_span,r_limit,r_px,r_py,r_pz,r_qx,r_qy,r_qz,r_qw,l_camera,r_camera,l_wrist,r_wrist,marks_offset,marks_roll")};
         ++RouteAction;return;
     }
     if(Index==Route.Num())
     {
         Peak(TEXT("sittings"),Index);
-        const bool Done=Save() && (Subset || Index==(Objects?7:61)+(Neighbours?11:0)) && !Traits.FindRef(TEXT("off_sheet")) &&
+        const bool Done=Save() && (Subset || Index==(Objects?13:61)+(Neighbours?11:0)) && !Traits.FindRef(TEXT("off_sheet")) &&
             Traits.FindRef(TEXT("centres"))>=Index && WetTaken.Num()==Route.Num()*(1+int32(Linger)+3*int32(Arrivals));
         Finish(Done,TEXT("On-location portrait, released camera, stage and actual eye positions"));
         return;
@@ -263,7 +273,23 @@ void ARiverProbe::WitnessCheck()
         {Fail(TEXT("Cannot project face"));return;}
         Screen.X/=W;Screen.Y/=B;
         if(!Person.Motion){Fail(TEXT("Missing gesture"));return;}
+        if(Person.Witness=="Jin")
+        {
+            const bool Active=Person.Leaf && Person.Leaf->IsVisible();
+            if(Active!=(Person.Exhibit=="TabletProof") ||
+               (Active && Person.Leaf->GetAttachParent()!=Person.Tool))
+            {Fail(TEXT("Jin's hairpin is not with the paper"));return;}
+            if(Active)
+            {
+                const auto Tip=Person.Leaf->GetRelativeTransform().TransformPosition(FVector(10.01,0.,0.));
+                if(Tip.Z< -10.8 || Tip.Z>10.8 || Tip.X< -12.9 || Tip.X> -3.9 || Tip.Y<.483)
+                {Fail(TEXT("Jin's hairpin left the page"));return;}
+                if(Tip.Z>=4.)Trait(TEXT("read_head"));
+                if(Tip.Z<=-5.)Trait(TEXT("read_tail"));
+            }
+        }
         double Worst=.0,Inward=1.;FString Measure;
+        double PalmDot[2]={},WristAngle[2]={},Shift=0.,Tilt=0.;
         if(!Person.Exhibit.IsNone())
         {
             if(!Person.Tool || !Person.Tool->IsVisible() || Person.Exhibit!=Person.Crafted)
@@ -287,7 +313,25 @@ void ARiverProbe::WitnessCheck()
                 Measure+=FString::Printf(TEXT(",%.3f,%.3f,%.3f,%.3f,%.3f"),
                     FVector::Dist(Contact,Pin),FVector::DotProduct(Hand.GetLocation()-S,Pin-Contact),
                     FVector::Distance(S,Grip.Target),FVector::Distance(S,Hand.GetLocation()),Span);
-                const auto ToModel=FTransform(Bind)*Hand*Person.Tool->GetRelativeTransform().Inverse();
+                const FTransform BoneInWorld=FTransform(Bind)*Hand*Skin->GetComponentTransform();
+                const auto ToModel=BoneInWorld.GetRelativeTransform(Person.Tool->GetComponentTransform());
+                PalmDot[I]=BoneInWorld.TransformVectorNoScale(-FVector::UpVector).Dot(
+                    (Eye-BoneInWorld.GetLocation()).GetSafeNormal());
+                const auto Down=Skin->GetSocketTransform(I?"lowerarm_r":"lowerarm_l",RTS_Component);
+                const auto Initial=Ref.GetBoneAbsoluteTransform(Skin->GetBoneIndex(I?"lowerarm_r":"lowerarm_l"));
+                const auto Rest=Ref.GetBoneAbsoluteTransform(Skin->GetBoneIndex(Bone)).GetRotation();
+                const auto Neutral=Down.GetRotation()*Initial.GetRotation().Inverse()*Rest;
+                const auto Coax=FVector::DotProduct((Hand.GetLocation()-Down.GetLocation()).GetSafeNormal(),
+                    (Hand.GetRotation()*Neutral.Inverse()).RotateVector((Hand.GetLocation()-Down.GetLocation()).GetSafeNormal()));
+                WristAngle[I]=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Coax,-1.,1.)));
+                if(!I && (Person.Exhibit=="PalmMark" || Person.Exhibit=="DoubleMark"))
+                {
+                    if(Person.Tool->GetAttachSocketName()!=Bone)
+                    {Fail(TEXT("Palm marks detached from Wuwen's hand"));return;}
+                    Shift=ToModel.GetLocation().Size();
+                    Tilt=FMath::RadiansToDegrees(ToModel.GetRotation().AngularDistance(FQuat::Identity));
+                    Peak(TEXT("mark_drift"),Shift);Peak(TEXT("mark_roll"),Tilt);
+                }
                 const auto B0=ToModel.GetTranslation();
                 const auto Q0=ToModel.GetRotation();
                 Measure+=FString::Printf(TEXT(",%.5f,%.5f,%.5f,%.6f,%.6f,%.6f,%.6f"),
@@ -303,10 +347,11 @@ void ARiverProbe::WitnessCheck()
             *M.Label,*M.Action,*Person.Type,double(Time),Person.Size,Person.Eyes,int32(E.bLandmarks),
             Screen.X,Screen.Y,Face.X*.01,Face.Y*.01,Face.Z*.01,Eye.X*.01,Eye.Y*.01,Eye.Z*.01,
             Forward.X,Forward.Y,Forward.Z,double(PC->PlayerCameraManager->GetFOVAngle()))+
-            FString::Printf(TEXT(",%s,%s,%.4f,%.4f"),*Person.Motion->State.ToString(),*Person.Exhibit.ToString(),Worst,Inward)+(Measure.IsEmpty()?TEXT(",,,,,,,,,,,,,,,,,,,,,,,,"):Measure));
+            FString::Printf(TEXT(",%s,%s,%.4f,%.4f"),*Person.Motion->State.ToString(),*Person.Exhibit.ToString(),Worst,Inward)+(Measure.IsEmpty()?TEXT(",,,,,,,,,,,,,,,,,,,,,,,,"):Measure)+
+            FString::Printf(TEXT(",%.5f,%.5f,%.3f,%.3f,%.4f,%.4f"),PalmDot[0],PalmDot[1],WristAngle[0],WristAngle[1],Shift,Tilt));
         if(Screen.X<.125 || Screen.X>(TI==-2?.615:.445) || Screen.Y<.11 || Screen.Y>(TI==-2?.669:.558))Trait(TEXT("off_sheet"));
         Trait(TEXT("centres"));
-        if(Time>=1.4f)Plate(0,M.Label);
+        if(Time>=(Linger && Person.Exhibit=="DoubleMark"?2.44f:1.4f))Plate(0,M.Label);
         if(Linger && Time>=5.87f)Plate(0,M.Label+TEXT("_Nod"));
         if(Time<(Linger?6.18f:1.63f))return;
         P->Use();Advance(3);return;

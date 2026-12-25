@@ -12,7 +12,7 @@ def run():
     items=json.loads((out/'Parcels.json').read_text(encoding='utf8'))['goods']
     characters='汴京藏十两高家止归渡还好娘正反收欠米半碗十七文胭脂一盒学士十二义士同行名册明日通宝埠东绣药绢印读过一枣甜卢纶借名帖魏次来南歌春水天地三更牡丹棚壹席汴梁河上旧事山川愿'
     # Evidence handled in the satchel, roles on the playbook and cutter's trial copy.
-    characters+=('账谢恩何大平赵二陈元保陆四金阿郎宋月张贵李成钱桂沈五方七吴春生义士碑样'
+    characters+=('邹氏义救十二户无一人遇难账谢恩何大平赵二陈元保陆四金阿郎宋月张贵李成钱桂沈五方七吴春生义士碑样'
                  '前后甲乙丙丁戊己庚辛壬癸廿排岁正川白米半碗小遇日暮六十年同收'
                  '娘我已经长大莫等了你往台下看老旦小旦女儿唱反串执手'
                  '城南水淹树兄背妹问一枣甜不妹答未可知'

@@ -25,6 +25,7 @@ $routes=[ordered]@{
     Counter='Counter'
     CounterSkills='CounterSkills'
     CounterTalk='CounterTalk'
+    TradeTalk='TradeTalk'
     CounterBack='CounterBack'
     Fare='Fare'
     ClayBreak='Clay'
@@ -108,6 +109,14 @@ foreach($id in $routes.Keys){
         if([int]$r.counter_reloads -ne $reloads[$id] -or $r.counter_gifts -ne 3){throw "Check the saved articles in $probe"}
     }
     if($id -eq 'CounterBack' -and ($r.counter_chats -ne 3 -or $r.counter_weights -ne 5)){throw "Review the boatman's replies and the second weighing"}
+    if($id -eq 'TradeTalk'){
+        if($r.trade_cues -ne 28){throw "Missing trade calls in $probe"}
+        if($Render -and ($r.trade_portraits -ne 28 -or $r.trade_trimmed)){
+            throw "Review framing of the 28 different speakers in $probe"
+        }
+        & $Python (Join-Path $PSScriptRoot 'trade_hands.py') $out --check --quiet
+        if($LASTEXITCODE){throw "Review the speakers in $probe"}
+    }
     if($id -eq 'CounterTalk' -and $r.counter_chats -ne 7){throw "Check the seven conversations in $probe"}
     if($id -eq 'Gauge' -and ($r.tile_misses -or $r.tile_verticals -or $r.tile_checks -lt 1404)){throw "Review the six pitches in $probe"}
     if($id -eq 'Branch' -and ($r.wet_marks -ne 19 -or $r.dry_marks -ne 1)){throw 'The two streams did not connect'}
