@@ -708,6 +708,12 @@ void ARiverProbe::JournalTraces(float Dt)
            !Public.Object->IsVisible() || Public.Object->GetStaticMesh()->GetName()!=TEXT("SM_")+Public.Showing ||
            !Public.Object->GetComponentLocation().Equals(Public.Origin,.5))
         {Fail(TEXT("Visible object did not follow conclusion"));return;}
+        const bool bToken=Public.Showing==TEXT("TraceOathKeep");
+        if(bToken!=(Public.Tally && Public.Tally->IsVisible()) ||
+           (bToken && (!Public.Tally->GetStaticMesh() || Public.Tally->IsCollisionEnabled() ||
+                      Public.Tally->GetStaticMesh()->GetFName()!=TEXT("SM_CharcoalTally") ||
+                      !Public.Tally->GetRelativeRotation().IsNearlyZero(.2f))))
+        {Fail(TEXT("Wrong charcoal token at starting position"));return;}
         if(Public.Plinth>0.)
         {
             const auto Box=Public.Object->GetStaticMesh()->GetBoundingBox();
@@ -747,7 +753,31 @@ void ARiverProbe::JournalTraces(float Dt)
     {
         if(Seconds-MarkSeconds<1.453f)return;
         Plate(0,Page.Mesh+TEXT("Close"));
-        if(Seconds-MarkSeconds<1.73f)return;
+        const double ReadTime=H.Act-H.TraceAt;
+        if(T.Key==TEXT("Clay") && T.Now().bEnd)
+        {
+            if(Public.Showing==TEXT("TraceOathKeep"))
+            {
+                const auto* Token=Public.Tally;
+                if(!Token || !Token->IsVisible() ||
+                   !Token->GetComponentLocation().Equals(Public.At(48.95,-2.1,120.6),.06))
+                {Fail(TEXT("Pale token lost spindle"));return;}
+                const double Arc=FMath::Abs(Token->GetRelativeRotation().Yaw);
+                if(ReadTime>=2.52 && ReadTime<=2.75)
+                {
+                    if(Arc<34. || Arc>147.){Fail(TEXT("Pale token missed turn"));return;}
+                    Plate(0,TEXT("TokenTurn"));
+                    Trait(TEXT("token_turn"));
+                }
+                if(ReadTime>3.07 && (Arc<179.9 || Traits.FindRef(TEXT("token_turn"))<=0.))
+                {Fail(TEXT("Missing finger print"));return;}
+                Peak(TEXT("token_yaw"),Arc);
+            }
+            if(ReadTime<3.56)return;
+            Plate(0,Page.Mesh+TEXT("Last"));
+            if(ReadTime<3.81)return;
+        }
+        else if(Seconds-MarkSeconds<1.73f)return;
         Answer(P,1);
         const auto* Actor=T.Cast.FindByPredicate([&](const FBianActor& A){return A.Key==J.Guide;});
         if(!Actor || J.Trail!=Which || !T.Found() || J.Guide!=Page.Actor || !H.Choices.IsEmpty() ||
@@ -768,6 +798,8 @@ void ARiverProbe::JournalTraces(float Dt)
     if(Seconds-MarkSeconds>3.){Fail(TEXT("Trace did not release"));return;}
     if(P->Mode==ERunnerMove::Free && H.Selected==INDEX_NONE)
     {
+        if(Public.Tally && !Public.Tally->GetRelativeRotation().IsNearlyZero(.1f))
+        {Fail(TEXT("Pale token still turned after releasing the lens"));return;}
         if(!ScratchJournal(J,RootFolder)){Fail(TEXT("Restored wrong leaf"));return;}
         ++Index;RouteStep=0;
     }

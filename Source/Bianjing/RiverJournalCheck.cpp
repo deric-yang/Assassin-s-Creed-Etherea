@@ -5,6 +5,7 @@
 #include "RiverSteel.h"
 #include "RiverCurios.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/Crc.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -1031,6 +1032,15 @@ void ARiverProbe::JournalTrek(float Dt)
         {
             Shot(bRead?TEXT("Trace"):TEXT("Find"));
             Key(EKeys::One);Advance(11);return;
+        }
+        if(bRead && Story.Key==TEXT("Clay") && Story.Now().bEnd)
+        {
+            Shot(TEXT("Line"));
+            if(H.Act-H.TraceAt<3.64f)return;
+            if(Story.Now().Id==TEXT("keep") &&
+               (!Story.Trace.Tally || !Story.Trace.Tally->IsVisible() ||
+                FMath::Abs(Story.Trace.Tally->GetRelativeRotation().Yaw)<179.9f))
+            {Fail(TEXT("Twelfth token did not turn"));return;}
         }
         Shot(bRead?TEXT("Detail"):TEXT("Gift"));
         if(bRead)Trait(Story.Now().bEnd?TEXT("read_after"):TEXT("read_before"));

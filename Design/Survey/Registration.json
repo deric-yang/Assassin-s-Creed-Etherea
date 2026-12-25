@@ -1,14 +1,14 @@
 {
   "version": 4,
   "plate": {
-    "probe": "heronEavesSurvey20261225153334",
+    "probe": "heronEavesSurvey20261225172809",
     "size": [
       3072,
       1728
     ],
     "points": 74,
     "projection_error_px": 0.00028773231933612386,
-    "capture": "1439fcf689e8eb186c9c110300b616021401ee4c34194eb8f52c255b39776efb",
+    "capture": "0714a33aed322ff8887a31ac9ceebc6a5f2deeb102fb86bf95c4898aaef68658",
     "basis": {
       "Source/Bianjing/RiverSurvey.h": "6d1481e2e3ce3bf8e582b62367001eb2118f060d2c3bbcf42b04b129bcc2c418",
       "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
@@ -176,9 +176,9 @@
       "Content/River/Kit/SM_TraceOarSmith.uasset": "bfd2abfc8f904713759bf1693befa3502db6136d1aec7ed34fd296ac31ab8d97",
       "Content/River/Kit/SM_TraceOarStart.uasset": "70753974156806b1dbbb09833f1f86732ca4f6a22f87ebe8d2c58de43690a1ff",
       "Content/River/Kit/SM_TraceOath.uasset": "d6f9790aef050d6e24d6f7e1d5dc132970e51f17d55bb3ba5c5a62faee31b66d",
-      "Content/River/Kit/SM_TraceOathBreak.uasset": "728558865ab7333bc265a83911b2258501bab97e8b817c3f5709d4a7f7758ebe",
-      "Content/River/Kit/SM_TraceOathKeep.uasset": "6b67e553ed662def380100b8ad9086def86260888058786baa28680b4b03293e",
-      "Content/River/Kit/SM_TraceOathNamed.uasset": "6f965c8eefdb62cde4e59a1b2ddc02eb83bdb6c960f7e60ffcd957f3a7c08e5b",
+      "Content/River/Kit/SM_TraceOathBreak.uasset": "f26001e22af901d2ca1a4ed66648394f935725a997ba93ea1cb2d81c783b603c",
+      "Content/River/Kit/SM_TraceOathKeep.uasset": "0583dd9c4166b631f9f3347a34ac7ab0963ae9a00d9c954a673a7aa62cfd753f",
+      "Content/River/Kit/SM_TraceOathNamed.uasset": "34c61376a41347132ca9f97a1049b538c94fd0093bca899e2f8339e36adfe766",
       "Content/River/Kit/SM_TraceOathStart.uasset": "a586900f41dc09a7ee2557f196ecb8e74d8e62159e49e9fa3daa153d9b6194ea",
       "Content/River/Kit/SM_TracePit.uasset": "093de55771cbbada089c6c635de858b8138a4387ef55b718e46915899c8d281e",
       "Content/River/Kit/SM_TracePitGong.uasset": "be9b0905a21b794a734c3532d6f25cff3e8d6a8f61f62b5b8cd4df0e69db1a13",
@@ -220,7 +220,7 @@
       "Source/Bianjing/RiverVerse.cpp": "8bd92c3d5be5233d88a15d67c9e1b90071a9f1018a4b0eacb7d1b0549e952176",
       "Source/Bianjing/RiverJournal.cpp": "80d693ffb24f9e723f2a181e333b9ca0c626ed73641b1766086e8f05c3178ed1",
       "Source/Bianjing/RiverReeds.cpp": "8dd267bbd964e961c587680c65c3d4f2397879f218e28855a8a4a8ef96f355e5",
-      "Source/Bianjing/RiverTraces.cpp": "a8c1ae982896dcf35b66f027785e6d2043078f63254048e155094c7cd6d4fc36",
+      "Source/Bianjing/RiverTraces.cpp": "512eb829adab51e2bf7ccc82cd0ae5f97afe5b3ab3a56b1661d1b9ae77c3817f",
       "Source/Bianjing/RiverInk.inl": "4426e3c784cc70e45bbad303cd71de87ee5da3973eef3a9dc3fd6cee505523af",
       "Source/Bianjing/RiverInkRegister.inl": "3046ae0965f624cca3ef64b0af92ee7e91dedf31d1e1ef90e81bc2bc96599274",
       "Source/Bianjing/RiverRoofIndex.inl": "74f2c5d06b0317f7fa56f8cbac6f1b3a5b5ad48c2dda06d251b3e45bb0e44153",
@@ -235,7 +235,7 @@
     941
   ],
   "chart": {
-    "probe": "heronEavesChartHUD20261225164437",
+    "probe": "heronEavesChartHUD20261225172510",
     "revealed": 65,
     "covered": [
       0.9508491286214172,
@@ -421,9 +421,9 @@
     "Content/River/Kit/SM_TraceOarSmith.uasset": "bfd2abfc8f904713759bf1693befa3502db6136d1aec7ed34fd296ac31ab8d97",
     "Content/River/Kit/SM_TraceOarStart.uasset": "70753974156806b1dbbb09833f1f86732ca4f6a22f87ebe8d2c58de43690a1ff",
     "Content/River/Kit/SM_TraceOath.uasset": "d6f9790aef050d6e24d6f7e1d5dc132970e51f17d55bb3ba5c5a62faee31b66d",
-    "Content/River/Kit/SM_TraceOathBreak.uasset": "728558865ab7333bc265a83911b2258501bab97e8b817c3f5709d4a7f7758ebe",
-    "Content/River/Kit/SM_TraceOathKeep.uasset": "6b67e553ed662def380100b8ad9086def86260888058786baa28680b4b03293e",
-    "Content/River/Kit/SM_TraceOathNamed.uasset": "6f965c8eefdb62cde4e59a1b2ddc02eb83bdb6c960f7e60ffcd957f3a7c08e5b",
+    "Content/River/Kit/SM_TraceOathBreak.uasset": "f26001e22af901d2ca1a4ed66648394f935725a997ba93ea1cb2d81c783b603c",
+    "Content/River/Kit/SM_TraceOathKeep.uasset": "0583dd9c4166b631f9f3347a34ac7ab0963ae9a00d9c954a673a7aa62cfd753f",
+    "Content/River/Kit/SM_TraceOathNamed.uasset": "34c61376a41347132ca9f97a1049b538c94fd0093bca899e2f8339e36adfe766",
     "Content/River/Kit/SM_TraceOathStart.uasset": "a586900f41dc09a7ee2557f196ecb8e74d8e62159e49e9fa3daa153d9b6194ea",
     "Content/River/Kit/SM_TracePit.uasset": "093de55771cbbada089c6c635de858b8138a4387ef55b718e46915899c8d281e",
     "Content/River/Kit/SM_TracePitGong.uasset": "be9b0905a21b794a734c3532d6f25cff3e8d6a8f61f62b5b8cd4df0e69db1a13",
@@ -457,7 +457,7 @@
     "SourceAssets/Handscroll/Clouds.png": "ada29c57022cdb10220eef0b93d52bf5ffcb22f191e9d4e5415e77d5c46820e1",
     "SourceAssets/Handscroll/Locations.png": "2906b1796a58068c6d5354938599d99c25de5c2f498eccb59ecd568f1e95e719",
     "SourceAssets/Handscroll/SwordDance.png": "a2dc10f749a74ea8fe4d139196d654b7451600a76b0f966532b717627d61ba97",
-    "SourceAssets/Handscroll/Survey.png": "1439fcf689e8eb186c9c110300b616021401ee4c34194eb8f52c255b39776efb",
+    "SourceAssets/Handscroll/Survey.png": "0714a33aed322ff8887a31ac9ceebc6a5f2deeb102fb86bf95c4898aaef68658",
     "Content/River/Scroll/T_City.uasset": "d83b6629e98a63997cc053a2c626e10169dde096993ab390bfaf92d32dadfea1",
     "Content/River/Scroll/T_Clouds.uasset": "8fa429129ace55582b564c9edb4112e52eb27a4682623695bb086d86da504dc3",
     "Content/River/Scroll/T_Locations.uasset": "b8a5469519312d79123b23507bf2405d75458d9bc1892120c6c3ada4615de95d",

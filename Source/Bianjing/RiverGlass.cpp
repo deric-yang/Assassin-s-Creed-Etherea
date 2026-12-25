@@ -404,7 +404,7 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         }
         case V::Trace:
             if(const auto* T=Journal.AtTrace(Selected))
-                T->Trace.Frame(T->Detail(),InspectDetail?FMath::SmoothStep(.07,1.332,double(Act-TraceAt)):0.,From,To,Fov);
+                T->Trace.Frame(T->Detail(),InspectDetail?double((Exit<0.f?Act:Exit)-TraceAt):0.,From,To,Fov);
             break;
         case V::Parcel:
             if(const auto* C=Journal.Here(Selected))

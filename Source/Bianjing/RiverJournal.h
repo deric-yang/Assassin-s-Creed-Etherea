@@ -100,9 +100,11 @@ struct FBianTrace
         return Origin+Yaw.RotateVector({X,Y,Z});
     }
     UProceduralMeshComponent* Bill=nullptr;
+    UStaticMeshComponent* Tally=nullptr;
+    void TurnToken(double Time,float Envelope)const;
     void Post(ARiverEaves& H,const FBianDetail& Page);
     void Show(ARiverEaves& H,const FBianDetail& Page);
-    void Frame(const FBianDetail& Page,double Weight,FVector& From,FVector& To,float& Fov)const;
+    void Frame(const FBianDetail& Page,double Time,FVector& From,FVector& To,float& Fov)const;
 };
 struct FBianTale
 {

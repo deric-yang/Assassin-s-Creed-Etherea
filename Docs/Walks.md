@@ -91,9 +91,13 @@ python Tools/reed_walk.py HearHUD145 --check --readings
 ./Local/py/Scripts/python.exe Tools/testimony_check.py Saved/Checks/heronEavesReedsSittingsExhibitsLingerHUD156981
 ./Local/py/Scripts/python.exe Tools/testimony.py --verify
 ./Local/py/Scripts/python.exe Tools/rope_scars.py --verify
+./Local/py/Scripts/python.exe Tools/tally_clearance.py
+./Tools/play.ps1 -Probe heronEavesReedsTracesOnlyClayHUD158981 -Offscreen -Hz 30 -Options '-CoreLimit=6 -RiverFoley -RiverQuiet'
 ```
 
 第一条在听过无闻后折返找金嫂复核红丝，再走署名结局。第二条先给十二户领炭，第三条当众开封作证，第四条不折返，直接走署名结局。持物检查会记录手心朝向、接触点、簪尖位置与腕角。它用两只手的实测点和物件表面抽检，衣袖、指尖或换镜瞬间仍要看画面。绳印和红线只在对话时出现，不占行囊。
+
+每次结卷后回闻钟阁。选「数一数领炭的木签」时，先看能否数清整排，再等白签绕轴翻过来，背面有朱印和指甲掐痕。离开再看，白签应朝外露出姓名。另两条路分别看绳上是否有两排各六个结，瓜账下两人的话和三枚方孔钱能不能同时看清。间隙检查要用刚生成的两份原始模型，运行时的翻转、归位和重新寻人由最后一条命令验证。
 
 ## 听对白和另存六首小曲
 

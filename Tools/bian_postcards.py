@@ -215,33 +215,101 @@ def stele_frame(m):
         m.melon('Glaze',((i-6.5)*.098,.239,.326),.02,.012,.029,7,3)
 
 
+def last_tally():
+    """Pivot at the centre of the brass spindle. +Y faces the visitor."""
+    m=PrintKit('CharcoalTally')
+    m.part='Pale offcut'
+    outline=[(-.036,-.093),(-.030,-.1),(.021,-.1),(.035,-.096),(.035,-.067),
+             (.032,-.063),(.030,-.053),(.033,-.049),(.035,-.045),(.035,.079),
+             (.029,.097),(-.024,.097),(-.036,.087)]
+    m.profile('Cream',[[V((x,y,z)) for x,z in outline] for y in (.008,-.008)])
+    for side in (-1.,1.):
+        for dx in (-.029,.029):
+            m.box('ReedOil',(dx,.00825*side,.021),(.0016,.001,.124))
+        m.box('Brass',(0,.00815*side,.081),(.057,.0017,.004))
+        m.box('Brass',(0,.00815*side,-.088),(.052,.0017,.004))
+    title(m,'无闻',(0,.009,.001),.042,'Ink')
+    for z in (-.102,.10):m.ring('Brass',(0,0,z),.007,.0026,9,Z)
+    m.part='Print under the grain'
+    # A thumbprint with interrupted curved ridges and a shallow nail nick.
+    # Use fixed surfaces on the reverse. Even a small WPO detaches the ink.
+    m.melon('SealingWax',(.001,-.0081,.002),.021,.0015,.035,19,8)
+    for j in range(12):
+        w=.003+.00136*j;h=.004+.00241*j
+        def ridge(t):
+            a=.003+.008*sin(3*t)
+            return (.001+w*(cos(t)+a)+.002*sin(t),-.00979,.004+h*sin(t)-.0026*cos(2*t))
+        m.pipe('Cinnabar',[ridge(t) for t in arc(.21+j*.07,4.94+.72*sin(j),24)],.00073,4)
+        if j%3:m.pipe('Russet',[ridge(t) for t in arc(5.93,6.43+j*.042,7)],.00081,4)
+    for shift in (-.001,.001):
+        m.pipe('Oak' if shift>0 else 'Hemp',[(.031+.012*cos(t),-.00851,-.055+shift+.009*sin(t))
+               for t in arc(pi*.59,pi*1.48,11)],.00121,5)
+    return m
+
+
 def charcoal(m):
     q=V((-.086,.015,.525))
-    m.lathe('Straw',q,[(0,.327),(.081,.35),(.371,.488),(.376,.451),(.217,.361)],22,.546)
+    m.part='Wicker'
+    m.lathe('Straw',q,[(0,.327),(.081,.35),(.363,.479),(.371,.461),(.217,.361)],22,.546)
     for i in range(22):
         x=cos(tau*i/22);y=sin(tau*i/22)
         m.rod('Oak',q+V((.323*x,.182*y,0)),q+V((.47*x,.254*y,.39)),.011)
-    for j in range(7):
-        m.pipe('Hemp',[q+V(((.35+.02*j)*cos(t),(.195+.011*j)*sin(t),.068+j*.049))
-                       for t in arc(0,tau,30)],.017,5)
+    for j in range(9):
+        m.pipe('Hemp' if j%3 else 'Straw',[q+V(((.35+.016*j+.008*cos(11*t+pi*j))*cos(t),
+               (.195+.0092*j+.008*cos(11*t+pi*j))*sin(t),.064+j*.039))
+               for t in arc(0,tau,66)],.0148,6)
+    for j in (-1,1):
+        m.pipe('Oak',[q+V(((.476+.007*cos(t*41))*cos(t),(.261+.007*sin(t*41))*sin(t),
+                      .386+j*.007*sin(41*t))) for t in arc(0,tau,164)],.009,5)
+    m.part='Charcoal and ash'
     for i in range(27):
         w=.327*(1.-i/29.)**.5
-        p=q+V((w*cos(2.4*i),w*.49*sin(2.4*i),.31+i*.006))
-        m.rod('Ink' if i%3 else 'Charred',p,p+V((.034*sin(i),.035*cos(i),.14)),.069,6,.042,smooth=False)
-    m.box('Oak',(.036,-.112,1.092),(1.142,.068,.491))
-    for i in range(12):
+        p=q+V((w*cos(2.4*i),w*.49*sin(2.4*i),.305+i*.006))
+        end=p+V((.048*sin(i),.035*cos(i),m.rng.uniform(.085,.149)))
+        # Split charcoal into thin, irregular flaked layers with a pale
+        # fracture on the short end and darker splits running down its grain.
+        axis=(end-p).normalized()
+        u=Y.cross(axis).normalized();v=axis.cross(u)
+        bark=[(.048+.015*sin(4.61*j+i)+.009*cos(j*1.87+i*.8))*
+              (u*cos(j*tau/10.+i)+v*sin(j*tau/10.+i)) for j in range(10)]
+        stages=[]
+        for length,r in ((0,1.19),(.31,1.22),(.73,1.06),(.96,1.),(1.,.88)):
+            base=p.lerp(end,length)
+            stages.append([base+delta*r*(1.+.071*sin(length*9.+j+i))
+                           +axis*(length*.014*sin(j*1.03+i*2.23)) for j,delta in enumerate(bark)])
+        m.profile('Ink' if i%6 else 'Charred',stages)
+        for j in range(0,10,2):
+            edge=[row[j] for row in stages[1:]]
+            m.pipe('Ink' if (j+i)%4 else 'FiredClay',edge,.0027,4)
+            a=stages[-1][j]
+            m.rod('FiredClay' if j%3 else 'Ink',a,end.lerp(a,.13)+axis*.002,.0031,4,.0007)
+        if i%3!=1:
+            for j in range(5):
+                e=stages[-1][(3*j)%10]
+                m.melon('Gritstone' if j%4 else 'Grey',e,m.rng.uniform(.002,.005),.005,.003,5,3)
+
+    m.part='Eleven receipts'
+    m.box('Oak',(.012,-.112,1.092),(1.176,.068,.491))
+    m.box('Timber',(.012,-.072,1.333),(1.201,.037,.024))
+    m.box('Timber',(.012,-.072,1.08),(1.201,.037,.021))
+    for i in range(11):
         x=(i-5.5)*.089
-        m.box('Charred' if i<11 else 'Hemp',(x,-.06,1.206),(.062,.057,.197))
-        m.melon('Brass',(x,-.027,1.276),.011,.008,.011)
-        if i==11:
-            m.melon('Cinnabar',(x,-.026,1.19),.018,.004,.029,10,5)
-            for n in range(3):
-                m.pipe('Russet',[(x+.014*cos(t),-.020,1.192+n*.009+.011*sin(t)) for t in arc(.2,2.85,8)],.0019,4)
+        z=1.206+m.rng.uniform(-.008,.006)
+        m.box('Charred' if i%3 else 'Bark',(x,-.061,z),(.067,.04,.191))
+        m.melon('Brass',(x,-.034,z+.07),.011,.008,.011)
+        # The household tally is incised rather than painted on the backing.
+        title(m,'一二三四五六七八九十'[i] if i!=10 else '十一',(x,-.039,z-.006),.042,'Hemp')
+        m.melon('SealingWax',(x,-.04,z-.069),.011,.002,.017,9,5)
     for x in (-.489,.487):m.box('Elm',(x,-.13,.839),(.078,.068,.635))
-    m.rod('Iron',(.43,-.076,1.241),(.43,.017,1.241),.011,7)
+    # A clear axis for the movable twelfth token. Radius 37 mm with a
+    # 55 mm standoff. The two brackets stop outside its sweep.
+    for s in (-1.,1.):
+        m.box('Brass',(.4895,-.048,1.206+s*.116),(.032,.078,.009))
+        m.rod('Iron',(.4895,-.021,1.206+s*.084),(.4895,-.021,1.206+s*.125),.0045,7)
+    m.rod('Iron',(-.547,-.076,1.24),(-.547,.017,1.24),.011,7)
     for i in range(2):
-        m.pipe('Straw',[(.426+(.026+i*.014)*cos(t),.006+i*.014,1.112+.141*sin(t))
-                        for t in arc(0,tau,27)],.008,4)
+        m.pipe('Straw',[(-.547+(.026+i*.014)*cos(t),.006+i*.014,1.108+.141*sin(t))
+                        for t in arc(0,tau,27)],.008,5)
 
 
 def oath(m,k):
@@ -279,33 +347,76 @@ def oath(m,k):
                             (.396+i*.015,.419,.182-.009*sin(i))],.005,5)
         m.melon('Straw',(.42,.414,.241),.009,.005,.024)
     if k=='break':
-        title(m,'义士',(.231,.139,1.39),.177,'Grey')
-        # Leave both the ligatures and the central chisel clear of every name.
-        title(m,'十二户联名',(-.336,.139,1.193),.076,'Ink')
-        for i in range(28):
-            z=.798+i*.0299
-            m.rod('Cloud' if i%3 else 'Haze',(-.104+.019*sin(i),.132,z),(.078+.047*cos(i*1.46),.132,z+.017*sin(i*2.)),.011,5)
-        for i in range(12):
-            j=i%6
-            x=-.416+.167*j
-            z=.98-.02+(x/.53)*.114 if i<6 else 1.43-(x/.53)*.127
-            yd=.302 if i<6 else .344
-            for k0 in (-1,0,1):
-                m.ring('Straw',(x+.014*k0,yd,z),.057,.012,11,X)
-        m.rod('Elm',(-.276,.212,.857),(.223,.226,1.63),.042)
-        m.rod('Oak',(.071,.22,1.672),(.37,.22,1.457),.102,10,.108)
-        for h in (.98,1.43):
-            for i in (-1,0,1):
-                off=i*.048+h
-                j=.114 if h<1 else -.127
-                m.pipe('Straw',[(-.548,.096,off-j),(-.471,.198,off-j),(-.123,.284,off-j*.27),
-                       (.265,.336 if h>1 else .273,off+j*.43),(.494,.212,off+j),(.544,-.108,off+j)],.022)
-        m.ring('Brass',(-.291,.23,.834),.059,.009,11,Y)
-        for i in range(12):
-            m.melon('Cloud',(-.212+i*.036,.195+.011*sin(i),.544),.017,.021,.028)
-            x=-.25+i*.012
-            m.melon('Cloud' if i%3 else 'Porcelain',(x,.136,.728+.064*sin(i*5.2)),
-                    .015+i*.0004,.004,.023+.011*cos(i*.764),9,4)
+        # On the chisel bed only two strokes and a powdered vertical trough
+        # remain. Keep all twelve bindings in view around the point of loss.
+        title(m,'义士',(.246,.14,1.493),.139,'Grey')
+        title(m,'十二户联名',(-.319,.14,1.19),.061,'Ink')
+        m.part='Ground inscription'
+        m.box('Cloud',(.041,.13,1.217),(.304,.003,.829))
+        for i in range(48):
+            z=.824+i*.01624
+            a=-.074+.024*sin(i*1.39)+m.rng.uniform(-.039,.035)
+            b=.105+.032*cos(i*1.4)+m.rng.uniform(-.042,.035)
+            # Broken, shallow strokes, some with a clean upper lip.
+            centre=.026+.024*sin(i*2.73)
+            dz=.017*sin(i*3.83)
+            m.rod('Lime' if i%3 else 'Cloud',(a,.132,z),(centre,.132,z+dz),.0059,5,.002)
+            m.rod('Cloud' if i%5 else 'Haze',(centre,.132,z+dz),(b,.132,z+.018*cos(i)),.0031,4,.001)
+            if not i%4:
+                m.melon('Lime',(a,.133,z),.018,.004,.012,7,3)
+        m.part='Mallet and warrant'
+        m.rod('Elm',(-.228,.198,.819),(.238,.199,1.64),.036,12,.029)
+        m.rod('Oak',(.064,.209,1.701),(.386,.209,1.529),.091,12,.092)
+        for t in (.08,.93):
+            p=V((.064,.209,1.701)).lerp(V((.386,.209,1.529)),t)
+            m.ring('Iron',p,.093,.007,19,V((.322,0.,-.172)))
+        m.rod('Cream',(-.43,.189,.767),(-.16,.188,.842),.042,11)
+        for a in (.16,.63,.78):
+            m.ring('Russet',V((-.43,.189,.767)).lerp(V((-.16,.188,.842)),a),.043,.006,12,V((.27,0.,.075)))
+        m.box('Cinnabar',(-.271,.228,.806),(.051,.006,.051))
+        m.part='Twelve knots'
+        # Each lashing continues around both rear corners. Its six real
+        # cross ties lie ON the twisted main line rather than in mid-air.
+        for row in range(2):
+            h=.908+.561*row
+            def knot_x(x):
+                y=.265-.053*(abs(x)/.544)**2
+                return V((x,y,h+x*(.179 if not row else -.141)))
+            pts=[knot_x(t) for t in arc(-.526,.526,83)]
+            for i in range(3):
+                stem=[p+V((0,.009*cos(2.09*i+67*p.x),.009*sin(2.09*i+67*p.x))) for p in pts]
+                m.pipe('Hemp' if i==0 else 'Straw',stem,.0118,6)
+            p=pts[0];q=pts[-1]
+            m.pipe('Straw',[p,(-.546,.172,p.z),(-.554,-.197,p.z),(-.513,-.218,p.z),(.511,-.218,q.z),
+                           (.551,-.182,q.z),(.549,.151,q.z),q],.0216,8)
+            if not row:
+                # Bind the folded order to the lower line and stop the
+                # haft from sliding under the rope.
+                for t in (.16,.78):
+                    a=V((-.43,.189,.767)).lerp(V((-.16,.188,.842)),t)
+                    b=knot_x(a.x)
+                    for dx in (-.003,.003):
+                        m.pipe('Russet',[a+V((dx,-.041,.0)),b+V((dx,-.022,.008)),
+                            b+V((dx,.0,.024)),b+V((dx,.025,.006)),a+V((dx,.043,.0)),
+                            a+V((dx,.02,-.041)),a+V((dx,-.025,-.038)),a+V((dx,-.041,.0))],.0037,5)
+            for col in range(6):
+                c=knot_x(-.443+.176*col)
+                a=m.rng.uniform(0,tau)
+                for shift in (-1,1):
+                    key='Hemp' if (col+row)%4==1 else 'Straw'
+                    m.pipe(key,[c+V((.018*shift*cos(t+a),.039*cos(t),.038*sin(t)+.003*cos(2.*t)))
+                                for t in arc(0,tau,20)],.0087,6)
+                # The short, parted, frayed ends fall outside the turns.
+                d=.036*m.rng.uniform(.51,1.13)
+                for s in (-1,1):
+                    end=c+V((s*d,.053,-m.rng.uniform(.042,.083)))
+                    m.pipe('Hemp',[c+V((0,.034,.012)),c+V((s*.008,.051,-.013)),end],.006,5)
+                    for j in range(3):
+                        m.rod('Straw',end,end+V((.004*(j-1),.004*sin(j),-.014)),.002,4,.0006)
+        m.ring('Brass',(-.226,.213,.816),.033,.007,16,Y)
+        for i in range(60):
+            m.melon('Cloud' if i%4 else 'Porcelain',(m.rng.uniform(-.196,.289),m.rng.uniform(.148,.272),.526),
+                    m.rng.uniform(.009,.029),.012,.011,6,3)
     if k=='named':
         title(m,'阿秀',(.251,.14,1.485),.156)
         title(m,'小满',(.064,.14,1.485),.151)
@@ -313,11 +424,20 @@ def oath(m,k):
         title(m,'欠三文',(-.245,.14,1.442),.083,'SealingWax')
         for x in (-.321,-.184,-.048,.159,.347):m.box('Russet',(x,.133,1.408),(.004,.004,.58))
         m.box('Russet',(0,.132,1.086),(.678,.005,.006))
-        title(m,'小满给无闻留一片',(0,.14,.978),.074,'Ink',True)
-        title(m,'别挑有籽的',(.106,.14,.853),.073,'Ink',True)
-        title(m,'这回换我记得你们',(0,.14,.704),.068,'Russet',True)
-        seal(m,(-.253,.141,.844),.069)
-        for i in range(3):coin(m,((i-1)*.227,.223,.523),.084)
+        # The later reply runs in the reader's familiar left-to-right
+        # direction. Leave the vertical names and the original debt intact.
+        title(m,'小满给无闻留一片'[::-1],(-.008,.14,.978),.073,'Ink',True)
+        title(m,'别挑有籽的'[::-1],(-.095,.14,.853),.074,'Ink',True)
+        title(m,'这回换我记得你们'[::-1],(0,.14,.704),.068,'Russet',True)
+        seal(m,(.195,.141,.852),.061)
+        for i in range(3):
+            # Thin square-holed cash rests flat on the projecting stone.
+            shelf=.522
+            c=V((-.19+.184*i,.214+.016*cos(2*i),shelf))
+            coin(m,c,.062)
+            for side in (-1,1):
+                m.box('Burnished',c+V((side*.022,0,.007)),(.0025,.043,.0017))
+                m.box('Burnished',c+V((0,side*.022,.007)),(.047,.0025,.0017))
         m.rod('Bamboo',(.302,.163,.529),(.52,.195,1.197),.017)
         m.rod('Cream',(.31,.173,.568),(.295,.163,.505),.02,7,.002)
 
@@ -756,6 +876,7 @@ FACTORY={'Byline':(list_frame,bill),'Clay':(stele_frame,oath),'Glass':(vanity_fr
 
 
 def author():
+    yield last_tally()
     for key,record in notes().items():
         frame,decorate=FACTORY[key]
         m=PrintKit(record['body'])

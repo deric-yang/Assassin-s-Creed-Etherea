@@ -170,6 +170,8 @@ void ARiverEaves::Release()
     Spring.Close();
     if(Current()==ERiverVisit::Quill)Verse.Close();
     CloseLens();
+    if(Current()==ERiverVisit::Trace)
+        if(const auto* T=Journal.AtTrace(Selected))T->Trace.TurnToken(0.,0.f);
     Journal.Leave(*this);
     Selected=Focal=INDEX_NONE;
     Speech.Reset();Choices.Reset();Headline.Reset();Aside.Reset();
@@ -196,6 +198,14 @@ void ARiverEaves::ActStep(float Dt)
     Act=Player->MoveTime;
     if(Journal.Parting.bOpen)Journal.Reveal(*this);
     const auto& Spot=Sites[Selected];
+    if(Spot.Work==ERiverVisit::Trace)
+    {
+        if(const auto* T=Journal.AtTrace(Selected))
+        {
+            const double InspectFor=InspectDetail?double((Exit<0.f?Act:Exit)-TraceAt):0.;
+            T->Trace.TurnToken(InspectFor,Blend());
+        }
+    }
     if(Spot.Work==ERiverVisit::Spice || Spot.Work==ERiverVisit::Scriptorium)
     {
         // Approach the table once, then slide rather than jumping
