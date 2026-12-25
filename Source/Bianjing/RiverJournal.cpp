@@ -280,6 +280,7 @@ bool FRiverJournal::Reward(ARiverEaves& H,const FString& Key)
     const auto* Item=Find(Key);
     if(!Item || Satchel.Contains(Key))return false;
     Satchel.Add(Key);
+    NewPassage=Item->Crossing()?Key:FString();
     if(Obtained<=0.f || Receipt.IsEmpty())Receipt=TEXT("收入行囊　")+Item->Name;
     else Receipt+=TEXT("、")+Item->Name;
     Obtained=3.87f;

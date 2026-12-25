@@ -58,6 +58,8 @@
 - 全图上地名、路引和开雾进度分开显示。未指定路引时，优先提示本区的未解锁望点。在已开雾区域参考距离和游览记录推荐地点。距离按原始三维位置计算，画上引线移开的印章不影响推荐。
 - `heronEavesChartHUDTablet15209` 经十个望点逐区开雾，检查了 715 次路引候选和 246 次未开雾翻页。37 条檐路在 11 次开卷时逐条检查，共有 86 次因仍在雾中而未显示。图上的采样遮蔽率从第一处的 95.08% 降至第九处的 27.75%，最后降至零。已核对全图与放大后的图签位置。落瓦口的图签指向屋面实洞中心，出门后绕开铺位的指引单独定位。[实机图](Views/Survey.jpg)
 
+东门三家铺子增加了能亲手用的汤壶、面案和小秤。[旧底图](../Design/Survey/NinthStudy/BeforeCounters.png)与[旧登记表](../Design/Survey/NinthStudy/BeforeCounters.json)记录改动前的位置。重拍全城底图后，三处铺面之外的测绘文件没有改变。三件旧物与胡二伯的信不另占图签。寻人时可沿原来的铺子与渡口走，继续使用第九稿画卷。
+
 ## 图画和题字出处
 
 - [第九稿作画时的底图](../Design/Survey/NinthStudy/Survey.png) 来自本版轴测截图。将[底图缩样](../Design/Survey/NinthStudy/Reference.jpg)和[第八稿](../Design/Survey/EighthFinal/City.png)一同交给 OpenAI 图像生成重绘。之后在远山加栈道、岩层和树丛，重新截图校核。远处小径和隐在林下的檐角都有省略。四塔与桥路的形制、通行处以实景为准。[云气说明](../Design/Survey/Clouds.txt) 单列。

@@ -1,10 +1,13 @@
 #include "RiverProbe.h"
 #include "RiverMode.h"
 #include "RiverEaves.h"
+#include "RiverPenny.h"
 #include "InputKeyEventArgs.h"
 #include "RiverTraverse.h"
 #include "RiverLaneShow.h"
 #include "RiverParade.h"
+#include "RiverSupper.h"
+#include "RiverCrowd.h"
 #include "RiverLaneSteps.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -67,6 +70,7 @@ void ARiverProbe::DawnWalk(float Dt)
             Inspection->Destroy(); Inspection=nullptr;
         }
     };
+#include "RiverSupperCheck.inl"
     if(Op==TEXT("place"))
     {
         Follow();P->StrideOff();P->StrollOff();Stand(At(2),Value(5));

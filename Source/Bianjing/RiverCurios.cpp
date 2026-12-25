@@ -173,6 +173,8 @@ void River::Effigy(const FBianArticle& Item,FHandwork& Out)
     const auto& F=Item.Form;
     if(F==TEXT("MoonWheel"))FRiverListening::Carve(Out,1,true);
     else if(F==TEXT("EarCup"))BianCase::EarCup(Out);
+    else if(F==TEXT("ServedBowl") || F==TEXT("SplitTally") || F==TEXT("PeelPoise") ||
+        Item.Key==TEXT("FirstFare"))BianCase::CounterPiece(Out,Item);
     else if(F==TEXT("Robe"))BianCase::Garment(Out,Item);
     else if(F==TEXT("Blade"))Temper(Out,Item.Key);
     else if(F==TEXT("Sheet") || F==TEXT("Ledger"))BianCase::Paper(Out,Item);

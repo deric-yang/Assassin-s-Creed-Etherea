@@ -1,0 +1,47 @@
+place - 47.65 142.44 .039 -112 -12
+wait Across 1.
+key - E
+wait Hu 1.259
+enquire - B266
+souvenir - FirstFare 0
+wait - 4.41
+place - 88.51 13.356 .327 84 -6
+wait Pharmacy .91
+key - E
+wait Shopkeeper 1.388
+enquire - B245
+wait - 4.59
+place - 88.41 10.498 .327 26 -9
+wait - .78
+key - E
+wait Young 1.1
+enquire - B246
+wait - 4.52
+place - 72.06 11.98 .327 -5 -8
+wait - .881
+key - E
+wait Cook 1.14
+enquire - B243
+wait - 4.66
+place - 71.15 12.312 .327 154 -10
+wait - .7
+key - E
+wait Dumplings 1.21
+enquire - B244
+wait - 4.15
+place - 71.97 -11.52 .327 -17 -11
+wait - .76
+key - E
+wait EmptyJar 1.25
+enquire - B242
+wait - 4.43
+place - 72.1 -13.4 .327 -16 -12
+wait - .7
+key - E
+wait Broth 1.18
+enquire - B241
+wait - 4.1
+souvenir - SeamBowl 0
+souvenir - FoldGauge 0
+souvenir - PeelWeight 0
+souvenir - FirstFare 0

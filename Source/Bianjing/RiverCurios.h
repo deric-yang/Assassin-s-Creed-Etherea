@@ -15,6 +15,7 @@ namespace BianCase
     void Animal(FHandwork& W,const FBianArticle& A);
     void Shrine(FHandwork& W,const FBianArticle& A);
     void EarCup(FHandwork& W);
+    void CounterPiece(FHandwork& W,const FBianArticle& Item);
     void Silver(FHandwork& W,const FBianArticle& A);
     inline FVector Polar(double R,double T,double Z)
     {

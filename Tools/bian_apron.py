@@ -123,10 +123,8 @@ def inn(m,key,p,d,w,h):
         lamp(m,(x,y+1,top),.71)
     else:
         table(m,p,d,w,h)
-        vase(m,(x,y,top),.613,'Celadon')
-        stems(m,(x,y,top+.543))
-        for dy in (-.51,.51):cup(m,(x,y+dy,top),.143,'Hare')
-
+        # The open setting is used by the player. The vase, bowls and
+        # matched serving pieces are fitted together in bian_supper.
 def kitchen(m,key,p,d,w,h):
     x,y,z=p;top=z+h
     if key=='Stove':
@@ -187,7 +185,8 @@ def kitchen(m,key,p,d,w,h):
                     m.box('Timber',(x+.525*ix,y+j*.756,z+.228),(.12,.245,.456))
                     if ix*j==1:meal(m,(x+.217*ix,y+j*.127,top),0,.137,True)
         else:
-            for j in range(6):
+            # Keep the final two places and the stool clear for stretching dough.
+            for j in range(4):
                 v=x-1.89+j*.75
                 if j%2:stool(m,(v,y-.74,z),.215,'Straw')
                 if j==2:
@@ -222,15 +221,7 @@ def pharmacy(m,key,p,d,w,h):
         m.box('Elm',(x+.323,y,z+.505),(.18,w-.115,.94))
         for i in range(8):
             m.box('OldLacquer',(x+.425,y+(i-3.5)*.554,z+.475),(.041,.451,.704))
-        # Hand balance, tied prescriptions and boats of brown paper.
-        v=y-.294
-        m.post('Elm',x,v,top,.729,.044)
-        m.rod('Brass',(x,v-.529,top+.724),(x,v+.521,top+.687),.02)
-        for i in (-1,1):
-            loc=V((x,v+i*.488,top+.241-.018*i))
-            cup(m,loc,.212,'Brass',None)
-            for j in (0.,2.094,4.189):
-                m.rod('Cord',loc+Z*.46,loc+V((cos(j)*.201,sin(j)*.201,.172)),.005,5)
+        # The working balance and pans move independently in RiverSupper.
         for i in range(7):
             m.box('Hemp' if i%3 else 'DrySilk',(x+.037,y+1.04+.37*(i//3),top+.076+.134*(i%3)),(.363,.316,.143),i*3.)
             m.box('Cord',(x+.028,y+1.04+.37*(i//3),top+.146+.134*(i%3)),(.385,.027,.014))

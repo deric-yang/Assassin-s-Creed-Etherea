@@ -37,8 +37,12 @@ namespace
     };
     const FStudyPose* PoseFor(const FBianArticle* Article)
     {
-        if(!Article || (Article->Kind!=2 && Article->Key!=TEXT("ClayPrint")))return nullptr;
+        if(!Article || (Article->Kind!=2 && Article->Key!=TEXT("ClayPrint") && !Article->Crossing()))return nullptr;
         static const FStudyPose Scenes[]={
+            {TEXT("SeamBowl"),TEXT("看碗底"),TEXT("葛大娘后来认出，那孩子在碗底画的圆圈，是她爹那枚钱。"),0.,90.,1.158,1.19},
+            {TEXT("FoldGauge"),TEXT("看夹缝"),TEXT("铜钱正卡在红线底下。怪不得两只手接一碗面，春荞仍说当心。"),0.,2.,1.105,1.06},
+            {TEXT("PeelWeight"),TEXT("看铜底"),TEXT("掌柜用手比画了三下。最后那一道缺口，是小姑娘自己磨的。"),0.,90.,1.39,1.08},
+            {TEXT("FirstFare"),TEXT("看票背"),TEXT("蓉儿把钱缝在了票上。"),177.,0.,1.083,1.24},
             {TEXT("ClayPrint"),TEXT("验掌印"),TEXT("釉里有一弯白月，藏在拇指下方。"),.0,90.,1.369,1.05},
             {TEXT("TwoInks"),TEXT("迎光"),TEXT("正中那篇给考官。拿灯照纸边，从「绣儿」逆时针读。"),2.1,5.1,1.119,1.114},
             {TEXT("Splice"),TEXT("并看断口"),TEXT("一道齐，一道乱。两边都有人下过刀。"),-4.,-2.,1.085,1.064},
@@ -82,8 +86,8 @@ void FRiverJournal::Study(ARiverEaves& H)
     bStudy=!bStudy;bAlign=true;bDirty=true;bDrag=false;bTurningOver=false;
     AlignStart=Fold;
     BeforeStudy=FVector(Yaw,Tilt,Zoom);
-    const bool Hard=A->Form==TEXT("Knot") || A->Form==TEXT("Cap") || A->Key==TEXT("ClayPrint");
-    AfterStudy=bStudy?FVector(V->Yaw,V->Tilt,V->Zoom):FVector(Hard?-21.:-5.,Hard?-13.:-3.,1.);
+    const bool Hard=(A->Crossing() && A->Kind!=3) || A->Form==TEXT("Knot") || A->Form==TEXT("Cap") || A->Key==TEXT("ClayPrint");
+    AfterStudy=bStudy?FVector(V->Yaw,V->Tilt,V->Zoom):FVector(Hard?-21.:-5.,A->Key==TEXT("SeamBowl")?-26.:Hard?-13.:-3.,1.);
     if(H.Player->Sound)
         H.Player->Sound->Theatre(Hard?"Handle":"PaperPull",H.Player->GetActorLocation(),.31f);
 }
@@ -135,7 +139,22 @@ bool FRiverJournal::Show(ARiverEaves& H,bool History)
     Echo.Reset();
     if(bDiary)IndexPages();
     Flash=0.f;
-    if(!bDiary)Tab(H,0);
+    if(!bDiary)
+    {
+        // One opening from the receipt goes straight to the new keepsake.
+        // Preserve keyboard selection on every subsequent visit.
+        if(!NewPassage.IsEmpty() && Satchel.Contains(NewPassage))
+        {
+            if(const auto* Fresh=Find(NewPassage))
+            {
+                Page=Fresh->Kind+1;
+                Listing.Reset();
+                Row=Listing.Add(NewPassage);
+            }
+            NewPassage.Reset();
+        }
+        Tab(H,0);
+    }
     else if(P.Sound)P.Sound->Cue("Rustle");
     return true;
 }
@@ -438,6 +457,7 @@ void FRiverJournal::Detail(ARiverEaves& H,bool Reset)
         // Start above the shallow pieces so the motif inside can be seen.
         if(A && A->Key==TEXT("MoonHares")){Tilt=-71.;Yaw=0.;}
         if(A && A->Key==TEXT("Petal"))Tilt=-43.;
+        if(A && A->Key==TEXT("SeamBowl"))Tilt=-26.;
         if(A && A->Key==TEXT("WellSeal")){Tilt=-25.;Yaw=0.;}
         if(bFitting && A)
         {

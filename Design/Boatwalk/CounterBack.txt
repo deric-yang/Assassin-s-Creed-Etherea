@@ -1,0 +1,85 @@
+place - 89.31 13.215 .327 87 -11
+wait Welcome .72
+repocket - 0
+counter - 2
+wait Scales 1.72
+key - Up
+wait - .8
+key - Up
+wait - .748
+key - Up
+wait - 1.213
+key - SpaceBar
+wait First 1.57
+step - 2 9
+key - E
+wait - 1.52
+repocket - 0
+key - B
+wait Herb .84
+inspect - PeelWeight
+key - B
+wait - .561
+counter - 2
+wait Next 1.8
+key - Up
+wait - .267
+key - Up
+wait - 1.467
+step - 2 1 2
+key - SpaceBar
+wait Second 1.795
+step - 2 9
+key - E
+wait - 1.21
+repocket - 0
+place - 72.44 9.77 .327 -9 -19
+wait Wheat .71
+counter - 1
+wait - 1.814
+hold -
+wait Wide 2.64
+lift -
+wait - 1.009
+step - 1 9
+key - E
+wait - 1.41
+repocket - 0
+place - 47.65 142.44 .039 -112 -12
+wait - 1.
+key - E
+wait NotYet 1.45
+enquire - B266
+souvenir - FirstFare 0
+wait - 4.57
+place - 71.29 -13.72 .327 -89 -14
+wait - .79
+counter - 0
+wait - 1.95
+hold -
+wait - 2.182
+lift -
+wait - 1.185
+step - 0 9
+key - E
+wait Lead 1.5
+repocket - 3
+place - 47.65 142.44 .039 -112 -12
+wait Visit 1.
+key - E
+wait Ferry 1.45
+enquire - B266
+souvenir - FirstFare
+repocket - 4
+key - E
+wait - 4.917
+key - B
+wait Ticket .883
+inspect - FirstFare
+key - B
+wait - .7
+key - E
+wait Last 1.46
+enquire - B266
+repocket - 4
+fare - 1 1 2 3 0

@@ -1,5 +1,6 @@
 #include "RiverCrowd.h"
 #include "RiverEaves.h"
+#include "RiverPenny.h"
 #include "RiverWard.h"
 #include "RiverMountain.h"
 #include "RiverRevels.h"
@@ -1010,6 +1011,19 @@ bool ARiverCrowd::Talk(ARiverRunner* P)
         UE_LOG(LogTemp,Display,TEXT("BIAN listen %s %s %.3f"),*LastConversation,*LastReply,Clock);
     }
     const int32 Who=Locals[Nearby].Serial;
+    // Listening from the bank must never award the letter. Only the
+    // player who actually calls to Hu after seeing the three counters
+    // can read how the free crossing began.
+    if(P->Eaves && Who==266)
+    {
+        auto& J=P->Eaves->Journal;
+        if(J.bReady && River::Penny::Next(J.Satchel)==River::Penny::Landing &&
+            J.Reward(*P->Eaves,TEXT("FirstFare")))
+        {
+            J.Persist();
+            P->SetNote(TEXT("胡二伯递来一封信「明早我撑船」　按 B 在信札里读"),SpeechTime+4.85f);
+        }
+    }
     if(Who>=241 && Who<=268)SpokenTo.Add(Who);
     bLionInvite=Who>=229 && Who<=234;
     if(P->Mode==ERunnerMove::Free)Listen(P);

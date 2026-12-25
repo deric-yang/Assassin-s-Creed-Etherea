@@ -18,6 +18,11 @@ namespace River{struct FHandwork;}
 struct FBianArticle
 {
     FString Key,Name,Form,Found,Story,Effect,Letter;
+    bool Crossing()const
+    {
+        return Key==TEXT("SeamBowl") || Key==TEXT("FoldGauge") ||
+            Key==TEXT("PeelWeight") || Key==TEXT("FirstFare");
+    }
     int32 Kind=0,Price=0;
     uint32 Dye=0;
     bool bFree=false;
@@ -184,7 +189,7 @@ struct FRiverJournal
     const FBianScene* Recall()const;
     void IndexPages();
     void Recount(ARiverEaves& H,int Delta);
-    FString Dress,Blade,Charm,Status,Recording,Receipt;
+    FString Dress,Blade,Charm,Status,Recording,Receipt,NewPassage;
     int32 Change=4,Vendor=INDEX_NONE,OriginalSites=0;
     int32 Featured=INDEX_NONE,Colloquy=INDEX_NONE;
     int32 Page=0,Row=0,Book=0,Trail=INDEX_NONE;

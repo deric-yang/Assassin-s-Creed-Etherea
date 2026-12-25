@@ -15,11 +15,12 @@ struct FRiverSchool;
 struct FRiverPool;
 struct FRiverPress;
 struct FRiverStrings;
+struct FRiverSupper;
 class UTexture2D;
 
 // These actors, unlike instances of street furniture, share a clock with
 // the visitor, the people in the crowd and a playhead on the visitor's rig.
-enum class ELaneGame:uint8 { None, Wheel, Dance, Kick, Bait, Print, String, Answer };
+enum class ELaneGame:uint8 { None, Wheel, Dance, Kick, Bait, Print, String, Answer, Supper };
 
 UCLASS()
 class ARiverFair final: public AActor
@@ -53,6 +54,7 @@ public:
     TSharedPtr<FRiverPool> Pool;
     TSharedPtr<FRiverPress> Prints;
     TSharedPtr<FRiverStrings> Strings;
+    TSharedPtr<FRiverSupper> Supper;
     UPROPERTY() TArray<TObjectPtr<UTexture2D>> BlockPrints;
     UPROPERTY() TObjectPtr<ARiverRunner> Guest;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Tray;

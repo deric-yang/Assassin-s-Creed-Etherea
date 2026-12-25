@@ -24,6 +24,7 @@
 #include "RiverPool.h"
 #include "RiverPress.h"
 #include "RiverStrings.h"
+#include "RiverSupper.h"
 #include "RiverMountain.h"
 #include "RiverAssets.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -440,8 +441,18 @@ void ARiverRunner::ResponseOne(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves-
 void ARiverRunner::ResponseTwo(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(1);}
 void ARiverRunner::ResponseThree(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Select(2);}
 void ARiverRunner::ResponsePick(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Pick();}
-void ARiverRunner::ResponsePrev(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(-1);}
-void ARiverRunner::ResponseNext(){if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(1);}
+void ARiverRunner::ResponsePrev()
+{
+    if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(-1);
+    else if(Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Supper && Fair->Supper)
+        Fair->Supper->Choose(*this,-1);
+}
+void ARiverRunner::ResponseNext()
+{
+    if(Eaves && Mode==ERunnerMove::Courtyard)Eaves->Step(1);
+    else if(Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Supper && Fair->Supper)
+        Fair->Supper->Choose(*this,1);
+}
 void ARiverRunner::TakeCover()
 {
     const auto* Move=GetCharacterMovement();
@@ -886,6 +897,8 @@ bool ARiverRunner::SeekLedge()
 }
 void ARiverRunner::Unpress()
 {
+    if(Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Supper && Fair->Supper)
+        Fair->Supper->Release(*this);
     StopJumping();
     if(Traverse)Traverse->LetGo();
 }
@@ -1301,6 +1314,8 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
     else if(Mode==ERunnerMove::Free && Crowd)
     {
         if(!Skylight.Following() && bWanderer)Crowd->ClearAwning(*this,Dt,Out);
+        if(!Skylight.Following() && Fair && Fair->Supper && !Fair->Supper->Active())
+            Fair->Supper->Frame(*this,Out);
         Crowd->ListenFrame(*this,Out);
         if(Traverse && GetCharacterMovement()->IsFalling() && GetVelocity().Z<=0. &&
            GetActorLocation().Z<URiverTraverse::Surface+352. && URiverTraverse::InWater(GetActorLocation()))
@@ -1515,7 +1530,8 @@ void ARiverRunner::UpdatePose(float Dt)
         const float Leaf=Pour?float(Fair->Pool->Fold):0.f;
         const bool Percussion=Mode==ERunnerMove::Courtyard && Eaves && (Eaves->Current()==ERiverVisit::Music ||
             Eaves->Current()==ERiverVisit::Fishery || Eaves->Current()==ERiverVisit::Irrigate);
-        const auto Station=Mode==ERunnerMove::Courtyard && Eaves?
+        const bool Counter=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Supper && Fair->Supper;
+        const auto Station=Counter?Fair->Supper->Grip(*M):Mode==ERunnerMove::Courtyard && Eaves?
             Eaves->Spring.Grip(*M,Eaves->Act):FRiverSpring::Fingers();
         const float Clutch=Percussion?FMath::SmoothStep(.52f,.95f,M->Hands[0].Weight):Thread?float(Fair->Strings->Grasp(*this)):Baton?FMath::SmoothStep(.392f,.566f,FMath::Min(MoveTime-Fair->Opening,MoveDuration-MoveTime)):Station.Left;
         const auto* Printer=Mode==ERunnerMove::Market && Fair && Fair->Game==ELaneGame::Print ? Fair->Prints.Get() : nullptr;
@@ -1536,7 +1552,7 @@ void ARiverRunner::UpdatePose(float Dt)
         const float LeftRest=Printer?FMath::Lerp(M->HandRest,.237f,Work)*(1.f-Corner):Pour?.56f*Leaf:M->HandRest*(1.f-Clutch)*(1.f-Corner-Station.Thread);
         GetMesh()->SetMorphTarget("RelaxL",FMath::Lerp(LeftRest,.217f,M->WristGuard));
         const float Loose=Printer?.216f*(1.f-FMath::SmoothStep(1.f,34.f,float(Printer->Play))):0.f;
-        const float HoldRight=Ritual==ERiverVisit::Outing?Station.Right:Clutch;
+        const float HoldRight=(Counter || Ritual==ERiverVisit::Outing)?Station.Right:Clutch;
         const float Clasp=Traverse?FMath::Max(HoldRight,Traverse->Wish.Fingers()):HoldRight;
         const float OpenPalm=Traverse?1.f-Traverse->Wish.Reach():1.f;
         const float Hold=Steel.IsValid()?Steel->Clasp():0.f;
@@ -1549,9 +1565,9 @@ void ARiverRunner::UpdatePose(float Dt)
             Ritual==ERiverVisit::Prayer?.56f:Ritual==ERiverVisit::Incense?.52f:.31f;
         const float Contact=FMath::SmoothStep(1.31f,1.48f,MoveTime)*(1.f-FMath::SmoothStep(2.13f,2.37f,MoveTime));
         const float Curl=Mode==ERunnerMove::Offer?Cup*Contact:Cup;
-        const float LeftCurl=Carry?Curl*M->Hands[0].Weight:Pour?0.f:M->HandTension*(1.f-Clutch);
+        const float LeftCurl=Counter?.18f*M->Hands[0].Weight*(1.f-Station.Thread):Carry?Curl*M->Hands[0].Weight:Pour?0.f:M->HandTension*(1.f-Clutch);
         GetMesh()->SetMorphTarget("CloseL",FMath::Lerp(LeftCurl,.267f,M->WristGuard));
-        GetMesh()->SetMorphTarget("CloseR",Carry?Curl*M->Hands[1].Weight:Pour?0.f:M->HandTension*1.04f*(1.f-Clasp)*OpenPalm*(1.f-Hold));
+        GetMesh()->SetMorphTarget("CloseR",Counter?0.f:Carry?Curl*M->Hands[1].Weight:Pour?0.f:M->HandTension*1.04f*(1.f-Clasp)*OpenPalm*(1.f-Hold));
         GetMesh()->SetMorphTarget("MalletL",Clutch);
         GetMesh()->SetMorphTarget("MalletR",Clasp);
         GetMesh()->SetMorphTarget("PinchR",Pinch);

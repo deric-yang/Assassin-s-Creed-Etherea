@@ -1,0 +1,82 @@
+place - 71.36 -13.82 .327 -98 -16
+wait Inn .68
+counter - 0
+wait Soup .1
+wait Empty 1.98
+step - 0 1
+hold -
+wait Rising .38
+wait Pour .87
+wait Golden .943
+lift -
+wait Back .28
+wait Thanks .94
+step - 0 9
+souvenir - SeamBowl
+repocket - 1
+wait AfterSoup 3.35
+key - B
+wait Bowl .86
+inspect - SeamBowl
+key - R
+wait Bottom 1.6
+study -
+key - B
+wait - .4
+place - 72.44 9.77 .327 -9 -21
+wait Wheat .62
+counter - 1
+wait Dough 1.94
+step - 1 1
+key - Up
+hold -
+wait Hands .625
+wait Wide .759
+lift -
+wait Fold .37
+wait Noodles .864
+step - 1 9
+souvenir - FoldGauge
+repocket - 2
+key - E
+wait AfterDough 1.45
+key - B
+wait Comb .77
+inspect - FoldGauge
+key - R
+wait Tally 1.54
+study -
+key - B
+wait - .44
+place - 89.19 13.18 .327 94 -13
+wait Herb .65
+counter - 2
+wait Right 2.12
+step - 2 1 0
+key - Up
+wait Peel .228
+wait - .481
+step - 2 1 1
+key - Up
+wait Middle .71
+key - Up
+wait Tip .549
+wait Balance .65
+step - 2 1 3
+key - SpaceBar
+wait Tie .629
+wait Paper .93
+step - 2 9
+souvenir - PeelWeight
+repocket - 3
+souvenir - FirstFare 0
+wait After 4.14
+key - B
+wait Weight .81
+inspect - PeelWeight
+key - R
+wait Brass 1.68
+study -
+key - B
+wait - .43
+fare - 1 1 1 3 0

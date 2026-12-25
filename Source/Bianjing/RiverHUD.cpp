@@ -1,7 +1,9 @@
 #include "RiverMode.h"
 #include "RiverEaves.h"
+#include "RiverPenny.h"
 #include "RiverTraverse.h"
 #include "RiverLaneShow.h"
+#include "RiverSupper.h"
 #include "RiverParade.h"
 #include "RiverPress.h"
 #include "RiverAtlas.h"
@@ -160,6 +162,7 @@ namespace
 #include "RiverAfterword.inl"
 #include "RiverTwoRopes.inl"
 #include "RiverAnswer.inl"
+#include "RiverSupper.inl"
         void Frontispiece(const ARiverRunner& Hero,UTexture2D* InkMarks,UTexture2D* Artwork)
         {
             const float Time=Hero.TitleTime;
@@ -700,6 +703,9 @@ void ARiverHUD::DrawHUD()
     if(!P->bClear && P->Fair && P->Fair->Game==ELaneGame::Answer && P->Fair->Troupe &&
        !P->Fair->bQuitting && P->MoveTime>.4f && P->MoveDuration-P->MoveTime>.725f)
         B.AnswerDrum(P->Fair->Troupe->Lesson);
+    if(!P->bClear && P->Fair && P->Fair->Game==ELaneGame::Supper && P->Fair->Supper &&
+       !P->Fair->bQuitting && P->MoveTime>.49f && P->MoveDuration-P->MoveTime>.63f)
+        B.CounterWork(*P->Fair->Supper);
     const FString Prompt=P->NoteTime>0?P->Note:P->Hint();
     if(!Offering && !Prompt.IsEmpty() && (!CastList || CastList->Listening<.15f || P->bQuitConfirm) && (bTravel || P->Mode==ERunnerMove::Market || P->Mode==ERunnerMove::Passage || (P->Mode==ERunnerMove::Tea && !bSpeech) || P->bQuitConfirm) && (!P->bClear || P->bQuitConfirm))
     {

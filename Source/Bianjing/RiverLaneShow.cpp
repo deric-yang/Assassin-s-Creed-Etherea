@@ -5,6 +5,7 @@
 #include "RiverPool.h"
 #include "RiverPress.h"
 #include "RiverStrings.h"
+#include "RiverSupper.h"
 #include "RiverCrowd.h"
 #include "RiverMotion.h"
 #include "RiverSound.h"
@@ -57,6 +58,8 @@ void ARiverFair::Open(ARiverRunner& P)
     if(!Prints->Open(*this))Prints.Reset();
     Strings=MakeShared<FRiverStrings>();
     if(!Strings->Open(*this))Strings.Reset();
+    Supper=MakeShared<FRiverSupper>();
+    if(!Supper->Open(*this))Supper.Reset();
 }
 
 void ARiverFair::BuildBooth(ARiverRunner& P)
@@ -167,6 +170,7 @@ ELaneGame ARiverFair::Spot(const ARiverRunner& P) const
     if(Pool && Pool->Spot(P))return ELaneGame::Bait;
     if(Prints && Prints->Spot(P))return ELaneGame::Print;
     if(Strings && Strings->Spot(P))return ELaneGame::String;
+    if(Supper && Supper->Find(P)!=FRiverSupper::Away)return ELaneGame::Supper;
     const FVector Here=P.GetActorLocation();
     if(bBooth && Here.Y>Base.Y+48. && Reachable(P,Step,154.,.192) &&
        FVector::DotProduct((Rim-Here).GetSafeNormal2D(),P.GetControlRotation().Vector())>.194)
@@ -196,6 +200,7 @@ bool ARiverFair::Enter(ARiverRunner& P)
     if(Which==ELaneGame::Bait && Pool){Pool->Enter(P);return true;}
     if(Which==ELaneGame::Print && Prints){Prints->Enter(P);return true;}
     if(Which==ELaneGame::String && Strings){Strings->Enter(P);return true;}
+    if(Which==ELaneGame::Supper && Supper){Supper->Begin(P);return true;}
     if(Which==ELaneGame::Answer && Troupe){Troupe->Lesson.Begin(P);return true;}
     if(Which==ELaneGame::Dance && Lion){Lion->Enter(P);return true;}
     if(Which==ELaneGame::Wheel)
@@ -218,6 +223,7 @@ bool ARiverFair::Taut(const ARiverRunner& P) const
 void ARiverFair::Press(ARiverRunner& P)
 {
     if(bQuitting)return;
+    if(Game==ELaneGame::Supper && Supper){Supper->Press(P);return;}
     if(Game==ELaneGame::Answer && Troupe){Troupe->Lesson.Strike(P);return;}
     if(Game==ELaneGame::Dance && Lion){Lion->Press(P);return;}
     if(Game==ELaneGame::Kick && School){School->Press(P);return;}
@@ -235,6 +241,7 @@ void ARiverFair::Press(ARiverRunner& P)
 void ARiverFair::Leave(ARiverRunner& P)
 {
     if(bQuitting)return;
+    if(Game==ELaneGame::Supper && Supper){Supper->Leave(P);return;}
     if(Game==ELaneGame::Answer && Troupe){Troupe->Lesson.Withdraw(P);return;}
     if(Game==ELaneGame::Dance && Lion){Lion->Return(P);return;}
     bQuitting=true;
@@ -252,6 +259,7 @@ void ARiverFair::Close(ARiverRunner& P,bool Failed)
     if(Game==ELaneGame::Bait && Pool)Pool->Close(P,Failed);
     if(Game==ELaneGame::Print && Prints)Prints->Close(P,Failed);
     if(Game==ELaneGame::String && Strings)Strings->Close(P,Failed);
+    if(Game==ELaneGame::Supper && Supper)Supper->Close(P,Failed);
     if(Game==ELaneGame::Wheel && !Failed && !bQuitting && !bKnot && Touches<3)
         P.SetNote(TEXT("铜铃再响几声，便能讨一朵纸花。"));
     Game=ELaneGame::None;
@@ -261,17 +269,20 @@ FString ARiverFair::Hint(const ARiverRunner& P) const
 {
     if(P.Mode==ERunnerMove::Free)
     {
-        if(Spot(P)==ELaneGame::Answer && Troupe)return Troupe->Lesson.Prompt(P);
-        if(Spot(P)==ELaneGame::Dance && Lion)return Lion->Hint(P);
-        if(Spot(P)==ELaneGame::Kick && School)return School->Hint(P);
-        if(Spot(P)==ELaneGame::Bait && Pool)return Pool->Hint(P);
-        if(Spot(P)==ELaneGame::Print && Prints)return Prints->Hint(P);
-        if(Spot(P)==ELaneGame::String && Strings)return Strings->Hint(P);
-        if(Spot(P)==ELaneGame::Wheel)return TEXT("E　拨一拨纸风车");
+        const auto Which=Spot(P);
+        if(Which==ELaneGame::Supper && Supper)return Supper->Prompt(P);
+        if(Which==ELaneGame::Answer && Troupe)return Troupe->Lesson.Prompt(P);
+        if(Which==ELaneGame::Dance && Lion)return Lion->Hint(P);
+        if(Which==ELaneGame::Kick && School)return School->Hint(P);
+        if(Which==ELaneGame::Bait && Pool)return Pool->Hint(P);
+        if(Which==ELaneGame::Print && Prints)return Prints->Hint(P);
+        if(Which==ELaneGame::String && Strings)return Strings->Hint(P);
+        if(Which==ELaneGame::Wheel)return TEXT("E　拨一拨纸风车");
     }
     else if(P.Mode==ERunnerMove::Market && !bQuitting)
     {
         if(Game==ELaneGame::Answer && Troupe)return Troupe->Lesson.Prompt(P);
+        if(Game==ELaneGame::Supper && Supper)return Supper->Prompt(P);
         if(Game==ELaneGame::Dance && Lion)return Lion->Hint(P);
         if(Game==ELaneGame::Kick && School)return School->Hint(P);
         if(Game==ELaneGame::Bait && Pool)return Pool->Hint(P);
@@ -363,6 +374,7 @@ void ARiverFair::Advance(ARiverRunner& P,float Dt)
     if(Game==ELaneGame::Bait && Pool)Pool->Advance(P,Dt);
     if(Game==ELaneGame::Print && Prints)Prints->Advance(P,Dt);
     if(Game==ELaneGame::String && Strings)Strings->Advance(P,Dt);
+    if(Game==ELaneGame::Supper && Supper)Supper->Advance(P,Dt);
 }
 
 void ARiverFair::Pose(ARiverRunner& P,URiverMotion& M,float Dt)
@@ -370,6 +382,10 @@ void ARiverFair::Pose(ARiverRunner& P,URiverMotion& M,float Dt)
     if(Game==ELaneGame::Bait && Pool && P.MoveTime>=Opening-.036)
     {
         Pool->Pose(P,M,Dt);return;
+    }
+    if(Game==ELaneGame::Supper && Supper && P.MoveTime>=Opening-.036)
+    {
+        Supper->Pose(P,M,Dt);return;
     }
     if(Game==ELaneGame::String && Strings && P.MoveTime>=Opening-.036)
     {
@@ -427,6 +443,7 @@ void ARiverFair::Frame(const ARiverRunner& P,FMinimalViewInfo& Out) const
     if(Game==ELaneGame::Bait && Pool){Pool->Frame(P,Out);return;}
     if(Game==ELaneGame::Print && Prints){Prints->Frame(P,Out);return;}
     if(Game==ELaneGame::String && Strings){Strings->Frame(P,Out);return;}
+    if(Game==ELaneGame::Supper && Supper){Supper->Frame(P,Out);return;}
     if(Game!=ELaneGame::Wheel)return;
     const double Time=bQuitting?EndClock:P.MoveTime;
     const double T=Time-Opening;

@@ -432,7 +432,7 @@ foreach($key in $routes.Keys){
         $r.png_saved -ne 73 -or $r.png_jobs -ne $r.png_saved)){
         throw "Incomplete album, stamp or object handoff in $file"
     }
-    if($key -match 'Reeds(Pouch|Album)' -and ($r.specimens -ne 56 -or
+    if($key -match 'Reeds(Pouch|Album)' -and ($r.specimens -ne 60 -or
        ($Render -and ($r.captures -lt 112 -or $r.case_inspections -ne 112 -or $r.case_area -gt .95 -or $r.case_edge -gt .999)))){
         throw "Inspect turntable captures in $file"
     }

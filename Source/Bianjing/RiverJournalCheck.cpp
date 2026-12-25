@@ -9,7 +9,7 @@
 #include "Misc/Crc.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "TextureResource.h"
-#if WITH_EDITOR
+#if !UE_BUILD_SHIPPING
 #include "Misc/FileHelper.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #endif
@@ -62,13 +62,17 @@ bool ARiverProbe::InspectCase()
 void ARiverProbe::JournalRoute(float Dt)
 {
     auto& J=P->Eaves->Journal;
-    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=56 || J.Tales.Num()!=6)
+    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=60 || J.Tales.Num()!=6)
     {
         Finish(false,TEXT("Journal not isolated or missing authored entries"));return;
     }
     if(Seconds<1.2f)return;
 #if WITH_EDITOR
     if(Name.Contains(TEXT("Sittings"))){WitnessCheck();return;}
+#else
+    if(Name.Contains(TEXT("Sittings"))){Finish(false,TEXT("Sittings requires an editor build"));return;}
+#endif
+#if !UE_BUILD_SHIPPING
     if(Name.Contains(TEXT("Trek"))){JournalTrek(Dt);return;}
 #endif
     if(Name.Contains(TEXT("Traces"))){JournalTraces(Dt);return;}
@@ -774,7 +778,7 @@ void ARiverProbe::JournalGear(float Dt)
 // Editorial walks. Unlike the exhaustive state checks these start with
 // nothing but the four opening objects, a closed notebook and the tea shop
 // spawn. A direction target is only a stick input, never a new transform.
-#if WITH_EDITOR
+#if !UE_BUILD_SHIPPING
 void ARiverProbe::JournalTrek(float Dt)
 {
     auto& H=*P->Eaves;

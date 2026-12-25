@@ -1,0 +1,112 @@
+place - 71.26 -13.93 .327 -96 -11
+wait - .63
+counter - 0
+wait - 1.82
+hold -
+wait Brief .808
+lift -
+wait Part .874
+step - 0 1
+hold -
+wait Full 3.812
+wait Again .49
+step - 0 1
+hold -
+wait - .875
+key - E
+lift -
+wait - 1.291
+souvenir - SeamBowl 0
+counter - 0
+wait - 1.44
+hold -
+wait - 2.18
+lift -
+wait - .954
+step - 0 9
+key - E
+wait - 1.18
+souvenir - SeamBowl
+counter - 0
+wait - 1.36
+hold -
+wait - 2.16
+lift -
+wait - .863
+step - 0 9
+key - E
+wait - 1.26
+place - 72.48 9.64 .327 0 -14
+wait - .476
+counter - 1
+wait - 1.774
+key - Down
+hold -
+wait - .372
+lift -
+wait Early 1.058
+step - 1 1
+hold -
+wait - .54
+key - E
+lift -
+wait - 1.24
+souvenir - FoldGauge 0
+counter - 1
+wait - 1.42
+key - Down
+hold -
+wait Fine .964
+wait Second 1.83
+step - 1 1
+key - Up
+hold -
+wait Four 1.238
+lift -
+wait - .905
+hold -
+wait Eight 1.268
+lift -
+wait Small 1.54
+step - 1 9
+key - E
+wait - 1.1
+souvenir - FoldGauge
+place - 89.31 13.22 .327 88 -13
+wait - .6
+counter - 2
+wait - 1.63
+key - Down
+wait - .32
+key - SpaceBar
+wait Light .45
+key - Up
+wait - .261
+key - E
+wait - 1.123
+souvenir - PeelWeight 0
+counter - 2
+wait - 1.359
+key - Up
+wait - .27
+key - Up
+wait - 1.03
+step - 2 1 2
+key - Up
+wait - .68
+key - Up
+wait - 1.011
+step - 2 1 4
+key - SpaceBar
+wait Heavy .44
+key - Down
+wait Remove .255
+wait Still .915
+step - 2 1 3
+key - SpaceBar
+wait - 1.478
+step - 2 9
+key - E
+wait - 1.
+souvenir - PeelWeight
+fare - 2 1 1 3 3

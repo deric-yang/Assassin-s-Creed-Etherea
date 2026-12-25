@@ -29,8 +29,10 @@ private:
     void Add(double X,double Y,double Z=0,const FString& Label=TEXT(""),const FString& Action=TEXT(""));
     UPROPERTY() TObjectPtr<ARiverRunner> P;
     UPROPERTY() TObjectPtr<ACameraActor> Inspection;
-#if WITH_EDITOR
+#if !UE_BUILD_SHIPPING
     void JournalTrek(float Dt);
+#endif
+#if WITH_EDITOR
     void WitnessCheck();
     void PrepareTake();
     void WritePicture(class FViewport* In);

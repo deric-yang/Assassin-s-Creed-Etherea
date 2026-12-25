@@ -1,14 +1,14 @@
 {
   "version": 4,
   "plate": {
-    "probe": "heronEavesSurvey20261225141521",
+    "probe": "heronEavesSurvey20261225153334",
     "size": [
       3072,
       1728
     ],
     "points": 74,
     "projection_error_px": 0.00028773231933612386,
-    "capture": "1171a11073b614dd8d5a0dc49bd9684abaa7b62c2ba7093701edf152181587cf",
+    "capture": "1439fcf689e8eb186c9c110300b616021401ee4c34194eb8f52c255b39776efb",
     "basis": {
       "Source/Bianjing/RiverSurvey.h": "6d1481e2e3ce3bf8e582b62367001eb2118f060d2c3bbcf42b04b129bcc2c418",
       "Source/Bianjing/RiverSpire.h": "4a4ad56eba768e9766bbbc881e07bfded7d075b96c8eb2c5808fe683ef7ad3c2",
@@ -22,7 +22,7 @@
       "Source/Bianjing/RiverForkLines.inl": "4d301c06205b04219cb7199c722c267eff6effdb524284f6eebbed05470a210a",
       "Content/River/Data/Littoral.json": "8c3c4b3da245715982f3ba953ed280f5b80ccb4f23482732adf77df462b640d3",
       "Content/River/Kit/SM_Apricots.uasset": "94f8d40b1b0873fdc185d7d40227754c409e1d1423562f8e3986e51d56288aa1",
-      "Content/River/Kit/SM_BambooInn.uasset": "0ac3a3e9a4fec65321c1d45cecfb24035761f3414e2e0f85b5b8b87a885988d0",
+      "Content/River/Kit/SM_BambooInn.uasset": "9c07c688639da35ff5cca382baf16f28c39ef66225f759aec52b2037f2d58f3d",
       "Content/River/Kit/SM_BookCover.uasset": "6017355439b2a5b82d4d87e1cdb2d19e2e23487358173686d1fe5f825e7a07c2",
       "Content/River/Kit/SM_BrewCourt.uasset": "12492fd7faa6086f9fc1e0823138708be369ef77f007c5fb28ba0b0c89b2552a",
       "Content/River/Kit/SM_CaveShell.uasset": "d4c4fad4542afb09240c167c1d750fac0e58a832ac3628b56c5d7286362f79f5",
@@ -33,7 +33,7 @@
       "Content/River/Kit/SM_CupStream.uasset": "8b730ae6f090ca822ed7f847f7fd2cd4670efc6ac8c2acc587e9bbfdc19969d5",
       "Content/River/Kit/SM_CupStudio.uasset": "7c538551598ac9db4ae72ef96f304bea7928404684f6729e986422935e31b328",
       "Content/River/Kit/SM_Cypress.uasset": "6c46bc5a25f562f39e7b49e9cef5f882e89a8def0f45c99bbf7b6868417f5dcd",
-      "Content/River/Kit/SM_Dispensary.uasset": "a7a5f4e92a2e431f7b15f0676566236649ea70508db60b142a2127f1de99edaf",
+      "Content/River/Kit/SM_Dispensary.uasset": "6f8644666ef3a75678cd2537c4c8001029a3692bd534ab27c10274df36a8a173",
       "Content/River/Kit/SM_DyeRoof.uasset": "3c1bbf8f57d883c2f453366114620da5adc4a5e1e3733d5ccbf7a25dd0895b8d",
       "Content/River/Kit/SM_FallsDyers.uasset": "1e36f7369fd546fff93c76641667f799cffaddead7f94f95162852993e21409c",
       "Content/River/Kit/SM_FallsGable.uasset": "1b6acf868e83cc1c2d88fdc7fd230e70230dfae8078884455d3515e55dbfe355",
@@ -205,7 +205,7 @@
       "Content/River/Kit/SM_VotiveRing4.uasset": "125f46dfb1da3a5d59ebb5da95ad3679720a41264f147b66c3ed5aa4742a6026",
       "Content/River/Kit/SM_VotiveRing5.uasset": "831c6e1acdfc67497ab3dd623f1a967b643276bdb7c1b5d97a92792a0561451f",
       "Content/River/Kit/SM_WeaverGallery.uasset": "222b8861dcbff3d8d264890d8be97c92d01e51d541911efec52826d6db2a6f86",
-      "Content/River/Kit/SM_WheatKitchen.uasset": "be59ee5f3063f92b83af11ef2c0038287b72b6781c3fdf2df3fc7dbd119cf4f3",
+      "Content/River/Kit/SM_WheatKitchen.uasset": "efdff4eb2e91b4a2c46213ca8c5c5e4348c6f8bd2a305b03d0ab82a7a8d6fe14",
       "Content/River/Kit/SM_WildAzalea.uasset": "fe9bed915cd79964be59d77a716af20bf9c766244be6e70c645665889678249e",
       "Content/River/Kit/SM_WillowCrown.uasset": "5ad5e024e10e687159e18a86065aa52dba8e9561dbd3100020a134eb46890848"
     }
@@ -218,14 +218,14 @@
       "Source/Bianjing/RiverRoofIndex.cpp": "f2147ef15116ae82faf2a19c96eab0703b73ac31fa84a1c6ba7d59fe1a917b69",
       "Source/Bianjing/RiverScroll.cpp": "63ceb4c60ae4df51af92086aadfa2ecd2de452453ded2f56ff6c63451823fbb8",
       "Source/Bianjing/RiverVerse.cpp": "8bd92c3d5be5233d88a15d67c9e1b90071a9f1018a4b0eacb7d1b0549e952176",
-      "Source/Bianjing/RiverJournal.cpp": "5d9d74838227eedd8417d5d27d503abf8a41a045ca678929cc775cc011add66f",
+      "Source/Bianjing/RiverJournal.cpp": "80d693ffb24f9e723f2a181e333b9ca0c626ed73641b1766086e8f05c3178ed1",
       "Source/Bianjing/RiverReeds.cpp": "8dd267bbd964e961c587680c65c3d4f2397879f218e28855a8a4a8ef96f355e5",
       "Source/Bianjing/RiverTraces.cpp": "a8c1ae982896dcf35b66f027785e6d2043078f63254048e155094c7cd6d4fc36",
       "Source/Bianjing/RiverInk.inl": "4426e3c784cc70e45bbad303cd71de87ee5da3973eef3a9dc3fd6cee505523af",
       "Source/Bianjing/RiverInkRegister.inl": "3046ae0965f624cca3ef64b0af92ee7e91dedf31d1e1ef90e81bc2bc96599274",
       "Source/Bianjing/RiverRoofIndex.inl": "74f2c5d06b0317f7fa56f8cbac6f1b3a5b5ad48c2dda06d251b3e45bb0e44153",
       "Source/Bianjing/RiverScroll.inl": "e4db3783041e57801d71b21b3a3f4a3c1f924d62616f8eb583ee31b932ea8a3d",
-      "Content/River/Data/Parcels.json": "a99149f4a6998979648d52b515d921bcf90335a83645a46e2d634c5cb45fcbea",
+      "Content/River/Data/Parcels.json": "d0508bbdd196bea39a74cc8261f5fc7634422d9ef5531fb2f0eca371659a9ab2",
       "Content/River/Data/Reeds.json": "bea9cce00fbac6d9291fcd6d14d1aca693e508fd444ac81899225e76ecf1c64b"
     },
     "locations": 65
@@ -235,7 +235,7 @@
     941
   ],
   "chart": {
-    "probe": "heronEavesChartHUD15386",
+    "probe": "heronEavesChartHUD15485",
     "revealed": 65,
     "covered": [
       0.9508491286214172,
@@ -267,7 +267,7 @@
     "Source/Bianjing/RiverForkLines.inl": "4d301c06205b04219cb7199c722c267eff6effdb524284f6eebbed05470a210a",
     "Content/River/Data/Littoral.json": "8c3c4b3da245715982f3ba953ed280f5b80ccb4f23482732adf77df462b640d3",
     "Content/River/Kit/SM_Apricots.uasset": "94f8d40b1b0873fdc185d7d40227754c409e1d1423562f8e3986e51d56288aa1",
-    "Content/River/Kit/SM_BambooInn.uasset": "0ac3a3e9a4fec65321c1d45cecfb24035761f3414e2e0f85b5b8b87a885988d0",
+    "Content/River/Kit/SM_BambooInn.uasset": "9c07c688639da35ff5cca382baf16f28c39ef66225f759aec52b2037f2d58f3d",
     "Content/River/Kit/SM_BookCover.uasset": "6017355439b2a5b82d4d87e1cdb2d19e2e23487358173686d1fe5f825e7a07c2",
     "Content/River/Kit/SM_BrewCourt.uasset": "12492fd7faa6086f9fc1e0823138708be369ef77f007c5fb28ba0b0c89b2552a",
     "Content/River/Kit/SM_CaveShell.uasset": "d4c4fad4542afb09240c167c1d750fac0e58a832ac3628b56c5d7286362f79f5",
@@ -278,7 +278,7 @@
     "Content/River/Kit/SM_CupStream.uasset": "8b730ae6f090ca822ed7f847f7fd2cd4670efc6ac8c2acc587e9bbfdc19969d5",
     "Content/River/Kit/SM_CupStudio.uasset": "7c538551598ac9db4ae72ef96f304bea7928404684f6729e986422935e31b328",
     "Content/River/Kit/SM_Cypress.uasset": "6c46bc5a25f562f39e7b49e9cef5f882e89a8def0f45c99bbf7b6868417f5dcd",
-    "Content/River/Kit/SM_Dispensary.uasset": "a7a5f4e92a2e431f7b15f0676566236649ea70508db60b142a2127f1de99edaf",
+    "Content/River/Kit/SM_Dispensary.uasset": "6f8644666ef3a75678cd2537c4c8001029a3692bd534ab27c10274df36a8a173",
     "Content/River/Kit/SM_DyeRoof.uasset": "3c1bbf8f57d883c2f453366114620da5adc4a5e1e3733d5ccbf7a25dd0895b8d",
     "Content/River/Kit/SM_FallsDyers.uasset": "1e36f7369fd546fff93c76641667f799cffaddead7f94f95162852993e21409c",
     "Content/River/Kit/SM_FallsGable.uasset": "1b6acf868e83cc1c2d88fdc7fd230e70230dfae8078884455d3515e55dbfe355",
@@ -450,14 +450,14 @@
     "Content/River/Kit/SM_VotiveRing4.uasset": "125f46dfb1da3a5d59ebb5da95ad3679720a41264f147b66c3ed5aa4742a6026",
     "Content/River/Kit/SM_VotiveRing5.uasset": "831c6e1acdfc67497ab3dd623f1a967b643276bdb7c1b5d97a92792a0561451f",
     "Content/River/Kit/SM_WeaverGallery.uasset": "222b8861dcbff3d8d264890d8be97c92d01e51d541911efec52826d6db2a6f86",
-    "Content/River/Kit/SM_WheatKitchen.uasset": "be59ee5f3063f92b83af11ef2c0038287b72b6781c3fdf2df3fc7dbd119cf4f3",
+    "Content/River/Kit/SM_WheatKitchen.uasset": "efdff4eb2e91b4a2c46213ca8c5c5e4348c6f8bd2a305b03d0ab82a7a8d6fe14",
     "Content/River/Kit/SM_WildAzalea.uasset": "fe9bed915cd79964be59d77a716af20bf9c766244be6e70c645665889678249e",
     "Content/River/Kit/SM_WillowCrown.uasset": "5ad5e024e10e687159e18a86065aa52dba8e9561dbd3100020a134eb46890848",
     "SourceAssets/Handscroll/City.png": "65cc32fd03eff8751ae02aaf8a5276816a45cf829f9ffad9ff8ee16b27b00673",
     "SourceAssets/Handscroll/Clouds.png": "ada29c57022cdb10220eef0b93d52bf5ffcb22f191e9d4e5415e77d5c46820e1",
     "SourceAssets/Handscroll/Locations.png": "2906b1796a58068c6d5354938599d99c25de5c2f498eccb59ecd568f1e95e719",
     "SourceAssets/Handscroll/SwordDance.png": "a2dc10f749a74ea8fe4d139196d654b7451600a76b0f966532b717627d61ba97",
-    "SourceAssets/Handscroll/Survey.png": "1171a11073b614dd8d5a0dc49bd9684abaa7b62c2ba7093701edf152181587cf",
+    "SourceAssets/Handscroll/Survey.png": "1439fcf689e8eb186c9c110300b616021401ee4c34194eb8f52c255b39776efb",
     "Content/River/Scroll/T_City.uasset": "d83b6629e98a63997cc053a2c626e10169dde096993ab390bfaf92d32dadfea1",
     "Content/River/Scroll/T_Clouds.uasset": "8fa429129ace55582b564c9edb4112e52eb27a4682623695bb086d86da504dc3",
     "Content/River/Scroll/T_Locations.uasset": "b8a5469519312d79123b23507bf2405d75458d9bc1892120c6c3ada4615de95d",

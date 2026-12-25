@@ -22,6 +22,11 @@ $routes=[ordered]@{
     Posts='Posts'
     Ranks='Ranks'
     Answer='Answer'
+    Counter='Counter'
+    CounterSkills='CounterSkills'
+    CounterTalk='CounterTalk'
+    CounterBack='CounterBack'
+    Fare='Fare'
     ClayBreak='Clay'
     ClayKeep='ClayKeep'
     ClayNamed='ClayNamed'
@@ -96,6 +101,14 @@ foreach($id in $routes.Keys){
         $r.took_batons -ne 4 -or $r.returned_batons -ne 4 -or $r.interrupted_drum -ne 1 -or $r.drum_answers -ne 9 -or
         $r.baton_sounds -ne 11 -or $r.baton_keys -ne 13 -or $r.best_streak -ne 4)){throw 'Review the guest musician and both sets of shoes'}
     if($id -eq 'ClayRopes' -and ($r.leaf_opens -ne 13 -or $r.clay_fibre -ne 1 -or $r.leaf_returns -ne $r.leaf_opens -or $r.leaf_tabs -ne $r.leaf_opens*5 -or $r.leaf_summaries -lt 4)){throw 'Review the three witnesses and the two cords'}
+    if($id -in 'Counter','Fare','CounterSkills','CounterBack'){
+        & $Python (Join-Path $PSScriptRoot 'counter_contact.py') $out --check --quiet
+        if($LASTEXITCODE){throw "Hand contact checks failed in $probe"}
+        $reloads=@{Counter=3;Fare=4;CounterSkills=0;CounterBack=7}
+        if([int]$r.counter_reloads -ne $reloads[$id] -or $r.counter_gifts -ne 3){throw "Check the saved articles in $probe"}
+    }
+    if($id -eq 'CounterBack' -and ($r.counter_chats -ne 3 -or $r.counter_weights -ne 5)){throw "Review the boatman's replies and the second weighing"}
+    if($id -eq 'CounterTalk' -and $r.counter_chats -ne 7){throw "Check the seven conversations in $probe"}
     if($id -eq 'Gauge' -and ($r.tile_misses -or $r.tile_verticals -or $r.tile_checks -lt 1404)){throw "Review the six pitches in $probe"}
     if($id -eq 'Branch' -and ($r.wet_marks -ne 19 -or $r.dry_marks -ne 1)){throw 'The two streams did not connect'}
     if($id -eq 'Crest' -and $r.on_foot -ne 12){throw 'Did not traverse all crests'}

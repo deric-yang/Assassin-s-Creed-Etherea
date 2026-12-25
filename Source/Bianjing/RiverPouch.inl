@@ -246,8 +246,9 @@
                 float Y=Paragraph(A->Story,Upper+158,19.7f,36,18,Soot());
                 if(!A->Letter.IsEmpty())
                 {
-                    Text(TEXT("展信"),L,Y+28,18.6f,Rubric(),1,0,173,false,81);
-                    Paragraph(A->Letter,Y+73,18.1f,32,19,Bark());
+                    const bool Full=A->Letter.Len()>95 && Y>Upper+236;
+                    Text(TEXT("展信"),L,Y+(Full?14:28),18.6f,Rubric(),1,0,173,false,81);
+                    Paragraph(A->Letter,Y+(Full?54:73),18.1f,Full?30:32,19,Bark());
                 }
                 if(!A->Effect.IsEmpty())Paragraph(A->Effect,Y+39,18.f,33,19,Rubric());
                 Rule(Top+536);
@@ -289,7 +290,7 @@
                 if(A->Kind==1 && J.Equipped(*A))Command=TEXT("已配在身");
                 if(const TCHAR* Act=J.Riddle())
                 {
-                    if(J.bStudy && J.Fold>=.91)
+                    if(J.bStudy && J.Fold>=.91 && A->Letter.IsEmpty())
                     {
                         const auto* Found=J.Reading();
                         if(Found)Paragraph(Found,Y+(A->Key==TEXT("ClayPrint")?41:126),17.5f,32,19,Bark());
@@ -297,7 +298,7 @@
                     const bool Reversed=J.bStudy && A->Key==TEXT("ReverseScript");
                     const TCHAR* Opposite=Reversed?(J.bTurningOver?TEXT("老旦"):TEXT("小旦")):TEXT("翻面");
                     Command=FString::Printf(TEXT("R　%s　　Q　%s　　回车　%s"),Act,Opposite,
-                        A->Key==TEXT("ClayPrint")?(J.bEnhanced?TEXT("收回"):TEXT("细看")):TEXT("异闻"));
+                        (A->Key==TEXT("ClayPrint") || A->Crossing())?(J.bEnhanced?TEXT("收回"):TEXT("细看")):TEXT("异闻"));
                 }
                 if(Clothes)
                 {
@@ -309,6 +310,12 @@
                 if(J.Flash>0)Command=J.Status;
                 if(!J.bWritable && !J.bIsolated)
                     Text(TEXT("旧档未能读写，本次进度暂存于此行。"),L,Top+549,15,Rubric(),0,0,Width);
+                else if(A->Crossing() && A->Letter.IsEmpty())
+                {
+                    const auto Lead=River::Penny::Next(J.Satchel);
+                    Stamp(TEXT("记"),L+13,Top+564,23,1.f);
+                    Text(River::Penny::Hint(Lead),L+38,Top+549,16.8f,Bark(),0,0,Width-38);
+                }
                 Ribbon(Top+598,Command);
             }
             else
@@ -324,7 +331,7 @@
             Controls(J.bFitting?TEXT("左右　分类　　 上下　换物　　 左键拖动　转身　　 滚轮　缩放　　 右键　复位"):
                 TEXT("左右　分类　　 上下　选物　　 左键拖动　旋转　　 滚轮　缩放　　 右键　复位"),
                 J.bFitting?TEXT("Q　看另一面　　 放大后上下拖动　看眉眼与衣角　　 回车　换上"):
-                A && J.Riddle()?TEXT("N　翻阅异闻　　 回车　查阅此卷"):TEXT("Q　翻面　　 N　翻阅异闻　　 回车　使用或细看"));
+                A && J.Riddle() && !A->Crossing()?TEXT("N　翻阅异闻　　 回车　查阅此卷"):TEXT("Q　翻面　　 N　翻阅异闻　　 回车　使用或细看"));
         }
         void Lead(const ARiverRunner& P)
         {

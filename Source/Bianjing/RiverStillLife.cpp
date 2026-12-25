@@ -86,7 +86,7 @@ void FRiverJournal::Display(ARiverEaves& H)
         }
         FoldMirror();
     }
-    const bool Morph=Riddle() && A->Key!=TEXT("GourdCap") && A->Key!=TEXT("ClayPrint");
+    const bool Morph=!A->Crossing() && Riddle() && A->Key!=TEXT("GourdCap") && A->Key!=TEXT("ClayPrint");
     const bool Lines=A->Key==TEXT("WellSeal") && Glean.Count(*this)==Glean.Leaves;
     if(Profile!=A->Key || !Mannequin || (Morph && Fold!=Drawn) || StagedAir!=Air || Lines!=bPalmLines)
     {
