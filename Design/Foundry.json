@@ -1,0 +1,2060 @@
+{
+  "AshThorn": {
+    "completed_at": "2026-12-25T21:55:40.977845Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.786046,
+      0.9664496,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 52000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "One detailed bonsai-like large Chinese juniper with a wind-blown, twisted ochre trunk, multiple horizontal tiers of irregular flattened deep green needle-laden branches, dense organic foliage clusters on one side, bare roots. Irregular cliff pine with strong Chinese landscape painting silhouette, realistic rough bark, sparse foliage with negative space. No pot. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "a4a06a3297f76337a896dd43be77ed9810ba20b389442aacb04ede187a0a47c6",
+    "source": "SourceAssets/Characters/AshThorn/model.glb",
+    "task_id": "bb9460bd-c7e2-471d-9a79-c7704e4320b5",
+    "texture_cap": 1024,
+    "triangles": 50862,
+    "type": "text_to_model",
+    "vertices": 42742
+  },
+  "BladeCase": {
+    "completed_at": "2026-12-25T22:20:45.157551Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.2081212,
+      0.3624474
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Black-market sword dealer's wares in Song China. A single compact two-tiered long low red lacquer display rack carrying two parallel complete elegant sheathed Chinese daos, leather wrapped hilts clearly protrude on one end, metal bands and bronze openwork scabbard chapes, ring pommels, dark scuffed black and oxblood lacquer. Strong horizontal composition about 3 to 1. Tangible craftsmanship and scratched fittings. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "f6edcef8032190d9178783f1e2858c914662a2864c88dd7895b5c7cfddf77787",
+    "source": "SourceAssets/Characters/BladeCase/model.glb",
+    "task_id": "71bef824-d2ea-4ac6-8a3b-d822ee17ddd8",
+    "texture_cap": 1024,
+    "triangles": 45572,
+    "type": "text_to_model",
+    "vertices": 28224
+  },
+  "BloomUrn": {
+    "completed_at": "2026-12-25T21:35:27.971354Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4243727,
+      0.5034534,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 33000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A single tall ornate porcelain Chinese celadon vase with crackle glaze and sculpted lotus petal ribs, mouth holding a delicately branching spray of white and rose red peonies and lance shaped deep green leaves. Full flowers, Chinese banquet table centerpiece. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "cedb422890734f73f980fe88b13d98581aaf642ee56ef22072c9cfc8b1ef1a1d",
+    "source": "SourceAssets/Characters/BloomUrn/model.glb",
+    "task_id": "357488c3-9684-4a24-ab0c-42176ae7f6dc",
+    "texture_cap": 512,
+    "triangles": 32852,
+    "type": "text_to_model",
+    "vertices": 21053
+  },
+  "BrokenOath": {
+    "completed_at": "2026-12-25T22:23:15.181595Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.1242346,
+      0.6156328,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Double pointed leaf shaped ancient jade tally of two fish interlocked making a pierced round medallion. Central square hole and one red loop short tassel. Chinese jade hues cool misty celadon, warm rust inclusions in a crack. Single collectible exquisite small antique from a clandestine shop. Subtle worn silk, cloudy stone and translucent quality to the colour. Display suspended upright, detailed both sides. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "1d400f4c4f89f869c5fa8be39dd137dd32f9b576bab21aea557ac1fd92522c30",
+    "source": "SourceAssets/Characters/BrokenOath/model.glb",
+    "task_id": "07999d26-8531-4733-989f-6b54ff6bc653",
+    "texture_cap": 1024,
+    "triangles": 46942,
+    "type": "text_to_model",
+    "vertices": 28109
+  },
+  "CarvedWeep": {
+    "completed_at": "2026-12-25T20:11:00.582587Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.2632841,
+      0.9894066
+    ],
+    "parameters": {
+      "face_limit": 48100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "whole dragon body, horns, water, building, statue, humanoid, wall, ground, pedestal, modern pipe, writing",
+      "pbr": true,
+      "prompt": "One antique horizontal Chinese water spout end stone for a city rampart. A vigorously carved aged limestone hornless dragon head with open mouth facing forward, squat broad muzzle and meandering cloud ornament, long straight square drain shaft behind to mount in a wall, small channel open on top, rectangular block worn corners. Pale blue grey stone darkened by mineral deposits. Fine classical Song period relief. Highly realistic weathering, isolated on plain white.",
+      "texture": true
+    },
+    "sha256": "0194b59d23814f9cada259b4e31a941f6e71c5c1785dafe81699bccdf6e87214",
+    "source": "SourceAssets/Characters/CarvedWeep/model.glb",
+    "task_id": "4cc963c1-c7bf-48e2-a9a8-cc04748867e4",
+    "texture_cap": 1024,
+    "triangles": 45960,
+    "type": "text_to_model",
+    "vertices": 25553
+  },
+  "CaveTooth": {
+    "completed_at": "2026-12-25T22:57:29.590021Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8040206,
+      0.9766272,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 76000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Stalactite cluster hanging from a limestone cave ceiling, flat rough wider base at TOP with 8 thin long mineral fingers tapered down towards irregular jagged pointed ends below, central long tooth. Vertical fluted geologic runnels, damp blue slate and warm travertine calcite streaks, glinting wet surfaces, sculpted natural hanging daggers. Rock only. One connected formation, true 3D relief. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "3b8128e5acdeeff7f24850616a4e31cae4297f0cc825f8ba116432eaee55f9c0",
+    "source": "SourceAssets/Characters/CaveTooth/model.glb",
+    "task_id": "4a5c2ef8-c78f-4ce5-84e5-fbcb45620855",
+    "texture_cap": 1024,
+    "triangles": 73858,
+    "type": "text_to_model",
+    "vertices": 41652
+  },
+  "CenserBird": {
+    "completed_at": "2026-12-25T22:18:30.878108Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7941088,
+      0.8706786,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Exotic incense burner shaped like a green gilt duck, one foot raised, standing on a low decorative oval bronze plinth. Antique bronze cast duck shaped container, turquoise verdigris with polished brass beak, raised tail, folding feather-shaped pierced lid and single orange chalcedony eye on each side. Rich patina and dark crevices between tiny individually engraved feathers. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "1db8a95e3a64fbb991a911b7ec6cc98719f385b6883898291d1ce4deffce78e4",
+    "source": "SourceAssets/Characters/CenserBird/model.glb",
+    "task_id": "191cf691-e010-43fc-813e-0ea3480ec908",
+    "texture_cap": 512,
+    "triangles": 46702,
+    "type": "text_to_model",
+    "vertices": 27370
+  },
+  "CoinString": {
+    "completed_at": "2026-12-25T22:29:07.156447Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9930429,
+      1.0,
+      0.2776511
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. A loose heap of antique Chinese bronze round cash coins, square holes, tied on two short loops of worn and frayed vermilion cord, several loose coins fanned on top. Heavy green patina, warm brown rubbed high spots, thick cast rims, micro scratches. A single connected low pile prop for a counter, no surface underneath. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "26d55a09e27705720ab6459e8093600babd22fa74e068998358969aef9902877",
+    "source": "SourceAssets/Characters/CoinString/model.glb",
+    "task_id": "abddde75-93ce-494a-acd5-2ccf0eb1bf3c",
+    "texture_cap": 512,
+    "triangles": 46802,
+    "type": "text_to_model",
+    "vertices": 29834
+  },
+  "CragPine": {
+    "completed_at": "2026-12-25T20:28:00.241276Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8337964,
+      0.9862502,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 70900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "potted bonsai, square base, manmade objects, buildings, humans, writing, yellow, forest, fall leaves, horizon",
+      "pbr": true,
+      "prompt": "A single wind-shaped old wild Chinese red pine growing out of a high granite outcrop, weather shaped crown of dark green layered turfs, ancient twisted and deeply ridged umber bark trunk slants out over the cliff, exposed veins of roots clasp the crumbling silver rock. Dense layered compact clusters of pine needles. Real landscape scale mature mountain tree, six metres high by eight metres across. Natural irregular gaps. Entire naturalistic photogrammetry quality game asset with low mound attached. Isolated on white.",
+      "texture": true
+    },
+    "sha256": "3461285cb73d0fd54e5dd4c498e8aa6521b730d1f0c918584275e3a95c7c5291",
+    "source": "SourceAssets/Characters/CragPine/model.glb",
+    "task_id": "121d805d-fcde-417f-bd85-6c9099289b98",
+    "texture_cap": 2048,
+    "triangles": 70758,
+    "type": "text_to_model",
+    "vertices": 45860
+  },
+  "DawnLight": {
+    "completed_at": "2026-12-25T21:03:17.814797Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4566439,
+      0.531129,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 53500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "Extremely ornate traditional Chinese Song dynasty banquet chandelier lantern suspended by central brass hook. A single hexagonal pagoda shaped lantern with luminous warm yellow silk panels, crimson lacquer and gold leaf fretwork, small celestial dancers carved in the corner reliefs, gold six-sided crown and gilt lotus on lower tip. Six short straight red tassels. Intricate miniature. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "555658d45b1b1ec64f4de5ce434f5e6bfc93ef1b9c028484df87bd24ab51a646",
+    "source": "SourceAssets/Characters/DawnLight/model.glb",
+    "task_id": "1ca61e5d-8830-4233-afdf-562743ef3d7f",
+    "texture_cap": 1024,
+    "triangles": 50364,
+    "type": "text_to_model",
+    "vertices": 31724
+  },
+  "DragonBeam": {
+    "completed_at": "2026-12-26T00:10:11.736272Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.6827844,
+      0.9156457
+    ],
+    "parameters": {
+      "face_limit": 79000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. One weathered gilded bronze dragon head carved as the end of a great Chinese palace roof beam. Very ornate proud dragon-like qilin face with short curled horns and richly sculpted flowing whiskers. Antique dull gold ridges and dark umber patina. Back block embedded in a short squared red timber beam, wall mounted. Front-facing face. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "69e2538e8406533a355d477529201a83912ffb2e340c0ef0b5f338f1990f8eed",
+    "source": "SourceAssets/Characters/DragonBeam/model.glb",
+    "task_id": "120584cf-b8d7-419b-bce5-d43f50f189fe",
+    "texture_cap": 1024,
+    "triangles": 78032,
+    "type": "text_to_model",
+    "vertices": 44652
+  },
+  "DrakeSpout": {
+    "completed_at": "2026-12-25T20:56:35.102275Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9466756,
+      0.8482937,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 62500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, sky, stand, surrounding architecture, extra objects, background, floor, text, watermark, illegible letters, Japanese lettering, modern props, characters, plastic, snow, petals, particles",
+      "pbr": true,
+      "prompt": "A giant forward facing Chinese mythical fish-dragon head projecting from a timber lintel. Short scaly neck ending in a flat mounting back. Two huge golden eyes, open smiling mouth, sharp square teeth, curved whiskers, two short golden horns, a green copper and bronze dragon with verdigris scales and a red interior to the mouth. Boat figurehead with formalized scales. Head alone, frontal, horizontally projecting, no body. One isolated upright artifact with a legible silhouette, skillfully aged organic textures, small construction details. Northern Song era China. High-end historical game asset on white.",
+      "texture": true
+    },
+    "sha256": "7580599c0fef546ef2956573ef01e03734689453c890f986a04321a4405d7816",
+    "source": "SourceAssets/Characters/DrakeSpout/model.glb",
+    "task_id": "85973deb-4cf9-467c-b267-97ca43e5bd4a",
+    "texture_cap": 1024,
+    "triangles": 60858,
+    "type": "text_to_model",
+    "vertices": 35733
+  },
+  "DuckPlatter": {
+    "completed_at": "2026-12-25T21:09:33.240900Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.6195816,
+      0.2630168
+    ],
+    "parameters": {
+      "face_limit": 30800,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A traditional festive carved roast duck served on an oval celadon pottery platter, lacquered amber skin, lotus roots and scallion rings, ginger slivers and red jujubes. Edible banquet platter in Song China. Carefully composed, deeply coloured. High detail. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "8ac658d651852ae6e4ddbaaae967303c5eefa308bbccb446d936317665eebaac",
+    "source": "SourceAssets/Characters/DuckPlatter/model.glb",
+    "task_id": "9839f0d0-d30e-41b9-8760-ca9bc03e81d4",
+    "texture_cap": 512,
+    "triangles": 30436,
+    "type": "text_to_model",
+    "vertices": 18867
+  },
+  "FeastCup": {
+    "completed_at": "2026-12-25T21:04:40.486531Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.825421,
+      0.9985078,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 18000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, sky, stand, surrounding architecture, extra objects, background, floor, text, watermark, illegible letters, Japanese lettering, modern props, characters, plastic, snow, petals, particles",
+      "pbr": true,
+      "prompt": "A single delightful miniature folded silk festival lantern, a large warm cream round water lotus flower, a flame-shaped amber glass candle centre with two rows of folded lotus petals blushing from pale apricot into deep red tips above a small green leaf boat, flat base for floating down the river. One isolated upright artifact with a legible silhouette, skillfully aged organic textures, small construction details. Northern Song era China. High-end historical game asset on white.",
+      "texture": true
+    },
+    "sha256": "1ea16e72b4a46bcb1a6efdf31cb5f9ea906c450792c46ace90191c59f25db235",
+    "source": "SourceAssets/Characters/FeastCup/model.glb",
+    "task_id": "0ead7ee7-991b-413f-9378-de4d0cc5f521",
+    "texture_cap": 512,
+    "triangles": 17420,
+    "type": "text_to_model",
+    "vertices": 11903
+  },
+  "FineTripod": {
+    "completed_at": "2026-12-25T22:32:03.428226Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4443671,
+      0.4506491,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. An elegant ancient Chinese bronze tall oil lamp suspended upright, a broad shallow bowl with scalloped rim, tiny flame-wicks above three small cranes, round cast suspension ring at the very top, three fine bronze chains or sculpted linked metal stays connecting bronze bowl to top ring. Underside deeply embossed five petals, brass and blackened bronze. For a Song-dynasty vaulted banquet hall. Unlit, believable rivets and suspension mechanism. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "6a32c2c75d9af18a7b0735125e2eba87048188dd8640fed7541fc22a7dca1c69",
+    "source": "SourceAssets/Characters/FineTripod/model.glb",
+    "task_id": "c1c5d53c-f22a-4322-9cc8-74655b1a2b64",
+    "texture_cap": 512,
+    "triangles": 46526,
+    "type": "text_to_model",
+    "vertices": 29607
+  },
+  "FireWheel": {
+    "completed_at": "2026-12-26T02:17:11.092987Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.1709538,
+      0.9449241,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 79800,
+      "model": "v3.1-20260211",
+      "negative_prompt": "human, crowd, landscape, floor, environment, text, flat plane, words, logos, watermark, base, stone, branch, cartoon, plastic, motion blur, modern details, floating separated pieces",
+      "pbr": true,
+      "prompt": "Original high fidelity 3D game asset, historical Northern Song China circa 1100. Monumental suspended circular Chinese festival sun wheel lantern, a single round vertical medallion of glowing honey silk behind raised fully sculpted antique gilded bronze phoenix with dramatically outspread upward curling wings, long arched neck, bright cinnabar crest and deep lapis lazuli feathers. Golden radiant sun disk nested between wing tips, undulating feathers curl around rim, thick ornate openwork bronze flame scrolls and cloud scrolls encircle a carved dark red outer ring. Face straight forward as a round hanging sign, round plane faces the viewer, very short single suspension ring at top. One unified object. No post or frame, no lettering. Fine craftsmanship, natural realism. Detailed high frequency PBR microtextures in neutral lighting without baked shadows. Centered isolated subject on white.",
+      "texture": true
+    },
+    "sha256": "525cf700beaa454813e73bc6a4a09e0f3b4514b49a967dbc5748f93cb385fe45",
+    "source": "SourceAssets/Characters/FireWheel/model.glb",
+    "task_id": "280c9ba1-27d2-4efc-82e7-df082fcc919e",
+    "texture_cap": 1024,
+    "triangles": 76032,
+    "type": "text_to_model",
+    "vertices": 46397
+  },
+  "FishBaskets": {
+    "completed_at": "2026-12-25T23:58:22.805203Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8031978,
+      1.0,
+      0.7974618
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Small group of three fishermen's woven yellow bamboo creels with curved woven lids, rope handles and cork floats. One narrow bottle shape, two wide lidded barrels. Used in riverside China, slight algae at bottom. Detailed weave, weathered texture. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "60f9fd439b03f52647702e5d0ac160b285c82aca4947ed47add1abd995119c3b",
+    "source": "SourceAssets/Characters/FishBaskets/model.glb",
+    "task_id": "7bf186ed-f731-40b5-be97-6364d3bc839b",
+    "texture_cap": 1024,
+    "triangles": 59870,
+    "type": "text_to_model",
+    "vertices": 35936
+  },
+  "FlaxLoad": {
+    "completed_at": "2026-12-25T19:58:37.696116Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8361384,
+      1.0,
+      0.4169132
+    ],
+    "parameters": {
+      "face_limit": 57000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "hay bale, twine, tied, straps, cart, wagon, wagon wheel, platform, bag, people, farm tools, grass growing, earth, floor, greenhouse, greenery, props",
+      "pbr": true,
+      "prompt": "Single broad low rectangular mattress-sized heap of loose golden rice straw. Irregular gently rounded top, thick soft mound, short loose dry cut stalks and fine broken fibres, layered lengthwise, pale ochre, ochre-brown shadows, ivory sun-bleached tips. About three point six metres long, two metres wide and only seventy eight centimetres tall. Flat at bottom and rough edges. High quality photorealistic farm hay asset with visible fine organic detail, isolated on clean white.",
+      "texture": true
+    },
+    "sha256": "656e0569a4f56afa0b0f6d38f2a20d715b60c234d233405e5a0440e6525bada3",
+    "source": "SourceAssets/Characters/FlaxLoad/model.glb",
+    "task_id": "6795baee-d12f-48b6-ae7b-d23e94cf4aa0",
+    "texture_cap": 2048,
+    "triangles": 54970,
+    "type": "text_to_model",
+    "vertices": 43453
+  },
+  "FruitStack": {
+    "completed_at": "2026-12-25T21:06:28.924034Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.90377,
+      1.0,
+      0.9320763
+    ],
+    "parameters": {
+      "face_limit": 28900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "One tall stack of four graduated circular black umber covered bamboo steamer baskets. Handmade, weathered and stained, steam darkened base taper to lighter woven lidded top, rope loop. Old Chinese street cook's bamboo dim sum steamer. No steam. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "0504689624595af6bfa178fbd8871f6776b6e109eb66e0350f4247da9b64eaf5",
+    "source": "SourceAssets/Characters/FruitStack/model.glb",
+    "task_id": "476b0a88-b1b1-4cf4-be8e-c6b0e468e9f8",
+    "texture_cap": 512,
+    "triangles": 26914,
+    "type": "text_to_model",
+    "vertices": 16889
+  },
+  "GiltLion": {
+    "completed_at": "2026-12-25T21:29:17.891360Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.232319,
+      1.0,
+      0.8709491
+    ],
+    "parameters": {
+      "face_limit": 41000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A long narrow ornamental Chinese Song wooden bracket with a single carved crouching golden qi-lin at the projecting end, hanging inverted knee brace in the form of swirling waves. Patinated red lacquer timber, worn golden decoration. Single corner bracket under eaves, flat at top and back. No other beams. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "86e806941ab2c32a2171d38fbe39dbe69c3e459d80ea63fee365c4190934721f",
+    "source": "SourceAssets/Characters/GiltLion/model.glb",
+    "task_id": "b726eac4-fda1-4cb3-8ebe-706afc86c5dd",
+    "texture_cap": 1024,
+    "triangles": 39198,
+    "type": "text_to_model",
+    "vertices": 24267
+  },
+  "GiltPike": {
+    "completed_at": "2026-12-25T23:46:14.208801Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4518782,
+      0.8765727,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. An enormous glowing decorative deep-red and amber silk lantern in the shape of a leaping carp for a waterfront restaurant. Fish suspended in mid air horizontally only slightly inclined. Hand-painted geometric golden scales, royal scarlet fins and curled flared tail, round eyes, fine bamboo ribs, short decorative golden tassels below. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "07c0a2dd8062463cfc94dbbcebc169d51e44f8e21e2719b482cbd4390f9a4a04",
+    "source": "SourceAssets/Characters/GiltPike/model.glb",
+    "task_id": "0d1d4749-1b65-4b83-acb8-135f4bb0b941",
+    "texture_cap": 1024,
+    "triangles": 60924,
+    "type": "text_to_model",
+    "vertices": 34617
+  },
+  "GourdRack": {
+    "completed_at": "2026-12-25T21:07:10.615508Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3646289,
+      0.9079186,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 51400,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, sky, stand, surrounding architecture, extra objects, background, floor, text, watermark, illegible letters, Japanese lettering, modern props, characters, plastic, snow, petals, particles",
+      "pbr": true,
+      "prompt": "An entire narrow old perforated rosewood medicine drawer cabinet, a shop stall display of traditional Chinese medicines with five rows of many worn tiny apothecary square drawers with brass pull knobs and plain pale tags. An open lower shelf with bulbous blue and cream ceramic jars and a few amber stoppered gourd flasks. An antique patinated brass pan balance scale and small earthenware dishes with dried star anise and herbs arranged along the top. Grimy paint and worn carved feet. A single front facing furniture piece. One isolated upright artifact with a legible silhouette, skillfully aged organic textures, small construction details. Northern Song era China. High-end historical game asset on white.",
+      "texture": true
+    },
+    "sha256": "2db13d1039bf1d02c4ba108453f40470416b0b5ce89c156c91002b4d069b81d9",
+    "source": "SourceAssets/Characters/GourdRack/model.glb",
+    "task_id": "6f806db3-9e0a-40ad-8564-1b5b64f7b96d",
+    "texture_cap": 1024,
+    "triangles": 47616,
+    "type": "text_to_model",
+    "vertices": 31008
+  },
+  "HempWain": {
+    "completed_at": "2026-12-25T19:53:51.178931Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7027605,
+      1.0,
+      0.5557701
+    ],
+    "parameters": {
+      "face_limit": 72000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "steering shafts, tow bar, handle, hitch, poles extending, horse, driver, person, carriage, roof, canopy, wheels in front view only, hay, cargo, barrels, plants, ground plane, background, text",
+      "pbr": true,
+      "prompt": "One beautiful Northern Song rural Chinese short four wheeled transport wagon standing upright on four identical large spoked wooden wheels with grey iron rims. A shallow completely open empty rectangular bed of planks with solid low board sides, old wrought iron corner plates and wooden dowels. Wagon length three point eight metres, width two point four metres, overall height one point three metres. Very low tailboard. Practical sturdy unpainted elm, pegged joinery, rubbed weathered timber, fine grain, subtle mud and old iron. Only the detached wagon. Realistic antique Chinese prop, neutral studio lighting, white ground.",
+      "texture": true
+    },
+    "sha256": "d731c574efebff689b9498a72f49fa79828566abdb7fb5ed599fde472275bb18",
+    "source": "SourceAssets/Characters/HempWain/model.glb",
+    "task_id": "e768874f-0788-4600-91a7-f158e056bd85",
+    "texture_cap": 1024,
+    "triangles": 67106,
+    "type": "text_to_model",
+    "vertices": 40595
+  },
+  "Houseboat": {
+    "completed_at": "2026-12-26T00:00:47.377359Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.2510776,
+      0.3253021
+    ],
+    "parameters": {
+      "face_limit": 79000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Single elegant historic Chinese pleasure river barge seen from the side. Long narrow hull with upswept curved prow and stern, floating without water. One low covered pavilion amidships, ornate lattice windows and balconies under a small dark tiled roof. Dark elm vessel, lacquered vermilion balustrades, red curtains and gold Chinese lanterns, black wooden bottom, detailed wood grain. Full length and both ends visible. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "70bfe5815945ba3a41e9e6d17c06decad2c937e55c7152c7f4fe61fa0b4b99a1",
+    "source": "SourceAssets/Characters/Houseboat/model.glb",
+    "task_id": "fcf63355-e85b-4d8f-93fb-c8074d306284",
+    "texture_cap": 2048,
+    "triangles": 74642,
+    "type": "text_to_model",
+    "vertices": 52622
+  },
+  "InkFlask": {
+    "completed_at": "2026-12-25T22:25:50.790416Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5876482,
+      0.5478334,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. A single rare fantasy Chinese black medicine flask sold in the underground bazaar. Bulbous double gourd, faceted dark cobalt stoneware with a smoky indigo high fired glaze and fine crackle, brass metal throat collar, red silk knot tied round waist ending in a small brass cicada pendant. Tightly sealed with an amber crystal stopper. Ominous, small enough to hold with one hand. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "ec6dea1a60d0a1d8c49ee6a12548a2793282d0c0407edb7dd2155996e6c4c985",
+    "source": "SourceAssets/Characters/InkFlask/model.glb",
+    "task_id": "a19dd16b-a4ab-430f-8e3f-909901f4b1fe",
+    "texture_cap": 1024,
+    "triangles": 45832,
+    "type": "text_to_model",
+    "vertices": 25491
+  },
+  "JadeChime": {
+    "completed_at": "2026-12-25T20:59:27.873017Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7627078,
+      1.0,
+      0.9390692
+    ],
+    "parameters": {
+      "face_limit": 40000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A freestanding antique Chinese hand hammered bronze and jade incense censer, green bronze with gilt silver inlay scrolling grass and chrysanthemum flowers. Four short lion paws, large spherical body, pierced fretwork domed lid, a small gilded running lion on top, two upturned side handles. No smoke. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "8d5275c991f96e34fce7d801508ec35c2ec08a1db2023e10685b630cfab7aa8f",
+    "source": "SourceAssets/Characters/JadeChime/model.glb",
+    "task_id": "547d1f15-76ce-42b9-86bb-573e4a45e09a",
+    "texture_cap": 1024,
+    "triangles": 38550,
+    "type": "text_to_model",
+    "vertices": 22779
+  },
+  "JanusLintel": {
+    "completed_at": "2026-12-25T20:35:57.818868Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8488735,
+      0.8575212,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 86000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, sky, stand, surrounding architecture, extra objects, background, floor, text, watermark, illegible letters, Japanese lettering, modern props, characters, plastic, snow, petals, particles",
+      "pbr": true,
+      "prompt": "A monumental frontal carved Chinese Nuo guardian face mounted as a flat-back architectural roof carving. Gloriously beautiful and unsettling smile, broad flattened nose, gold-rimmed almond eyes, two ivory canine fangs, paired curling eyebrows like two rising phoenixes, flared horned ears, stylized gilt scrolling flame and cloud crest like a sunburst. Ornately shaped vermilion red lacquer over massive dark wood, burnished and worn gold leaf on the raised edges, black recesses. Clean left-right symmetry, just the mask. Medieval Chinese gate ornament, shallow relief. One isolated upright artifact with a legible silhouette, skillfully aged organic textures, small construction details. Northern Song era China. High-end historical game asset on white.",
+      "texture": true
+    },
+    "sha256": "1828fdab827450107eebbcd25190640a14efaf0ce220ddba6a5bf39df1ff2090",
+    "source": "SourceAssets/Characters/JanusLintel/model.glb",
+    "task_id": "dc8e81bb-4aed-46ee-9f4b-5f7e4b3d7d9c",
+    "texture_cap": 2048,
+    "triangles": 82670,
+    "type": "text_to_model",
+    "vertices": 46488
+  },
+  "KilnWatch": {
+    "completed_at": "2026-12-25T20:08:17.398963Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6605279,
+      0.5335199,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 56900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "Buddhist head, human, several sculptures, metal, greenery, floor slab, setting, writing, sign",
+      "pbr": true,
+      "prompt": "Weathered Song Chinese city gatehouse guard lion finial seated squatly atop a heavy stepped square plinth, thick paws gripping a round pearl ball, eroded tight mane curls, compact arching chest and old pale grey and blue limestone. Spots of rusty ochre, dark ink water streaks, lichen in narrow crevices, patinated worn edges. Upright historical stonework architectural prop. Fine realistic game asset isolated on white.",
+      "texture": true
+    },
+    "sha256": "5519a5ae9bf73dcb5d3e9a5cc31da4a9ceba2b939a16437adc6214407b19b7d3",
+    "source": "SourceAssets/Characters/KilnWatch/model.glb",
+    "task_id": "acad7557-3f95-4403-aa57-74e4a9f22699",
+    "texture_cap": 1024,
+    "triangles": 55838,
+    "type": "text_to_model",
+    "vertices": 31015
+  },
+  "LakeHare": {
+    "completed_at": "2026-12-25T20:46:00.330751Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6518575,
+      0.5619516,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 24500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "text, letters, inscription, logo, full head, ears on a human, hairstyle, costume, pedestal, stand, figure, torso, human wearing it, mannequin, face paint on skin, long trailing cords, background, scene, multiple objects, glowing effects, shiny plastic",
+      "pbr": true,
+      "prompt": "Single wearable carved wood ritual mask from medieval northern China. A pale celadon jade-green hare with two long standing ears, a gentle wide nose, vermilion inner ears, subtly raised spiral wave scrolls and pearl moon on the brow. One shallow concave half shell covering the front of the face from hairline to under chin, slightly curved back around the cheekbones. Two dark open almond eyeholes. Carve the forms in rounded low relief. Faces straight forward. Painted in mineral pigments over gesso with discreet abrasions at the edges, clean bold legible lines, antique museum quality object in natural proportions. Isolate on white, upright symmetrical front.",
+      "texture": true
+    },
+    "sha256": "7756eecc045dbecf6b1caceeb7282d3aa8152ac77120a252dfc11250c5366844",
+    "source": "SourceAssets/Characters/LakeHare/model.glb",
+    "task_id": "9a191b31-f176-4d0e-a7cb-a864978f2779",
+    "texture_cap": 1024,
+    "triangles": 24480,
+    "type": "text_to_model",
+    "vertices": 14285
+  },
+  "LampCrown": {
+    "completed_at": "2026-12-25T23:49:16.719689Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5932087,
+      0.6023144,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. A grand hexagonal palace lantern suspended from a single chain. Finely carved dark rosewood upper canopy and matching bottom, six amber-yellow translucent etched silk panels framed by filigree, simple antique bronze fittings and short vermilion tassels with brass bells at corners, full object. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "c028f0daf1e1bee264b0d0bcec5fc227558469a576c13fe919d164a7a90406c9",
+    "source": "SourceAssets/Characters/LampCrown/model.glb",
+    "task_id": "5936a64b-12ad-4f96-8675-cc85da7bb02c",
+    "texture_cap": 1024,
+    "triangles": 56616,
+    "type": "text_to_model",
+    "vertices": 42904
+  },
+  "LimePot": {
+    "completed_at": "2026-12-25T21:46:40.011087Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4829207,
+      1.0,
+      0.6972547
+    ],
+    "parameters": {
+      "face_limit": 35500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A pair of old rounded Chinese water storage stone jars of different size side by side filled with water, lotus leaves and three antique pink lotus flowers growing amongst leaves. One single weathered antique pottery arrangement. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "1d426977dd855adaf837bf2134521f7b56c4808460d2daea9e6fd58ba01d4471",
+    "source": "SourceAssets/Characters/LimePot/model.glb",
+    "task_id": "05326563-a920-46ae-a0b7-eba5a0885060",
+    "texture_cap": 512,
+    "triangles": 34984,
+    "type": "text_to_model",
+    "vertices": 21639
+  },
+  "LotusBasin": {
+    "completed_at": "2026-12-25T23:55:56.027368Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8533958,
+      0.9035853,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Low wide round antique Chinese glazed stone water vat on a carved oval base, holding a small lotus garden inside. Round green lotus leaves and delicate ivory and pale pink open flowers emerging from the water, closed buds. Dark blue pottery covered with intertwined relief foliage, natural weathering. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "bfc182a4f91a6cc37c3909aa398ec58d8b77639bf0d7fe7323136b92ccfad8c3",
+    "source": "SourceAssets/Characters/LotusBasin/model.glb",
+    "task_id": "b3148e3d-d179-4d88-b765-d193ff376fb9",
+    "texture_cap": 1024,
+    "triangles": 60718,
+    "type": "text_to_model",
+    "vertices": 35566
+  },
+  "LotusLark": {
+    "completed_at": "2026-12-25T20:41:01.774602Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7961428,
+      0.6850746,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 24500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "text, letters, inscription, logo, full head, ears on a human, hairstyle, costume, pedestal, stand, figure, torso, human wearing it, mannequin, face paint on skin, long trailing cords, background, scene, multiple objects, glowing effects, shiny plastic",
+      "pbr": true,
+      "prompt": "Single wearable carved wood ritual mask from medieval northern China. A graceful lady's ivory human mask, still as a porcelain doll with closed carmine lips, wispy arched dark eyebrows, powdered chalk cheeks, a red lotus and a fan of gold leaves painted across her forehead. One shallow concave half shell covering the front of the face from hairline to under chin, slightly curved back around the cheekbones. Two dark open almond eyeholes. Carve the forms in rounded low relief. Faces straight forward. Painted in mineral pigments over gesso with discreet abrasions at the edges, clean bold legible lines, antique museum quality object in natural proportions. Isolate on white, upright symmetrical front.",
+      "texture": true
+    },
+    "sha256": "8eda18581e202ce08af733467c48271cc5df55463299afbc887b5d75acd1b227",
+    "source": "SourceAssets/Characters/LotusLark/model.glb",
+    "task_id": "489ab06b-43dc-474d-90c9-c44ad13817dd",
+    "texture_cap": 1024,
+    "triangles": 24286,
+    "type": "text_to_model",
+    "vertices": 14081
+  },
+  "MicaDrum": {
+    "completed_at": "2026-12-25T22:47:37.471727Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9114145,
+      0.6095605,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Large Chinese festive banquet waist drum on a short carved deep red rosewood four-legged frame. Horizontal barrel, taut pale hide vertical circular surfaces, small brass tack heads in two concentric rings. Deep red lacquer body with an elegant gilded bird among auspicious clouds, metal drop ring handles on the side. Functional carved wood stand, wear and scratches. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "b4a1fa09f87af63eb27ecb07aaecb09110ba2884f7d3186af6dbc27ed3575e05",
+    "source": "SourceAssets/Characters/MicaDrum/model.glb",
+    "task_id": "f288579e-cccd-44be-bd5a-df4a2154f3ff",
+    "texture_cap": 1024,
+    "triangles": 45756,
+    "type": "text_to_model",
+    "vertices": 27722
+  },
+  "MoonPhoenix": {
+    "completed_at": "2026-12-25T23:31:07.774712Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4078463,
+      0.6177666,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Large elaborate standing phoenix lamp from a luxurious royal tavern. Graceful stylized gleaming antique gilded bronze Fenghuang bird spreads its upswept wings above a broad bronze lotus pan. Thick golden silk flame-shaped lamp globes at the wing tips. Pierced ornament and physical jade medallions, curved tail draping downward, bronze lotus foot. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "d8571f294a7372c0f77058fa2449ce3a8b8857e76db4ed3a2b9d79ef207fa19c",
+    "source": "SourceAssets/Characters/MoonPhoenix/model.glb",
+    "task_id": "347a0d42-a8ec-47fb-a750-2ed7a6be769f",
+    "texture_cap": 1024,
+    "triangles": 60190,
+    "type": "text_to_model",
+    "vertices": 37471
+  },
+  "Moonsill": {
+    "completed_at": "2026-12-25T21:37:53.378418Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.0918915,
+      1.0,
+      0.9996435
+    ],
+    "parameters": {
+      "face_limit": 42900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "One upright square relief panel of lattice cobweb and Phoenix, elaborate deep wood carving and central gilded floral scrolls, on crisply carved dark red black lacquer traditional Chinese screen panel, square timber frame, front view, flat solid back, no legs. Historic interior trim. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "82927848cad6674c958ad41627e16c2d37fdc587d3da789ed98f533ca7e89eda",
+    "source": "SourceAssets/Characters/Moonsill/model.glb",
+    "task_id": "a8396eac-6344-4d9e-93c4-24f3cded328c",
+    "texture_cap": 1024,
+    "triangles": 40278,
+    "type": "text_to_model",
+    "vertices": 31423
+  },
+  "MothChair": {
+    "completed_at": "2026-12-25T21:00:28.849733Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4590366,
+      1.0,
+      0.8751422
+    ],
+    "parameters": {
+      "face_limit": 62500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, sky, stand, surrounding architecture, extra objects, background, floor, text, watermark, illegible letters, Japanese lettering, modern props, characters, plastic, snow, petals, particles",
+      "pbr": true,
+      "prompt": "A rare crimson and gold Chinese covered bridal sedan chair of silk and bamboo. Freestanding cubical palanquin on short supports, gently flared cloth canopy roof with a small gilded lotus finial, closed embroidered red silk curtains, four short tassels at its corners, fine gilded carved frame and dark lattice side windows. Deep oxblood red fabric with embroidered peonies in rusty gold. Short lengths of two parallel long black carrying poles projecting at the bottom. One isolated upright artifact with a legible silhouette, skillfully aged organic textures, small construction details. Northern Song era China. High-end historical game asset on white.",
+      "texture": true
+    },
+    "sha256": "2c794284da3ffce44e4e010ed88eda167a404d530cb7cdb594f1949211f93bca",
+    "source": "SourceAssets/Characters/MothChair/model.glb",
+    "task_id": "2ba572f4-8101-47e1-a90f-4f9548f3b540",
+    "texture_cap": 1024,
+    "triangles": 60096,
+    "type": "text_to_model",
+    "vertices": 41577
+  },
+  "MuttonDish": {
+    "completed_at": "2026-12-25T22:37:00.279881Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6015116,
+      1.0,
+      0.3812855
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. China Northern Song feast, one ornate long oval cream porcelain platter with blue rim and brown glazed slow-roasted rack of lamb with ribs, golden onions and fresh coriander garnish. Rich sizzling food detail, ribs still attached, believable culinary appearance. A single compact low tray. Only the ceramic plate and prepared meal, no utensils or table. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "5c24c5242b47c329f5de257172998f85607201f7f894d291cdd9dd9fc9fee368",
+    "source": "SourceAssets/Characters/MuttonDish/model.glb",
+    "task_id": "0d164b25-c74c-44f1-af6f-26998159be8f",
+    "texture_cap": 1024,
+    "triangles": 45278,
+    "type": "text_to_model",
+    "vertices": 28073
+  },
+  "PaleLedge": {
+    "completed_at": "2026-12-25T22:01:44.943622Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.687959,
+      1.0,
+      0.7373219
+    ],
+    "parameters": {
+      "face_limit": 45500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A wide detailed granite outcrop of three wedges of pale warm grey sedimentary rock with intricately layered horizontal eroded crack bands, tiny patches of leafy green moss among dark stains, a few clumps of old juniper shrubs on top. Broad footprint, flat bottom, closeup natural environment. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "8d1cdf607eb2d0c049ec433cccf2bb818b938938b50c3ba3fdf19dfcf88369d5",
+    "source": "SourceAssets/Characters/PaleLedge/model.glb",
+    "task_id": "123955bf-2286-4ced-a4ba-9b0879479235",
+    "texture_cap": 1024,
+    "triangles": 45340,
+    "type": "text_to_model",
+    "vertices": 28186
+  },
+  "PeachTray": {
+    "completed_at": "2026-12-25T22:39:29.948477Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.9984552,
+      0.7693574
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Song dynasty Chinese banquet. One octagonal lacquer tray with a graceful pastel white celadon wine ewer with tall curved spout, arched dark bamboo handle, knobbed lid and three little footed porcelain cups with gold rims. Arranged close together, exact antique shapes, realistic used condition. Finely incised lotus and wave relief, bright celadon ceramics. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "904c7c52eb12331f0f61520cc0cf3596bd420f902d3af03ac6491c0163ea5126",
+    "source": "SourceAssets/Characters/PeachTray/model.glb",
+    "task_id": "64b1dff7-856c-4b15-8bcf-1ddacb4583a3",
+    "texture_cap": 1024,
+    "triangles": 46534,
+    "type": "text_to_model",
+    "vertices": 26797
+  },
+  "PearBowl": {
+    "completed_at": "2026-12-25T23:40:43.305103Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9805758,
+      1.0,
+      0.6103312
+    ],
+    "parameters": {
+      "face_limit": 34700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Single small shallow dark glazed bowl holding golden pears, deep red date fruits and green leaves. A handful of fresh bright cut dates, two yellow pears and pale green grapes. Rich historical game asset. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "b78ce82c033375ee9676d4f137284a785020c101ab18f348f286e0bf757abf54",
+    "source": "SourceAssets/Characters/PearBowl/model.glb",
+    "task_id": "672f6cb3-7d5a-4e53-869a-e5e8fca94f12",
+    "texture_cap": 512,
+    "triangles": 33864,
+    "type": "text_to_model",
+    "vertices": 22070
+  },
+  "PearSprig": {
+    "completed_at": "2026-12-25T20:31:52.152828Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9715745,
+      1.0,
+      0.8940284
+    ],
+    "parameters": {
+      "face_limit": 37200,
+      "model": "v3.1-20260211",
+      "negative_prompt": "garden pot, stand, vessel, people, fence, entirely pink cloud, bonsai pot, trees, arranged bouquet, cartoon, modern furniture, letters",
+      "pbr": true,
+      "prompt": "A single spread of wild white Chinese pear blossom shrub with several arching branches in a thicket of grass and a few river stones. Broad irregular silhouette, spring green foliage, small five petalled pale white blossoms and darker bronze young shoots, tiny old twigs, botanically credible. Very realistic small scale game asset of a wild shrub about two metres wide and one metre high. Isolated on white.",
+      "texture": true
+    },
+    "sha256": "8ed0932900f8940a950d1b2a77d8e2b647f4c11cc1054eaaa502cdaf557b36bc",
+    "source": "SourceAssets/Characters/PearSprig/model.glb",
+    "task_id": "d294808d-c43e-461b-a6b7-a18270c27585",
+    "texture_cap": 1024,
+    "triangles": 34886,
+    "type": "text_to_model",
+    "vertices": 33218
+  },
+  "PearlSerpent": {
+    "completed_at": "2026-12-25T22:13:18.823315Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7870519,
+      0.8970654,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 76000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Serpent shop prow. A single oversized menacing cobra head projecting forward out of a compact round wall boss. Carved cinnabar hardwood open jaw, warm brass fangs, elegant bright jade overlapping scales, inset amber glass eyes with vertical slit pupils and fan shaped black varnish crest. Flat vertical back plane with two wooden hinge pegs. Suspended under a cave tavern eave. Eyecatching animal silhouette, face much larger than mount. Intricately carved dragon-like eyebrows, pale gold leaf flaking at scales, dark joins. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "1014205322554556e606c417bb611704e2722cc688f14cc31ba579c56f7939d7",
+    "source": "SourceAssets/Characters/PearlSerpent/model.glb",
+    "task_id": "143e4398-32a0-49f4-bee6-c377b339c9e3",
+    "texture_cap": 1024,
+    "triangles": 72650,
+    "type": "text_to_model",
+    "vertices": 41981
+  },
+  "PeonyClump": {
+    "completed_at": "2026-12-26T00:06:18.227970Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8875163,
+      0.9386687,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 79000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. One clustered perennial peony bush in bloom. Large wine-red and warm pink double peony flowers, complex deep green foliage and central crimson buds with leafy twigs. Carefully designed dense full rounded silhouette with dark inner foliage and a tight buff-coloured root clump at bottom. Garden of a wealthy mansion. Photoreal foliage, no pot. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "3eb8cef7cb5156727303c64f9d7d42dca3e6849c551cfc70c9ac9585d431628a",
+    "source": "SourceAssets/Characters/PeonyClump/model.glb",
+    "task_id": "2e8a0c06-b7c7-47ef-9a11-3a9c2d486d37",
+    "texture_cap": 1024,
+    "triangles": 78090,
+    "type": "text_to_model",
+    "vertices": 59434
+  },
+  "PicketBrazier": {
+    "completed_at": "2026-12-25T20:14:37.401066Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6642498,
+      0.7206609,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 37000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "burning, smoke, light, embers glowing, sparks, occult symbols, European, additional equipment, ground, floor, people, furniture, letters",
+      "pbr": true,
+      "prompt": "Chinese garrison watch-fire brazier on a tall tripod of wrought iron with a round bowl and a crown of upright open vertical ribs, riveted upper and lower bands, three graceful straight legs angled outward with fully grounded feet. Stacked short charred firewood inside, cold ash embers. Weathered oxides, pitted bronze, ancient Song dynasty, intricate credible rivets and iron fittings. One upright photo realistic prop with fine PBR isolated on white.",
+      "texture": true
+    },
+    "sha256": "5bb887ad8601728d73a711aaf12a857a3bf546c2876d98b2888c4db21cd06231",
+    "source": "SourceAssets/Characters/PicketBrazier/model.glb",
+    "task_id": "da8fb4f7-cba1-47aa-a0d3-d58db5ba54b6",
+    "texture_cap": 1024,
+    "triangles": 36688,
+    "type": "text_to_model",
+    "vertices": 23487
+  },
+  "PineStone": {
+    "completed_at": "2026-12-25T23:52:26.018085Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.404052,
+      0.5397817,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Single large irregular vertical Chinese scholar's Taihu garden stone with genuine sculpted holes, dark slate grey, forest moss at its foot and moss in sheltered cracks. Strong asymmetrical shape, overhanging branched silhouette with pierced hollows. At least twice as tall as wide, tapering to one sturdy foot. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "58dee67f73eb7e12b722fb31cbff1b534591961e261794c27bbefc7218ca70de",
+    "source": "SourceAssets/Characters/PineStone/model.glb",
+    "task_id": "f4283a5a-737d-477c-b26a-105cfae4133b",
+    "texture_cap": 1024,
+    "triangles": 58706,
+    "type": "text_to_model",
+    "vertices": 33941
+  },
+  "PitchOwl": {
+    "completed_at": "2026-12-25T20:43:38.304180Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.692229,
+      1.0,
+      0.7705206
+    ],
+    "parameters": {
+      "face_limit": 24500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "text, letters, inscription, logo, full head, ears on a human, hairstyle, costume, pedestal, stand, figure, torso, human wearing it, mannequin, face paint on skin, long trailing cords, background, scene, multiple objects, glowing effects, shiny plastic",
+      "pbr": true,
+      "prompt": "Single wearable carved wood ritual mask from medieval northern China. A dark indigo and gilt owl with bold concentric brass eye rings, scalloped layers of short carved blue-black feathers at the outer cheeks, small beak and horn-like tufts. One shallow concave half shell covering the front of the face from hairline to under chin, slightly curved back around the cheekbones. Two dark open almond eyeholes. Carve the forms in rounded low relief. Faces straight forward. Painted in mineral pigments over gesso with discreet abrasions at the edges, clean bold legible lines, antique museum quality object in natural proportions. Isolate on white, upright symmetrical front.",
+      "texture": true
+    },
+    "sha256": "e2c5902dce4c1bd0cf7f3be9bd3eb7a7de678ffda9e976c955fa2bdbb4f5c609",
+    "source": "SourceAssets/Characters/PitchOwl/model.glb",
+    "task_id": "3788dd8b-4d56-49f2-8761-2492effec256",
+    "texture_cap": 1024,
+    "triangles": 24250,
+    "type": "text_to_model",
+    "vertices": 14569
+  },
+  "PledgeBox": {
+    "completed_at": "2026-12-25T21:10:11.380857Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9057101,
+      1.0,
+      0.9219489
+    ],
+    "parameters": {
+      "face_limit": 32400,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, sky, stand, surrounding architecture, extra objects, background, floor, text, watermark, illegible letters, Japanese lettering, modern props, characters, plastic, snow, petals, particles",
+      "pbr": true,
+      "prompt": "An exotic squat open antique black lacquered wooden treasure box with a raised hinged lid and carved brass corner brackets, Chinese bronze lockplate, filled with worn bronze cash coins with square centre holes, some tied in strings with a vermilion thread. The surface of the lid bears a gold lacquer design of cranes flying above waves. One isolated upright artifact with a legible silhouette, skillfully aged organic textures, small construction details. Northern Song era China. High-end historical game asset on white.",
+      "texture": true
+    },
+    "sha256": "c7796f1bbd2b39cca281bc4e87e6b50511b893053114319bdeead4d89761ffde",
+    "source": "SourceAssets/Characters/PledgeBox/model.glb",
+    "task_id": "8bb11b44-237d-4041-9c87-f48e87f2ff6e",
+    "texture_cap": 512,
+    "triangles": 31082,
+    "type": "text_to_model",
+    "vertices": 20552
+  },
+  "RedDeacon": {
+    "completed_at": "2026-12-25T20:54:07.610016Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8763056,
+      0.8291722,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 24500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "text, letters, inscription, logo, full head, ears on a human, hairstyle, costume, pedestal, stand, figure, torso, human wearing it, mannequin, face paint on skin, long trailing cords, background, scene, multiple objects, glowing effects, shiny plastic",
+      "pbr": true,
+      "prompt": "Single wearable carved wood ritual mask from medieval northern China. A laughing red theatrical demon with one gold tooth, tall forehead, black curlicue eyebrows, ivory raised cheek swirls. Grinning mouth, jade stud on forehead. One shallow concave half shell covering the front of the face from hairline to under chin, slightly curved back around the cheekbones. Two dark open almond eyeholes. Carve the forms in rounded low relief. Faces straight forward. Painted in mineral pigments over gesso with discreet abrasions at the edges, clean bold legible lines, antique museum quality object in natural proportions. Isolate on white, upright symmetrical front.",
+      "texture": true
+    },
+    "sha256": "e5c0f47fdc95f2135c8e0b91af73b9dfcc7813c37accd4fca11c0278b7885743",
+    "source": "SourceAssets/Characters/RedDeacon/model.glb",
+    "task_id": "89ba7b25-8202-40b7-bdb4-fdbf892b3554",
+    "texture_cap": 1024,
+    "triangles": 24480,
+    "type": "text_to_model",
+    "vertices": 14074
+  },
+  "RedStand": {
+    "completed_at": "2026-12-26T00:12:52.480822Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.2391962,
+      0.8713129,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Magnificent standing ornamental flower arrangement of red plum blossom branches in an antique tall green celadon narrow-necked vase with a relief lotus band. Delicate branching silhouette with dense small scarlet flower clusters on dark weathered wood branches, asymmetrical arrangement with negative spaces. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "68ccc275bc444475b361fd1e9d5f2e74ca7b449babff08fa4f318522cec76b64",
+    "source": "SourceAssets/Characters/RedStand/model.glb",
+    "task_id": "6b114b25-2778-4945-8fa4-550f1ea3801c",
+    "texture_cap": 1024,
+    "triangles": 57444,
+    "type": "text_to_model",
+    "vertices": 37381
+  },
+  "ReedCrow": {
+    "completed_at": "2026-12-26T02:17:13.277219Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5047531,
+      0.9431943,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 31800,
+      "model": "v3.1-20260211",
+      "negative_prompt": "human, crowd, landscape, floor, environment, text, flat plane, words, logos, watermark, base, stone, branch, cartoon, plastic, motion blur, modern details, floating separated pieces",
+      "pbr": true,
+      "prompt": "Original high fidelity 3D game asset, historical Northern Song China circa 1100. Single living trained Chinese fishing cormorant on its bright black webbed feet, proud upright perched long sinuous S neck, wings folded against the body, head turned looking sideways, dark iridescent blue-black feathers on back and wings with fine scalloped layered feather plates, natural dusty chestnut and white patch at throat, orange eye ring, realistic bright teal eyes, long pale ochre bill gently hooked at its end, tiny woven tan fiber neck band. Anatomical fine feet at bottom on one horizontal plane, low sloping tail, very clean silhouette. Just the single bird, no perch. Fine craftsmanship, natural realism. Detailed high frequency PBR microtextures in neutral lighting without baked shadows. Centered isolated subject on white.",
+      "texture": true
+    },
+    "sha256": "b6974f19447051008766174cfd7b5110d198a5a23f5a18868f236f03350873f5",
+    "source": "SourceAssets/Characters/ReedCrow/model.glb",
+    "task_id": "59f34028-9196-46a0-9d9f-0c3333e18a57",
+    "texture_cap": 512,
+    "triangles": 31638,
+    "type": "text_to_model",
+    "vertices": 19078
+  },
+  "ReedShelf": {
+    "completed_at": "2026-12-25T20:20:23.202418Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.9956614,
+      0.5225251
+    ],
+    "parameters": {
+      "face_limit": 29400,
+      "model": "v3.1-20260211",
+      "negative_prompt": "potted plant, water, background, props, rock garden lantern, tree, grass hedge, landscape, uniform, square, pedestals, cut edge, letters",
+      "pbr": true,
+      "prompt": "One small naturalistic cluster of riverside vegetation on a flattened mound, tan weathered flagstones half rounded by the river, surrounded by lush irregular thick clumps of freshwater dwarf sedge blades dappling the rock sides, a few small yellow marsh flowers, floral detail, moss, earth, flat base. Wide about twice as wide as high. Realistic vegetation and bluestone, damp crevices and natural pale striations. Isolated against white.",
+      "texture": true
+    },
+    "sha256": "43f10feb9c175aeea9b461a7bde54ba0a4ac72f4402f68ce14a69de0d99ed031",
+    "source": "SourceAssets/Characters/ReedShelf/model.glb",
+    "task_id": "e8b36f6a-1620-4e07-94ec-30ef16af4353",
+    "texture_cap": 1024,
+    "triangles": 28924,
+    "type": "text_to_model",
+    "vertices": 24969
+  },
+  "RiceTies": {
+    "completed_at": "2026-12-25T20:03:19.985751Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3621935,
+      1.0,
+      0.3232242
+    ],
+    "parameters": {
+      "face_limit": 27000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "multiple bundles, hay bale, cart, wheel, other objects, grass, foliage, bag, human, scenery, text, sign, plastic",
+      "pbr": true,
+      "prompt": "A single tied horizontal sheaf of sun cured long rice stalks lying down on its side. A naturally flaring organic round bunch of straw bound in the middle with two bands of twisted straw rope. Cut short hollow ends at one side, many weighted ears and feathery golden tips at opposite end. Authentic old Chinese harvest prop. Rich golden ochre and warm ivory. Very detailed, clean PBR asset. White background.",
+      "texture": true
+    },
+    "sha256": "af2381c9338f507d4a278e9576fd07b8d6ce990fcf7beae35296f3b2e9c7d4d4",
+    "source": "SourceAssets/Characters/RiceTies/model.glb",
+    "task_id": "a31abe55-5af2-43c5-a061-ddfcdb701929",
+    "texture_cap": 1024,
+    "triangles": 26824,
+    "type": "text_to_model",
+    "vertices": 21894
+  },
+  "RivenShale": {
+    "completed_at": "2026-12-25T20:23:21.768709Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9706901,
+      1.0,
+      0.6629155
+    ],
+    "parameters": {
+      "face_limit": 75700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "wall, bricks, architecture, tile, pillar, platform, pedestal, floating bits, atmosphere, distant landscape, people, painting, round gems, font",
+      "pbr": true,
+      "prompt": "One large horizontal formation of natural eroded layered blue-grey quartz sandstone outcrop. Four adjacent inclined roughly stratified rock shelves stepping down in stages, angular fractures and rusty fissures, patches of yellow-green lichen and grass tussocks in seams, heavy mossy pocket on one side, damp stone at base. Unique silhouette, realistic photographic scanned natural PBR material, isolated on white. About 5 metres long by 2.4 metres tall. Northern Chinese hills.",
+      "texture": true
+    },
+    "sha256": "136e92e9540f282904545ce686508ec95d27c064665402ae2574ccf36bc35300",
+    "source": "SourceAssets/Characters/RivenShale/model.glb",
+    "task_id": "79670315-1c93-4933-80c4-fd12a32b7216",
+    "texture_cap": 2048,
+    "triangles": 73266,
+    "type": "text_to_model",
+    "vertices": 41910
+  },
+  "RiverBream": {
+    "completed_at": "2026-12-25T23:35:26.025963Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.667501,
+      1.0,
+      0.2142989
+    ],
+    "parameters": {
+      "face_limit": 34700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. A realistic single banquet dish of a steamed whole fish in rich brown soy sauce on a shallow pale celadon oval platter. Topped with thin slivers of fresh ginger, deep green onion and cilantro. Detailed glistening crispy scales. Designed to be seen from above. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "18d9b2afc8380818e28db342c101c3f50dd18f4a7c55f9c74007d1ecc288178d",
+    "source": "SourceAssets/Characters/RiverBream/model.glb",
+    "task_id": "d01fd2e9-dd8b-4513-bb21-61ad3f66a38f",
+    "texture_cap": 512,
+    "triangles": 34652,
+    "type": "text_to_model",
+    "vertices": 21708
+  },
+  "RiverStep": {
+    "completed_at": "2026-12-25T22:07:45.755444Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8465528,
+      1.0,
+      0.6801387
+    ],
+    "parameters": {
+      "face_limit": 33000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "One cluster of broad worn bluish limestone tabular rocks with patches of moss and low small white flowering plants, long thin grass and ferns growing thick from deep cracks. Flattened irregular naturalistic river bank shoreline outcrop, rough rocky texture, grey-green. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "ed59629e4d8429a7e6678ef84a81b977490e89749bfc768d4bf2de766adae72c",
+    "source": "SourceAssets/Characters/RiverStep/model.glb",
+    "task_id": "e441e343-a784-47e1-8d9f-62006914f253",
+    "texture_cap": 1024,
+    "triangles": 31866,
+    "type": "text_to_model",
+    "vertices": 25701
+  },
+  "RoofClimber": {
+    "completed_at": "2026-12-25T21:53:03.802982Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4361496,
+      1.0,
+      0.9830205
+    ],
+    "parameters": {
+      "face_limit": 35500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A thick twisting tangle of woody grapevine drawn into vertical shape with dense sprays of fresh green ivy and hanging shoots of dark green foliage on the top, flat against an imaginary wall, cascade of heart-shaped leaves gradually thinning towards the bottom. Root fitted to ground. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "5195166db1e35eb6ad01eff038ad72cca63d596fdfcd828bb18dca22c17697be",
+    "source": "SourceAssets/Characters/RoofClimber/model.glb",
+    "task_id": "80ae97d8-b115-4823-ae0b-c590cc5f5ca0",
+    "texture_cap": 1024,
+    "triangles": 35284,
+    "type": "text_to_model",
+    "vertices": 29640
+  },
+  "RushFiddle": {
+    "completed_at": "2026-12-25T22:15:48.162517Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.5325931,
+      0.6668802
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Exquisite single ancient Chinese four-string short-neck pipa lute lying flat face up on a table. Traditional pear shaped mellow honey paulownia soundboard, aged rosewood sides, dark ivory frets, narrow tapered neck bending over at the end, four lateral carved tuning pegs. A small mother-of-pearl flower inlay in the lower soundboard. Plausible physical scales, shallow curved back, authentic strings. Elegant functional musical instrument. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "d40c05b63d99b8429c340ca55b5af566a55dbd6f1397e4a2bd76320adf509ada",
+    "source": "SourceAssets/Characters/RushFiddle/model.glb",
+    "task_id": "5cd31892-b6e0-4487-937d-df6a4785671a",
+    "texture_cap": 1024,
+    "triangles": 46842,
+    "type": "text_to_model",
+    "vertices": 28126
+  },
+  "RushFox": {
+    "completed_at": "2026-12-25T20:38:36.510144Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9960852,
+      0.8104782,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 34000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "text, letters, inscription, logo, full head, ears on a human, hairstyle, costume, pedestal, stand, figure, torso, human wearing it, mannequin, face paint on skin, long trailing cords, background, scene, multiple objects, glowing effects, shiny plastic",
+      "pbr": true,
+      "prompt": "Single wearable carved wood ritual mask from medieval northern China. A delicately mischievous white fox with pointed red-tipped ears, long slim nose, russet mask lines over the eyes, tiny black mouth and a single gold flower on the forehead. One shallow concave half shell covering the front of the face from hairline to under chin, slightly curved back around the cheekbones. Two dark open almond eyeholes. Carve the forms in rounded low relief. Faces straight forward. Painted in mineral pigments over gesso with discreet abrasions at the edges, clean bold legible lines, antique museum quality object in natural proportions. Isolate on white, upright symmetrical front.",
+      "texture": true
+    },
+    "sha256": "bfdd963cd334c0dc12d3e977a71c0540148ccd91e19a597fecef6ab713a27c71",
+    "source": "SourceAssets/Characters/RushFox/model.glb",
+    "task_id": "4ff336ff-5049-443b-b022-0f9119bb5c66",
+    "texture_cap": 1024,
+    "triangles": 32730,
+    "type": "text_to_model",
+    "vertices": 18713
+  },
+  "ShellFlute": {
+    "completed_at": "2026-12-25T21:11:10.337354Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.1861671,
+      0.3135819,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 31900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "Antique Chinese pipa lute instrument standing upright with frets and taut silk strings, four tuning pegs, thin pear body. Aged warm mulberry wood and shell inlaid stylized birds. Slight patina and lustrous polish. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "c2ce87a23d9d4284f885ca7d3ffa8041557dbed58cba402b11f995bb31274213",
+    "source": "SourceAssets/Characters/ShellFlute/model.glb",
+    "task_id": "ec9fdecc-3331-45d5-8466-d48dcf705a46",
+    "texture_cap": 1024,
+    "triangles": 30216,
+    "type": "text_to_model",
+    "vertices": 19232
+  },
+  "ShopHood": {
+    "completed_at": "2026-12-25T21:41:14.141423Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.2927372,
+      0.8396091,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 46000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A single old richly weathered Chinese grey terracotta roof ridge ornament in the shape of a dragon fish chiwen, large fish tail curls upward, carved tile scales, raised whorl shapes and cloud layers, creature's head looks to the side at the bottom. Side silhouette on flat base, oxidised brown green moss and yellow patches. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "cd07119c337404891227d62f44a48d3c789f4f4d9016b3588afcbb77e5ec81dc",
+    "source": "SourceAssets/Characters/ShopHood/model.glb",
+    "task_id": "4d9cfff7-f7f7-490e-b98c-e6567a8299c2",
+    "texture_cap": 1024,
+    "triangles": 45862,
+    "type": "text_to_model",
+    "vertices": 25854
+  },
+  "ShrimpTray": {
+    "completed_at": "2026-12-25T23:38:03.023169Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.999044,
+      1.0,
+      0.1760359
+    ],
+    "parameters": {
+      "face_limit": 34700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. One round lacquered raised tray laden with neatly arranged pink cooked shrimps around a tiny brown dipping cup at the centre. Curled shells with tiny orange stripes, round dark vermilion wood rim. Fresh scallion garnish. Beautifully detailed festive food, seen from above. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "32e3b0e978df320e79beec28e0fb6a351254f10659a4d28db9b4ecd18113ee28",
+    "source": "SourceAssets/Characters/ShrimpTray/model.glb",
+    "task_id": "6289e2f1-524f-42f1-aab3-4cf4e917cbee",
+    "texture_cap": 512,
+    "triangles": 34244,
+    "type": "text_to_model",
+    "vertices": 23567
+  },
+  "SilkCarp": {
+    "completed_at": "2026-12-25T21:18:28.566309Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.2803177,
+      1.0,
+      0.4084671
+    ],
+    "parameters": {
+      "face_limit": 42500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "One horizontal traditional Chinese lantern in the shape of an ornate red and gold long-bodied koi carp, open mouth, round eyes, forked detailed golden tail. Individually painted scales on translucent mulberry paper tightly stretched over split bamboo ribs. Side-on view. No string. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "98251bb50f77712018a95d88e87dc89da21c03f5f7d937db4dcf11ceed7e4cff",
+    "source": "SourceAssets/Characters/SilkCarp/model.glb",
+    "task_id": "e8081ab6-f851-4e62-a81d-64d8a8d6631c",
+    "texture_cap": 1024,
+    "triangles": 42022,
+    "type": "text_to_model",
+    "vertices": 24992
+  },
+  "SilkZither": {
+    "completed_at": "2026-12-25T23:42:32.938151Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3557007,
+      1.0,
+      0.1130694
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. One ornate guqin classical seven string zither instrument lying horizontally on its tiny integral feet. Long straight slender black lacquer soundboard with carved stylised belt waists. Fine detailed silk strings, elegant pearl inlays along one edge, gilded cloud motifs and ancient patina. Dark reddish-black lacquer. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "715ee40ec2cc1e1489df9302937657afcffb46133f483f811a9e448c6fdc1781",
+    "source": "SourceAssets/Characters/SilkZither/model.glb",
+    "task_id": "f511e5a5-5ee9-4127-aa71-1f66f899d276",
+    "texture_cap": 1024,
+    "triangles": 56944,
+    "type": "text_to_model",
+    "vertices": 37307
+  },
+  "SnowCat": {
+    "completed_at": "2026-12-25T20:49:50.192061Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7716069,
+      0.9950219,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 24500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "text, letters, inscription, logo, full head, ears on a human, hairstyle, costume, pedestal, stand, figure, torso, human wearing it, mannequin, face paint on skin, long trailing cords, background, scene, multiple objects, glowing effects, shiny plastic",
+      "pbr": true,
+      "prompt": "Single wearable carved wood ritual mask from medieval northern China. An austere black and ochre big tiger with four prominent white fangs framing the lips, carved moustache, antique polished brass brows, short rounded ears, bold etched black stripes. Gold leaf accents. One shallow concave half shell covering the front of the face from hairline to under chin, slightly curved back around the cheekbones. Two dark open almond eyeholes. Carve the forms in rounded low relief. Faces straight forward. Painted in mineral pigments over gesso with discreet abrasions at the edges, clean bold legible lines, antique museum quality object in natural proportions. Isolate on white, upright symmetrical front.",
+      "texture": true
+    },
+    "sha256": "ab74b5b47237c873c1a3853ba02084ec2c5c8672cda4e5601ec4333915deac33",
+    "source": "SourceAssets/Characters/SnowCat/model.glb",
+    "task_id": "ffe31129-0da4-40ee-a19f-dff7df0275af",
+    "texture_cap": 1024,
+    "triangles": 24420,
+    "type": "text_to_model",
+    "vertices": 14475
+  },
+  "SoundingBronze": {
+    "completed_at": "2026-12-25T19:35:12.842621Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6668283,
+      0.691621,
+      1.0
+    ],
+    "fit": {
+      "pin_radius_clearance_mm": 0.036,
+      "strike_penetration_mm": 0.121
+    },
+    "parameters": {
+      "face_limit": 84000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "pole, stand, wooden frame, pedestal, rope, chains, support, accessories, gong, mallet, clapper, European handbell, Japanese torii, cartoon, people, scenery, large lettering, logos",
+      "pbr": true,
+      "prompt": "One isolated ancient Chinese Buddhist temple bronze bell zhong, upright and perfectly round, with a magnificent cast double dragon loop crown, sloping shoulder, large tall barrel, very slightly flared lower bell mouth with a thick scalloped lip. Horizontal raised bronze ribs, small bosses in register, elegant lotus scroll relief, panels of minute worn sutra engravings. Northern Song period Chinese bronze casting. Old dark olive umber bronze with a restrained jade green patina in grooves and warm gilt polished raised edges. Real museum artefact, exquisitely detailed, realistic surface texture, front three quarter view, uniform lighting, open bottom, completely free floating.",
+      "texture": true
+    },
+    "sha256": "3282ebcdf4c14896d1953a3021dc0c2fb2b00338965ce7ea22d034e398399896",
+    "source": "SourceAssets/Characters/SoundingBronze/model.glb",
+    "task_id": "adc817e9-55d0-42e3-ba17-5391ada0febd",
+    "texture_cap": 2048,
+    "triangles": 81692,
+    "type": "text_to_model",
+    "vertices": 46974
+  },
+  "SpringReed": {
+    "completed_at": "2026-12-25T21:58:43.181445Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.920258,
+      1.0,
+      0.692039
+    ],
+    "parameters": {
+      "face_limit": 23700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A low dense clump of coastal reeds with feathery dry white seed heads, lush thin olive green grass blades arch outward, tiny grey pebbles and green tufts at roots. Low irregular flat oval base. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "93ceb00a79a0d6bbdb02f457de8818dc0c97c799a545ec5be0ce55d28e97a4c3",
+    "source": "SourceAssets/Characters/SpringReed/model.glb",
+    "task_id": "96a3997c-5f25-452b-9989-54db2ea0dab3",
+    "texture_cap": 1024,
+    "triangles": 21796,
+    "type": "text_to_model",
+    "vertices": 19587
+  },
+  "SternFerry": {
+    "completed_at": "2026-12-26T00:03:24.098276Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.3780128,
+      0.4158962
+    ],
+    "parameters": {
+      "face_limit": 61100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. Single weathered traditional Chinese wooden river skiff with low curved hull, raised sculling oar, simple half-round woven dark ochre bamboo hood canopy across the middle third, two cargo baskets secured by ropes and a coil of rope on the front deck. Isolated whole vessel above water line. Worn dark wood grain. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "3dba8df58040a854dbe21fd20719e359ef877895ede260fc1622372f3cf7b988",
+    "source": "SourceAssets/Characters/SternFerry/model.glb",
+    "task_id": "aa1cf4b9-c2bd-4645-b7ce-04b44ca2b080",
+    "texture_cap": 2048,
+    "triangles": 58594,
+    "type": "text_to_model",
+    "vertices": 36252
+  },
+  "StoneFirefly": {
+    "completed_at": "2026-12-25T20:17:30.890756Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4252327,
+      0.4686438,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 38000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "Japanese inscription, kanji, shrine gate, modern, excessive pagoda, multiple storeys, text, people, bamboo, ground, multiple objects",
+      "pbr": true,
+      "prompt": "One short ancient Chinese granite path lantern about 1.2m tall. Upright square shaft and plinth with shallow lotus and wave relief carving, square luminous waxed ivory rice paper panels divided by chunky open lattice, wide bell-shaped capstone with flared roof and lotus bud finial. Chisel marks, blue limestone, grey moss in cracks, lichen, weathering, detailed credible stonework. Historic Song dynasty China, beautiful naturalistic game asset. Isolated white.",
+      "texture": true
+    },
+    "sha256": "3f84a1018aa607220df8c031f1cf73c76bb3ef1e6b6f894d2accd8c2aea30581",
+    "source": "SourceAssets/Characters/StoneFirefly/model.glb",
+    "task_id": "30822603-03fa-4044-8523-8fb01f0d392b",
+    "texture_cap": 1024,
+    "triangles": 37536,
+    "type": "text_to_model",
+    "vertices": 21895
+  },
+  "TableStill": {
+    "completed_at": "2026-12-25T22:34:48.999563Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.9899521,
+      1.0,
+      0.2962126
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. An opulent Northern Song banquet table setting as one compact contiguous prop including ONLY food and porcelain on a shallow octagonal black lacquer tray. Centrepiece a whole cooked golden carp with red ginger strands and scallions on white porcelain, four small blue celadon dishes of greens and buns. Realistic food portions, believable edible detail, glazed sauce, food close together for one table. Tray low and wide. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "68f37c36f7171a4ae5c378ad8fbc73ec77f3ed022b8ae4e774a08906f191ebbe",
+    "source": "SourceAssets/Characters/TableStill/model.glb",
+    "task_id": "fc08c6b4-9743-4c91-8c5a-ad264ff04fe1",
+    "texture_cap": 1024,
+    "triangles": 46180,
+    "type": "text_to_model",
+    "vertices": 28779
+  },
+  "TallowRack": {
+    "completed_at": "2026-12-25T22:49:51.336226Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7912012,
+      0.8049901,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Small tabletop array of many used Chinese crimson votive candles burning down unevenly on a dark iron lotus tray supported by a squat three-legged dragon base. Sculpted thick layers of dripping red wax streaks. Nine different height candle stubs, dark soot on wicks. Visible silhouette of a cluster of candles and cooled wax, unlit, no fire. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "a689453b7523f6818f1ff506a4c0531d95562d13f556bbf701343cf82fe32414",
+    "source": "SourceAssets/Characters/TallowRack/model.glb",
+    "task_id": "c0a1d297-8e88-4b09-b056-78f6f3241864",
+    "texture_cap": 512,
+    "triangles": 46640,
+    "type": "text_to_model",
+    "vertices": 30012
+  },
+  "TeaScreen": {
+    "completed_at": "2026-12-25T22:45:00.845135Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3346037,
+      0.9922124,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 76000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. One freestanding three-leaf hinged folding silk room divider for a fine ancient Chinese restaurant, dark persimmon carved wood frames, low foot braces, opaque pale golden ochre silk panels hand painted with flowering plum branches, misty river and two white egrets. Rich ornamental gold cloud pattern at top corners. Three tall leaves attached at slight zigzag, screen roughly 1.55 times wider than its overall height, physically thin. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "8514ac227262dd53b4aecec8e0cc39ba0590119871ae7276a95d5779b5106770",
+    "source": "SourceAssets/Characters/TeaScreen/model.glb",
+    "task_id": "3cf5ea9f-ec66-42b5-84bc-a107f2750622",
+    "texture_cap": 1024,
+    "triangles": 67602,
+    "type": "text_to_model",
+    "vertices": 41671
+  },
+  "TempleHood": {
+    "completed_at": "2026-12-25T23:00:53.450841Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.7288791,
+      0.878175
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Mystical cave street eave guardian, an archaic carved dark weathered timber fox head mounted to a small square back block with a closed mouth holding a heavy brass hanging ring. Flared pointed ears, carved flowing cheek fur, red lacquer markings and rubbed gilt eyebrows, brass blossom studs, polished walnut nose, finely detailed, strong silhouette. Flat vertical back surface for attachment to the end of a horizontal roof beam. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "98ab544d62fc0b819cbccea336802fd2396c5218a1b859fe323e82ea6ff9aba3",
+    "source": "SourceAssets/Characters/TempleHood/model.glb",
+    "task_id": "c0afac39-b2b4-417f-a0d9-1d9b69da6495",
+    "texture_cap": 1024,
+    "triangles": 44284,
+    "type": "text_to_model",
+    "vertices": 26504
+  },
+  "TiltingEwer": {
+    "completed_at": "2026-12-25T23:33:30.867619Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5894428,
+      0.7437609,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 34700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, room, water surface under object, human, person, props not described, watermark, text, letters, logos, label, modern, pedestal unless described, stylized cartoon, flat plane, floor, plastic, floating detached pieces",
+      "pbr": true,
+      "prompt": "Standalone premium original historical 3D game prop. Northern Song dynasty China circa 1100. One elaborate pale celadon porcelain long-neck wine flask standing upright, lotus relief ribbing and a curving slim spout. Stylized curled loop handle. Thin floral lid on top. Weathered Song dynasty Ru stoneware glazing, fine crackle, rich soft turquoise color. Natural realism and extremely fine handcraft. Balanced neutral PBR textures with no lighting or strong shadows baked in. Centered, one isolated object on white background.",
+      "texture": true
+    },
+    "sha256": "6b8ee48c7cb4e478917c0f177d4b7bcb3dd460945aa48e48fb26b1dc2464485b",
+    "source": "SourceAssets/Characters/TiltingEwer/model.glb",
+    "task_id": "bfc34b3f-4e76-4f5e-b169-1daf1053ee6c",
+    "texture_cap": 512,
+    "triangles": 33786,
+    "type": "text_to_model",
+    "vertices": 18960
+  },
+  "WetCrag": {
+    "completed_at": "2026-12-25T22:52:40.991099Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7505454,
+      1.0,
+      0.9334378
+    ],
+    "parameters": {
+      "face_limit": 76000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. Massive jagged vertical overhanging limestone karst cliff formation. Asymmetric stepped dark blue-grey limestone slabs with very rugged vertical fissures, a few drooping short stalactites at top, ancient damp minerals, reflective wet planes on black rock and scattered deep green moss in crevices. Individual isolated tall cliff prop for underground cave set. Side projections and cracks, complex natural silhouette equally usable in a cluster or alone, weathered and dark but natural. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "8b3978081a39b85b3c4a743d81f4f83cb02bff21e8a023e71a68c890136b8a70",
+    "source": "SourceAssets/Characters/WetCrag/model.glb",
+    "task_id": "3246d8a1-3ad3-4d89-ad95-5cf6ac1a20c4",
+    "texture_cap": 1024,
+    "triangles": 72368,
+    "type": "text_to_model",
+    "vertices": 41366
+  },
+  "WheatDray": {
+    "completed_at": "2026-12-25T20:00:19.640932Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.5019972,
+      0.3492256
+    ],
+    "parameters": {
+      "face_limit": 86200,
+      "model": "v3.1-20260211",
+      "negative_prompt": "two wheels, handles, poles, shaft projecting from end, carriage, canopy, modern elements, flowers, occupants, cargo, hay, farm implements, ropes, scenery, dirt floor, wheels in the middle",
+      "pbr": true,
+      "prompt": "Isolated antique long low Chinese flatbed hay wagon at rest, EIGHT narrow planks lengthwise, modest sideboard planks, FOUR SMALL SPOKED WHEELS clearly visible, a wheel beneath each corner. Broad rectangular empty cargo platform 4 meters long and 2 meters wide. Two transverse axles near ends of bed. Small diameter thin wheels, dark iron band around each wheel. About 1 meter total height. Folded weathered brown sides made from three plank boards with black wrought iron straps, pegs and rivets. Worn dark elm, exposed mortise joints. Chinese Northern Song hand crafted object 1100 AD. Fine realistic PBR. Three-quarter view. White background.",
+      "texture": true
+    },
+    "sha256": "30e8ce7e63f73ef59c567108c54a50f95a86491469a148131ab4ca15104cbb01",
+    "source": "SourceAssets/Characters/WheatDray/model.glb",
+    "task_id": "d4601ab1-33fb-438e-9144-4e453cf840b4",
+    "texture_cap": 2048,
+    "triangles": 79630,
+    "type": "text_to_model",
+    "vertices": 49922
+  },
+  "Windswept": {
+    "completed_at": "2026-12-25T22:05:00.740753Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5131214,
+      1.0,
+      0.799757
+    ],
+    "parameters": {
+      "face_limit": 51000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "Wild deciduous northern Chinese mountainside tree. Some small twisting branches with tightly packed clusters of yellow-green petite leaves, irregular canopy split in two, part dead, naturally weathered dark trunk, naturally wind bent. Entire tree, long shape, splayed bare roots. No pot. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "bc7de5359a6c451e7d61493977a5ba1cc1ac3eb26077f6a51a80567dba4ef3a8",
+    "source": "SourceAssets/Characters/Windswept/model.glb",
+    "task_id": "4379c2bf-4102-4f2e-b2e9-2b7247f2dc1e",
+    "texture_cap": 1024,
+    "triangles": 48584,
+    "type": "text_to_model",
+    "vertices": 41792
+  },
+  "WineMark": {
+    "completed_at": "2026-12-25T21:14:13.951126Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.8103294,
+      0.8050022,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 28500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "stand, floor, sky, background scenery, plinth, writing, words, text, symbols, mark, modern items, watermark, plastic, people, display platform, particles, snow, light rays",
+      "pbr": true,
+      "prompt": "A merchant's giant Song dynasty wine porcelain earthenware transport amphora. Low fat-bellied umber glazed ceramic jar with rough rope net braided into lattice crossing the body, ring collar, vivid vermilion silk cloth cover tied with thick braided hemp. Traditional Chinese rice wine jar. Single isolated original Northern Song China environment game asset. Subtle handmade details, authentic weathered materials. White background, clean silhouette, diffuse even studio light, high quality realistic PBR.",
+      "texture": true
+    },
+    "sha256": "fe73dbf33ff8506aa0b1ee88fb3a1d283cf0baab395d57db1df9acd3d40cf402",
+    "source": "SourceAssets/Characters/WineMark/model.glb",
+    "task_id": "9a3ad083-31a0-41d4-bbcf-b9788417e373",
+    "texture_cap": 512,
+    "triangles": 27132,
+    "type": "text_to_model",
+    "vertices": 19157
+  },
+  "WineVat": {
+    "completed_at": "2026-12-25T22:42:03.595251Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.7163788,
+      0.6858963,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 47000,
+      "model": "v3.1-20260211",
+      "negative_prompt": "scene, hands, human, pedestal unless described, watermark, lettering, text, logo, label, text decal, modern elements, background, ground plane, room, plinth unless described, cartoon, baked light, mess, duplicate, detached pieces, flame",
+      "pbr": true,
+      "prompt": "Standalone premium historical 3D game prop. Original design for a Song dynasty Chinese environment. A large lidded ancient Chinese wine jar for a Song tavern. Tall wide grey-brown glazed stoneware, ribbed potter's rings and shiny drip glaze, four loop handles under the neck, woven bamboo shoulder harness and folded burgundy silk secured over the clay lid by ochre cord. Naturally stained and rubbed from years of service. True PBR textures, high-detail craftsmanship seen close up, usable at any camera angle. Neutral albedo, soft light only, centered, one object.",
+      "texture": true
+    },
+    "sha256": "444b8daf4359545104e067d9c4bd6e9b56bee83c3cb968de7d9a265967903a0f",
+    "source": "SourceAssets/Characters/WineVat/model.glb",
+    "task_id": "e4e566bf-cba1-40ee-8c03-d3359e510df1",
+    "texture_cap": 1024,
+    "triangles": 46740,
+    "type": "text_to_model",
+    "vertices": 28308
+  }
+}
