@@ -48,6 +48,14 @@ def dress(key,folder,mesh,maps):
     for field,src in [('Pigment','Color'),('Relief','NormalGL'),('Patina','ORM')]:
         M.set_material_instance_texture_parameter_value(inst,field,maps[src])
     tone={'SoundingBronze':(2.39,.148,.42),'WheatDray':(1.67,.12,.34),'FlaxLoad':(1.17,.14,.28),'RiceTies':(1.53,.15,.35)}.get(key,(1.05,.135,.38))
+    if key in ('WhiteBachelor','WhiteMatron','CranePair','SaltHorse','ColdBoat','FrostChair','MoonPavilion',
+               'LilyBier','WaxParasol','LatticeDragon','WickPagoda','ReedBones'):
+        # Unpainted mulberry fibre stays rough and non-metallic under
+        # the ice-coloured workshop lights.
+        tone=(1.148,.274,.042)
+    elif key=='BurnishedPall':tone=(1.76,.02,.678)
+    elif key in ('SpiritGranary','SpiritStove','CloudUrn','EarthKeeper','HorseGuardian','PaleWagon'):
+        tone=(1.205,.051,.191)
     for field,value in zip(('Light','Wear','Metal'),tone):
         M.set_material_instance_scalar_parameter_value(inst,field,value)
     glow={'DawnLight':8.4,'FeastCup':2.54,'StoneFirefly':3.18,'SilkCarp':2.16,'FireWheel':2.754,'GiltPike':.832,'MoonPhoenix':.612,'LampCrown':.773}.get(key,0.)
