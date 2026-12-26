@@ -16,6 +16,22 @@ import weave_motion as wm
 ACTORS={
     'WineGuest':('Baker',False),
     'CourtHost':('Musician',False),
+    'SnowWidow':('Musician',False),
+    'OchreHand':('Baker',False),
+    'CypressMan':('GateClerk',False),
+    'JackalHelm':('GateClerk',False),
+    'SaffronPour':('Musician',False),
+    'IndigoFan':('Musician',False),
+    'LotusDancer':('Musician',False),
+    'RubyDancer':('Musician',False),
+    'HeronLute':('Musician',False),
+    'JadeTea':('Musician',False),
+    'PearlSongstress':('Musician',False),
+    'PlumHost':('Musician',False),
+    'ReedPipes':('Musician',False),
+    'NightWarden':('GateClerk',False),
+    'EbonBlade':('GateClerk',False),
+    'IronOrchid':('GateClerk',False),
     'ShieldFoot':('GateClerk',False),
     'Sparrow':('Traveller',True),
     'Swallow':('SilkDyer',True),
@@ -46,12 +62,63 @@ def review(name):
     (willow.TRIAL/('Fit'+name+'.json')).write_text(json.dumps(info,indent=2))
     film.review([name],'Refit'+name,'Stand','Stand',('Walk','Talk','Rest' if child else 'Carry'))
 
+def plate(name,stamp,trial):
+    """Retain the rigid mask, helm and original UVs. No painted jaw or
+    animated slit in bronze. The material still follows the common rig."""
+    from copy import deepcopy
+    source=CAST/name/'Prepared/Stand'/(name+'.glb')
+    root=source.parent.parent/('TrialPortrait' if trial else 'Portrait')
+    root.mkdir(parents=True,exist_ok=True)
+    mesh=wm.GLB(source)
+    doc=deepcopy(mesh.doc)
+    doc['buffers']=[{}]
+    for k in ('animations','images','textures','samplers'):
+        doc.pop(k,None)
+    doc['materials']=[dict(name='OriginalLacquer')]
+    doc['accessors']=[]
+    doc['bufferViews']=[]
+    buf=bytearray()
+    def keep(i):
+        a=deepcopy(mesh.doc['accessors'][i])
+        v=deepcopy(mesh.doc['bufferViews'][a['bufferView']])
+        src=v.get('byteOffset',0)
+        n=v['byteLength']
+        buf.extend(bytes((-len(buf))%4))
+        v['byteOffset']=len(buf)
+        buf.extend(mesh.binary[src:src+n])
+        a['bufferView']=len(doc['bufferViews'])
+        doc['bufferViews'].append(v)
+        doc['accessors'].append(a)
+        return len(doc['accessors'])-1
+    assert len(doc['skins'])==len(doc['meshes'])==1
+    skin=doc['skins'][0]
+    skin['inverseBindMatrices']=keep(skin['inverseBindMatrices'])
+    m=doc['meshes'][0]
+    m['name']=name
+    for node in doc['nodes']:
+        if 'mesh' in node:node['name']=name
+    for prim in m['primitives']:
+        prim['indices']=keep(prim['indices'])
+        prim['attributes']={k:keep(v) for k,v in prim['attributes'].items()}
+    output=root/(name+'.glb')
+    digest=wm.serialize(doc,buf,output)
+    test=wm.GLB(output)
+    for k,v in prim['attributes'].items():
+        assert np.array_equal(test.accessor(v),mesh.accessor(mesh.doc['meshes'][0]['primitives'][0]['attributes'][k]))
+    meta=dict(model=name,variant='Stand',sha256=digest,source_sha256=stamp['sha256'],
+              vertices=stamp['vertices'],triangles=stamp['triangles'],targets={},seam=0,bones=len(skin['joints']))
+    (root/'measurements.json').write_bytes(json.dumps(meta,indent=2,sort_keys=True).encode())
+    return meta
+
 def publish(name,pins,trial=True):
     import mien_shapes
     p=willow.TRIAL/('Fit'+name+'.json')
     d=json.loads(p.read_text())
-    mien_shapes.POSES[name]=mien_shapes.Features(**pins)
-    m=mien_shapes.write(name,'Stand',reference='Stand',out_name='TrialPortrait' if trial else 'Portrait')
+    if pins.get('masked'):
+        m=plate(name,d['fitted'],trial)
+    else:
+        mien_shapes.POSES[name]=mien_shapes.Features(**pins)
+        m=mien_shapes.write(name,'Stand',reference='Stand',out_name='TrialPortrait' if trial else 'Portrait')
     d.update(face=pins,portrait={k:m[k] for k in ('sha256','vertices','triangles','seam')})
     if not trial:
         if d['small']:

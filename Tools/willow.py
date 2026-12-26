@@ -16,7 +16,41 @@ import weave_motion as wm
 LEDGER=ROOT/'Design/Willow.json'
 TRIAL=ROOT/'QA/Thread'
 
-def adapt(body,base):
+# Raised cuff pivots, measured in the standing Tripo fit (metres).
+# Each side keeps its own warp and the original hand frame.
+CUFFS={
+    'Baker':   ((-.006,.057,.104),(-.012,.031,.071)),
+    'Hauler':  (( .006,.061,.088),( .003,.055,.074)),
+    'Potter':  (( .007,.027,.108),( .008,.032,.104)),
+    'SilkDyer':(( .004,.016,.043),( .001,.012,.052)),
+}
+
+def align_cuffs(role,P,p):
+    if role not in CUFFS:return p
+    q=p.copy()
+    for s,(dy,dz,gain) in zip('rl',CUFFS[role]):
+        e=P['lowerarm_'+s]
+        a=P['upperarm_'+s]-e
+        b=P['hand_'+s]-e
+        x=(p[:,0]-e[0])*SIGN[s]
+        d=abs(b[0])
+        ramp=-min(.179,.868*abs(a[0]),abs(e[0])-.224)
+        fall=1.-smooth(.037*d,.897*d,x)
+        w=smooth(ramp,-.001,x)*fall
+        # Limit the field to the sleeve, even beside the apron ties.
+        w*=1.-smooth(.141,.211,np.abs(p[:,1]-e[1]))
+        w*=1.-smooth(.221,.256,np.abs(p[:,2]-e[2]))
+        cor=np.array([0.,dy,dz])
+        q+=w[:,None]*cor
+        v=q-e
+        arm=np.where(x[:,None]<0.,(-a/abs(a[0]))[None,1:],(b/d)[None,1:])
+        rad=v[:,1:]-x[:,None]*arm
+        swell=gain*smooth(-.037,.017,x)*w
+        q[:,1:]+=swell[:,None]*rad
+    return q
+
+
+def adapt(body,base,cuffs=True):
     # Regularised thin-plate displacements preserve continuous normals across
     # sleeve seams. Additional end anchors keep the face and fingers rigid.
     starts=[];ends=[];regular=[]
@@ -93,7 +127,7 @@ def adapt(body,base):
                 delta+=d*blend
             shift=1.-smooth(.378,.811,x[:,1])
             q[:,0]+=(x[:,0]+delta-q[:,0])*shift
-        return q
+        return align_cuffs(base.name,base.P,q) if cuffs else q
     v=apply(p)
     jac=np.stack([(apply(p+a*.00015)-v)/.00015 for a in np.eye(3)],axis=1)
     norm=np.linalg.solve(jac,body.n[:,:,None])[:,:,0]

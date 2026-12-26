@@ -88,6 +88,626 @@
     "small": false,
     "source": "CourtHost"
   },
+  "CypressMan": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.81384,
+      "sha256": "498f767df431d544e602029370b86f248fe020b536cf41743364e54115a56854",
+      "triangles": 60248,
+      "vertices": 33894
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T07:01:30.360223Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "70e4398c-6317-4cc9-bcf6-de13e20cf913",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T07:01:03.309469Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 61000,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body Chinese man age forty-seven, stocky undertaker and carpenter. Smiling carved red lacquer folk theatre mask with long black painted eyebrows covers entire face. Small black linen cap. Worn brown leather apron to thighs, dark grey trousers and black belt, rolled sleeve ochre silk top. Sawdust on apron, weathered black cloth boots and dark forearms. Historical Northern Song China, 1100 AD. Realistic human proportions, worn silk textures, fully and opaquely clothed. Neutral symmetrical T-pose front view, arms outstretched straight horizontal at shoulder level, elbows straight, palms facing down, empty hands and relaxed fingers, trouser legs separated, feet flat shoulder width apart facing straight forward. Full length, sole to crown. Even indirect daylight, neutral albedo on pure white.",
+          "texture": true
+        },
+        "sha256": "da347f0a14c803351f1779ec1e54cf631137da59836208293357987579ad0493",
+        "source": "SourceAssets/Characters/CypressMan/model.glb",
+        "task_id": "3eb99bc2-0b42-41a5-b0a5-6a0fea12fa0d",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T07:01:41.856237Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "d936974452407ec5fb4c8ed1da3a9e9916100d4c8658f10e67dcab55d9419713",
+        "source": "SourceAssets/Characters/CypressMan/rig.glb",
+        "task_id": "bc9787ca-4741-4896-87b5-2eeb7f232484",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "25cdb8163fa3a7913d4b2daf325691da136719869c4e48244259326d23e74724",
+      "triangles": 60248,
+      "vertices": 33894
+    },
+    "role": "GateClerk",
+    "small": false,
+    "source": "CypressMan"
+  },
+  "EbonBlade": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.52658,
+      "sha256": "449760ffdf96aa90275f3697a21b50ceb92b1c2d8360c6f4cc67bda26c8e9d4b",
+      "triangles": 51980,
+      "vertices": 30340
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:24:05.941300Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "ff5a20a6-9f81-4a58-8f86-b50160fb8bb0",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:23:47.268757Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 53200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body wiry Chinese adult man age thirty, an underworld enforcer. Blackened studded iron lamellar breastplate over dense black cloth. Low profile segmented black short shoulder plates. Hooded black linen head wrap, entire face hidden by curved black lacquer crow mask with piercing eyes, dark bronze beak. Small silver braided knot on black belt and dark bracers. Practical fighting attire. Northern Song China circa 1100 CE black lamellar armour, oil blackened steel and black linen. Realistic adult proportions. Opaque covered body. Both hands empty, closed fingers together, fitted sleeves. Separate trouser legs and black leather boots. Perfect symmetric T pose arms horizontal at shoulder height with straight elbows, palms down. Full length from feet to hair, front view, feet slightly apart. Even diffuse light, clean albedo, isolated on a pure white background.",
+          "texture": true
+        },
+        "sha256": "7fd18d5406725c25840d33d50038787915089d98d310fd6da0aa5797f13a6b75",
+        "source": "SourceAssets/Characters/EbonBlade/model.glb",
+        "task_id": "8d948378-74a1-4c17-9223-05883f82adba",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:24:16.491353Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "020fa1fe1f2b0ad49c046d117a3eb1c001bd2a9ab2f4ab2957c65b73d313d4f4",
+        "source": "SourceAssets/Characters/EbonBlade/rig.glb",
+        "task_id": "0546bc4f-971f-4488-817d-c4be029daf50",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "9c2f98e4f8ec7a529b3bf185f72b3eb308193e4f734b9fcf03c19f49b584c1b5",
+      "triangles": 51980,
+      "vertices": 30340
+    },
+    "role": "GateClerk",
+    "small": false,
+    "source": "EbonBlade"
+  },
+  "HeronLute": {
+    "face": {
+      "left": [
+        124,
+        152.54,
+        16.98,
+        9.31,
+        0.75,
+        0.86
+      ],
+      "mouth": [
+        161.8,
+        229.86,
+        29.96,
+        -2.56,
+        -0.82
+      ],
+      "right": [
+        201.29,
+        154.14,
+        15.2,
+        10.44,
+        -0.19,
+        1.07
+      ],
+      "scale": 0.82
+    },
+    "fitted": {
+      "min_jacobian": 0.7721,
+      "sha256": "f69e7f3af0d60362d6c92e737b133affaf559ebb51d5697569323d8905e16f0d",
+      "triangles": 64154,
+      "vertices": 35638
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:17:24.963387Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "3af1e91b-1398-4be5-a9e3-ad6e21c4de94",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:17:13.251828Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 64200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body Chinese woman musician age thirty-five, thoughtful heart-shaped face, fine arched brows, single beauty spot left of mouth. Black hair gathered in a tall oiled topknot with single long gold crane pin. Pearl gauze over opaque cream silk crossed collar, tiny brown embroidery of autumn leaves, old gold belt and aubergine silk trousers. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "7dd91f82c72712f41a831d44c38e80457d385ddb02fb2af3f1035bd0d3b26403",
+        "source": "SourceAssets/Characters/HeronLute/model.glb",
+        "task_id": "9abb80ea-129f-46ca-9d7f-e1eae4090f85",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:17:55.221442Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "de40e24c376430b6697b3f3174b844108b8aaecaedbb5bf67f992f70a83a1412",
+        "source": "SourceAssets/Characters/HeronLute/rig.glb",
+        "task_id": "eb3e3c2f-e5ca-42fb-ac9d-3c2a9fc83cde",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 85,
+      "sha256": "93dbb24ead1e2532b2922dc3bc05162e7578155e672de07069154f02494df3ec",
+      "triangles": 75280,
+      "vertices": 41796
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "HeronLute"
+  },
+  "IndigoFan": {
+    "face": {
+      "left": [
+        122.44,
+        143.57,
+        18.43,
+        9.11,
+        0.91,
+        1.35
+      ],
+      "mouth": [
+        160.49,
+        217.41,
+        32.76,
+        -6.17,
+        -1.14
+      ],
+      "right": [
+        199.39,
+        141.7,
+        16.82,
+        10.28,
+        -1.21,
+        1.06
+      ],
+      "scale": 0.82
+    },
+    "fitted": {
+      "min_jacobian": 0.70535,
+      "sha256": "cc46351165f3924c53968a173f680ae6ce38889d022d99262ea32d9bf5015531",
+      "triangles": 63360,
+      "vertices": 35697
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:14:59.891693Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "9a28ae9c-243c-4cb4-a8a1-c962d791d58b",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:14:30.729731Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 65100,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body elegant Chinese woman age thirty-two, porcelain oval face with an elusive wry smile. Dark wavy hair dressed high in round concentric chignon with silver fan ornament, ivory gardenias. Layered lapis silk gauze jacket with clouds embroidered in silver over opaque indigo silk and slate trousers. Celadon embroidered belt. Slender, poised. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "967d46184dcbc0bcf2207fb09d0f6c9b8d1c96797fdb2ae474223f98131b4085",
+        "source": "SourceAssets/Characters/IndigoFan/model.glb",
+        "task_id": "71382979-364a-44f9-b794-2615b4dd4af1",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:16:02.008114Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "39daa1b71497631e1e53b76ec2a7bf2ff1dd6711662a050ebde022070f9077b6",
+        "source": "SourceAssets/Characters/IndigoFan/rig.glb",
+        "task_id": "6ebd0bcd-7b9e-4f73-84f4-48676c8ed4ed",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 83,
+      "sha256": "e7010678ba8f4ac35ce134daf653d14cc1cb6dba48b5f18ac98109f670a2943c",
+      "triangles": 74978,
+      "vertices": 42029
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "IndigoFan"
+  },
+  "IronOrchid": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.16297,
+      "sha256": "7341c521fb0b3c8bb651f282a3be6823e9714664d5ab3f4413171cafac9c7073",
+      "triangles": 57840,
+      "vertices": 32830
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:25:45.301626Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "5bea0b93-b007-47e5-9294-e97cbbde54bd",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:25:06.447864Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 57900,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body athletic Chinese woman age thirty-seven. Captain of a secret night watch. Close fitting black scale armoured jacket edged in burnished iron, embossed black leather vambraces. Glossy black high knot and small silver hair ring. Dramatic carved black wooden fox mask over her entire face, tiny brass brows, dark eyes. Black satin sash with subtle muted purple knot accents. Northern Song China circa 1100 CE black lamellar armour, oil blackened steel and black linen. Realistic adult proportions. Opaque covered body. Both hands empty, closed fingers together, fitted sleeves. Separate trouser legs and black leather boots. Perfect symmetric T pose arms horizontal at shoulder height with straight elbows, palms down. Full length from feet to hair, front view, feet slightly apart. Even diffuse light, clean albedo, isolated on a pure white background.",
+          "texture": true
+        },
+        "sha256": "e9245103971827f5b9ce7b2903a984abb6b831358f6ae97c6c9b831a001087f5",
+        "source": "SourceAssets/Characters/IronOrchid/model.glb",
+        "task_id": "f419f3ba-90aa-415d-8b3a-bd0941f19a19",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:26:17.221738Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "c6dcf636a6f4a4a43a35dc70d8b43d25c58652c387c777dbb988f4bcff58a71b",
+        "source": "SourceAssets/Characters/IronOrchid/rig.glb",
+        "task_id": "acd032c0-a3ea-4cd1-a486-1a579a953bd7",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "dc46b43b79dd6026d9cec710a0a8a9a4a9c5ebcccb936bd3509f7b3cdba8dd7c",
+      "triangles": 57840,
+      "vertices": 32830
+    },
+    "role": "GateClerk",
+    "small": false,
+    "source": "IronOrchid"
+  },
+  "JackalHelm": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.78068,
+      "sha256": "2d36accc8b4a09947ba8a99adddf37aaad4b64a02704589be9940a251ffb0208",
+      "triangles": 60664,
+      "vertices": 34727
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T07:01:30.650384Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "0a9ec172-ae8c-4878-ae78-3cd566c5b92d",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:59:54.365527Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 62800,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body muscular Chinese male black market guard age forty-one. Pitch black iron lamellar armour over black fabric short tunic, black head wrap. Entire face covered by a fine carved black steel wolf mask with closed gold eye slits and raised snarl. Black cloak pinned like a scarf at his neck. Black scale guard down to upper thigh, black trousers and boots. Historical Northern Song China, 1100 AD. Realistic human proportions, worn silk textures, fully and opaquely clothed. Neutral symmetrical T-pose front view, arms outstretched straight horizontal at shoulder level, elbows straight, palms facing down, empty hands and relaxed fingers, trouser legs separated, feet flat shoulder width apart facing straight forward. Full length, sole to crown. Even indirect daylight, neutral albedo on pure white.",
+          "texture": true
+        },
+        "sha256": "5f801f6e343fea62ad22338797a4d81eba8d2f839f02034370e81c1d45a08aac",
+        "source": "SourceAssets/Characters/JackalHelm/model.glb",
+        "task_id": "fd6cbe34-5e59-4aa2-ac7e-12017ff37c85",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T07:01:44.387015Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "2bcaa1a6af59c6ef54a9fa7940da0ddd0cae9529388e00d4ad3f1224e90516f2",
+        "source": "SourceAssets/Characters/JackalHelm/rig.glb",
+        "task_id": "0de56889-b90f-4cbf-aa00-0ef12fcb82bd",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "c4372b82a0d93c3135cfff18475a7b4a25ec5ae4c62bc252af391eeaec21b5fa",
+      "triangles": 60664,
+      "vertices": 34727
+    },
+    "role": "GateClerk",
+    "small": false,
+    "source": "JackalHelm"
+  },
+  "JadeTea": {
+    "face": {
+      "left": [
+        120.91,
+        160.54,
+        17.88,
+        9.87,
+        0.58,
+        0.88
+      ],
+      "mouth": [
+        161.12,
+        238.12,
+        33.93,
+        -3.6,
+        0.46
+      ],
+      "right": [
+        202.23,
+        160.59,
+        17.34,
+        9.71,
+        -0.94,
+        1.14
+      ],
+      "scale": 0.86
+    },
+    "fitted": {
+      "min_jacobian": 0.33527,
+      "sha256": "65a9624d092293464298fea3252e0d4b69a080f4bb962c51ff54d9209f0b8867",
+      "triangles": 61988,
+      "vertices": 34941
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:19:08.862593Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "b3ab51ec-3c49-413f-aad4-cfee47559534",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:18:55.434751Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 62800,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body Chinese woman age twenty-nine with round copper face, long lashes and kind restrained smile. Dark hair in low wide symmetrical buns with pearl ornaments and pink lotus buds. Mist blue gauze jacket over opaque dark teal silk, tiny embroidered osmanthus buds on collar, plum satin sash and deep jade silk trousers. Song court finery. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "14238d7f1d4048a4139471c0cfa691d7bfb8627794db3d95f49785b3d17f53d3",
+        "source": "SourceAssets/Characters/JadeTea/model.glb",
+        "task_id": "ef22e9c9-403e-41cc-a41e-7e7ed25939f2",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:19:29.123288Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "0cc8d8196bce39114d808f829b69ae15db811a165a34ce50b5368293b9bbaa26",
+        "source": "SourceAssets/Characters/JadeTea/rig.glb",
+        "task_id": "f8771b7b-e065-4008-93f0-ce5813950b3b",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 83,
+      "sha256": "6f6e154cf005f94d58f8dde6b0b08914559d8e4708ad92eb1c3928fc76db9396",
+      "triangles": 74900,
+      "vertices": 41929
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "JadeTea"
+  },
+  "LotusDancer": {
+    "face": {
+      "left": [
+        126.37,
+        171.65,
+        15.72,
+        9.75,
+        1.51,
+        1.21
+      ],
+      "mouth": [
+        162.82,
+        248.2,
+        22.41,
+        -1.27,
+        -1.1
+      ],
+      "right": [
+        202.01,
+        170.72,
+        16.88,
+        11.31,
+        -1.63,
+        1.18
+      ],
+      "scale": 0.75
+    },
+    "fitted": {
+      "min_jacobian": 0.89419,
+      "sha256": "ae52b96048f88efa6c6d263f8686ba8b10d2e4b4381f2e99c480d069c0f74369",
+      "triangles": 61288,
+      "vertices": 35272
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:14:59.727421Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "e16cfa63-12fd-4497-8249-635aeb37f262",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:14:29.643127Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 63200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body Chinese female professional dancer age twenty-eight, lithe, almond eyes and full cherry lips, red forehead petal. Glossy raven hair in high crescent coiffure with gold phoenix hair comb. Jade gauze top over opaque celadon bodice, piped gold trim and white lotus flowers, emerald silk belt. Sea green silk trousers and brocade slippers. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "71b20e6be66a8460671cb58267bbff655d03a4cdcfb8d216aeb06624f401f446",
+        "source": "SourceAssets/Characters/LotusDancer/model.glb",
+        "task_id": "2136f5a8-c430-4f84-9ccc-ee7d08640087",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:15:58.111464Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "19f9416114469e201e968ca82d3562b1ca2d62ca963be89a4c94f3466f246c9e",
+        "source": "SourceAssets/Characters/LotusDancer/rig.glb",
+        "task_id": "35f8a9a9-a24d-4f1c-a882-ca385028cf81",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 58,
+      "sha256": "9d1e738e2c0ff06936415aa6a38ac9ff27201122e68265d474b8db80517098fc",
+      "triangles": 72942,
+      "vertices": 41555
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "LotusDancer"
+  },
   "Meadow": {
     "face": {
       "left": [
@@ -177,6 +797,583 @@
     "small": true,
     "source": "Meadow"
   },
+  "NightWarden": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.70226,
+      "sha256": "ad56ce07cebebcddf94e196c1e26fd494656c1cde22ec5248e12859a53f5ed1c",
+      "triangles": 57700,
+      "vertices": 32495
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:23:48.713652Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "8e4240d5-41ce-4206-86fd-7d9837178573",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:23:40.528630Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 60100,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body tall and broad-shouldered Chinese adult man age forty. Imposing warden of a secret guild. Blackened steel small lamellar plates and short overlapping black waist lames. Head fully wrapped in dark silk and fierce matte black carved wooden tiger mask covering his face, narrow eyes under thick brows. Round black helmet, antique brass engraved tiger on his black sash buckle, braided dark leather arm guards. Northern Song China circa 1100 CE black lamellar armour, oil blackened steel and black linen. Realistic adult proportions. Opaque covered body. Both hands empty, closed fingers together, fitted sleeves. Separate trouser legs and black leather boots. Perfect symmetric T pose arms horizontal at shoulder height with straight elbows, palms down. Full length from feet to hair, front view, feet slightly apart. Even diffuse light, clean albedo, isolated on a pure white background.",
+          "texture": true
+        },
+        "sha256": "e4e2824828b657c7ef7a48b89eb9c84f531bca0ce60b3c9d91542cc7aa0e41c6",
+        "source": "SourceAssets/Characters/NightWarden/model.glb",
+        "task_id": "47828c1f-78a0-43dd-857a-d3c020967f46",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:23:59.267045Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "e21c5135135fe675620bb65bbd5e4ab4b09105c84c12a183627b7b78e5b58eb1",
+        "source": "SourceAssets/Characters/NightWarden/rig.glb",
+        "task_id": "ef003404-2636-42ca-bb03-fa5d4ad3e9f0",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "b9f6acee079021f1a95651587965f6a49649f639347f1e1e955694d883d83402",
+      "triangles": 57700,
+      "vertices": 32495
+    },
+    "role": "GateClerk",
+    "small": false,
+    "source": "NightWarden"
+  },
+  "OchreHand": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.78165,
+      "sha256": "747dcf82f3bbdc0247d9e0247a8410d825162c17685f3ebbb1eda7bdada871db",
+      "triangles": 58390,
+      "vertices": 33523
+    },
+    "height_cm": 168,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T07:01:09.173941Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "8759c9d3-9f1d-4245-842f-1570163f50c0",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:58:34.975978Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 58600,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body Chinese man age sixty in practical potter clothes. Bare dark forearms, rolled sleeves. Green glazed ceramic guardian lion mask covering face including eyes and nose. Black hair in knotted rag turban. Indigo shirt, yellow ochre linen apron down to thigh stained by clay and black leather belt. Two brown trousers legs. Historical Northern Song China, 1100 AD. Realistic human proportions, worn silk textures, fully and opaquely clothed. Neutral symmetrical T-pose front view, arms outstretched straight horizontal at shoulder level, elbows straight, palms facing down, empty hands and relaxed fingers, trouser legs separated, feet flat shoulder width apart facing straight forward. Full length, sole to crown. Even indirect daylight, neutral albedo on pure white.",
+          "texture": true
+        },
+        "sha256": "0c0733c9ea7066b0c18a899ab8c8eb985fb35a44bc3d4121c60c409ce2bff372",
+        "source": "SourceAssets/Characters/OchreHand/model.glb",
+        "task_id": "25c6eddc-b2bb-4373-8365-f676df8d5e1c",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T07:01:18.129324Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "0b2dfb099137bee3062b367fa46f976ef0c7a1a4952907e1cc0285376f17d75a",
+        "source": "SourceAssets/Characters/OchreHand/rig.glb",
+        "task_id": "46026973-a16d-46be-a21b-faab1822863c",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "5c186647f45df4dfbba33847472e9fe05d520c849dec3fc4305433ac5422e52c",
+      "triangles": 58390,
+      "vertices": 33523
+    },
+    "role": "Baker",
+    "small": false,
+    "source": "OchreHand"
+  },
+  "PearlSongstress": {
+    "face": {
+      "left": [
+        126.09,
+        137.62,
+        16.23,
+        10.67,
+        1.66,
+        1.23
+      ],
+      "mouth": [
+        163.41,
+        217.16,
+        27.74,
+        -1.62,
+        -0.28
+      ],
+      "right": [
+        201.86,
+        136.67,
+        16.02,
+        9.18,
+        -0.16,
+        0.87
+      ],
+      "scale": 0.91
+    },
+    "fitted": {
+      "min_jacobian": 0.73343,
+      "sha256": "5efa0a61e6630cb48f9081a892c1e9071f23eb2c319cda1368749b3cb9acaf0e",
+      "triangles": 63842,
+      "vertices": 36553
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:19:49.119448Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "677f34d8-a3c8-489b-81d1-68e43518337d",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:19:32.559638Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 65200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body Chinese adult woman singer age thirty-eight, generous features, mature confident face, graceful eyebrows and red lips. Raven hair large coiffed figure eight bun at crown with a cluster of pearls and magnolia. Rose pink gauze over opaque dusty rose silk, purple floral embroidered sash and deep mulberry trousers. Gilded shoe detail. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "d02891b69d36509ccce819f7404430e64ab37ceb0ef4722ccbf7041eb7e148c1",
+        "source": "SourceAssets/Characters/PearlSongstress/model.glb",
+        "task_id": "27ffb384-5899-410e-8a8b-55ada0530b13",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:20:38.131861Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "1ca22b4058fc022c7ea943bcfef3122ebc0c6fb5fa61d7bfc3af8c0186c9d99d",
+        "source": "SourceAssets/Characters/PearlSongstress/rig.glb",
+        "task_id": "574a7d42-99c6-470d-b6c9-1a04458933bb",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 76,
+      "sha256": "6b0c82d111fcb455140cf9749a181a0506c92f00176bd8803cac41ef2e622d46",
+      "triangles": 75682,
+      "vertices": 43029
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "PearlSongstress"
+  },
+  "PlumHost": {
+    "face": {
+      "left": [
+        124.04,
+        163.71,
+        16.71,
+        8.29,
+        1.86,
+        0.97
+      ],
+      "mouth": [
+        160.27,
+        238.68,
+        30.11,
+        -4.37,
+        -1.52
+      ],
+      "right": [
+        198.5,
+        162.41,
+        17.56,
+        8.99,
+        -1.33,
+        0.93
+      ],
+      "scale": 0.85
+    },
+    "fitted": {
+      "min_jacobian": 0.66423,
+      "sha256": "a1f5f01cc1a74739a1b1d8e35a086d88eb33968c430527b73b076f3091c0141c",
+      "triangles": 64216,
+      "vertices": 36140
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:21:38.945731Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "b8cc5b8c-380e-4255-b2f8-afd416bd2435",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:21:12.505050Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 64300,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body tall Chinese woman age forty-two, master of ceremonies, fine laugh lines and narrow hazel eyes. Midnight hair in broad lacquered bun with peacock enamel pin, short gold earrings. Gold gauze over opaque burgundy upper silk coat with rich embroidered vines and phoenix feathers on collar, gilt jade belt and violet black trousers. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "d85842c6af0ac23e07424fa597097c05c673391114853ca6ef79e4d366b36026",
+        "source": "SourceAssets/Characters/PlumHost/model.glb",
+        "task_id": "27efe4d1-9e9a-4e33-b1e0-81589aecd21c",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:22:16.104489Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "4a84f819b881af4e4899ee25f18aaa2b908c723a6c3f9e293a97f711f680311f",
+        "source": "SourceAssets/Characters/PlumHost/rig.glb",
+        "task_id": "702b0e0d-0585-4a95-9e89-a184db4c5856",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 75,
+      "sha256": "2a15920655eb03f0a57a9406edaad3e215993d0d61d920c020f5a7e62e0094fc",
+      "triangles": 74638,
+      "vertices": 41886
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "PlumHost"
+  },
+  "ReedPipes": {
+    "face": {
+      "left": [
+        121.63,
+        145.52,
+        18.83,
+        11,
+        1.11,
+        1.17
+      ],
+      "mouth": [
+        162.67,
+        222.65,
+        27.29,
+        -3.91,
+        -1.44
+      ],
+      "right": [
+        204.08,
+        144.3,
+        17.53,
+        10.72,
+        -1.63,
+        1.07
+      ],
+      "scale": 0.89
+    },
+    "fitted": {
+      "min_jacobian": 0.74278,
+      "sha256": "02cfe9339161c6daf4b171225f391b5a15c98d946e060b48145de5c866c95575",
+      "triangles": 63298,
+      "vertices": 35648
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:22:10.619011Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "e8e3711e-5ad0-4aab-9555-9fbd03be44bd",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:21:46.219301Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 64200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body slender Chinese woman age thirty-three, delicate long face and soft green eyeshadow, cinnabar red lips. Coiled black hair high with gold comb and a fresh camellia. Lilac gauze over opaque lavender silk top with white butterfly embroidery, pale blue sash, dark mauve trousers and ivory slippers. Fine seed pearl collar. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "af4eb1bcd9bd27bc987aafc1269256bc9fc90185e7719a999eee56a45bf1789f",
+        "source": "SourceAssets/Characters/ReedPipes/model.glb",
+        "task_id": "6e70ebf0-705e-45ad-9620-986e7a4d9399",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:22:32.736509Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "adf049d2fc364f75a0d8a68cbb3196cfb119a2ac2317e4227a696a02684711a2",
+        "source": "SourceAssets/Characters/ReedPipes/rig.glb",
+        "task_id": "7362a83d-db91-4cd2-b5df-2a238f13eec1",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 66,
+      "sha256": "eb7ec475d91f51b910d5d73b759226ccea7206f3143541b0af29adf1381904a4",
+      "triangles": 75436,
+      "vertices": 42133
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "ReedPipes"
+  },
+  "RubyDancer": {
+    "face": {
+      "left": [
+        131.28,
+        139.61,
+        14.2,
+        10.49,
+        1.12,
+        1.03
+      ],
+      "mouth": [
+        166.42,
+        214.75,
+        24.6,
+        0.88,
+        -0.49
+      ],
+      "right": [
+        205.71,
+        136.72,
+        15.81,
+        8.34,
+        -1.64,
+        1.17
+      ],
+      "scale": 0.78
+    },
+    "fitted": {
+      "min_jacobian": 0.51806,
+      "sha256": "e8e505fc4c78e6e36cf2e32e5bd685aa43297292b5144c2aacaa67c8c9c8d0e8",
+      "triangles": 63486,
+      "vertices": 35557
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T06:17:52.918759Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "f3bb25f6-5301-4189-96c0-53fda6bb8ca0",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:17:15.925828Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 63500,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body Chinese woman age thirty, lively dancer with strong cheekbones and warm amber skin. Crown of braided dark hair, small fresh red peonies, golden filigree accents. Poppy gauze over an opaque persimmon red silk top with exquisite pale plum blossom embroidery, gilt border, golden orange sash, dark red silk trousers and red slippers. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "3b6dbaa50bbe4c76172ad562d57b957d0bc7f7dd89dd98b31c876876b72bf53d",
+        "source": "SourceAssets/Characters/RubyDancer/model.glb",
+        "task_id": "f6d8c28e-29d2-44d1-88f9-ab9d2821ed5a",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T06:18:21.166524Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "07da2d3522c2a84c3c87ede62f522815c02cb3e62384029bab07b0f9c4126bdf",
+        "source": "SourceAssets/Characters/RubyDancer/rig.glb",
+        "task_id": "eab56e4d-618f-4c09-824d-7d52e18ad27f",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 65,
+      "sha256": "10ff2055554a1790cf564f0cd7dec5b5ee00d62561bccef83bf49103086d38c7",
+      "triangles": 74174,
+      "vertices": 41365
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "RubyDancer"
+  },
+  "SaffronPour": {
+    "face": {
+      "left": [
+        125.68,
+        136.99,
+        16.3,
+        10.05,
+        1.05,
+        1.03
+      ],
+      "mouth": [
+        160.91,
+        215.6,
+        27.44,
+        -2.93,
+        -1.05
+      ],
+      "right": [
+        197.4,
+        135.8,
+        15.65,
+        9.95,
+        -1.66,
+        1.09
+      ],
+      "scale": 0.92
+    },
+    "fitted": {
+      "min_jacobian": 0.77881,
+      "sha256": "fc4b311d1212b6e069e5b7bb26643607d0bd464d47abaf3ae5a59278614f1cfe",
+      "triangles": 63668,
+      "vertices": 35405
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T05:53:19.367641Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "63592ef9-97b8-4fa1-9874-160514ebd09c",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T05:51:14.792229Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 63800,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern fashion, gown, long skirt, flowing sleeves, dangling props, raised heels, open mouth, bent elbows, hands together, shadow across face, side light, fantasy armour, pedestal, crowd, illustration",
+          "pbr": true,
+          "prompt": "One full body Chinese woman restaurant hostess age thirty. Soft oval face, plum lipstick, arching dark eyebrows. Raven black hair dressed in two high loops with one small golden jasmine pin. Apricot gauze over a solid tea-rose red embroidered silk ruqun short top and black plum trousers. Wide peony gold waist sash. Tiny gold earrings. Gentle and intelligent. Northern Song Kaifeng 1100 AD. Fine silk weave, muted rich colours, gold edges, opaque inner clothes. Realistic adult proportions. Calm anatomically natural symmetrical face, dark eyes looking straight at viewer, mouth closed. Hands empty fingers together, slender straight fitted cuffs at wrist. Short crossover jacket stops at upper thigh, two clearly separated trouser legs, flat silk shoes. Perfect symmetric T pose, both arms straight out horizontally at shoulder height palms down. Full length from shoes to hair, front view, feet slightly apart. Neutral diffuse albedo, evenly lit face from both sides, seamless white background.",
+          "texture": true
+        },
+        "sha256": "ffc912ae317cf3d058295ebdaf386283192141ddff639853b6833a7285e12684",
+        "source": "SourceAssets/Characters/SaffronPour/model.glb",
+        "task_id": "e15e8104-6271-484c-b516-d548fa6a6e97",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T05:53:43.665131Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "2267694cfad9cb868e814845beefd5d945ddd00f1c252ecb95b26dac9b5a7278",
+        "source": "SourceAssets/Characters/SaffronPour/rig.glb",
+        "task_id": "1eb9124f-6c46-4d4a-991e-7809b342a372",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 84,
+      "sha256": "ba7c7c4a5e90cfabaa8c1a52ce74988da4ce717cc42de386e5b9267dd36e227e",
+      "triangles": 74552,
+      "vertices": 41432
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "SaffronPour"
+  },
   "ShieldFoot": {
     "face": {
       "left": [
@@ -265,6 +1462,72 @@
     "role": "GateClerk",
     "small": false,
     "source": "ShieldFoot"
+  },
+  "SnowWidow": {
+    "face": {
+      "masked": true
+    },
+    "fitted": {
+      "min_jacobian": 0.58114,
+      "sha256": "dbcb8178268a04701a625f41b4feb53b71aafe151eb49ee68a898c811177c836",
+      "triangles": 58784,
+      "vertices": 33507
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-26T07:01:09.183623Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "414b9ed5-5507-4533-8e9f-e3da1235470f",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-26T06:58:37.115569Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 59700,
+          "model": "v3.1-20260211",
+          "negative_prompt": "modern, leggings, sword, weapon, staff, banner, crowd, crossed arms, fists, kneeling, bent elbows, long skirt, long coat, fluttering fabric, fantasy illustration, cartoon, pedestal, letters, skulls, horns",
+          "pbr": true,
+          "prompt": "One full body Chinese woman age fifty, master of a paper lantern shop. Silver streaked hair in a high bun with a white camellia and white silk mourning ribbon. White carved porcelain crane mask with thin ink eye slits and cinnabar lips completely covers the face. Tattered ivory hemp blouse over white trousered legs, pale grey apron to mid thigh, short white sleeves with ink stains and faded black embroidered sash. Historical Northern Song China, 1100 AD. Realistic human proportions, worn silk textures, fully and opaquely clothed. Neutral symmetrical T-pose front view, arms outstretched straight horizontal at shoulder level, elbows straight, palms facing down, empty hands and relaxed fingers, trouser legs separated, feet flat shoulder width apart facing straight forward. Full length, sole to crown. Even indirect daylight, neutral albedo on pure white.",
+          "texture": true
+        },
+        "sha256": "c7832cd2ec5018020e195910bae1b737cdb553fdbf35aea3627d79e84c0b25b9",
+        "source": "SourceAssets/Characters/SnowWidow/model.glb",
+        "task_id": "c7b67dbc-19b1-407e-be75-924ca6ce56d5",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-26T07:01:17.947943Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "4a4f2eca67452b40c0aa0ed78df41bc6a9fbf8ea449ef80dcfde7b0340074c42",
+        "source": "SourceAssets/Characters/SnowWidow/rig.glb",
+        "task_id": "f3891ec4-ca2d-4ec7-bc46-084b4715789d",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 0,
+      "sha256": "762a6ef645625d8b5af4f53d08188c4e724bb665814f84b3e91877bb61f26dd4",
+      "triangles": 58784,
+      "vertices": 33507
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "SnowWidow"
   },
   "Sparrow": {
     "face": {

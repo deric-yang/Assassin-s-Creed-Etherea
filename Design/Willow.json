@@ -46,8 +46,8 @@
       "scale": 1.09
     },
     "fitted": {
-      "min_jacobian": 0.66188,
-      "sha256": "d27609cdaeb1c153b1eff7c4a5d6d10b54804953c51c752f710011cddb336eb9",
+      "min_jacobian": 0.69874,
+      "sha256": "1a21986c48afcff17ac9f08fdb1914172a513809534e2f838e2511a7964b787f",
       "triangles": 48046,
       "vertices": 27145
     },
@@ -101,13 +101,13 @@
     "variants": {
       "Mien": {
         "seam": 104,
-        "sha256": "0bc58c6968ce5bf4ed8d2a7a9871652c38a78fd3adb1be077b474e5cfe0f2bd5",
+        "sha256": "c0bdeed15facd7407ea13fce82828d65715a141e240e80a1d91ef383cdd6d6d4",
         "triangles": 63946,
         "vertices": 35753
       },
       "MienToolGrip": {
         "seam": 104,
-        "sha256": "083036ad6f7532b998c08df861a76908a17213d9f58f2408213682ae2f31ed71",
+        "sha256": "9ba28e496e3e013b83e6e63b52d5c807877a803b00dfaa7894e4312c90fec696",
         "triangles": 63946,
         "vertices": 35753
       }
@@ -479,7 +479,7 @@
     },
     "fitted": {
       "min_jacobian": 0.57781,
-      "sha256": "b38617331c0c2ebc241b62304a58d6d5aef647a3636939b73905c59c71d01c87",
+      "sha256": "e40375114e9bd96a3e1ee39fe38075b15a9b875631d2f659954fd10801fcfc21",
       "triangles": 54780,
       "vertices": 31037
     },
@@ -533,13 +533,13 @@
     "variants": {
       "Mien": {
         "seam": 92,
-        "sha256": "d2878b25cdfcfbd83325bcfe22be84e420a496b9d74a9df8d48c5b6d387b2e61",
+        "sha256": "2372dbb65880b1daf45ef8cff5241e757985e8fe3c11f88e9ae3293e153063ab",
         "triangles": 68436,
         "vertices": 38499
       },
       "MienToolGrip": {
         "seam": 92,
-        "sha256": "fb52cc71584a3d23ed3e4cd0a1924061b013c810e3283aad3a5052819d8e2c5e",
+        "sha256": "efe7dd7804dc9bc7612415b3362dac5739baf84c401c04faeb1c8e15d5de3ab2",
         "triangles": 68436,
         "vertices": 38499
       }
@@ -1289,7 +1289,7 @@
     },
     "fitted": {
       "min_jacobian": 0.50281,
-      "sha256": "64e68f34d56fa02a79396a41153fc9e86ff575dc8a2392595deebff45186cd4a",
+      "sha256": "be993d43116435bb9ae2439e19699e8ad5946649aa52e1d8a1aa33d94493f2b6",
       "triangles": 50972,
       "vertices": 28928
     },
@@ -1343,13 +1343,13 @@
     "variants": {
       "Mien": {
         "seam": 94,
-        "sha256": "d739225127a256fca591c9d02b105b91158217c8299fb4caf640c093b4a5bf12",
+        "sha256": "064513092c13c5416bb80c26cf11bc2281fabe001098766df6ec900cfaf1409e",
         "triangles": 64050,
         "vertices": 36040
       },
       "MienPaperGrip": {
         "seam": 94,
-        "sha256": "dd9c4e66019766c8e760561e3ffe4c4de5d64ec3c1f53f4aa778d79e6a681d0d",
+        "sha256": "a85ff09b62d12b72faeebfdc7ac27065f9d50760e2e78297b70aa47c1de64d55",
         "triangles": 64050,
         "vertices": 36040
       }
@@ -1703,7 +1703,7 @@
     },
     "fitted": {
       "min_jacobian": 0.73174,
-      "sha256": "431bc84bed4ca19a322ca9a0d8eb0307b2db49d49bad7f80afaef927952c6904",
+      "sha256": "15d8dc12e9d3dfa78975f1a3ee4eec32e63f5a04693864b8ccba28201de2bb7b",
       "triangles": 55144,
       "vertices": 31122
     },
@@ -1757,13 +1757,13 @@
     "variants": {
       "Mien": {
         "seam": 83,
-        "sha256": "0e7a09f16b51ac433e0f5d734326016b946f664d4967e715fa6e2f8033114d14",
+        "sha256": "59a15a26aea87cd0447c1cb8f77c5fba148486cc552d1cbf96289ef2207a3a4f",
         "triangles": 67118,
         "vertices": 37687
       },
       "MienToolGrip": {
         "seam": 83,
-        "sha256": "733426ab4edf84f99430bbb7367974029cbf4400c0b27eb8288daf7458d25ec9",
+        "sha256": "73928d2f9e3381ea8027e662737fa9559cb59721f820a6357e010128ec597b27",
         "triangles": 67118,
         "vertices": 37687
       }

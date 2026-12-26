@@ -17,6 +17,8 @@ younger={fit['role']:key for key,fit in listings.items() if fit['small']}
 portrait_pass='-Portraits' in u.SystemLibrary.get_command_line()
 filtering=re.search(r'-Willow=([a-zA-Z0-9,]+)',u.SystemLibrary.get_command_line())
 selected=set(filtering[1].split(',')) if filtering else set()
+target=re.search(r'-Faces=([a-zA-Z0-9,]+)',u.SystemLibrary.get_command_line()) if portrait_pass else None
+faces=set(target[1].split(',')) if target else set()
 pilot=portrait_pass or '-MienOnly' in u.SystemLibrary.get_command_line() or bool(selected)
 out=json.loads((ROOT/'QA/livery.json').read_text()) if pilot else {}
 # Stage and cuju groups read as ensembles. The original skin and uncovered
@@ -122,7 +124,19 @@ return saturate(wrapped);
         mask='float hem=smoothstep(Bind.x>0.?%f:%f,Bind.x>0.?%f:%f,wrist-abs(Bind.x));'%(qa[0],qb[0],qa[1],qb[1])
         formula=re.sub(r'float hem=[^;]+;',mask,formula)
     courier=name=='FerryRunner'
-    if name in mien:
+    # Bespoke outfits already have individual PBR textiles. Preserve the
+    # original colour and only add dye for deliberate crowd variants.
+    masked=stand and listings[stand]['face'].get('masked')
+    if stand and stand not in ('ShieldFoot','WineGuest','CourtHost'):
+        formula=formula.replace('min(.962,.487+.117*Variant)','saturate(.122*Variant)')
+    if masked:
+        form='Portrait'
+        g.output('BASE_COLOR',albedo)
+        g.output('NORMAL',n)
+        g.result('ROUGHNESS',1,'return clamp(Spec.g*.923,.286,.914);','Black lacquer and silk',Spec=mr)
+        g.result('METALLIC',1,'return Spec.b*.816;','Blackened fittings',Spec=mr)
+        g.output('SPECULAR',.375)
+    elif name in mien:
         g.m.set_editor_property('used_with_morph_targets',True)
         # Only the inset faces have UV1.x > 1.5. Existing garments, hands
         # and bodies sharing this material keep their base response.
@@ -212,8 +226,9 @@ for name in people:
     if selected and name not in selected:continue
     if not pilot or name in mien:run(name)
 if not selected:
-    for name in small:run(name,True)
+    for name in small:
+        if not faces or younger.get(name) in faces:run(name,True)
     for key,fit in listings.items():
-        if not fit['small']:run(fit['role'],False,key)
+        if not fit['small'] and (not faces or key in faces):run(fit['role'],False,key)
 assert sum(len(d['instances']) for d in out.values())==len(roster)
 u.log('BIAN wardrobe ready')
