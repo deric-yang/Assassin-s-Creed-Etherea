@@ -14,6 +14,22 @@ import willow
 import weave_motion as wm
 
 ACTORS={
+    'PlumSlipper':('Musician',False),
+    'AmberPerfume':('Musician',False),
+    'WispSwallow':('Musician',False),
+    'PoolReed':('Baker',False),
+    'CinnabarBloom':('Musician',False),
+    'NightPear':('Musician',False),
+    'LakeMatron':('Musician',False),
+    'PearlGuest':('Baker',False),
+    'PearlSinger':('Musician',False),
+    'BirdDancer':('Musician',False),
+    'TeaDrummer':('Baker',False),
+    'OrchidKeeper':('Musician',False),
+    'CypressMist':('Musician',False),
+    'RestingJun':('Baker',False),
+    'TeaBath':('Musician',False),
+    'NightScholar':('Baker',False),
     'WineGuest':('Baker',False),
     'CourtHost':('Musician',False),
     'SnowWidow':('Musician',False),

@@ -56,6 +56,43 @@ def adapt(body,base,cuffs=True):
     starts=[];ends=[];regular=[]
     def stance(s):return abs(s.P['foot_l'][0]-s.P['foot_r'][0])
     widen=stance(base)>stance(body)+.135 and stance(body)<.18
+    # The peacock dancer's boots stand one ahead of the other in her
+    # scan. The two legs are separate shells until the top of the thigh.
+    # Preserve their section through the warp to the parallel stance.
+    crossed=body.name=='BirdDancer'
+    if crossed:
+        from scipy.sparse import csr_matrix
+        from scipy.sparse.csgraph import connected_components
+        verts,idx=np.unique(body.v.round(6),axis=0,return_inverse=True)
+        tri=body.tri[body.v[body.tri,1].max(1)<.623]
+        a=idx[tri].ravel()
+        b=idx[np.roll(tri,1,axis=1)].ravel()
+        adj=csr_matrix((np.ones(len(a)),(a,b)),shape=(len(verts),)*2)
+        shells=connected_components(adj,directed=False)[1][idx]
+        feet={}
+        for s in 'lr':
+            w=body.weight(['foot_'+s])
+            island=np.bincount(shells,weights=w).argmax()
+            feet[s]=shells==island
+            assert (feet[s]&(body.v[:,1]<.2)).sum()>1000
+        assert not (feet['l']&feet['r']).any()
+        assert not ((body.v[:,1]<.56)&~(feet['l']|feet['r'])).any()
+    def leg_shape(p,q):
+        for side,sel in feet.items():
+            toe=body.P['foot_'+side]; knee=body.P['calf_'+side]
+            ankle=base.P['foot_'+side].copy()
+            ankle[0]=.058*SIGN[side]
+            ankle[2]+=.041
+            d0=ankle-toe
+            d1=base.P['calf_'+side]-knee
+            h=p[sel,1]
+            mix=smooth(.096,knee[1],h)[:,None]
+            blend=1.-smooth(.425,.599,h)[:,None]
+            delta=d0*(1.-mix)+mix*d1
+            # Shoe height follows its own sole, not the other toe.
+            delta[:,1]*=smooth(.01,.251,h)
+            q[sel]+=(p[sel]+delta-q[sel])*blend
+        return q
     def point(k,delta=None,aim=None,epsilon=.00015):
         if delta is None:delta=np.zeros(3)
         starts.append(body.P[k]+delta)
@@ -63,6 +100,14 @@ def adapt(body,base,cuffs=True):
         regular.append(epsilon)
     for k in body.names:
         if k=='root' or k.startswith(('clavicle','ball')):continue
+        if crossed and k.startswith(('foot','calf')):
+            if k=='foot_l':
+                for a in [-.11,.11]:
+                    for h in [.022,.434]:
+                        starts.append(np.array([a,h,-.05]))
+                        ends.append(np.array([a,h-.04*h,-.063]))
+                        regular.append(.003)
+            continue
         if k=='Head':
             point(k)
             for delta in ([.094,.098,.132],[-.094,.098,.132],[.081,.207,-.035],[-.081,.207,-.035],[0,.299,0],[0,.014,.193]):
@@ -127,6 +172,7 @@ def adapt(body,base,cuffs=True):
                 delta+=d*blend
             shift=1.-smooth(.378,.811,x[:,1])
             q[:,0]+=(x[:,0]+delta-q[:,0])*shift
+        if crossed:q=leg_shape(x,q)
         return align_cuffs(base.name,base.P,q) if cuffs else q
     v=apply(p)
     jac=np.stack([(apply(p+a*.00015)-v)/.00015 for a in np.eye(3)],axis=1)
@@ -169,6 +215,17 @@ def pack(body,base,dest):
     v,norm,jac=adapt(body,base)
     from loom_cut import PANELS,divide
     count=len(body.tri)
+    if body.name=='BirdDancer':
+        # The near shoe received weights from the opposite toe in rigging.
+        # Purge them on the welded shoe by depth in the original stance.
+        weights=body.w.copy()
+        for side,opposite in [('l','r'),('r','l')]:
+            mask=(body.v[:,1]<.125)&((body.v[:,2]>-.035)==(side=='l'))
+            columns=np.isin(body.j,[body.id[k+'_'+opposite]for k in ('calf','foot','ball')])
+            weights[mask[:,None]&columns]=0.
+        assert weights.sum(axis=1).min()>.51
+        weights/=weights.sum(axis=1,keepdims=True)
+        attr['WEIGHTS_0']=put(weights,'VEC4')
     if body.name in PANELS:
         v,norm,uv,ids,w,tri=divide(body,base,v,norm)
         count=len(tri)

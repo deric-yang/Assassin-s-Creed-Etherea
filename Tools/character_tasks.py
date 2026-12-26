@@ -12,6 +12,10 @@ def process(name,stage,fetch=True):
     folder=ROOT/'SourceAssets/Characters'/name
     def step(label,api,payload):
         record=folder/(label+'.task.json')
+        # Supplemental rig job after matching the original receipt to
+        # settled usage. Never submit automatically on a missing response.
+        if label=='rig' and (folder/'portrait.task.json').is_file():
+            record=folder/'portrait.task.json'
         if not record.is_file():
             if api=='text-to-model':
                 if not 0<len(payload['prompt'])<=1024 or len(payload.get('negative_prompt',''))>255:
