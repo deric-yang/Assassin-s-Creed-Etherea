@@ -146,7 +146,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "25cdb8163fa3a7913d4b2daf325691da136719869c4e48244259326d23e74724",
+      "sha256": "481096b258077c80363566c5ed20f310c65fb0fc6446d34008c4687cdd95e8b3",
       "triangles": 60248,
       "vertices": 33894
     },
@@ -212,7 +212,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "9c2f98e4f8ec7a529b3bf185f72b3eb308193e4f734b9fcf03c19f49b584c1b5",
+      "sha256": "acdc2151843fdb67ce935ee632dbf749d0f031f22ed8753f03f43372876df9af",
       "triangles": 51980,
       "vertices": 30340
     },
@@ -301,7 +301,7 @@
     },
     "portrait": {
       "seam": 85,
-      "sha256": "93dbb24ead1e2532b2922dc3bc05162e7578155e672de07069154f02494df3ec",
+      "sha256": "1fb54676fa23e12095ad1cee3cecebc326049fb05b55e0733a3685e38072c403",
       "triangles": 75280,
       "vertices": 41796
     },
@@ -390,7 +390,7 @@
     },
     "portrait": {
       "seam": 83,
-      "sha256": "e7010678ba8f4ac35ce134daf653d14cc1cb6dba48b5f18ac98109f670a2943c",
+      "sha256": "7185e76e9f31d3940e167269a4aaa58ed8ea55e2cf44e2e2126c7540f7a98a2e",
       "triangles": 74978,
       "vertices": 42029
     },
@@ -456,7 +456,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "dc46b43b79dd6026d9cec710a0a8a9a4a9c5ebcccb936bd3509f7b3cdba8dd7c",
+      "sha256": "a03dcb1beac815b8c2c1b293b3f3f0a7eef8cc0a13ea307426e6bcec50b95d06",
       "triangles": 57840,
       "vertices": 32830
     },
@@ -522,7 +522,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "c4372b82a0d93c3135cfff18475a7b4a25ec5ae4c62bc252af391eeaec21b5fa",
+      "sha256": "95a9dc5fab65c879cbd35b60311dcbdb5e3e10a43eec928ba5dc7cde9e58c716",
       "triangles": 60664,
       "vertices": 34727
     },
@@ -611,7 +611,7 @@
     },
     "portrait": {
       "seam": 83,
-      "sha256": "6f6e154cf005f94d58f8dde6b0b08914559d8e4708ad92eb1c3928fc76db9396",
+      "sha256": "c2df64dfc8465898f1369f4311ae41a98c3c7304de10c5b8a4f1ae10ccbacefa",
       "triangles": 74900,
       "vertices": 41929
     },
@@ -700,7 +700,7 @@
     },
     "portrait": {
       "seam": 58,
-      "sha256": "9d1e738e2c0ff06936415aa6a38ac9ff27201122e68265d474b8db80517098fc",
+      "sha256": "7c706561528c45b141b04ca1642bd6777429247bd2d325e4d725cae53bb25996",
       "triangles": 72942,
       "vertices": 41555
     },
@@ -855,7 +855,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "b9f6acee079021f1a95651587965f6a49649f639347f1e1e955694d883d83402",
+      "sha256": "065ee482574276d27a0fc8afe99036f3b5929ad77650d1d9ba1c3a52d71a072a",
       "triangles": 57700,
       "vertices": 32495
     },
@@ -921,7 +921,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "5c186647f45df4dfbba33847472e9fe05d520c849dec3fc4305433ac5422e52c",
+      "sha256": "28943b45f710da535c8cf3fa6c44159861b9387c30aa56faef1bee2781c9d937",
       "triangles": 58390,
       "vertices": 33523
     },
@@ -1010,7 +1010,7 @@
     },
     "portrait": {
       "seam": 76,
-      "sha256": "6b0c82d111fcb455140cf9749a181a0506c92f00176bd8803cac41ef2e622d46",
+      "sha256": "841893f255c74ec72dd2cb10d17ec49eb7ccae04c2e1d824b170a9fe2e411af7",
       "triangles": 75682,
       "vertices": 43029
     },
@@ -1099,7 +1099,7 @@
     },
     "portrait": {
       "seam": 75,
-      "sha256": "2a15920655eb03f0a57a9406edaad3e215993d0d61d920c020f5a7e62e0094fc",
+      "sha256": "c67ad7d7f708493821ef090fabac51397d761faa03bcff0546641a95d2f2938e",
       "triangles": 74638,
       "vertices": 41886
     },
@@ -1188,7 +1188,7 @@
     },
     "portrait": {
       "seam": 66,
-      "sha256": "eb7ec475d91f51b910d5d73b759226ccea7206f3143541b0af29adf1381904a4",
+      "sha256": "904627ee162dfb0f324ce877ddfb46787b6d42a7bbe8ae7dda1a7a049c7f9ad0",
       "triangles": 75436,
       "vertices": 42133
     },
@@ -1277,7 +1277,7 @@
     },
     "portrait": {
       "seam": 65,
-      "sha256": "10ff2055554a1790cf564f0cd7dec5b5ee00d62561bccef83bf49103086d38c7",
+      "sha256": "2e992d72c9713842601563771477f47b90cd97c7f0553e0862b6779a158ed55c",
       "triangles": 74174,
       "vertices": 41365
     },
@@ -1366,7 +1366,7 @@
     },
     "portrait": {
       "seam": 84,
-      "sha256": "ba7c7c4a5e90cfabaa8c1a52ce74988da4ce717cc42de386e5b9267dd36e227e",
+      "sha256": "6dee21aa88a97e3cc2668d028ce386cbef33256f15d3d1b6702dda0e596afede",
       "triangles": 74552,
       "vertices": 41432
     },
@@ -1521,7 +1521,7 @@
     },
     "portrait": {
       "seam": 0,
-      "sha256": "762a6ef645625d8b5af4f53d08188c4e724bb665814f84b3e91877bb61f26dd4",
+      "sha256": "942d6f8aa4f5f005bf73bf43077ef791103bdcc56e517ea952b956b827071303",
       "triangles": 58784,
       "vertices": 33507
     },

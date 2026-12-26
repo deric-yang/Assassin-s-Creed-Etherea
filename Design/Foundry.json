@@ -25,6 +25,188 @@
     "type": "text_to_model",
     "vertices": 42742
   },
+  "BankBailer": {
+    "completed_at": "2026-12-26T10:15:51.785490Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4334344,
+      0.5686116,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. A young sturdy boat hand in his twenties, kneeling on one knee with a short wooden scoop held in both hands, rolled sleeves. Laughing mouth, tied headscarf and a dash of dark green slip. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "118905977090ca3dd725d0806bb457993efa745bc1656f00cdcefa00d4b0e342",
+    "source": "SourceAssets/Characters/BankBailer/model.glb",
+    "task_id": "7770874f-3d33-4ea1-b412-3de453b286cc",
+    "texture_cap": 512,
+    "triangles": 11072,
+    "type": "text_to_model",
+    "vertices": 6796
+  },
+  "BankFather": {
+    "completed_at": "2026-12-26T10:15:37.476269Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4138203,
+      0.5836958,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. A wiry middle aged ferryman with little moustache and topknot, coarse belted tunic and straw sandals. Crouching in a half squat holding a small twisted coil of rope against his chest. Dark blue traces of slip at the belt. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "ae07285d1046d28a5a8ee8023584485c1f8c9fabb5ad8202606066cb44e3b60a",
+    "source": "SourceAssets/Characters/BankFather/model.glb",
+    "task_id": "27e5e33b-f151-406e-a090-10548a83272d",
+    "texture_cap": 512,
+    "triangles": 10580,
+    "type": "text_to_model",
+    "vertices": 6709
+  },
+  "BankNetter": {
+    "completed_at": "2026-12-26T10:18:34.425377Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.50812,
+      0.4640055,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. A mature fisherman in a flat woven conical bamboo rain hat with a round woven fish basket clutched against his left hip, standing at ease with one foot ahead, short tunic with rolled sleeves. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "5dc1428b11d31f6407fdf2120431f47ece212846c60d693f4187bb03dad11fbc",
+    "source": "SourceAssets/Characters/BankNetter/model.glb",
+    "task_id": "aecc943f-b4e4-4194-a5ad-7c38c8cf6331",
+    "texture_cap": 512,
+    "triangles": 10826,
+    "type": "text_to_model",
+    "vertices": 6737
+  },
+  "BankOar": {
+    "completed_at": "2026-12-26T10:20:01.202389Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.2809287,
+      0.345425,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. A tall adult ferryman facing forward, lifting a broad wooden paddle vertically along his own right side, the blade at his feet. Hands clasping the shaft at his hip. Long sarouel trousers and cord belt. Trimmed hair tied up high. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "56cedc7e3563f3d4ce32402c6afad7f9efbbeb194184c1626b48f86523c29c39",
+    "source": "SourceAssets/Characters/BankOar/model.glb",
+    "task_id": "fe4c6355-ab6d-4b22-909a-56c70f599a77",
+    "texture_cap": 512,
+    "triangles": 10904,
+    "type": "text_to_model",
+    "vertices": 6671
+  },
+  "BankPuller": {
+    "completed_at": "2026-12-26T10:19:05.422023Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.361729,
+      0.4995556,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. A broad-shouldered adult barge worker striding forward in a low posture, hands gripping a thick braided towline slung over the left shoulder, wide sash, white headband. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "9e79925c38f9601ed8420c56e4ae1ebf09fb7e44c6d87dcb13cfd39be5859100",
+    "source": "SourceAssets/Characters/BankPuller/model.glb",
+    "task_id": "d18e4de9-3681-41e4-b828-055b8d7bf3fa",
+    "texture_cap": 512,
+    "triangles": 10866,
+    "type": "text_to_model",
+    "vertices": 6806
+  },
+  "BankSinger": {
+    "completed_at": "2026-12-26T10:17:30.710687Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4947581,
+      0.472233,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. A robust middle aged boatman, seated cross legged and playing a little transverse reed pipe in his hands. Round cheeks, black head tie, turned back cuffs. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "736fe6aca5cf64432be7dddab9a148310b955dd452c0d381872d0ff0924de596",
+    "source": "SourceAssets/Characters/BankSinger/model.glb",
+    "task_id": "b4d0c4d9-931d-4179-9051-36a407e68902",
+    "texture_cap": 512,
+    "triangles": 10914,
+    "type": "text_to_model",
+    "vertices": 6619
+  },
+  "BankSteersman": {
+    "completed_at": "2026-12-26T10:17:07.045546Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3458921,
+      0.3841825,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single 28 cm high Chinese earthenware tomb figurine. An elderly bald-headed steersman standing with a long wispy beard and his hands clasped behind his back. Deep blue baggy trousers and ochre leggings, broad toothless smile. Hand modelled by a potter in a rustic Chinese workshop. Every part, face and clothes is fired warm terracotta clay, softly incised and smudged, tiny dots of flaked pale ochre and dark brown painted slip details. Feet on a tiny integral flat tablet of the same clay, old red kiln speckles. Face looking towards camera. Northern Song dynasty, Kaifeng. Natural subtle colour variation, finely detailed PBR pottery. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "189b7bbd60331b376fcbb8aaf389698892074ac534faa15439b5ef064e51ca9e",
+    "source": "SourceAssets/Characters/BankSteersman/model.glb",
+    "task_id": "1237889d-a3f9-4402-b522-0c49ebc2fe97",
+    "texture_cap": 512,
+    "triangles": 11054,
+    "type": "text_to_model",
+    "vertices": 6707
+  },
   "BladeCase": {
     "completed_at": "2026-12-25T22:20:45.157551Z",
     "cost_amount": "0.20",
@@ -363,6 +545,58 @@
     "type": "text_to_model",
     "vertices": 16688
   },
+  "ColdShackle": {
+    "completed_at": "2026-12-26T10:11:55.380665Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.243845,
+      0.11231,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 11900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "One length of antique broken forged chain from an old mooring. Three heavy oval wrought iron chain links aligned top to bottom in a single vertical row. The uppermost solid oval supports the middle vertical link. The bottom link missing a segment, clean bright silver cut in dark russet oxidised pitted iron. Only these three connected links, hanging straight down, nothing attached. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "12c9e56552ad0c71eda897342ac9267cc272a033a6a981a76bfbf803cf132b5f",
+    "source": "SourceAssets/Characters/ColdShackle/model.glb",
+    "task_id": "2da17e14-fed8-43bb-9fe3-96cb6f51129f",
+    "texture_cap": 512,
+    "triangles": 11670,
+    "type": "text_to_model",
+    "vertices": 8024
+  },
+  "CopperChui": {
+    "completed_at": "2026-12-26T11:34:54.334903Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5943174,
+      0.9769199,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 27300,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "Single architectural fountain outlet from a medieval Chinese waterside temple. Head of an enormous carp dragon protruding from a small circular backplate, with a round deep open water spout mouth, the mouth opens out at the bottom front. Two curled whiskers, layered fish scales, concave wave patterns on cheeks, small archaic scalloped horns and huge ornate eyes, finely cast bronze weathered in dark malachite greens with a little old gold on ridges. Seen head on. Wall mount fountain mask only, no water or pipe. About one metre wide. Front facing, flat back. A hidden water court in Kaifeng around 1100 CE, Northern Song. Subtle wear, crafted historical detail, realistic PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "c945924cf1dd0510a227b1c23014fd41c4b2f6121a86119acac3d6467aace73c",
+    "source": "SourceAssets/Characters/CopperChui/model.glb",
+    "task_id": "ce2c4e95-9bc3-431d-b61e-b5d693363e0a",
+    "texture_cap": 2048,
+    "triangles": 27172,
+    "type": "text_to_model",
+    "vertices": 16055
+  },
   "CragOrchid": {
     "completed_at": "2026-12-26T07:36:02.905838Z",
     "cost_amount": "0.20",
@@ -675,6 +909,32 @@
     "type": "text_to_model",
     "vertices": 11903
   },
+  "FerrySlate": {
+    "completed_at": "2026-12-26T11:34:36.174540Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.2069311,
+      0.5800328,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 29100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "Ornate antique vertical memorial tablet, a shallow rectangular gray limestone relief. A beautiful tiny ferryboat with one ancient Chinese oarsman is carved in very high relief above three ranks of billowing river waves. Round moon, curled ribbon clouds, two tall reeds on the sides and three swallows carved above. Raised narrow frame of lotus scrolls. Monumental Chinese stone carving with chips, mineral stains, dark recesses and tiny traces of rubbed gold. Thick low relief on flat back, 1.5 meters wide and 2.3 meters tall. Entire stone slab upright. No inscriptions. A hidden water court in Kaifeng around 1100 CE, Northern Song. Subtle wear, crafted historical detail, realistic PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "6ba575c17536e185eb67dc22e499cec65b15460dd39f14563ef82c63788cb88e",
+    "source": "SourceAssets/Characters/FerrySlate/model.glb",
+    "task_id": "c20b3918-c28a-4435-8ae6-5a766aa652b4",
+    "texture_cap": 2048,
+    "triangles": 27090,
+    "type": "text_to_model",
+    "vertices": 16721
+  },
   "FineTripod": {
     "completed_at": "2026-12-25T22:32:03.428226Z",
     "cost_amount": "0.20",
@@ -805,6 +1065,32 @@
     "type": "text_to_model",
     "vertices": 43453
   },
+  "FlutedShelf": {
+    "completed_at": "2026-12-26T11:36:34.058003Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6189194,
+      1.0,
+      0.7438977
+    ],
+    "parameters": {
+      "face_limit": 22700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single natural horizontal ledge of craggy dark gray Chinese weathered limestone at the waterline in a humid grotto, slightly stepped rough layers, horizontal fissures, natural small holes and quartz veins. Dark jade green moss growing ONLY in seams, and little clumps of realistic small delicate wild maidenhair fern at one end on TOP. A deep grey-green sculpted rock with silt near foot. A cluster in one low flowing shape. 3.6 metres long, 95 centimetres tall, 1 metre deep. Entire rock visible, avoid a cutaway or plinth. A hidden water court in Kaifeng around 1100 CE, Northern Song. Subtle wear, crafted historical detail, realistic PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "1543c5490e46bc15af570b752cff30568fe8fb2f774534ec387db27050111591",
+    "source": "SourceAssets/Characters/FlutedShelf/model.glb",
+    "task_id": "6a0ed980-6684-40a3-9782-2a07b00ac551",
+    "texture_cap": 1024,
+    "triangles": 22404,
+    "type": "text_to_model",
+    "vertices": 14470
+  },
   "FogShelf": {
     "completed_at": "2026-12-26T07:38:34.986371Z",
     "cost_amount": "0.20",
@@ -908,6 +1194,32 @@
     "triangles": 33612,
     "type": "text_to_model",
     "vertices": 24217
+  },
+  "FrostUsher": {
+    "completed_at": "2026-12-26T11:25:45.594119Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3635127,
+      0.426322,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 18300,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "An uncanny full-length life-size Chinese funerary shop paper effigy of an adult, a hollow sculpture made of matte WHITE folded mulberry paper stretched over split bamboo. Stiff angular pleated WHITE sleeves, paper shoes on the ground. An authentic craft object with glued edges and crinkles. A tall male wedding usher in a tall squared white official cap, sharp ink eyebrows, tiny red cheeks above a very thin long ink beard. Unsettling curved smile. He clasps a tall ivory audience tablet against his chest with both covered hands. Lean slightly forward at the waist as if inviting the viewer in. Feet close together and narrow fluted apron.  A paper workshop in Kaifeng around 1100 CE, Northern Song. No real people. No flesh tones. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "b9d050784f28c30806650ffe2d583a5fffb0715958beca614a4822fc107baad5",
+    "source": "SourceAssets/Characters/FrostUsher/model.glb",
+    "task_id": "44c5aac1-f664-41d4-8a85-5c46c873b0e6",
+    "texture_cap": 1024,
+    "triangles": 17464,
+    "type": "text_to_model",
+    "vertices": 11029
   },
   "FruitStack": {
     "completed_at": "2026-12-25T21:06:28.924034Z",
@@ -1065,6 +1377,32 @@
     "type": "text_to_model",
     "vertices": 16755
   },
+  "HalfScull": {
+    "completed_at": "2026-12-26T10:12:03.357128Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3793352,
+      1.0,
+      0.337
+    ],
+    "parameters": {
+      "face_limit": 17200,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single small handmade Chinese funerary offering representing a river sampan, seen from the side, a long shallow white paper hull with a high curved prow, folded from white mulberry paper stretched over very thin bamboo ribs. A tiny paper pavilion above the deck at the back with one white fringed lantern and a small dark open doorway. One tiny brown oar laid diagonally inside. Pale ivory folded seams with hints of carbon grey ink on stark white paper. Hand length, precious and forlorn. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "ea28fa05475825bd0993f693a96c41c973a4c6f8a8a4b58d040e1912244e2589",
+    "source": "SourceAssets/Characters/HalfScull/model.glb",
+    "task_id": "5de0ee71-4c41-4875-9687-d0afd8d422a8",
+    "texture_cap": 1024,
+    "triangles": 16384,
+    "type": "text_to_model",
+    "vertices": 11959
+  },
   "HempWain": {
     "completed_at": "2026-12-25T19:53:51.178931Z",
     "cost_amount": "0.20",
@@ -1090,6 +1428,32 @@
     "triangles": 67106,
     "type": "text_to_model",
     "vertices": 40595
+  },
+  "HornWatcher": {
+    "completed_at": "2026-12-26T14:39:20.196601Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.6022993,
+      0.7299436,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 23500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "pair, multiple statues, humanoid, animal body, modern art, shiny metal, letters, typography, pedestal display object, sky, scenery, rider, ground contact shadow, fire, floating fragments, fence, cartoon, neon color, fur, living animal",
+      "pbr": true,
+      "prompt": "A single tall, narrow Chinese carved gray stone threshold post topped by a watchful horned water buffalo head with broad nose, curved horns rising smoothly and turning inwards, stylized bulging eyes, pierced dark nostrils, mane like carved smoke. Powerful, eerie, an old underworld gate guardian carved entirely in dark grey bluestone. The head faces directly forward, head only, it merges into the shaft, no animal body. Below the large head a short sturdy vertical square shaft with intricate shallow relief chiseled thunder cloud scrolls, two thin raised collars, and stepped square base. Proportions of the entire stone stele are height 1.72 m, width 0.68m, depth 0.62m. Inspired by Northern Song China ca. 1100 CE. Aged porous limestone with a few lichen spots at base, warm abrasion at nose. High quality realistic stonework. Full isolated complete model standing vertically on flat foot, front view, even neutral ambient studio light, plain white background.",
+      "texture": true
+    },
+    "sha256": "8acc42f253b57958408d1d5ca5b607e5901f0b78cef7010afec806e56e7be090",
+    "source": "SourceAssets/Characters/HornWatcher/model.glb",
+    "task_id": "c83ce576-d965-4cea-8533-13305e07bd64",
+    "texture_cap": 1024,
+    "triangles": 23364,
+    "type": "text_to_model",
+    "vertices": 13292
   },
   "HorseGuardian": {
     "completed_at": "2026-12-26T06:42:17.664181Z",
@@ -1142,6 +1506,32 @@
     "triangles": 74642,
     "type": "text_to_model",
     "vertices": 52622
+  },
+  "InkCat": {
+    "completed_at": "2026-12-26T14:08:48.372865Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.333009,
+      0.4040639,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 18700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "An old Chinese oil lamp in the form of a slender upright sitting black cat. An elegant beautifully observed carved ebony lacquer figurine, fine gold cloud scrolls, chipped vermilion flower collar, glinting tiny mother of pearl inlaid eyes, tail curling upward around its paws, cat looks straight forward. Small octagonal flat foot. A wide open shallow brass oil bowl rests level on the head between small ears, rim is the highest point. No flames. Solemn and slightly eerie, hand-carved heirloom. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "660d56f4937e185278129093fd81928d29b08021a2f9bd4577f4ad9b099692ce",
+    "source": "SourceAssets/Characters/InkCat/model.glb",
+    "task_id": "6ce6546c-7069-45c1-b798-4036233396ca",
+    "texture_cap": 1024,
+    "triangles": 18652,
+    "type": "text_to_model",
+    "vertices": 11135
   },
   "InkFlask": {
     "completed_at": "2026-12-25T22:25:50.790416Z",
@@ -1246,6 +1636,32 @@
     "triangles": 38550,
     "type": "text_to_model",
     "vertices": 22779
+  },
+  "JadeRat": {
+    "completed_at": "2026-12-26T14:10:50.498567Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4899503,
+      0.7346653,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 17400,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "Ancient Chinese Yue celadon kiln-fired oil lamp. A single tall comical but realistic upright mouse, grey-green crackle glaze with a pot belly. Old straw rope, looping curled tail, large rounded ears, fine chestnut iron oxide painted features. The seated mouse raises a small bronze dish of oil directly over its head with both paws. The bowl is open, facing up, centred on top like a crown, highest point. No flame. Solid and compact single vertical object with very stable flat foot. Intricate tactile ceramic surface with stains and glaze pooling, archaic. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "b6e4d010f969174389cd33058cf38339b0982e13d64346112b9d2c0176e4d889",
+    "source": "SourceAssets/Characters/JadeRat/model.glb",
+    "task_id": "e0f67314-80c4-459b-8ead-f771e70ad6a7",
+    "texture_cap": 1024,
+    "triangles": 16964,
+    "type": "text_to_model",
+    "vertices": 10772
   },
   "JanusLintel": {
     "completed_at": "2026-12-25T20:35:57.818868Z",
@@ -1793,6 +2209,32 @@
     "type": "text_to_model",
     "vertices": 18877
   },
+  "PaperChanter": {
+    "completed_at": "2026-12-26T11:27:17.949367Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3766292,
+      0.3815061,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 21500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "An uncanny full-length life-size Chinese funerary shop paper effigy of an adult, a hollow sculpture made of matte WHITE folded mulberry paper stretched over split bamboo. Stiff angular pleated WHITE sleeves, paper shoes on the ground. An authentic craft object with glued edges and crinkles. A musician with an unnaturally slender silhouette in long white Chinese robes, white ceremonial headband and a high topknot, closed crescent eyes painted in black, pale scarlet dots on both cheeks, wide smile. His two hands hold one dark bamboo end-blown flute, vertical along the chest from his lips to his sash. Body upright, head slightly tilted.  A paper workshop in Kaifeng around 1100 CE, Northern Song. No real people. No flesh tones. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "eba9b8213f079b11daceddb234c24a757d61122125b1b406ab41d376d9da96a8",
+    "source": "SourceAssets/Characters/PaperChanter/model.glb",
+    "task_id": "7fd53ad1-daa4-4848-9fd0-2b4721f0b5ec",
+    "texture_cap": 1024,
+    "triangles": 20648,
+    "type": "text_to_model",
+    "vertices": 12618
+  },
   "PeachTray": {
     "completed_at": "2026-12-25T22:39:29.948477Z",
     "cost_amount": "0.20",
@@ -2287,6 +2729,32 @@
     "type": "text_to_model",
     "vertices": 24969
   },
+  "ReinWatcher": {
+    "completed_at": "2026-12-26T14:39:08.237808Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4257262,
+      0.2848024,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 23500,
+      "model": "v3.1-20260211",
+      "negative_prompt": "pair, multiple statues, humanoid, animal body, modern art, shiny metal, letters, typography, pedestal display object, sky, scenery, rider, ground contact shadow, fire, floating fragments, fence, cartoon, neon color, fur, living animal",
+      "pbr": true,
+      "prompt": "A single tall, narrow Chinese carved gray stone threshold post topped by a watchful ghostly horse head with long face, upright curved ears, bold wide open eyes and thick stylized curling mane, worn carved bridle. Powerful, eerie, an old underworld gate guardian carved entirely in dark grey bluestone. The head faces directly forward, head only, it merges into the shaft, no animal body. Below the large head a short sturdy vertical square shaft with intricate shallow relief chiseled thunder cloud scrolls, two thin raised collars, and stepped square base. Proportions of the entire stone stele are height 1.72 m, width 0.68m, depth 0.62m. Inspired by Northern Song China ca. 1100 CE. Aged porous limestone with a few lichen spots at base, warm abrasion at nose. High quality realistic stonework. Full isolated complete model standing vertically on flat foot, front view, even neutral ambient studio light, plain white background.",
+      "texture": true
+    },
+    "sha256": "937916f2bd21e8e55426ae9197f8b93d3b2592c1a473f6ecf67626df5394c221",
+    "source": "SourceAssets/Characters/ReinWatcher/model.glb",
+    "task_id": "e46cfa26-6881-49b9-ac74-deb31ecc10a0",
+    "texture_cap": 1024,
+    "triangles": 23006,
+    "type": "text_to_model",
+    "vertices": 13338
+  },
   "RiceTies": {
     "completed_at": "2026-12-25T20:03:19.985751Z",
     "cost_amount": "0.20",
@@ -2521,6 +2989,32 @@
     "type": "text_to_model",
     "vertices": 17323
   },
+  "SecretHatch": {
+    "completed_at": "2026-12-26T10:14:00.870738Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      1.0,
+      0.4209566,
+      0.6399489
+    ],
+    "parameters": {
+      "face_limit": 15200,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single small wooden scale model of a traditional Chinese coffin carefully crafted in light amber cypress wood. A hexagonal domed lid closed with stepped rails on a tapered oblong hollow chamber, higher head, distinctive traditional Chinese historical form. A little rectangular secret panel on the front long side with one tiny dark forged knocker ring and two small iron hinges. Very detailed grain, hand sawn edges, end grain and dovetail joinery. Wooden miniature seen in unobstructed side view. No writing, no one nearby. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "c8a98793612733edab3a5bf5e8701a2e16ae12a4d3374d130e147f5c39469dc8",
+    "source": "SourceAssets/Characters/SecretHatch/model.glb",
+    "task_id": "381708e3-b7a1-40b6-aec9-7fb11acdf747",
+    "texture_cap": 1024,
+    "triangles": 13276,
+    "type": "text_to_model",
+    "vertices": 8935
+  },
   "ShellFlute": {
     "completed_at": "2026-12-25T21:11:10.337354Z",
     "cost_amount": "0.20",
@@ -2676,6 +3170,58 @@
     "triangles": 24420,
     "type": "text_to_model",
     "vertices": 14475
+  },
+  "SnowMirror": {
+    "completed_at": "2026-12-26T11:27:09.289520Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.3759548,
+      0.3607824,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 21700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "An uncanny full-length life-size Chinese funerary shop paper effigy of an adult, a hollow sculpture made of matte WHITE folded mulberry paper stretched over split bamboo. Stiff angular pleated WHITE sleeves, paper shoes on the ground. An authentic craft object with glued edges and crinkles. An old woman, narrow shoulders and a stooped back with her hair in a high white bun. Smooth round paper mask for face, two black painted worried eyebrows, red dots on cheeks, no mouth. She holds a small perfectly round antiqued charcoal-black bronze hand mirror below her chin facing the viewer. Both hands hidden inside sleeves. White crinkle-paper robes taper to two close feet.  A paper workshop in Kaifeng around 1100 CE, Northern Song. No real people. No flesh tones. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "8c91fb9c8392a3f1f32b2c765ed94c07bb8405e4157433ad2b788e82e04afc12",
+    "source": "SourceAssets/Characters/SnowMirror/model.glb",
+    "task_id": "b4a1f1a5-6993-4dd1-be20-d2313e6c4f7a",
+    "texture_cap": 2048,
+    "triangles": 21502,
+    "type": "text_to_model",
+    "vertices": 12977
+  },
+  "SnowOwl": {
+    "completed_at": "2026-12-26T14:09:02.180914Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4135231,
+      0.3933413,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 17700,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single standing Chinese funerary altar oil lamp in the form of a tall vigilant owl. Thin translucent-looking but opaque ivory paper over bamboo, pleated wings folded at sides and feathered chest made from many carefully folded pale layers. The owl has unsettling hollow dark round eye rings with delicate ink detail, no tufts, brass feet, narrow octagonal dark wood foot. A small flat shallow open concave round brass saucer for oil is balanced directly ON TOP of the head, centred, the highest point. No flame. Strong vertical axis, depth and visible aged materials. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "ac1429ac497f3edf1ca2f7bee517478d2a89392beb5ebc6ae248ca67bcb0d787",
+    "source": "SourceAssets/Characters/SnowOwl/model.glb",
+    "task_id": "04b67033-5cef-42c0-9a9d-e88773196df4",
+    "texture_cap": 1024,
+    "triangles": 17590,
+    "type": "text_to_model",
+    "vertices": 10540
   },
   "SoundingBronze": {
     "completed_at": "2026-12-25T19:35:12.842621Z",
@@ -3019,6 +3565,32 @@
     "type": "text_to_model",
     "vertices": 18960
   },
+  "TurquoiseChub": {
+    "completed_at": "2026-12-26T12:34:44.372144Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4189228,
+      0.473169,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 23200,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A monumental turquoise and celadon glazed ceramic lamp shaped as one leaping mythical carp, stood upright on a curling splash of deep blue porcelain waves forming its flat base. Its tail curves around the base and individual scales are picked out with ivory slip. Golden whiskers and curling fins. Its open mouth points straight up to the sky, supporting a horizontal shallow round bronze oil dish centered at its very top. Unlit. Tall and slender. An heirloom to guide drowned boatmen home, chipped celadon and honest patina. Rich deep jade green contrasted with gilded relief and porcelain foam, menacing expression. Authentic Song dynasty funeral workshop in Kaifeng, circa 1100 CE. Fine sculpted artisan detail and subtle wear. One isolated complete object silhouette, realistic game asset at correct proportions. Front three-quarter view, centred on a plain empty white background. Neutral ambient illumination, no ground, no cast shadows.",
+      "texture": true
+    },
+    "sha256": "cb5ce16d193394c8e48e1bb69d154423f9e8600580105ee479dc94860ab043d1",
+    "source": "SourceAssets/Characters/TurquoiseChub/model.glb",
+    "task_id": "ac7e83c7-895d-4223-b48b-638365fe5624",
+    "texture_cap": 1024,
+    "triangles": 22934,
+    "type": "text_to_model",
+    "vertices": 13363
+  },
   "TwilightStand": {
     "completed_at": "2026-12-26T08:20:13.840957Z",
     "cost_amount": "0.20",
@@ -3070,6 +3642,32 @@
     "triangles": 17566,
     "type": "text_to_model",
     "vertices": 10815
+  },
+  "VigilLamp": {
+    "completed_at": "2026-12-26T10:13:51.410613Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4423399,
+      0.4407212,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 14600,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "A single macabre antique Chinese tailor made white lantern for a funeral procession. Vertical hanging egg form ribbed with very fine split bamboo, covered with luminous matte ivory mulberry paper and a pair of small interlocking ink-black ghost fish at the waist. White pleated paper lotus petals at both poles, natural hemp knot at top, three trailing white knotted tassels below. Subtle brushed ink ripple patterns. Unlit. Kaifeng under the Northern Song dynasty, ca. 1100 CE. Subtle wear, sophisticated craftsmanship, high quality PBR. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "ce8f67194935e3b7382a006e1fe26e05b96cdd179dfa014885926eddf732ebf7",
+    "source": "SourceAssets/Characters/VigilLamp/model.glb",
+    "task_id": "3ecde09a-9334-47ba-9cdc-507eda811844",
+    "texture_cap": 1024,
+    "triangles": 14226,
+    "type": "text_to_model",
+    "vertices": 9529
   },
   "WaxParasol": {
     "completed_at": "2026-12-26T06:33:14.781837Z",
@@ -3252,6 +3850,58 @@
     "triangles": 33166,
     "type": "text_to_model",
     "vertices": 23379
+  },
+  "WickSister": {
+    "completed_at": "2026-12-26T11:25:39.146154Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.4406587,
+      0.3416389,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 23900,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "An uncanny full-length life-size Chinese funerary shop paper effigy of an adult, a hollow sculpture made of matte WHITE folded mulberry paper stretched over split bamboo. Stiff angular pleated WHITE sleeves, paper shoes on the ground. An authentic craft object with glued edges and crinkles. A woman in white Hanfu, no skin visible. Thin angular white face, two black horizontal slit eyes, red circles on cheeks. Her white paper hair is coiled into wide flower buns. Both white hands clasp a big beautifully crafted unlit white lotus lantern at her waist. Narrow skirt. The upper petals cast an unsettling shadow over her chin.  A paper workshop in Kaifeng around 1100 CE, Northern Song. No real people. No flesh tones. One isolated complete real scale prop with coherent silhouette. Front three-quarter product view on seamless white background. Soft even ambient illumination, no ground shadow.",
+      "texture": true
+    },
+    "sha256": "224528881b91738674153f247a2732f68e9dbe4cf3ed3d3729077879d2c8d0f4",
+    "source": "SourceAssets/Characters/WickSister/model.glb",
+    "task_id": "d89d5ce0-9115-4fe5-966d-3b04d6a647ec",
+    "texture_cap": 2048,
+    "triangles": 23492,
+    "type": "text_to_model",
+    "vertices": 14699
+  },
+  "WillowHart": {
+    "completed_at": "2026-12-26T12:34:24.864452Z",
+    "cost_amount": "0.20",
+    "credits_consumed": 20.0,
+    "currency": "USD",
+    "extent_m": [
+      0.5624009,
+      0.3373308,
+      1.0
+    ],
+    "parameters": {
+      "face_limit": 26100,
+      "model": "v3.1-20260211",
+      "negative_prompt": "modern graphics, base plate, extra objects, stand, letters, typography, table, pedestal, human skin, mannequin stand, environment, background, cropped edges, floating fragments, comic style, neon, fantasy game icon",
+      "pbr": true,
+      "prompt": "Life-size Chinese oil lamp in the form of a stately stag. One narrow vertical statue of dark old ebony on a low octagonal lacquer plinth. The stag stands facing forward with four legs close together and head held high, wearing a red braided tassel and tiny bronze bells. Long slender legs, arched neck engraved with gold spirals, angular branching gilded antlers supporting one level shallow open bronze fire bowl at the very top centered over the animal. No fire, no smoke. A threshold lamp from an underground shop where visitors buy cypress coffins. Striking silhouette, carved eyes, worn metal at the nose. Authentic Song dynasty funeral workshop in Kaifeng, circa 1100 CE. Fine sculpted artisan detail and subtle wear. One isolated complete object silhouette, realistic game asset at correct proportions. Front three-quarter view, centred on a plain empty white background. Neutral ambient illumination, no ground, no cast shadows.",
+      "texture": true
+    },
+    "sha256": "98a774e139cfd98682535dfa2c4b999d55c265a510885b5a266208d08787a7b6",
+    "source": "SourceAssets/Characters/WillowHart/model.glb",
+    "task_id": "0798cd80-a735-421f-b613-50bd3448f0d9",
+    "texture_cap": 1024,
+    "triangles": 25574,
+    "type": "text_to_model",
+    "vertices": 15359
   },
   "Windswept": {
     "completed_at": "2026-12-25T22:05:00.740753Z",

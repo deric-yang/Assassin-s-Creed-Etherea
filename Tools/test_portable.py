@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from portable import PAGES, NIGHT_VIEWS, ROOT, archive_name, staged
+from portable import PAGES, evening_views, ROOT, archive_name, staged
 from daybook import verify as verify_index
 
 
@@ -38,14 +38,15 @@ def check_daybook(folder):
     if 'const nightViews=' in page:
         from ast import literal_eval
         night = literal_eval(page.split('const nightViews=', 1)[1].split(';', 1)[0])
-        if tuple(item[1] for item in night) != NIGHT_VIEWS:
+        declared = evening_views(page)
+        if tuple(item[1] for item in night) != declared:
             raise ValueError('Night views do not match the local images')
         text = (folder / 'Walk.txt').read_text(encoding='utf-8-sig')
         notes = text.split('\n三条夜游路\n', 1)[1].split('\n头一回先往哪里走\n', 1)[0]
         for prefix, name, alt in night:
             if not alt or sum(line.startswith(prefix) for line in notes.splitlines()) != 1:
                 raise ValueError('Lost night view for ' + name)
-        pictures += NIGHT_VIEWS
+        pictures += declared
     for picture in pictures:
         with (folder / 'Views' / (picture + '.jpg')).open('rb') as stream:
             if stream.read(2) != b'\xff\xd8':

@@ -1,0 +1,53 @@
+{
+  "build": "Eaves230",
+  "walks": {
+    "PCW": {
+      "report": "heronDawnHUDRoundsPCW23042",
+      "sha256": "832b769e6e847f70136a7bce3a235475e7c05e68aa0f0cf90992c250a6c5dd4b",
+      "metres": 369.441,
+      "steps": 36,
+      "guides": 25,
+      "walk": "fea718954bfdba3f628c614ef279664a622a8a1d5d4c45b78d3fbec1835e2114"
+    },
+    "PWC": {
+      "report": "heronDawnHUDRoundsPWC23042",
+      "sha256": "c835fb8893b69e28c198ecce1fbda15b10eb8f97246665abbfb4fff94f034b68",
+      "metres": 391.271,
+      "steps": 38,
+      "guides": 27,
+      "walk": "439cfe3c910c0a2c8a95c9eef80047f06558f1069b3b3831c150454339f35d42"
+    },
+    "CPW": {
+      "report": "heronDawnHUDRoundsCPW23042",
+      "sha256": "72a14c4c8e10dfd1eddc6a9101ba3d0172fe1f826cc98ce20bdda1d1e8e72037",
+      "metres": 411.757,
+      "steps": 38,
+      "guides": 27,
+      "walk": "8ecb3746eddc74c5a477020cdf1dd5e67277eea2fbb8e532bf8863ed32fb0e16"
+    },
+    "CWP": {
+      "report": "heronDawnHUDRoundsCWP23042",
+      "sha256": "ed9feb4164d1e1fb0e72cb50418aea180bba18ab2dcbf6c12c062936729603b8",
+      "metres": 416.962,
+      "steps": 38,
+      "guides": 27,
+      "walk": "8abab1b20a03b331409ffae323bb916890743b4e1ea5792f02b3cb5a15fc59a5"
+    },
+    "WPC": {
+      "report": "heronDawnHUDRoundsWPC23041",
+      "sha256": "7a236e614becc875a68efac0c2d4149f68040f5d6fc75438fd0c60fd91e4bcfb",
+      "metres": 408.44,
+      "steps": 43,
+      "guides": 32,
+      "walk": "6ae01d1de43052e89ce648145f1aa5987ed8951bfc5eb56ad951035de1abe52c"
+    },
+    "WCP": {
+      "report": "heronDawnHUDRoundsWCP23042",
+      "sha256": "80107f92b3d304f1e99b63db9f8afa884672c572c694b44f5c5aaa464c45f22e",
+      "metres": 392.215,
+      "steps": 43,
+      "guides": 32,
+      "walk": "8c9b739749d444e0ad391a394b2d9f9387bbb8b5fafddce7db6d934c73108838"
+    }
+  }
+}

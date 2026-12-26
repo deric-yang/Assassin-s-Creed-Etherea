@@ -10,7 +10,8 @@ def visits(fast):
     suited={n['key']:n for n in guests if 'key' in n}
     lengths=json.loads((ROOT/'Content/River/Data/Visitors.json').read_bytes())['seconds']
     voices={'Song':[165,166,167,171],'Noodles':[168],'Master':[169,170]}
-    assert len(suited)==10
+    assert len(suited)==20
+    assert sorted(n['line'] for n in suited.values() if n.get('chamber'))==list(range(201,211))
     for key in ['Door','Window','Hill','Way','River','Tree','Hired','Noodles','Master','Song']:
         n=suited[key]
         yield 'place - '+' '.join(real(float(v)) for v in [*n['mark'],n['face'],-8.])

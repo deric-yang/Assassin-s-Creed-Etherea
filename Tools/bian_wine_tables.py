@@ -126,8 +126,8 @@ def pearls():
     curtains(m,(.043,0.,3.663),Y,3.746,3.61,'Woad',.144,False)
     return m
 
-def screen():
-    m=Kit('SongSilkScreen')
+def screen(number=None,name='SongSilkScreen'):
+    m=Kit(name)
     m.part='Lakeside screen'
     m.box('OldLacquer',(0.,0.,1.96),(.095,3.85,3.92))
     # A pair of restful rooms seen through round windows, with layered
@@ -154,6 +154,36 @@ def screen():
         m.ring('Brass',q,1.074,.032,42,X)
         m.ring('Elm',q,1.115,.048,42,X)
         m.rod('Cream',q-X*.019,q+X*.019,1.087,42)
+        if number is not None:
+            # From the front of a Song screen the viewer's right is -sY.
+            # Keep a silk rim inside the brass lip. Mips never cross the
+            # crop into a different painting, even at the side balconies.
+            c=q+X*(s*.022)
+            r=1.065
+            m.part='Round painting'
+            u=.25+.5*(number%2)
+            v=.75-.5*(number//2)
+            points=[];uv=[]
+            for i in range(56):
+                a=i*pi/28.
+                points.append(c+Y*(s*r*cos(a))+Z*(r*sin(a)))
+                uv.append((u-.244*cos(a),v+.241*sin(a)))
+            idx=m.ids([c]+points)
+            for i in range(56):
+                j=(i+1)%56
+                m.face('SongPetals',[idx[0],idx[1+i],idx[1+j]],[(u,v),uv[i],uv[j]])
+            m.ring('GoldCord',c,1.054,.009,56,X)
+            # Carved openwork lozenges echoed above and below the painting.
+            for t in (-1.,1.):
+                for e in (-1.,1.):
+                    origin=q+V((s*.007,t*.984,e*.996))
+                    for dh,dc in [(.141,'Elm'),(.108,'Brass')]:
+                        loop=[origin+Y*(cos(i*pi/2)*dh)+Z*(sin(i*pi/2)*dh) for i in range(4)]
+                        for p,j in zip(loop,loop[1:]+loop[:1]):
+                            m.rod(dc,p,j,.019 if dc=='Elm' else .008,6)
+                    m.rod('Celadon',origin,origin+X*s*.033,.079,8,.057,angle=pi/8)
+            m.part='Lakeside screen'
+            continue
         a=q+Y*s*.298+Z*.434
         m.rod('GoldCord',a-X*.023,a+X*.023,.197,20)
         for i in range(3):

@@ -12,14 +12,14 @@
         else
         {
             if(D->Cover!=int32(Value(2))){Finish(false,TEXT("Wrong mask on hero"));return;}
-            auto Count=[&](const USkeletalMeshComponent* BodyPart,FName Mask)
+            auto Count=[&](const USkeletalMeshComponent* BodyPart,FName Mask,FName Socket=TEXT("head"))
             {
                 int32 Total=0;
                 if(!BodyPart)return 0;
                 for(const USceneComponent* C:BodyPart->GetAttachChildren())
                 {
                     const auto* Piece=Cast<UStaticMeshComponent>(C);
-                    if(!Piece || !Piece->GetStaticMesh() || C->GetAttachSocketName()!="head" || !Piece->IsVisible())continue;
+                    if(!Piece || !Piece->GetStaticMesh() || C->GetAttachSocketName()!=Socket || !Piece->IsVisible())continue;
                     if(Piece->GetStaticMesh()->GetName()==TEXT("SM_")+Mask.ToString())++Total;
                 }
                 return Total;
@@ -38,9 +38,31 @@
                     for(const auto& N:P->Eaves->People)
                     {
                         if(!N.Body || !N.Body->IsVisible())continue;
-                        if(N.Mask.IsNone() || Count(N.Body,N.Mask)!=1)
-                        {Finish(false,TEXT("Guest appeared without a mask"));return;}
-                        Modes.Add(N.Mask);
+                        if(N.Job!=TEXT("Market") && N.At.Z>=-300. && N.Mask.IsNone() && !N.bFixedVisage)continue;
+                        if(!N.Portrait.IsEmpty())
+                        {
+                            static const TSet<FString> Helms={TEXT("SnowWidow"),TEXT("OchreHand"),TEXT("CypressMan"),
+                                TEXT("JackalHelm"),TEXT("IronOrchid"),TEXT("NightWarden"),TEXT("EbonBlade")};
+                            const auto* Face=N.Body->GetSkeletalMeshAsset();
+                            if(!N.bFixedVisage || !N.Mask.IsNone() || !Helms.Contains(N.Portrait) || !Face ||
+                                Face->GetName()!=TEXT("SK_")+N.Portrait+TEXT("Portrait"))
+                            {Finish(false,TEXT("Expected a fitted mask in the guest's own mesh"));return;}
+                            Modes.Add(FName(*N.Portrait));
+                            const bool Mace=N.Portrait==TEXT("NightWarden") || N.Portrait==TEXT("JackalHelm");
+                            if(Mace || N.Portrait==TEXT("IronOrchid") || N.Portrait==TEXT("EbonBlade"))
+                            {
+                                if(Count(N.Body,Mace?TEXT("WolfBack"):TEXT("WhisperDao"),TEXT("spine_03"))!=1)
+                                {Finish(false,TEXT("Missing guard sidearm"));return;}
+                                Trait(TEXT("armed_watch"));
+                            }
+                            Trait(TEXT("fixed_masks"));
+                        }
+                        else
+                        {
+                            if(N.Mask.IsNone() || Count(N.Body,N.Mask)!=1)
+                            {Finish(false,TEXT("Guest appeared without a mask"));return;}
+                            Modes.Add(N.Mask);
+                        }
                         ++Active;
                     }
                     if(Active<int32(Value(3,12)) || Modes.Num()<int32(Value(4,4)))
@@ -54,6 +76,35 @@
             }
             Trait(TEXT("cover_checks"));
         }
+        Next();return;
+    }
+    if(Op==TEXT("berths"))
+    {
+        const auto& Bag=P->Eaves->Journal.Satchel;
+        const int32 Homes=Bag.Contains(TEXT("AshCrowd"))?7:Bag.Contains(TEXT("AshFlood"))?4:0;
+        if(Homes!=int32(Value(2)) || (Homes==7 && Bag.Contains(TEXT("AshFlood"))))
+        {Finish(false,TEXT("Ambiguous or missing boatmen's return"));return;}
+        if(!GUsingNullRHI)
+        {
+            const auto* Hall=URiverDistrict::Near(*P);
+            if(!Hall || Hall->Faults || !Hall->Homeward(Homes))
+            {
+                if(MarkSeconds>=7.f)Finish(false,TEXT("Missing clay boatman or votive"));
+                return;
+            }
+            Trait(TEXT("window_checks"));
+        }
+        Trait(TEXT("voyage_checks"));Next();return;
+    }
+    if(Op==TEXT("retainer"))
+    {
+        auto& H=*P->Eaves;
+        const auto* N=H.People.FindByPredicate([&](const FVisitor& Guest){return Guest.Portrait==Line[2];});
+        if(!N || N->Missing || N->Departure<Value(3) || (!GUsingNullRHI &&
+            (!N->Body || !N->Body->IsVisible() || !N->Body->GetSkeletalMeshAsset() ||
+             N->Body->GetSkeletalMeshAsset()->GetName()!=TEXT("SK_")+N->Portrait+TEXT("Portrait"))))
+        {Finish(false,TEXT("No portrait or departure"));return;}
+        Trait(TEXT("dressed_checks"));
         Next();return;
     }
     if(Op==TEXT("say") || Op==TEXT("own") || Op==TEXT("wallet"))

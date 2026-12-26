@@ -1,3 +1,64 @@
+    if(Op==TEXT("chamber") || Op==TEXT("craft"))
+    {
+        const bool Guild=Op==TEXT("craft");
+        const FName Artisan=Guild && Line.Num()>3?FName(*Line[3]):NAME_None;
+        if(!P->Eaves){Finish(false,TEXT("No house"));return;}
+        int32 Bodies=0,Instruments=0,Dressed=0;
+        FString Samples;
+        for(const auto& N:P->Eaves->People)
+        {
+            if(Guild?(Artisan.IsNone() || N.Workshop!=Artisan):!N.bChamber)continue;
+            const FName Expected=Guild?N.Workshop:N.Service;
+            if(!N.Body || !N.Body->IsVisible() || !N.Motion || !N.Motion->Ready(Expected) ||
+               N.Motion->State!=Expected || !N.Motion->Live || N.Missing)
+                continue;
+            ++Bodies;
+            if(N.Vessel && N.Vessel->IsVisible() && N.Vessel->GetStaticMesh())++Instruments;
+            for(USceneComponent* Child:N.Body->GetAttachChildren())
+            {
+                const auto* Cloth=Cast<UProceduralMeshComponent>(Child);
+                if(Cloth && Cloth->IsVisible() && Cloth->GetNumSections()==2 &&
+                   Cloth->GetMaterial(0) && Cloth->GetMaterial(1))++Dressed;
+            }
+            if(!GUsingNullRHI && N.Body->WasRecentlyRendered(.087f))
+            {
+                auto Vector=[](FVector V){return FString::Printf(TEXT(",%.5f,%.5f,%.5f"),V.X,V.Y,V.Z);};
+                auto Joint=[&](FName B){return Vector(N.Body->GetSocketTransform(B,RTS_Component).GetLocation());};
+                const auto* V=N.Vessel;
+                const FTransform Prop=V?V->GetRelativeTransform():FTransform::Identity;
+                const FQuat R=Prop.GetRotation();
+                FVector Hold=Prop.GetLocation();
+                if(V && (Guild || N.Service=="SilkLute"))
+                {
+                    const FBox Box=V->GetStaticMesh()->GetBoundingBox();
+                    Hold=Prop.TransformPosition(FVector(Box.GetCenter().X,Box.GetCenter().Y,Box.Min.Z));
+                }
+                Samples+=FString::Printf(TEXT("%d,%s,%.7f"),Frame,*N.CueName(),N.Motion->LiveTime)+
+                    Joint(TEXT("hand_l"))+Joint(TEXT("hand_r"))+Joint(TEXT("Head"))+
+                    Joint(TEXT("foot_l"))+Joint(TEXT("foot_r"))+Joint(TEXT("pelvis"))+Vector(Hold)+
+                    FString::Printf(TEXT(",%.7f,%.7f,%.7f,%.7f\n"),R.X,R.Y,R.Z,R.W);
+                Trait(Guild?TEXT("live_witness_samples"):TEXT("live_silk_samples"));
+            }
+        }
+        if(!Samples.IsEmpty() && !FFileHelper::SaveStringToFile(Samples,*(RootFolder/TEXT("Cues.csv")),
+             FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,&IFileManager::Get(),FILEWRITE_Append))
+        {Finish(false,TEXT("Cue sheet write failed"));return;}
+        if(Guild)
+        {
+            if(MarkSeconds<Value(2,2.))return;
+            const bool Held=Artisan=="AshCuff" || Artisan=="AshDoor" || Artisan=="AshSkiff";
+            if(Bodies!=1 || Instruments!=(Held?1:0))
+            {Finish(false,TEXT("Unready mask or case exhibit"));return;}
+            Trait(TEXT("witness_checks"));Next();return;
+        }
+        Peak(TEXT("chamber_guests"),Bodies);
+        Peak(TEXT("chamber_hands"),Instruments);
+        Peak(TEXT("chamber_costumes"),Dressed);
+        if(MarkSeconds<Value(2,2.))return;
+        if(Bodies!=10 || Instruments!=5 || Dressed!=9)
+        {Finish(false,TEXT("Unready instruments or costumes"));return;}
+        Trait(TEXT("chamber_checks"));Next();return;
+    }
     if(Op==TEXT("fan"))
     {
         if(!P->Eaves){Finish(false,TEXT("Missing host"));return;}
@@ -15,7 +76,8 @@
         int32 Present=0,Seen=0,Cups=0,Trays=0,Players=0;
         for(const auto& N:P->Eaves->People)
         {
-            if(N.Service.IsNone())continue;
+            // The upper chamber has its own two-sided contacts and count.
+            if(N.Service.IsNone() || N.bChamber)continue;
             ++Present;
             if(N.Missing){Finish(false,TEXT("Absent part in the Five Houses"));return;}
             if(!N.Body || !N.Body->IsVisible())continue;

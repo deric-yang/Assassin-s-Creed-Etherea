@@ -36,7 +36,7 @@ def mural(stem):
     g=Graph(stem)
     body=g.tex(key,'COLOR',False)
     g.output('BASE_COLOR',body)
-    silk=stem in ('SnowInSummer','StudySheets','Egrets','WashingDay')
+    silk=stem in ('SnowInSummer','StudySheets','Egrets','WashingDay','SongPetals','SevenCrossings')
     g.result('ROUGHNESS',1,'return .73+.18*Pg.r;','Powdered pigment',Pg=body)
     g.output('SPECULAR',.13)
     g.result('EMISSIVE_COLOR',3,'return Pigment*'+('.061;' if silk else '.133;'),
@@ -434,6 +434,10 @@ elif '-Verses' in u.SystemLibrary.get_command_line():
     mural('Egrets')
     rill()
     pour()
+elif '-CrossingsOnly' in u.SystemLibrary.get_command_line():
+    mural('SevenCrossings')
+elif '-PetalsOnly' in u.SystemLibrary.get_command_line():
+    mural('SongPetals')
 elif '-QuartersOnly' in u.SystemLibrary.get_command_line():
     mural('CloudQuarters')
 elif '-WashOnly' in u.SystemLibrary.get_command_line():
@@ -448,7 +452,7 @@ elif '-Scarp' in u.SystemLibrary.get_command_line():
     strata(False)
     spring()
 else:
-    for name in ('SnowInSummer','TwoHawsers','HeavenlyMusicians','StudySheets','Egrets','WashingDay','CloudQuarters'):
+    for name in ('SnowInSummer','TwoHawsers','HeavenlyMusicians','StudySheets','Egrets','WashingDay','CloudQuarters','SongPetals','SevenCrossings'):
         mural(name)
     for inner in (True,False):strata(inner)
     strata(spur=True)

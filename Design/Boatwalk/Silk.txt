@@ -1,0 +1,103 @@
+place - 74.14 -147.067 16.20 -90 -8
+wait Foyer 9.6
+go - 74.368 -150.824 16.2 .177 .271 12 -7 -31.717
+wait - .545
+use -
+wait - 2.156
+say Welcome FeastSilkWelcome D201 0
+wait WelcomeB 1.336
+exit -
+wait - 1.56
+go - 74.004 -154.195 16.2 .312 .218 10
+go - 73.734 -156.384 16.2 .312 .218 10
+go - 74.549 -157.005 16.2 .177 .271 12 -7 -112.736
+wait - .545
+use -
+wait - 2.156
+say Pearl FeastSilkPearl D206 0
+wait PearlB 1.336
+exit -
+wait - 1.56
+go - 73.669 -156.931 16.2 .312 .218 10
+go - 72.702 -157.871 16.2 .177 .271 12 -7 -24.496
+wait - .545
+use -
+wait - 2.156
+say Patron FeastSilkPatron D210 0
+wait PatronB 1.336
+exit -
+wait - 1.56
+go - 73.608 -156.926 16.2 .312 .218 10
+go - 73.644 -154.768 16.2 .312 .218 10
+go - 71.058 -154.466 16.2 .312 .218 10
+go - 71.057 -152.511 16.2 .177 .271 12 -7 80.236
+wait - .545
+use -
+wait - 2.156
+say Fold FeastSilkFold D205 0
+wait FoldB 1.336
+exit -
+wait - 1.56
+go - 69.254 -154.249 16.2 .312 .218 10
+go - 69.652 -156.721 16.2 .177 .271 12 -7 -86.012
+wait - .545
+use -
+wait - 2.156
+say Wine FeastSilkWine D202 0
+wait WineB 1.336
+exit -
+wait - 1.56
+go - 68.997 -154.675 16.2 .312 .218 10
+go - 67.618 -154.411 16.2 .312 .218 10
+go - 67.614 -152.519 16.2 .177 .271 12 -7 94.857
+wait - .545
+use -
+wait - 2.156
+say Tea FeastSilkTea D204 0
+wait TeaB 1.336
+exit -
+wait - 1.56
+go - 66.119 -153.694 16.2 .312 .218 10
+go - 65.864 -152.981 16.2 .177 .271 12 -7 -170.666
+wait - .545
+use -
+wait - 2.156
+say Willow FeastSilkWillow D207 0
+wait WillowB 1.336
+exit -
+wait - 1.56
+go - 65.97 -154.679 16.2 .312 .218 10
+go - 65.853 -156.498 16.2 .177 .271 12 -7 172.87
+wait - .545
+use -
+wait - 2.156
+say Oriole FeastSilkOriole D208 0
+wait OrioleB 1.336
+exit -
+wait - 1.56
+go - 65.964 -154.793 16.2 .312 .218 10
+go - 64.028 -154.785 16.373 .312 .218 10
+go - 63.711 -152.889 16.373 .312 .218 10
+go - 63.675 -151.322 16.373 .177 .271 12 -7 -173.715
+wait - .545
+use -
+wait - 2.156
+say Lute FeastSilkLute D203 0
+wait LuteB 1.336
+exit -
+wait - 1.56
+go - 63.919 -154.644 16.373 .312 .218 10
+go - 63.825 -156.65 16.373 .312 .218 10
+go - 63.674 -158.412 16.373 .177 .271 12 -7 171.431
+wait - .545
+use -
+wait - 2.156
+say Pipe FeastSilkPipe D209 0
+wait PipeB 1.336
+exit -
+wait - 1.56
+go - 64.184 -154.743 16.373 .312 .218 10
+go - 67.733 -154.738 16.2 .312 .218 10
+go - 73.917 -154.573 16.2 .312 .218 10
+go - 74.126 -147.363 16.2 .312 .218 10
+wait Return 1.27

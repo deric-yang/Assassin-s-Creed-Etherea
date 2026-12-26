@@ -181,7 +181,7 @@ void River::Effigy(const FBianArticle& Item,FHandwork& Out)
     else if(F==TEXT("Robe"))BianCase::Garment(Out,Item);
     else if(F==TEXT("Blade"))Temper(Out,Item.Key);
     else if(F==TEXT("Sheet") || F==TEXT("Ledger"))BianCase::Paper(Out,Item);
-    else if(F==TEXT("Coin") || F==TEXT("Bell") || F==TEXT("Mirror") || F==TEXT("Gong") || F==TEXT("Weight"))
+    else if(F==TEXT("Link") || F==TEXT("Coin") || F==TEXT("Bell") || F==TEXT("Mirror") || F==TEXT("Gong") || F==TEXT("Weight"))
         BianCase::Silver(Out,Item);
     else if(F==TEXT("Shoes") || F==TEXT("Whistle") || F==TEXT("Ball") || F==TEXT("Knot") || F==TEXT("Cap") || F==TEXT("Comb"))
         BianCase::Game(Out,Item);

@@ -143,6 +143,7 @@ void URiverSound::Open(ARiverRunner* Player)
         }
     };
     for(const FName Key:StreetSounds())Bank(Key,4);
+    Bank("DryFringe",4);Bank("WoodKey",4);Bank("ChestLid",4);
     Bank("PanTile",4);Bank("Footbridge",4);Bank("Hawser",4);
     Bank("Halt",4);Bank("Fright",4);Bank("Shield",2);Bank("Keep",2);Bank("Outrider",4);
     for(int32 I=0;I<UE_ARRAY_COUNT(Layers);++I)
@@ -522,6 +523,7 @@ void URiverSound::Mix(float Dt)
     const float Duck=FMath::Min(Voice,1.f-.36f*Visit)*(P->bHelp || P->bMap?.68f:Pages);
     MillMix(At,Duck);
     Waterways(At,Duck*(Speaking?.55f:1.f));
+    if(!Speaking && H< -17.f && X< -190.f)TradeSounds(At*.01);
     auto Change=[this,Duck](FName Name,float Gain)
     {
         if(UAudioComponent* C=Beds.FindRef(Name))C->AdjustVolume(.291f,FMath::Max(.001f,Gain*Duck));

@@ -1,4 +1,5 @@
 #include "RiverAtlas.h"
+#include "RiverDoorway.h"
 #include "RiverSpire.h"
 #include "RiverEaves.h"
 #include "RiverVotive.h"
@@ -475,7 +476,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
     case 70:
         E.Title=TEXT("鬼市");
         E.Kind=TEXT("借面井　·　地下长街");
-        E.Destination={-171.7,3.72,-.285};
+        E.Destination=River::Doorway::Well();
         E.Lines={TEXT("到白塔背后，沿山脚找双灯。"),TEXT("在井口按 E 借面，再按可换。"),TEXT("下石阶过秤门，去找扎纸人。")};
         E.Trail={{-153.,5.93},{-171.68,5.93},{-171.7,3.72}};
         E.bComplete=P.Eaves && (P.Eaves->Journal.Satchel.Contains(TEXT("LarkNote")) ||
@@ -491,6 +492,59 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         E.Trail={{16.38,-86.71},{16.38,-91.97},{15.471,-98.772},{15.52,-116.73},{10.55,-117.27},{11.799,-112.791},{6.903,-111.42}};
         E.bComplete=P.Eaves && P.Eaves->Visited.Contains(TEXT("Glazier"));
         break;
+    case 72: case 73: case 74: case 75:
+    {
+        // All four addresses open through the same well. A fold-out plan
+        // below the title carries their actual doors and the player's level.
+        struct FTrade
+        {
+            const TCHAR* Name;
+            const TCHAR* Visit;
+            const TCHAR* Door;
+            const TCHAR* Detail;
+        };
+        static constexpr FTrade Trades[]={
+            {TEXT("素雪纸扎铺"),TEXT("NightHull"),TEXT("过东口，白灯笼下找素娘。"),TEXT("前堂后有糊作间，院内可上留样阁。")},
+            {TEXT("九泉冥器铺"),TEXT("NightLink"),TEXT("到低街当中，穿铺面走到院里。"),TEXT("青面陶匠在归舟窗旁等人。")},
+            {TEXT("万年棺材铺"),TEXT("NightPlan"),TEXT("往西上石级，罗木匠在厅后。"),TEXT("漆作东门通二层连廊，可走到留样阁。")},
+            {TEXT("寄魂堂"),TEXT("NightWolf"),TEXT("从糊作间往里，过横巷到池边。"),TEXT("堂中守着一个戴狼面的人。")}
+        };
+        const auto& Trade=Trades[Page-72];
+        E.Title=Trade.Name;
+        E.Kind=TEXT("鬼市　·　白事巷");
+        E.bComplete=P.Eaves && P.Eaves->Visited.Contains(Trade.Visit);
+        E.Destination=River::Doorway::Well();
+        E.Trail={{-153.,5.93},{-171.68,5.93},{-171.7,3.72}};
+        E.Lines={River::Doorway::Under(V)?TEXT("两条街都能进，石阶接通高低处。"):
+            TEXT("白塔背后借面入井，沿河走到底。"),Trade.Door,Trade.Detail};
+        if(!P.Eaves)break;
+        const int32 Returned=FRiverVigil::Count(*P.Eaves);
+        if(Page==River::Doorway::Clay && Returned)
+        {
+            E.Lines[2]=Returned==7?TEXT("泥人都被领走了，七盏灯亮着。"):
+                TEXT("窗前四盏灯，还有三个泥人。");
+        }
+        if(Page==River::Doorway::Pool && Returned)
+        {
+            E.bLetters=true;
+            E.bComplete=true;
+            E.Title=TEXT("寄魂堂后池");
+            E.Lines[1]=TEXT("沈七走了。从堂西门去后池。");
+            E.Lines[2]=TEXT("站到七盏纸莲前，按 E 读家书。");
+        }
+        break;
+    }
+    case 76:
+    {
+        E.Title=TEXT("小春台");
+        E.Kind=TEXT("丰乐楼　·　三层西阁");
+        E.Destination=River::Doorway::Target(Page);
+        E.bComplete=P.Eaves && P.Eaves->Visited.Contains(TEXT("FeastSilkWelcome"));
+        E.Lines={TEXT("沿东岸上三叠石阶，进丰乐楼。"),TEXT("从侧梯上三层，绕回西边。"),TEXT("穿过花屏是小春台。后面还有雅间。")};
+        E.Trail={{16.38,-86.71},{16.38,-91.97},{22.13,-95.99},{22.16,-105.},{21.42,-120.83},
+            {22.46,-134.6},{74.14,-134.6},{74.14,-147.7},{74.14,-152.}};
+        break;
+    }
     case 60:case 61:case 62:case 63:case 64:case 65:case 66:case 67:
     {
         struct FAddress
@@ -522,7 +576,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("槐下面馆"),TEXT("书肆街　·　面馆"),{-36.37,-70.95,.198},271,272,
              TEXT("从书摊往东走，过代书铺。"),TEXT("转身找蓝布棚子，面就晾在门边。"),TEXT("问问安三，谁最爱往面里添醋。"),TEXT("夫子点一碗面，要用半碗醋。")}
         };
-        static_assert(60+UE_ARRAY_COUNT(Sites)==68 && ARiverRunner::ChartPages==72);
+        static_assert(60+UE_ARRAY_COUNT(Sites)==68 && ARiverRunner::ChartPages==River::Doorway::Music+1);
         const auto& Spot=Sites[Page-60];
         E.Title=Spot.Name;E.Kind=Spot.Where;E.Destination=Spot.Door;
         E.bComplete=Cast && Cast->Greeted(Spot.From,Spot.To);

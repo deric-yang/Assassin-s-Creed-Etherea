@@ -18,6 +18,10 @@ class Banquet:
         self.number=0
         self.bowls=[]
     def folk(self,x,y,z,yaw,body,post,size=1.,path=(0.,0.,0.),**more):
+        # The closed hand and the expression targets live on one mesh.
+        # A good Mien or a matching Salute animation alone is insufficient.
+        if post in ('Salute','Soloist') and body not in CERAMIC:
+            raise ValueError(f'{body} has no MienStem for {post} at {x}, {y}, {z}')
         self.guests.append(dict(p=f.site(x,y,z),a=yaw,body=body,h=size,job=post,path=path,phase=round(self.rng.uniform(.021,68.39),4),**more))
     def decor(self,key,x,y,z,h=0.,yaw=0.,r=46,scale=(1.,1.,1.),solid=None,shadow=True,cam=False):
         self.w.bay(key,f.site(x,y,z),yaw,scale,h,r,shadow)
@@ -152,6 +156,11 @@ class Banquet:
         for name,x0,x1,s,total in f.ANNEXES:
             for n in range(total):
                 z=f.level(n)
+                private=name=='Cloud' and n==2
+                if private:
+                    # Use the original seating draws to hold every other
+                    # face, chair, menu and action phase in place.
+                    slot=(len(self.w.rows),len(self.guests),len(self.bowls))
                 for j,x in enumerate([x0+2.18,x0+6.099,x1-6.099,x1-2.18]):
                     passage=abs(x-74.14)<1.64 or abs(x-104.18)<1.64
                     if not passage and j%2==n%2:
@@ -178,6 +187,12 @@ class Banquet:
                 end=x0 if x0<90. else x1
                 art('RedStand',end+(1. if x0<90. else -1.),s*23.019,z,1.682,-90.*s,r=57)
                 self.w.lamp(f.site((x0+x1)*.5,s*19.722,z+2.86),(1.,.456,.187),301.,5.262)
+                if private:
+                    i,j,k=slot
+                    assert len(self.bowls)-k==4
+                    del self.w.rows[i:]
+                    del self.guests[j:]
+                    del self.bowls[k:]
         for s,k,b in [(1,'Runner',-.1),(-1,'Hostess',.1)]:
             self.folk(73.249,s*19.55+b,f.level(1),0.,k,'Tasting',path=(31.135,0.,0.))
     def welcome(self):
@@ -200,7 +215,7 @@ class Banquet:
         station('Tree',162,'栽树的婆婆','听婆婆说这株树','Matron',112.466,-4.41,293.,d=1.315)
         station('Hill',163,'看灯人','问灯市的方向','Hauler',44.423,5.326,39.,f.level(0)-f.PLINTH,1.153)
         station('Window',164,'采菱','听采菱说水上的人家','Hostess',20.164,11.278,59.,0.,1.31)
-    def bake(self):
+    def bake(self,check=False):
         self.hall()
         self.lofts()
         self.wings()
@@ -211,11 +226,31 @@ class Banquet:
         wake_runtime.vendors(self)
         import blaze_street
         blaze_street.cast(self)
+        from silk_cast import station
+        self.number-=4
+        station(self)
         self.guests.sort(key=lambda c:({'Soloist':0,'Strings':1,'Tasting':2}.get(c['job'],3),c['p'][2]))
         data=dict(tables=self.number,guests=self.guests)
         print('BIAN wine',self.number,'tables',len(self.guests),Counter(p['job'] for p in self.guests))
-        (f.ROOT/'Content/River/Data/Diners.json').write_bytes((json.dumps(data,ensure_ascii=False,indent=1)+'\n').encode())
+        dest=f.ROOT/'Content/River/Data/Diners.json'
+        payload=(json.dumps(data,ensure_ascii=False,indent=1)+'\n').encode()
+        if not check:
+            dest.write_bytes(payload)
+            return
+        if dest.read_bytes()!=payload:
+            raise ValueError('Diners.json does not match the seating plan')
+        stems={r['model']:set(r['targets']) for r in json.loads((f.ROOT/'Design/Stem.json').read_bytes())}
+        clearance=json.loads((f.ROOT/'Design/StemClearance.json').read_bytes())
+        grips=Counter((p['body'],p['job']) for p in self.guests if p['job'] in ('Salute','Soloist'))
+        for name,job in sorted(grips):
+            root=f.ROOT/'Content/River/People'/name
+            for asset in [root/'MienStem'/f'SK_{name}MienStem.uasset',root/'Flow/Moves'/f'{name}{job}.uasset']:
+                if not asset.is_file():raise FileNotFoundError(asset)
+            if not {'Part','Blink'}<=stems.get(name,set()) or name not in clearance:
+                raise ValueError(f'{name} needs expression targets and a grip check')
+        print('BIAN grips',sum(grips.values()),'actors',len(grips),'combinations')
 def author(w):Banquet(w).bake()
 if __name__=='__main__':
     from quarter_plan import Ward
-    author(Ward())
+    import sys
+    Banquet(Ward()).bake(check='--check' in sys.argv)

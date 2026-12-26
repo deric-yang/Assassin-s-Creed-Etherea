@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>纸莲家书 · 空棺过水</title>
+<style>
+:root{background:#0b1918;color:#e7d7b6;--rule:#baa26950;--brass:#e9c58a;--kai:"Kaiti SC",KaiTi,STKaiti,"Songti SC",serif;--song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;--sans:"Microsoft YaHei","PingFang SC",sans-serif;font:16px var(--sans)}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}main{max-width:1760px;margin:auto;padding:0 clamp(14px,3.5vw,70px) 24px}
+body{background:radial-gradient(ellipse at 37% 0%,#1d3936,#0d1d1c 64%,#0b1918);min-height:100vh}
+button,a{font:inherit;color:inherit;border:0;padding:0;background:none;text-align:inherit;cursor:pointer;text-decoration:none;transition:background .16s,color .16s}
+button:focus-visible,a:focus-visible{outline:2px solid #f39f63;outline-offset:3px}
+[hidden]{display:none!important}
+header,.title,.return,.rail,.strip,.turn,footer,.leafHead{display:flex;align-items:center}
+header,.strip,footer,.leafHead{justify-content:space-between}
+header{padding:25px 0 19px;border-bottom:3px double var(--rule)}
+.title{gap:20px}
+.seal{font:27px/37px var(--kai);text-align:center;width:33px;color:#ffebbd;border:1px solid #ffdc90;background:#872f23;outline:1px solid #bc5340;outline-offset:3px}
+h1{letter-spacing:.13em;font:clamp(27px,2.4vw,41px) var(--kai)}
+small{color:#b6bcab;font:14px var(--song);letter-spacing:.13em}
+.return{gap:24px;font:16px var(--kai);color:var(--brass)}
+.return a,footer a{border-bottom:1px solid var(--rule);line-height:1.8}
+.return a:hover,footer a:hover{color:#fff}
+#body{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,30%);gap:clamp(15px,2.15vw,38px);padding:18px 0 21px}
+figure{margin:0;overflow:hidden;position:relative;isolation:isolate;border:1px solid #dfc98970;background:#030b0d}
+figure img{display:block;width:100%;height:auto}
+#pins button{position:absolute;width:10.6%;min-width:28px;height:40%;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:flex-end}
+#focus{position:absolute;pointer-events:none;transform:translate(-50%,-50%);height:13%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1.5px #fff0cd99,0 0 16px 2px #ffd28440}
+#pins button span{font:18px var(--kai);display:grid;place-items:center;width:28px;height:28px;color:#f8ebd2;border-radius:100%;background:#102423d9;border:1px solid #f8e5be87;box-shadow:0 1px 7px #091616}
+#pins button[aria-pressed=true] span,#pins button:hover span{background:#9a3724;color:#fff1c9;border-color:#ffd58e;outline:1px solid #edbd7b;outline-offset:2px}
+.rail{border-bottom:1px solid var(--rule);gap:10px;margin:0 0 13px}
+.rail button{font:20px var(--kai);padding:9px 19px 10px;border-bottom:2px solid transparent}
+.rail button[aria-pressed=true]{color:#ffda91;background:#254440;border-color:var(--brass)}
+.rail button:hover,.choice:hover,#reveal:hover{background:#33514c}
+#caption{margin-left:auto;font:14px var(--song);letter-spacing:.06em}
+.strip{color:#c7cbbd;font:14px/1.6 var(--song);margin:12px 1px 0;gap:12px}
+.strip a{color:var(--brass);white-space:nowrap}
+.letter{display:flex;flex-direction:column;color:#283936;background:#f4ecd8;position:relative;box-shadow:0 12px 28px #0002}
+.letter::before{content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid #987d473f;outline:2px solid #e4d8bf;outline-offset:-5px}
+.leaf{padding:29px 9% 21px;flex:auto;display:flex;flex-direction:column}
+#watermark{width:94%;height:0;flex:auto;align-self:center;max-height:168px;opacity:.41;margin-top:8px}
+#watermark.lit #bud,#watermark:not(.lit) #bloom{display:none}
+.leafHead{font:14px var(--song);color:#715639;padding-bottom:13px;border-bottom:1px solid #ba9b6766}
+#mark{color:#a4432d;padding:3px 6px;border:1px solid #c86952;font:15px var(--kai);transform:rotate(-2deg)}
+h2{font:clamp(25px,2vw,34px)/1.35 var(--kai);margin:18px 0 12px;letter-spacing:.04em;color:#1c3835}
+#text{font:clamp(19px,1.48vw,26px)/1.92 var(--kai);min-height:6em}
+.turn{margin:0 9% 19px;gap:10px;padding-top:13px;justify-content:space-between;border-top:1px solid #a28c6355;white-space:nowrap;font-size:14px}
+.turn button{padding:6px 0}.turn a{color:#874329;border-bottom:1px solid #87432970}
+.turn a:hover,.turn button:hover{color:#ac4728}
+#before{text-align:left}
+#prompt{display:flex;justify-content:space-between;align-items:center;gap:19px;padding:20px 24px;border:1px solid var(--rule);background:#1f3632}
+#prompt h3{font:21px var(--kai);letter-spacing:.07em;color:var(--brass);margin-bottom:6px}
+#prompt p{font:16px/1.65 var(--song);color:#d4dbcd}
+#reveal{background:#723727;padding:11px 26px;white-space:nowrap;color:#ffe4b5;border:1px solid #d8a562;font:17px var(--kai)}
+#folds{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;border:1px solid var(--rule)}
+.choice{display:block;padding:13px 20px;border-right:1px solid var(--rule);background:#17332f}
+.choice:last-of-type{border-right:0}
+.choice strong{color:#e6c88f;font:19px var(--kai);letter-spacing:.04em}
+.choice span{display:block;color:#c9d3c9;font:15px/1.5 var(--song);margin-top:5px}
+.choice[aria-pressed=true]{background:#6f3021;box-shadow:inset 0 -3px #e5bb78}
+.choice[aria-pressed=true] span{color:#fff2dd}
+footer{font:13px/1.7 var(--sans);color:#aab6ab;margin:18px 0;gap:16px}
+footer button{color:var(--brass);white-space:nowrap}
+@media(min-aspect-ratio:19/10) and (min-width:1280px){main{max-width:max(1240px,calc((100vh - 344px) * 2.85))}}
+@media(max-width:1110px){
+ #body{grid-template-columns:1.78fr 1fr;gap:16px}
+ .leaf{padding:22px 8% 12px}.turn{font-size:13px;padding-top:8px;margin:0 8% 15px}
+ .leafHead{font-size:13px;padding-bottom:9px}h2{margin:12px 0 7px}
+ #text{font-size:18px;line-height:1.65;min-height:5.7em}
+ #prompt p{font-size:15px}#prompt{padding:15px}
+ #caption{font-size:13px}
+ .choice{padding:15px}.choice span{font-size:14px}
+}
+@media(max-width:875px){
+ #body{display:block;padding:11px 0 16px}
+ #watermark{display:none}.letter{margin-top:12px}
+ .leaf{padding:23px 5% 12px}.turn{margin:0 5% 17px}.leafHead{padding-bottom:8px}
+ #text{min-height:2.9em}h2{font-size:25px;margin-top:9px}
+ small{display:none}.title{gap:15px}.return{gap:14px;font-size:15px}
+ header{padding:19px 0}
+ #folds{grid-template-columns:1fr 1fr}
+ #before{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--rule)}
+ #before span{display:inline;margin-left:9px}
+ .choice{padding:12px}
+ #prompt{padding:16px;gap:12px}#reveal{padding:10px}
+ .strip{font-size:13px}
+}
+@media(max-width:575px){
+ main{padding:0 12px 12px}header{padding:14px 2px}.title{gap:10px}
+ .seal{width:21px;font-size:17px;line-height:25px;outline-offset:1px}
+ h1{font-size:22px;letter-spacing:.05em}.return{gap:12px;font-size:14px}
+ .rail{gap:2px;margin-bottom:8px}.rail button{font-size:16px;padding:8px 9px}
+ #pins button{width:12.6%;height:52%}
+ #pins button span{font-size:13px;width:22px;height:22px}
+ #focus{height:14.2%}
+ .strip{margin-top:8px;font-size:12px}
+ #caption{font-size:12px;letter-spacing:0}
+ #prompt{display:block;padding:14px}#prompt h3{font-size:19px}#prompt p{font-size:14px}#reveal{margin-top:10px;font-size:16px;width:100%;text-align:center}
+ .choice{padding:11px 9px}.choice strong{font-size:17px}.choice span{font-size:13px}
+ #before span{margin-left:5px;font-size:12px}
+ .leaf{padding:19px 24px 12px}#text{font-size:18px}h2{font-size:22px}
+ .turn{margin:0 24px 15px;font-size:13px}
+ footer{font-size:12px;margin-top:12px}
+}
+@media(max-width:370px){.return{font-size:12px;gap:8px}.rail button{padding:8px 5px}.turn{font-size:12px}.choice strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<body>
+<main>
+<header>
+ <div class="title"><span class="seal" aria-hidden="true">汴</span><h1>纸莲家书</h1><small>空棺过水　·　白事巷</small></div>
+ <div class="return"><a id="map" href="Walks.html#PCW-5">走访图</a><a href="index.html#POND">回图录</a></div>
+</header>
+<div id="body">
+ <section aria-label="七个停船的位置">
+  <div class="rail"><button id="shelf">归舟窗</button><button id="pool">后池</button><p id="caption"></p></div>
+  <figure>
+    <img width="1600" height="900" id="wide" alt="">
+    <div id="focus" aria-hidden="true"></div><div id="pins" role="group" aria-label="按家书的位置从左向右选择"></div>
+  </figure>
+  <div class="strip"><span>点数字读信，换景可寻同一家。</span><a id="picture" target="_blank" rel="noopener">实景原图 ↗</a></div>
+ </section>
+ <article class="letter">
+   <div class="leaf" aria-live="polite">
+     <div class="leafHead"><span id="which"></span><div id="mark"></div></div>
+     <h2 id="hand"></h2><p id="text"></p>
+    <svg id="watermark" viewBox="0 0 340 124" fill="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
+       <stop stop-color="#af5c36" stop-opacity=".46"/><stop offset=".98" stop-color="#edcc93" stop-opacity=".03"/>
+      </linearGradient>
+      <path id="reed" d="M0 0C-4 -19 -17 -24 -4 -57C3 -30 14 -26 0 0Z"/>
+      <g id="side">
+       <path d="M-4 0Q-35 -7 -58 -37Q-19 -38 -4 0M0 0Q-45 -17 -34 -65Q-1 -48 0 0M-4 0Q-26 -5 -44 -47Q-10 -36 -4 0"/>
+       <path d="M-10 -5Q-32 -24 -31 -54M-9 -4Q-31 -17 -42 -29" fill="none" stroke-width=".9"/>
+      </g>
+     </defs>
+     <g stroke="#4a7064" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M17 98q99 -4 141 -1M94 106q59 -3 142 0M14 116q111 -2 129 0M167 117q84 2 156 -1M241 101q25 -3 66 -2M0 87q36 -4 77 -2"/>
+      <path d="M17 88q22 -17 40 -12l23 6q25 -8 48 -2q-10 12 -50 9q-31 -5 -61 -1ZM240 89Q266 68 290 75L329 84Q318 96 240 89Z" fill="#568872" fill-opacity=".37"/>
+      <path d="M257 85q40 -7 74 0M79 83l-16 -10M79 83H33M79 83l20 4M270 87l19 -9"/>
+      <g transform="translate(173,89)" stroke="#995330" stroke-width="1.6" fill="url(#wash)">
+       <g id="bloom">
+        <use href="#side"/><use href="#side" transform="scale(-1,1)"/>
+        <path d="M0 0C-10 -10 -32 -42 0 -79C19 -55 24 -24 0 0Z"/>
+        <path d="M0 -3Q-8 -17 -5 -41M0 -3Q4 -13 1 -63M0 -3Q12 -20 9 -42" stroke-width=".85"/>
+       </g>
+       <g id="bud">
+        <path d="M0 0C-22 -21 -25 -46 0 -78C24 -39 24 -25 0 0Z"/>
+        <use href="#reed" transform="rotate(-19)"/><use href="#reed" transform="scale(-1,1) rotate(-19)"/>
+        <path d="M0 -49Q5 -18 0 -2M0 -2L-11 -29M0 -2L13 -33" stroke-width="1"/>
+       </g>
+      </g>
+      <path d="M163 93Q173 95 182 92M138 91Q132 90 135 94Q156 102 207 95Q226 92 203 89M122 98Q166 104 211 100"/>
+     </g>
+    </svg>
+   </div>
+   <div class="turn">
+      <button id="prev">← 上一封</button>
+      <a id="proof" target="_blank" rel="noopener">游戏原图 ↗</a>
+      <button id="next">下一封 →</button>
+   </div>
+ </article>
+</div>
+<section id="prompt">
+ <div><h3>七个人出船，七家人在等。</h3><p>冥器铺里供着七个泥人。隔着一条巷子，家属把信放在池边。进寄魂堂之前，先看看他们写了什么。</p></div>
+ <button id="reveal" aria-controls="folds">查看两个结局</button>
+</section>
+<section id="folds" aria-label="切换寄魂堂里的选择" hidden>
+ <button class="choice" id="before"><strong>进堂以前</strong><span>码头上还没有消息。</span></button>
+ <button class="choice" id="crowd"><strong>一　告诉家属</strong><span></span></button>
+ <button class="choice" id="tide"><strong>二　先守住秘密</strong><span></span></button>
+</section>
+<footer><span>同一版游戏的三次走访。按 1 至 7 读信，左右键换一封。这里的选择只影响图录。</span>
+ <button id="close" hidden>收起结局</button></footer>
+<noscript>请开启浏览器的脚本功能。实机截屏也能从 scenes 目录直接打开。</noscript>
+</main>
+<script>
+'use strict'
+const book=/*letters*/null
+const $=id=>document.getElementById(id), number='一二三四五六七'
+const ends=['进堂以前','告诉家属','暂时保密']
+const place=['后池','归舟窗']
+const titles=['还在等消息','七家都等到了','还有三家在等']
+let slot=3, eye=1, path=0
+function pressed(node,active){node.setAttribute('aria-pressed',String(active))}
+function letter(n){
+ slot=(n+7)%7
+ const family=book.people[slot]
+ const [x,y]=(eye?book.shelf:path?book.pool:book.first)[slot]
+ $('focus').style.left=x*100+'%'
+ $('focus').style.top=y*100+'%'
+ $('which').textContent='第'+number[slot]+'封　·　'+ends[path]
+ $('hand').textContent=family.hands[path]
+ $('mark').textContent=family.lights[path]?'灯已点亮':'还在等'
+ $('text').textContent=family.leaves[path]
+ $('watermark').classList.toggle('lit',family.lights[path])
+ $('proof').href=book.letters[path][slot]
+ for(const [i,b] of [...$('pins').children].entries())pressed(b,i===slot)
+}
+function view(choice,where){
+ path=choice
+ eye=where
+ const src=book.wide[path][eye]
+ $('wide').src=src
+ $('picture').href=src
+ $('caption').textContent=titles[path]
+ $('wide').alt=place[eye]+'，'+titles[path]
+ pressed($('pool'),eye===0)
+ pressed($('shelf'),eye===1)
+ for(const [i,id] of ['before','crowd','tide'].entries())pressed($(id),i===path)
+ const marks=eye?book.shelf:path?book.pool:book.first
+ for(const [i,b] of [...$('pins').children].entries()){
+    const x=Math.min(.934,Math.max(.066,marks[i][0])), y=marks[i][1]
+    b.style.left=x*100+'%'
+    b.style.top=Math.min(.727,y+(eye ? .089:.047))*100+'%'
+    b.title=book.people[i].hands[path]
+    b.setAttribute('aria-label','第'+number[i]+'封，'+b.title)
+ }
+ letter(slot)
+}
+function fold(open){
+ $('prompt').hidden=open
+ $('folds').hidden=!open
+ $('close').hidden=!open
+ view(open?1:0,eye)
+ const focus=open?'crowd':'reveal'
+ $(focus).focus({preventScroll:true})
+}
+for(let i=0;i<7;i++){
+ const b=document.createElement('button'), label=document.createElement('span')
+ label.textContent=String(i+1)
+ b.append(label)
+ b.onclick=()=>letter(i)
+ $('pins').append(b)
+}
+for(const [i,id] of ['crowd','tide'].entries()){
+ $(id).querySelector('span').textContent=book.choices[i]
+ $(id).onclick=()=>view(i+1,eye)
+}
+$('before').onclick=()=>view(0,eye)
+$('shelf').onclick=()=>view(path,1)
+$('pool').onclick=()=>view(path,0)
+$('reveal').onclick=()=>fold(true)
+$('close').onclick=()=>fold(false)
+$('prev').onclick=()=>letter(slot-1)
+$('next').onclick=()=>letter(slot+1)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ if(/^[1-7]$/.test(e.key))letter(+e.key-1)
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft')letter(slot+(e.key==='ArrowRight'?1:-1))
+ else if(e.key==='Escape'&&!$('folds').hidden)fold(false)
+ else return
+ if($('pins').contains(document.activeElement))$('pins').children[slot].focus({preventScroll:true})
+ e.preventDefault()
+})
+const route=new URLSearchParams(location.search).get('walk')
+if(/^(PCW|PWC|CPW|CWP|WPC|WCP)(-[1-5])?$/.test(route))$('map').href='Walks.html#'+route
+view(0,1)
+</script>
+</body>
+</html>

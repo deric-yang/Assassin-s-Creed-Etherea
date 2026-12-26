@@ -102,7 +102,8 @@ def recover():
             if not verified.is_file() or verified.read_bytes() != source:
                 verified.write_bytes(source)
     if matching:
-        if len(takes) != 838 or len(music) != 8:
+        from visitor_index import LINES
+        if len(takes) != LINES or len(music) != 8:
             raise ValueError('Need the complete voice list to register this edition')
         record = root/'Design/Voices/Listening.json'
         lines = [json.dumps(name) + ': ' + json.dumps(registry[name]) for name in sorted(registry)]

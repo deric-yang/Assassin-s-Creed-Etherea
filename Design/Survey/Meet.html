@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>白事巷 · 双人走位</title>
+<style>
+:root{--a:#af3523;--b:#116b66;--ink:#213d3a;--muted:#695d48;--line:#d5c5a7;--night:#182f2b;--gold:#f0d4a0;--paper:#fbf6e9;--kai:"Kaiti SC",KaiTi,STKaiti,SimSun,serif;--song:"Songti SC",SimSun,serif;font:16px "Microsoft YaHei","PingFang SC",sans-serif;background:#dad7ca;color:var(--ink)}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}
+main{max-width:1780px;min-height:100vh;margin:auto;background:var(--paper);box-shadow:0 0 50px #382d1a24}
+header{padding:14px 2.7%;background:var(--night);color:#ffefd1;display:flex;gap:18px;align-items:center;border-bottom:3px double #bc9d69}
+h1{font:clamp(24px,2.25vw,41px)/1.28 var(--kai);letter-spacing:.06em}
+.seal{font:24px/36px var(--kai);text-align:center;min-width:37px;background:var(--a);outline:1px solid #cb7256;outline-offset:2px;border:1px solid #ebc187}
+header p{font:15px/1.6 var(--song);color:var(--gold);letter-spacing:.12em}header small{margin-left:auto;color:var(--gold);font:14px/1.5 var(--song)}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:0;padding:7px 12px}button:hover,select:hover{background:#f2e5c8}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ce7922;outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);padding-inline:2.5%;border-bottom:1px solid var(--line)}
+nav button{font:20px/1.22 var(--kai);padding:13px 0;position:relative}
+nav button span{color:#926332;margin-right:12px;font:13px var(--song)}
+nav button[aria-pressed=true],.tabs button[aria-pressed=true]{background:#f2e7cd;box-shadow:inset 0 -3px var(--a);color:var(--a);font-weight:bold}
+.grid{display:grid;grid-template-columns:clamp(293px,23.6%,348px) minmax(0,1fr);gap:2.2%;padding:18px 2.6% 0;align-items:start}
+aside{border-right:1px solid var(--line);padding:0 7% 8px 0}
+h2{font:24px/1.4 var(--kai);color:var(--a);margin-bottom:4px}
+#story{font:16px/1.62 var(--song);min-height:4.95em}
+fieldset{border:0;border-top:1px solid var(--line);margin:13px 0 0;padding:12px 0 0;min-width:0;--who:var(--a)}
+fieldset+fieldset{--who:var(--b)}
+.legend{display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.5;margin-bottom:6px}
+.legend b{white-space:nowrap;font:700 19px/1.4 var(--kai);color:var(--who)}
+.legend b::before{content:"";width:15px;height:15px;background:var(--who);display:inline-block;vertical-align:middle;margin-right:9px;border-radius:50%;margin-bottom:3px}
+fieldset+fieldset b::before{border-radius:1px;transform:rotate(45deg);height:13px;width:13px}
+small,.legend span{font-size:13px;white-space:nowrap;color:var(--muted)}
+label{font-size:14px}.where{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.where label{position:relative}.where label span{position:absolute;pointer-events:none;top:7px;left:7px;color:var(--muted);font:14px/22px var(--kai)}
+select{width:100%;height:36px;border:1px solid #cbbd9f;background:#fffaf0;padding-left:31px;font-size:14px;border-radius:3px}
+.where label:last-child{grid-column:1/-1}
+.tempo{display:grid;grid-template-columns:2.45em 1fr 6em;align-items:center;gap:5px;margin-top:9px;color:var(--muted)}
+input[type=range]{margin:0;width:100%;min-width:0;accent-color:var(--who,var(--a));height:20px}
+output,.digit{font-variant-numeric:tabular-nums}
+.tempo output{font-size:13px;text-align:right;color:var(--who)}
+.reset{display:flex;gap:10px;margin-top:14px;justify-content:space-between}.reset button{flex:1;border:1px solid #c4b18d;font:17px var(--kai);padding:7px 1px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:2%;max-width:max(785px,calc((100vh - 317px)*1.86));margin:auto}
+article{min-width:0}article p{display:flex;justify-content:space-between;align-items:center;font:22px var(--kai);padding:3px 3.3% 8px}
+svg{display:block;width:100%;height:auto;overflow:hidden;font:20px var(--song)}
+svg .room,svg .note{font:700 22px var(--kai);paint-order:stroke;stroke:#fffcf1;stroke-width:5px;stroke-linejoin:round}
+svg .note{font:18px var(--kai);stroke-width:4px;stroke:#f8edda}
+svg .speaker{opacity:.59}svg .guides{pointer-events:none}svg .lead{font:700 21px var(--kai);fill:white;text-anchor:middle}
+.summary{margin:4px 1.5% 0;border-top:1px solid var(--line);padding:9px 0 4px;display:flex;align-items:center;gap:16px}
+#encounter{font:700 21px/1.5 var(--kai);color:var(--a);margin-bottom:2px}
+#details{font-size:14px;line-height:1.75}
+#near{white-space:nowrap;color:var(--a);border:1px solid currentColor;font:17px var(--kai);margin-left:auto}
+.timeline{display:flex;align-items:center;gap:18px;padding:13px 2.7%;margin-top:12px;background:#eee4cf;border-block:1px solid var(--line)}
+#play{background:var(--night);color:#f7dfb2;min-width:98px;padding:9px 15px;font:20px var(--kai)}
+#play:hover{background:#31584f}
+.rail{position:relative;flex:1;min-width:0}.rail span{position:absolute;top:1px;bottom:0;border-left:2px solid #91672a;pointer-events:none}
+.rail input{display:block;position:relative;z-index:2}
+#clock{min-width:125px;font:15px/1.4 Consolas,monospace;text-align:right}
+.live{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 2.7% 0;font-size:14px;line-height:1.6}
+.live p:first-child{color:var(--a)}.live p+p{color:var(--b)}
+footer{margin:12px 2.7% 0;border-top:1px solid var(--line);padding:10px 0 16px;color:var(--muted);font:13px/1.85 "Microsoft YaHei",sans-serif}
+summary{color:var(--b);cursor:pointer;width:fit-content}
+#waybill{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;padding-top:6px}#waybill ol{margin:4px 0 0;padding-left:22px;font-variant-numeric:tabular-nums}
+#waybill span{display:inline-block;min-width:5.2em}
+.tabs{display:none}
+@media(max-width:1160px){
+ .grid{grid-template-columns:275px minmax(0,1fr);gap:1.6%;padding-inline:1.75%}aside{padding-right:5.8%}
+ .maps{gap:1%}.summary{flex-wrap:wrap;gap:10px}
+ #near{margin-left:0}.summary>div{width:100%}
+}
+@media(max-width:960px){
+ .grid{grid-template-columns:1fr;padding-inline:3%;gap:10px}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;padding:0;border:0}
+ .brief,.reset{grid-column:1/-1}#story{min-height:0}fieldset{margin-top:6px}
+ .reset{margin-top:6px}.summary{flex-wrap:nowrap}.maps{max-width:890px}
+}
+@media(max-width:690px){
+ header{gap:12px;padding:14px 4.8%}header p,header small,nav span{display:none}
+ .seal{font-size:21px;min-width:31px;line-height:30px}
+ nav{grid-template-columns:1fr 1fr;padding:0}nav button{font-size:18px;padding:10px 0}
+ .grid{padding-top:12px;gap:0}
+ aside{display:flex;flex-wrap:wrap;gap:8px 4%;border:0}
+ .brief{width:100%}h2{font-size:21px}#story{font-size:15px}
+ fieldset{width:48%;padding-top:6px}.where{grid-template-columns:1fr;gap:5px}.legend{display:block}.legend b{font-size:18px;display:block}
+ .legend span,.tempo output{font-size:12px}.legend b{font-size:17px}.tempo{display:grid;grid-template-columns:1fr 1fr;margin-top:6px;font-size:13px}
+ .tempo output{white-space:nowrap;min-width:6em}.tempo input{grid-row:2;grid-column:1/-1}
+ select{font-size:14px;height:34px;padding-left:28px}.where label span{left:5px;top:6px}
+ .reset{width:100%;margin-bottom:10px}
+ .tabs{display:flex;justify-content:center;border-block:1px solid var(--line)}.tabs button{flex:1}
+ .maps{display:block}article{padding-top:6px}article p{font-size:18px;padding-block:4px}
+ article:not(.lit){display:none}.summary{flex-wrap:wrap}#encounter{font-size:19px}.live,#waybill{grid-template-columns:1fr;gap:6px}
+ .timeline{flex-wrap:wrap;gap:10px;padding:10px 4%}.rail{order:3;flex:100%}#clock{margin-left:auto}
+}
+@media print{header,nav,.tabs,.timeline,.reset,#near{display:none}.grid{display:block}aside{border:0}fieldset{display:none}.maps{display:grid;grid-template-columns:1fr 1fr}article:not(.lit){display:block}body{background:white}.live{display:none}}
+</style>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0"><defs><!--plate--></defs></svg>
+<main>
+<header><div class="seal" aria-hidden="true">汴</div><h1>白事巷 · 双人走位</h1><p>汴水听澜　／　鬼市</p><small>支线构思　·　按游戏坐标排演</small></header>
+<nav aria-label="选择一段走位"></nav>
+<div class="grid">
+<aside>
+<div class="brief"><h2 id="heading"></h2><p id="story"></p></div>
+<div id="panel" style="display:contents"></div>
+<div class="reset"><button id="reverse">互换来路</button><button id="reset">还原这一场</button></div>
+</aside>
+<section aria-label="上下两层平面图">
+<div class="tabs" role="group" aria-label="单独查看楼层"><button>下街</button><button>上街</button></div>
+<div class="maps">
+<article class="lit"><p>下街与后池<small>−24.92 米</small></p>
+<svg viewBox="49 207 711 749" aria-label="下街的两条路线" role="img"><use href="#buildings"/><g class="guides"></g><use href="#names"/><g class="actors"></g></svg></article>
+<article><p>上街与木廊<small>−20.61 米</small></p>
+<svg viewBox="840 207 711 749" aria-label="上街的两条路线" role="img"><use href="#buildings"/><g class="guides"></g><use href="#names"/><g class="actors"></g></svg></article>
+</div>
+<div class="summary"><div><p id="encounter" aria-live="polite"></p><p id="details"></p></div><button id="near">看最近时刻</button></div>
+</section>
+</div>
+<div class="timeline" role="group" aria-label="排演时间">
+<button id="play">▶　排演</button><div class="rail"><span id="pin"></span><input id="clockBar" type="range" min="0" step=".01" aria-label="两条路线上的时间"></div>
+<output id="clock" for="clockBar"></output></div>
+<div class="live"><p id="person0"></p><p id="person1"></p></div>
+<footer>场次供编写支线时试用。朱红实线为甲，青绿虚线为乙。小红点标着街坊和家书。换层的阶梯在两张图上都能看到。按空格播放或暂停，左右键移动一秒。<details id="read"><summary>沿途各处的到达时间与量法</summary>
+<p>三家铺子之间的路取自游戏。两人脚下的坐标按 X、Y、Z 排列，单位为米。两人匀速行走，出发前与抵达后均留在原地，只量两双脚的位置。最近距离按三维直线求取，隔墙也可能很近。两人靠近时，图中引线末端的小点为实际脚位。图上可以安排碰面或错过，实际对话、遮挡、避让、转身和上下楼步速还要在游戏里试。此页不读取存档。</p>
+<div id="waybill"></div></details></footer>
+</main>
+<script>
+'use strict'
+const chart=/*lanes*/null
+const $=s=>document.querySelector(s)
+const all=s=>Array.from(document.querySelectorAll(s))
+const frames=[
+ ['楼上的脚步','刻模人','账房','有人说，两个人同时出现在窑里。把木廊抬回原来的高度，就能看出一个人在封泥库，另一个人从脚下经过。',
+ ['Loft','Lacquer','',1.6,0],['Shelf','Landing','',1.4,2.0]],
+ ['一纸两卖','送纸人','收债人','两个人各拿了一半收条，从两道门进来。让收债人在西门多等一会儿，看这两半纸会落到阶下、阶上，还是棺材铺里。',
+ ['East','Wood','',1.7,0],['West','Paper','',1.3,3]],
+ ['等不到的纸船','信使','船娘','信使穿过寄魂堂时，船娘刚下后阶。让信使晚走四秒半，看他能否在池边截住船娘。',
+ ['Paper','Elm','Wolf',1.5,0],['Back','Pond','Fish',1.6,0]],
+ ['阁上换手','封泥匠','学徒','封泥匠要在留样阁接走一尊纸人。让学徒改从木梯上楼，再让封泥匠早走几秒，试试两人能否在梯口把东西交到对方手里。',
+ ['Store','Bend','Loft',1.5,0],['Studio','Store','Bend',1.8,1]]
+]
+const {anchors,points,paths}=chart
+const tint=['#ad321e','#076760']
+const side=['下街','上街'], who=['甲','乙']
+const txt=(e,t)=>e.textContent=t
+const fmt=n=>n.toFixed(1)
+const make=(p,k,attrs={})=>{
+ const el=document.createElement(k)
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value)
+ p.append(el)
+ return el
+}
+function graphic(parent,what,attributes){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',what)
+ for(const [k,v] of Object.entries(attributes))el.setAttribute(k,v)
+ parent.append(el)
+ return el
+}
+let choice=0,pathsNow=[],time=0,stop=1,closest,playing=false,then=0,ticket=0
+const timeInput=$('#clockBar')
+const panels=who.map((actor,i)=>{
+ const box=make($('#panel'),'fieldset',{'aria-label':actor+'的路线与步速'})
+ const name=make(box,'div',{class:'legend'})
+ make(name,'b');make(name,'span',{class:'digit'})
+ const ends=make(box,'div',{class:'where'})
+ for(const [j,label] of ['起','终','经'].entries()){
+  const line=make(ends,'label')
+  txt(make(line,'span'),label)
+  const select=make(line,'select',{'aria-label':actor+['的出发点','的终点','的必经处'][j]})
+  if(j===2)txt(make(select,'option',{value:''}),'按近路走')
+  const groups=side.map(k=>make(select,'optgroup',{label:k}))
+  for(const [key,[n,place]] of Object.entries(anchors)){
+   txt(make(groups[points[n][7]],'option',{value:key}),place)
+  }
+ }
+ for(const [j,title] of ['步速','晚走'].entries()){
+  const line=make(box,'label',{class:'tempo'})
+  txt(make(line,'span'),title)
+  const id='value'+i+j
+  make(line,'input',{type:'range',id,min:j?0:.5,max:j?60:4,step:j ? .5 : .1,'aria-label':actor+(j?'的出发延时，秒':'的步速，米每秒')})
+  make(line,'output',{for:id})
+ }
+ box.addEventListener('input',()=>refresh(false))
+ return box
+})
+frames.forEach((v,i)=>{
+ const btn=make($('nav'),'button')
+ txt(make(btn,'span'),'〇'+['一','二','三','四'][i])
+ btn.append(v[0]);btn.onclick=()=>load(i)
+})
+function controls(i){
+ return Array.from(panels[i].querySelectorAll('select,input'))
+}
+function read(i){
+ return controls(i).map((c,j)=>j<3?c.value:Number(c.value))
+}
+function setPanel(i,values){
+ controls(i).forEach((el,j)=>{el.value=values[j]})
+}
+function load(i){
+ choice=i
+ const page=frames[i]
+ all('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ txt($('#heading'),page[0])
+ txt($('#story'),page[3])
+ for(let n=0;n<2;n++){
+  txt(panels[n].querySelector('b'),who[n]+'　'+page[1+n])
+  setPanel(n,page[n+4])
+ }
+ refresh(true)
+}
+function build([a,b,v,speed,delay]){
+ const ids=v?paths[a][v].concat(paths[v][b].slice(1)):paths[a][b]
+ const marks=[{p:points[ids[0]],t:delay}]
+ let length=0
+ for(let j=1;j<ids.length;j++){
+  const prev=points[ids[j-1]],p=points[ids[j]]
+  length+=Math.hypot(p[0]-prev[0],p[1]-prev[1],p[2]-prev[2])
+  marks.push({p,t:delay+length/speed})
+ }
+ return {ids,marks,speed,delay,length,end:marks[marks.length-1].t}
+}
+function position(track,t){
+ const steps=track.marks
+ let next=steps.findIndex(m=>m.t>t)
+ if(next===0)return steps[0].p
+ if(next<0)return steps[steps.length-1].p
+ const a=steps[next-1],b=steps[next],k=(t-a.t)/(b.t-a.t)
+ return a.p.map((x,i)=>x+(b.p[i]-x)*k)
+}
+function vector(a,b){
+ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]
+}
+const dot=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2]
+function nearest(a,b){
+ // On each interval the two points have constant velocities. Project
+ // onto relative motion so a crossing between two screen frames is kept.
+ const times=[...new Set([0,...a.marks.map(x=>x.t),...b.marks.map(x=>x.t)])].sort((m,n)=>m-n)
+ const gap=t=>vector(position(a,t),position(b,t))
+ let best={t:0,d:Math.hypot(...gap(0))}
+ for(let i=1;i<times.length;i++){
+  const t0=times[i-1],t1=times[i]
+  const x=gap(t0),v=vector(gap(t1),x),b2=dot(v,v)
+  const k=b2>1e-12?Math.min(1,Math.max(0,-dot(x,v)/b2)):0
+  const t=t0+k*(t1-t0),d=Math.hypot(...gap(t))
+  if(d<best.d-1e-9)best={t,d}
+ }
+ return best
+}
+function tier(p){
+ return p[7]<.001?0:p[7]>.999?1:-1
+}
+function xy(p,k){return [p[3+2*k],p[4+2*k]]}
+function street(a,i){
+ const tone=tint[i]
+ const lines=all('.guides')
+ for(let q=1;q<a.marks.length;q++){
+  const p=a.marks[q-1].p,r=a.marks[q].p
+  for(const k of new Set([tier(p),tier(r)])){
+   const [x,y]=xy(p,k),[u,v]=xy(r,k)
+   const shape={x1:x,y1:y,x2:u,y2:v,'stroke-linecap':'round'}
+   if(!i)graphic(lines[k],'line',{...shape,stroke:'#fff5dc','stroke-width':13})
+   const dash=i?{'stroke-dasharray':'10 8'}:{}
+   graphic(lines[k],'line',{...shape,stroke:tone,'stroke-width':i?5:8,...dash})
+   if(Math.hypot(x-u,y-v)>39){
+    const a=i ? .68 : .33
+    const move='translate('+(x+(u-x)*a)+' '+(y+(v-y)*a)+') rotate('+Math.atan2(v-y,u-x)*180/Math.PI+')'
+    graphic(lines[k],'path',{d:'M11 0L-8 -9L-4 0L-8 9Z',transform:move,stroke:'#fff9e9','stroke-width':1.8,fill:tone})
+   }
+  }
+ }
+}
+const groups=all('.actors')
+const leaders=groups.map(layer=>who.map((_,i)=>{
+ const group=graphic(layer,'g',{})
+ graphic(group,'line',{stroke:tint[i],'stroke-width':2.4})
+ graphic(group,'circle',{r:5,fill:tint[i],stroke:'#fffbea','stroke-width':1.2})
+ return group
+}))
+const pins=groups.map(layer=>who.map((code,i)=>{
+ const pin=graphic(layer,'g',{})
+ const edge={fill:tint[i],stroke:'#fff9e4','stroke-width':3}
+ graphic(pin,'circle',{r:24,fill:tint[i],opacity:.16})
+ if(i)graphic(pin,'path',{d:'M0 -23L23 0L0 23L-23 0Z',...edge})
+ else graphic(pin,'circle',{r:19,...edge})
+ txt(graphic(pin,'text',{class:'lead',y:7}),code)
+ return pin
+}))
+const labels=new Map(Object.values(anchors).map(n=>n))
+function tag(track,n){
+ return labels.get(track.ids[n])||'拐角'
+}
+function status(track,p,t){
+ const i=track.marks.findIndex(a=>a.t>t)
+ const last=track.ids.length-1
+ if(!last)return '留在'+tag(track,0)
+ if(i===0)return '在'+tag(track,0)+'等候'
+ if(i<0)return '已到'+tag(track,last)
+ let next=i
+ while(next<last&&!labels.has(track.ids[next]))next++
+ return '往'+tag(track,next)+'走'
+}
+function draw(t){
+ time=Math.min(stop,Math.max(0,t))
+ timeInput.value=time
+ const pos=pathsNow.map(track=>position(track,time))
+ const gap=vector(...pos)
+ const d=Math.hypot(...gap)
+ txt($('#clock'),fmt(time)+' / '+fmt(stop)+' 秒')
+ for(let i=0;i<2;i++){
+  const p=pos[i],level=tier(p)
+  for(let k=0;k<2;k++){
+   const icon=pins[k][i]
+   icon.setAttribute('visibility',level<0||level===k?'visible':'hidden')
+   const [x,y]=xy(p,k)
+   const q=pos[1-i],other=tier(q),[x2,y2]=xy(q,k)
+   const shared=(level<0||level===k)&&(other<0||other===k)&&Math.hypot(x2-x,y2-y)<49
+   const lead=leaders[k][i]
+   lead.setAttribute('visibility',shared?'visible':'hidden')
+   let u=x,v=y
+   if(shared){
+    const side=k===0?49:840
+    u=Math.max(side+58,Math.min(side+653,(x+x2)*.5))+(i===0?-29:29)
+    v=(y+y2)*.5+((y+y2)*.5<279?40:-40)
+    lead.setAttribute('transform','translate('+x+' '+y+')')
+    lead.firstChild.setAttribute('x2',u-x)
+    lead.firstChild.setAttribute('y2',v-y)
+   }
+   icon.setAttribute('transform','translate('+u+' '+v+')')
+  }
+  txt($('#person'+i),who[i]+'　'+(level<0?'阶上':side[level])+' · '+status(pathsNow[i],p,time)+'　'+p.slice(0,3).map(fmt).join('，'))
+ }
+ txt($('#details'),'此刻两人相距 '+d.toFixed(2)+' 米，脚下高差 '+Math.abs(gap[2]).toFixed(2)+' 米。'+
+ (Math.abs(gap[2])>3.5&&Math.hypot(...gap.slice(0,2))<3?'位置相叠，分处两层。':d<.85?'两条路线贴得很近，留意让路。':''))
+}
+function floor(k){
+ all('article').forEach((e,j)=>e.classList.toggle('lit',j===k))
+ all('.tabs button').forEach((e,j)=>e.setAttribute('aria-pressed',k===j))
+}
+all('.tabs button').forEach((e,k)=>e.onclick=()=>floor(k))
+function nearestFrame(){
+ pause()
+ draw(closest.t)
+ floor(Math.max(0,tier(position(pathsNow[0],time))))
+}
+function refresh(first){
+ pause()
+ pathsNow=[build(read(0)),build(read(1))]
+ stop=Math.max(1,...pathsNow.map(a=>a.end))
+ closest=nearest(...pathsNow)
+ const ideal=pathsNow.map(a=>position(a,closest.t))
+ const dz=Math.abs(ideal[0][2]-ideal[1][2])
+ const verdict=dz>3.5?'隔着一层楼':closest.d<.85?'脚下几乎重合':closest.d<2.5?'可试着在这里搭话':'两人还隔着一段路'
+ txt($('#encounter'),fmt(closest.t)+' 秒时最近，约 '+closest.d.toFixed(2)+' 米　'+verdict)
+ txt($('#heading'),frames[choice][0]+(first?'':' · 调整后'))
+ timeInput.max=Math.ceil(stop*100)/100
+ $('#pin').style.left='calc(8px + (100% - 16px) * '+(closest.t/stop)+')'
+ all('.guides').forEach(e=>e.replaceChildren())
+ $('#waybill').replaceChildren()
+ pathsNow.forEach((a,i)=>{
+  street(a,i)
+  const box=panels[i]
+  txt(box.querySelector('.digit'),fmt(a.length)+' 米 · '+fmt(a.end)+' 秒到')
+  const outputs=box.querySelectorAll('output')
+  txt(outputs[0],fmt(a.speed)+' 米/秒')
+  txt(outputs[1],fmt(a.delay)+' 秒')
+  const destinations=make($('#waybill'),'div')
+  txt(make(destinations,'b'),who[i]+'　'+frames[choice][1+i])
+  const list=make(destinations,'ol')
+  a.marks.forEach((mark,n)=>{
+   if(!labels.has(a.ids[n]))return
+   const li=make(list,'li')
+   txt(make(li,'span'),fmt(mark.t)+' 秒')
+   li.append(side[tier(mark.p)]+' · '+tag(a,n))
+  })
+ })
+ nearestFrame()
+}
+function pause(){
+ cancelAnimationFrame(ticket)
+ playing=false
+ txt($('#play'),'▶　排演')
+}
+function tick(now){
+ if(!playing)return
+ draw(time+Math.min(.2,(now-then)/1000))
+ then=now
+ if(time>=stop)pause()
+ else ticket=requestAnimationFrame(tick)
+}
+function toggle(){
+ if(playing){pause();return}
+ if(time>=stop-.01||Math.abs(time-closest.t)<.008)draw(0)
+ then=performance.now()
+ playing=true
+ txt($('#play'),'Ⅱ　暂停')
+ ticket=requestAnimationFrame(tick)
+}
+$('#reset').onclick=()=>load(choice)
+$('#reverse').onclick=()=>{
+ const [a,b]=[read(0),read(1)]
+ setPanel(0,[...b.slice(0,3),...a.slice(3)])
+ setPanel(1,[...a.slice(0,3),...b.slice(3)])
+ refresh(false)
+}
+$('#near').onclick=nearestFrame
+$('#play').onclick=toggle
+timeInput.oninput=()=>{pause();draw(Number(timeInput.value))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('select,input,summary'))return
+ if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  pause()
+  draw(time+(e.key==='ArrowLeft'?-1:1))
+ }
+})
+load(0)
+</script>
+</html>

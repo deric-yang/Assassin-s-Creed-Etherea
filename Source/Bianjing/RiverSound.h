@@ -67,6 +67,10 @@ private:
     };
     FRandomStream Yard{120187};
     FSoundBag Taps[3];
+    FSoundBag Crafts[4];
+    FRandomStream CraftRandom{3132721};
+    double NextTrade=0.;
+    void TradeSounds(const FVector& Q);
     int32 LastHub=-1,OlderHub=-1;
     int32 PreviousStroke=-1;
     int32 Blade=-1,OldBlade=-1;

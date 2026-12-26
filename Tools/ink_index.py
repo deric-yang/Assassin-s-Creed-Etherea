@@ -57,6 +57,11 @@ FILES = BASIS + SOURCE + BLOB + ("Design/Survey/City.txt",)
 PINS = tuple(f"Source/Bianjing/River{unit}.cpp" for unit in ("Atlas", "Mist", "Pilgrims", "RoofIndex", "Scroll", "Verse", "Journal", "Reeds", "Traces"))
 PINS += ("Source/Bianjing/RiverInk.inl", "Source/Bianjing/RiverInkRegister.inl", "Source/Bianjing/RiverRoofIndex.inl",
          "Source/Bianjing/RiverScroll.inl", "Content/River/Data/Parcels.json", "Content/River/Data/Reeds.json")
+PINS += ("Source/Bianjing/RiverAtlas.h", "Source/Bianjing/RiverLotusRow.inl",
+         "Source/Bianjing/RiverDoorway.h", "Source/Bianjing/RiverDoorway.cpp",
+         "Source/Bianjing/RiverTradeDoors.inl", "Content/River/Scroll/T_TwoLeaves.uasset",
+         "Design/Survey/FoldedPlan.png", "Design/Survey/TwoLeaves.json",
+         "SourceAssets/Handscroll/TwoLeaves.png", "Tools/folded_survey.py")
 
 
 def sha(path):
@@ -69,6 +74,10 @@ def sha(path):
 def pin_revision():
     # Sites, their district membership and the number of accessible pages
     # change independently of the underlying geometry.
+    folded = json.loads((ROOT/"Design/Survey/TwoLeaves.json").read_bytes())
+    if (folded["painting"] != sha(ART / "TwoLeaves.png") or
+        folded["drawing"] != sha(ROOT / "Design/Survey/FoldedPlan.png")):
+        raise ValueError("Check the undercroft/third floor plan and corresponding art")
     source = (ROOT / "Source/Bianjing/RiverMode.h").read_text("utf-8")
     count = re.search(r"\bChartPages\s*=\s*(\d+)\s*;", source)
     if not count:
@@ -211,6 +220,58 @@ def gallery_survey(receipt, ref):
     return ref
 
 
+def well_survey(receipt, ref):
+    """Check the one measured repair at the well, never a new footprint."""
+    from quarter_plan import Ward
+    from pale_yards import waylights
+    from shadow_lane import lend
+    ledger = "Content/River/Data/Quarters.txt"
+    approved = ROOT / "Design/Survey/TwelfthStudy/Well.json"
+    if receipt.resolve(strict=True) != approved.resolve(strict=True):
+        raise ValueError("Use the reviewed receipt for the twelfth survey")
+    record = json.loads(approved.read_text("utf-8"))
+    old = json.loads(MANIFEST.read_text("utf-8"))
+    base = old["plate"]
+    key = "SourceAssets/Handscroll/Survey.png"
+    if (sha(MANIFEST) != record["registration"] or old["pins"] != pin_revision() or
+            base["capture"] != sha(approved.parent/"Survey.png") or
+            base["capture"] != old["files"][key] or base["probe"] == ref["probe"] or
+            ref != capture(ref["probe"]) or
+            any(ref[k] != base[k] for k in ("size", "points", "projection_error_px"))):
+        raise ValueError("Need the previous city, controls and the matching new overhead")
+    for plate, stage in ((base, "prior"), (ref, "repaired")):
+        if any(plate[k] != record[stage][k] for k in ("probe", "batches", "placements", "capture")):
+            raise ValueError("Survey and approved well study differ")
+    if not set(old["files"]) <= set(FILES):
+        raise ValueError("Old survey keys missing")
+    # Both the previous bytes and the newly reviewed bytes are fixed.
+    # No blanket exemption for revised casts, materials or the terrain.
+    diff = {}
+    for k in FILES:
+        new, was = sha(ROOT/k), old["files"].get(k)
+        if new != was:
+            diff[k] = [was, new]
+    if diff != record["delta"]:
+        raise ValueError("The survey contains other changes")
+    # Reconstruct the previous ledger exactly. This includes all movement
+    # surfaces, rooms, streets and the complete silhouette of the city.
+    text = (ROOT/ledger).read_text("ascii")
+    for layer, draw, prior in ((1, waylights, []), (2, lend, record["previous_gate"])):
+        w = Ward()
+        w.enter(layer)
+        draw(w)
+        for line in w.rows:
+            if not line.startswith("#") and line.split()[-2] != str(layer):
+                raise ValueError("Wrong layer at the stair")
+        now = "".join(line+"\n" for line in w.rows)
+        if text.count(now) != 1:
+            raise ValueError("Unexpected fittings in the workshop or entry")
+        text = text.replace(now, "".join(line+"\n" for line in prior))
+    if hashlib.sha256(text.encode("ascii")).hexdigest() != base["basis"][ledger]:
+        raise ValueError("Check the rest of the streets before updating the survey")
+    return ref
+
+
 def registered_art():
     record = json.loads(MANIFEST.read_text("utf-8"))
     before = record["files"]
@@ -245,8 +306,10 @@ if __name__ == "__main__":
                         help="After a fresh survey and visual check, verify that only cast yaw changed")
     minor.add_argument("--prior-gallery", type=Path,
                        help="Verify the two landing joints against the previous exterior and a fresh survey")
+    minor.add_argument("--prior-well", type=Path,
+                       help="Check the measured twelfth-survey repair against the previous city")
     args = parser.parse_args()
-    receipt = args.prior_cast or args.prior_paving or args.prior_gallery
+    receipt = args.prior_cast or args.prior_paving or args.prior_gallery or args.prior_well
     if receipt and not args.refresh_pins:
         parser.error("A prior survey check requires --refresh-pins")
     note = ROOT/"QA/SurveyStamp.json"
@@ -275,7 +338,8 @@ if __name__ == "__main__":
         # A clean checkout has the signed-off plate but no local QA folder.
         # Do not allow a new chart pass to approve changes to the actual art.
         if receipt:
-            check = (posed_survey if args.prior_cast else
+            check = (well_survey if args.prior_well else
+                     posed_survey if args.prior_cast else
                      paving_survey if args.prior_paving else gallery_survey)
             ref = check(receipt, json.loads(note.read_text("utf-8")))
             # Keep the last artwork and replace only its orthographic proof.

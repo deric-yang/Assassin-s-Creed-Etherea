@@ -13,7 +13,9 @@ def samples():
     crowns=[]
     rock=[]
     for key in ('ScreeEast','ScreeWest','EasternEscarpment','WesternEscarpment'):
-        for mat,p,tri in surfaces(key):
+        # Use the whole, surveyed hillside for the random sequence.
+        # quarter_plan rejects all placements inside the actual cut.
+        for mat,p,tri in surfaces(key,survey=True):
             if mat=='Bark':
                 crowns.append(p[::8])
                 continue

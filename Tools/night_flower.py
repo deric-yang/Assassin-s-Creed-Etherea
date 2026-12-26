@@ -64,9 +64,53 @@ def ledger():
     audience=dict(p=alt.pos(2.221,2.298,.037),mark=alt.pos(3.573,2.132,0),a=-123,face=170)
     for role in ('Pearl','Paper'):
         next(v for v in folk if v.get('k')==role)['h']=1.
-    assert len({v['k'] for v in folk if 'k' in v})==12
+    # The four black-armour silhouettes include one stolen suit. No other
+    # wolf appears on these beats. The disguise has a meaning in the story.
+    def masked(name,x,y,a=0,key='',who='',call='',n=0,z=BED,size=1.,reach=1.42,*,end=None):
+        role,eyes={'SnowWidow':('Musician',148.),'OchreHand':('Baker',151.)}.get(name,('GateClerk',164.))
+        p=(x,y,z)
+        if n:
+            actor(p,a,role,0,size,k=key,who=who,call=call,seller=n!=197,line=n,
+                  mark=Ground(None,*p,a).pos(reach,0,0),face=a+180)
+        else:
+            assert end and not key
+            actor(p,a,role,0,size,path=(round(end[0]-x,4),round(end[1]-y,4),0),gait='Lane')
+        folk[-1].update(portrait=name,eyes=eyes,mask='None')
+    masked('SnowWidow',-199.71,80.998,178,'Hull','素娘','看看缺了一支桨的纸船',172)
+    masked('OchreHand',-225.656,90.377,174,'Link','青面陶匠','打听窑口那对泥船夫',176)
+    masked('CypressMan',-251.415,89.801,0,'Plan','罗木匠','问问院里这口棺材',180,NOOK,.994)
+    masked('IronOrchid',-204.483,65.22,-176,'Watch','黑狐 · 乌衣会头领','问黑狐白事巷的规矩',184,size=1.018)
+    masked('JackalHelm',-211.035,126.909,-2,'Wolf','戴狼面的人','听听狼面人躲在这里的缘故',187,size=.971)
+    masked('NightWarden',-246.66,65.21,0,'Tiger','乌衣会门卫','听听黑甲门卫的警告',197,NOOK,1.067)
+    listen('Candles','订纸屋的女客','听听纸屋里要添什么',(-201.034,100.929,BED),179,'Embroiderer',4,198)
+    listen('Eaves','扶栏的伙计','问问木廊通向哪里',(-219.5,102.047,NOOK),-90,'Hauler',2,199)
+    listen('Empty','守灵人','问起那块空白的牌位',(-208.771,124.89,BED),-5,'Matron',4,200)
+    # Always leave the gate, the mourners and the top stair crossings clear.
+    for name,x,y,u,v,h,s in [
+            ('EbonBlade',-206.063,3.17,-206.063,20.63,BED,1.011),
+            ('NightWarden',-229.233,25.938,-229.233,54.32,BED,1.056),
+            ('EbonBlade',-243.827,40.46,-243.827,7.742,NOOK,.978),
+            ('NightWarden',-206.879,59.315,-206.879,31.93,BED,.987),
+            ('EbonBlade',-217.364,68.89,-217.364,96.795,BED,1.026),
+            ('NightWarden',-249.02,114.658,-242.18,114.658,NOOK,1.016),
+            ('EbonBlade',-226.833,113.273,-215.769,113.273,BED,.953)]:
+        masked(name,x,y,z=h,size=s,end=(u,v))
+    # The kiln, paper workshop, mortuary and gallery are deliberately quieter
+    # than the main street. Unnamed visitors stand off the escape routes.
+    for x,y,z,a,b,m in [
+            (-203.333,112.145,BED,173,'Fisher',5),(-204.969,112.145,BED,-5,'Potter',0),
+            (-229.092,80.621,BED,-137,'Traveller',2),(-226.014,82.713,BED,52,'Hostess',1),
+            (-199.773,92.305,BED,157,'Merchant',3),(-225.403,103.306,NOOK,151,'Herbalist',0),
+            (-247.048,80.885,NOOK,67,'Woodworker',3),(-246.137,82.428,NOOK,-125,'Potter',1),
+            (-245.866,126.298,NOOK,73,'Hauler',2),(-202.177,126.056,BED,98,'RiverElder',5),
+            (-220.142,134.731,BED,-116,'Musician',4),(-246.449,72.153,NOOK,-78,'Runner',3)]:
+        actor((x,y,z),a,b,m)
+    assert len({v['k'] for v in folk if 'k' in v})==21
+    actions={'Hull':'AshSkiff','Link':'AshCuff','Plan':'AshDoor','Wolf':'AshSweat',
+             'Watch':'AshOrder','Tiger':'AshBlock','Candles':'AshLamps','Eaves':'AshRoof','Empty':'AshMourner'}
     for v in folk:
         if v.get('line'):assert v['line'] in lines
+        if v.get('k') in actions:v['craft']=actions[v['k']]
     print('BIAN night',len(folk),'visitors',len(lines),'voices')
     return dict(guests=folk,audience=audience)
 

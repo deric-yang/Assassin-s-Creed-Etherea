@@ -3,6 +3,50 @@
 #include "RiverEaves.h"
 #include "RiverSteel.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+
+namespace
+{
+void HideUniform(const USceneComponent* Part,TSet<FPrimitiveComponentId>& Hidden)
+{
+    if(const auto* Shape=Cast<UPrimitiveComponent>(Part))Hidden.Add(Shape->GetPrimitiveSceneId());
+    for(const USceneComponent* Child:Part->GetAttachChildren())
+        if(Child)HideUniform(Child,Hidden);
+}
+
+// The guard crossing the rear stair sometimes walked directly through
+// the near plane. Restrict the exception to the near part of the follow
+// boom. A visitor further away is still allowed to pass in front of us.
+void KeepMarketSight(const ARiverEaves& Hall,const FVector& Eye,const FVector& Target,
+                     const TSet<int32>& Prior,TSet<int32>& Held,TSet<FPrimitiveComponentId>& Hidden)
+{
+    const FVector Short=Eye+(Target-Eye).GetClampedToMaxSize(67.);
+    for(int32 I=0;I<Hall.People.Num();++I)
+    {
+        const auto& N=Hall.People[I];
+        if(!N.Body || (!N.bFixedVisage && N.Mask.IsNone()) || !N.Body->IsVisible())continue;
+        const FVector Foot=N.Body->GetComponentLocation();
+        if(FVector::DistSquared2D(Eye,Foot)>FMath::Square(164.))continue;
+        // Canopy serials are non-negative. Reserve negative entries only
+        // while in the lower market, outside street crowds and rain.
+        const int32 Ticket=-1-I;
+        const bool Kept=Prior.Contains(Ticket);
+        const double Radius=(Kept?56.:43.)*N.Size;
+        const FVector Top=Foot+FVector(0.,0.,161.*N.Size);
+        FVector Near,OnBody;
+        FMath::SegmentDistToSegmentSafe(Eye,Short,Foot+FVector(0.,0.,22.),Top,Near,OnBody);
+        if(FVector::DistSquared(Near,OnBody)>FMath::Square(Radius))continue;
+        Held.Add(Ticket);
+        HideUniform(N.Body,Hidden);
+#if !UE_BUILD_SHIPPING
+        static const bool Trace=FParse::Param(FCommandLine::Get(),TEXT("RiverNightTrace"));
+        if(!Kept && Trace)UE_LOG(LogTemp,Display,TEXT("BIAN market camera passing %s at %.1f cm"),
+            *N.Type,FVector::Distance(Near,OnBody));
+#endif
+    }
+}
+}
+
 
 // The chase camera can be below the apex of an approaching umbrella.
 // Test the viewing corridor against the moving paper, in the handle's local
@@ -31,6 +75,21 @@ void ARiverController::UpdateHiddenComponents(const FVector& ViewLocation,TSet<F
 {
     Super::UpdateHiddenComponents(ViewLocation,Hidden);
     const auto* P=Cast<ARiverRunner>(GetPawn());
+    // Looking down from the hanging light above the seven letters, the
+    // runner may stand on either side of the desk or walk right up to it.
+    // Exclude only the reader and equipment for this view, including the
+    // short path through the shoulder. The return needs no visibility reset.
+    if(P && GetViewTarget()==P && P->Mode==ERunnerMove::Courtyard && P->Eaves &&
+       P->Eaves->Current()==ERiverVisit::Vigil && P->Eaves->Blend()>.635f)
+    {
+        TInlineComponentArray<UPrimitiveComponent*> Reader(P);
+        for(const auto* Part:Reader)Hidden.Add(Part->GetPrimitiveSceneId());
+        if(P->Steel.IsValid())
+        {
+            TInlineComponentArray<UPrimitiveComponent*> Gear(P->Steel.Get());
+            for(const auto* Part:Gear)Hidden.Add(Part->GetPrimitiveSceneId());
+        }
+    }
     // A letter and a long case are read over the wearer's shoulder.
     // As the eye passes the hilt, clip only the stowed equipment from
     // that eye. Never change the weapon actor, its pose or shadow state.
@@ -51,6 +110,12 @@ void ARiverController::UpdateHiddenComponents(const FVector& ViewLocation,TSet<F
     const FVector Target=P->GetActorLocation()+FVector(0.,0.,41.);
     if((Target-ViewLocation).SizeSquared()>FMath::Square(429.)){Shielded.Reset();return;}
     TSet<int32> Now;
+    if(P->Eaves && Target.X< -16600. && Target.Z< -420.)
+    {
+        KeepMarketSight(*P->Eaves,ViewLocation,Target,Shielded,Now,Hidden);
+        Shielded=MoveTemp(Now);
+        return;
+    }
     for(const FResident& N:P->Crowd->Locals)
     {
         if(N.Canopy.IsNone() || !N.Accessory || !N.Accessory->IsVisible())continue;

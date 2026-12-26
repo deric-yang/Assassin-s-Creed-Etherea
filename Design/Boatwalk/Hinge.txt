@@ -1,0 +1,45 @@
+place - -153 5.93 .034 180 -8
+run - -171.68 5.93 0
+wait Turn 2
+look Booth 1.1 90 -8 8
+look Door 1.1 -90 -8 8
+go - -171.7 3.72 -.285 .22 .24 3. -19 -90
+barrier -
+go - -171.7 3.72 -.285 .18 .24 4 -12 -90
+use -
+wait - .38
+mask - 0
+go - -171.7 5.23 0 .097 .24 5 -8 181
+wait Reach 1.46
+place - -171.7 5.23 .012 181 -8
+wait Exit 3.526
+look Eye00 .622 195 -8 11
+look Eye01 .622 210 -8 11
+look Eye02 .622 225 -8 11
+look Eye03 .622 240 -8 11
+look Eye04 .622 255 -8 11
+look Eye05 .622 270 -8 11
+look Eye06 .622 285 -8 11
+look Eye07 .622 300 -8 11
+look Eye08 .622 315 -8 11
+look Eye09 .622 330 -8 11
+look Eye10 .622 345 -8 11
+look Eye11 .622 360 -8 11
+look Eye12 .622 375 -8 11
+look Eye13 .622 390 -8 11
+look Eye14 .622 405 -8 11
+look Eye15 .622 420 -8 11
+look Eye16 .622 435 -8 11
+look Eye17 .622 450 -8 11
+look Eye18 .622 465 -8 11
+look Eye19 .622 480 -8 11
+look Eye20 .622 495 -8 11
+look Eye21 .622 510 -8 11
+look Eye22 .622 525 -8 11
+look Eye23 .622 540 -8 11
+look Off 1.1 181 -8 7
+go - -171.7 7.1 0 .21 .2 4
+wait - .4
+mask - -1
+go - -165 5.93 0
+wait Last 1.36

@@ -119,6 +119,9 @@ def publish(name,pins,trial=True):
     else:
         mien_shapes.POSES[name]=mien_shapes.Features(**pins)
         m=mien_shapes.write(name,'Stand',reference='Stand',out_name='TrialPortrait' if trial else 'Portrait')
+    if not trial:
+        import silk_hands
+        if name in silk_hands.HANDS:m=silk_hands.publish(name)
     d.update(face=pins,portrait={k:m[k] for k in ('sha256','vertices','triangles','seam')})
     if not trial:
         if d['small']:

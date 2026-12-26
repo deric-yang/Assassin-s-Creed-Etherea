@@ -359,7 +359,9 @@ def orchard(db):
     return m
 
 def author():
+    # These stairs predate the grading plan. Project them onto the
+    # original ungraded hills, then seat the hills against these stairs.
+    yield orchard(surface(survey=True))
     db=surface()
-    yield orchard(db)
     for side in (1,-1):
         yield scree(db,side)

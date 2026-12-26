@@ -115,7 +115,7 @@ def palace():
     pin(m,(0,0,24.992),.601,2.747)
     return m
 
-def banks():
+def banks(survey=False):
     from bian_highwood import soften,canopy,far_dip
     from saddle_forest import outwards,forest
     # Soft, interleaved ridges with erosion in world units. Evaluate noise in
@@ -203,9 +203,13 @@ def banks():
     apron(17.5,336.5,HI+1.,310.)
     apron(SOUNDINGS[-1][0]+1.,336.5,LO-1.,HI+1.)
     from underway import cut,basement
-    basement(m.box,-336.5,W-1.,-310.,310.,-5.89,8.7)
+    if survey:apron(-336.5,W-1.,-310.,310.)
+    else:basement(m.box,-336.5,W-1.,-310.,310.,-5.89,8.7)
     apron(W-1.,-17.5,-310.,NY-1.)
     apron(W-1.,-17.5,S+1.,310.)
+    if survey:
+        m.box('Laurel',(0,0,-8.51),(880,880,5.03))
+        return m
     basement(m.box,-409.,471.,-440.,440.,-8.51,5.03)
     from bian_terrace_grade import seat
     seat(m)

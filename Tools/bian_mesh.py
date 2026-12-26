@@ -11,10 +11,10 @@ OUT=ROOT/'SourceAssets/Architecture'
 OUT.mkdir(exist_ok=True,parents=True)
 # These are sRGB swatches, reduced to linear for engine and glTF.
 SWATCH={
-  'WellWater':'0c3235','BreathLight':'32b8b9','WickCore':'ffd070','PaperAsh':'d4bc94',
+  'WellWater':'0c3235','BreathLight':'32b8b9','WickCore':'ffd070','PaperAsh':'d4bc94','LotusRice':'d8b881',
   'Egrets':'d9c4a3','CupRill':'39676c','CupPour':'80a7a6',
-  'SilkFall':'8aa6a3','FallSpray':'c4d1c5',
-  'IncenseStone':'53463f','BeddedStone':'625f53','CliffBand':'696c59','MossySpur':'636752','TwoHawsers':'928164','WashingDay':'986444','CloudQuarters':'bb8247','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
+  'ShaftLight':'9fbdb8','SilkFall':'8aa6a3','FallSpray':'c4d1c5',
+  'IncenseStone':'53463f','BeddedStone':'625f53','CliffBand':'696c59','MossySpur':'636752','TwoHawsers':'928164','WashingDay':'986444','CloudQuarters':'bb8247','SongPetals':'c08a57','SevenCrossings':'bd9764','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
   'HermitageGrass':'657436','ElmSpray':'637d3c','FirSpray':'395043','Kerria':'b67a35',
   'WetFeathers':'9ac1c8',
   'SwiftLoom':'b99c75','Tideskin':'9eaeb2',
@@ -214,13 +214,13 @@ class FittedKit(Kit):
         super().face('Mounted'+key if key in ('Madder','Hemp','Woad') else key,idx,uv,smooth)
 
 
-def export_one(kit):
+def export_one(kit,folder=OUT):
     obj=kit.build()
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active=obj
-    path=OUT/(obj.name+'.glb')
+    path=folder/(obj.name+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,
           export_yup=True,export_texcoords=True,export_normals=True,export_materials='EXPORT',
           export_cameras=False,export_lights=False,export_animations=False,export_apply=False,export_skins=False)

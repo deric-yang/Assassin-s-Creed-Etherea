@@ -131,7 +131,27 @@ return saturate(wrapped);
         formula=formula.replace('min(.962,.487+.117*Variant)','saturate(.122*Variant)')
     if masked:
         form='Portrait'
-        g.output('BASE_COLOR',albedo)
+        record=ROOT/'SourceAssets/Characters'/stand/'Prepared'/form/'measurements.json'
+        if json.loads(record.read_bytes()).get('targets'):
+            # Even a fixed mask can have a moving grip. Packaged builds
+            # cannot generate a missing morph shader during play.
+            g.m.set_editor_property('used_with_morph_targets',True)
+        if stand in ('IronOrchid','NightWarden','EbonBlade'):
+            # The officer at the pool is an impostor. He is the only one
+            # with uncovered boatman's hands. Keep the cuff on the bind
+            # pose so the leather cannot slide off a signalling hand.
+            glove=f"""
+float Span = abs(Bind.x) - {wrist:.3f};
+float Edge = smoothstep(-4.95, -3.10, Span);
+float Grain = dot(Ink.rgb, float3(.289,.559,.152));
+float3 Hide = float3(.007,.009,.012) + float3(.063,.058,.055) * Grain;
+float Thread = 1.-smoothstep(.10,.29,abs(Span+1.84));
+float3 Braid = float3(.141,.082,.041) * Thread;
+return lerp(Ink.rgb, Hide+Braid, Edge);
+"""
+            g.result('BASE_COLOR',3,glove,'Black leather gloves',Ink=albedo,Bind=coords)
+        else:
+            g.output('BASE_COLOR',albedo)
         g.output('NORMAL',n)
         g.result('ROUGHNESS',1,'return clamp(Spec.g*.923,.286,.914);','Black lacquer and silk',Spec=mr)
         g.result('METALLIC',1,'return Spec.b*.816;','Blackened fittings',Spec=mr)

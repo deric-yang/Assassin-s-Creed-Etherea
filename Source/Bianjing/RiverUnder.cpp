@@ -54,11 +54,25 @@ void URiverDistrict::ReadTable()
         if(Op==TEXT("bay") || Op==TEXT("bud"))
         {
             if(Op==TEXT("bud"))Buds.Add(FIntPoint(FMath::RoundToInt(At.X*100.),FMath::RoundToInt(At.Y*100.)));
-            Bay(Name,At,X[3],X[10],X[9],Size,X[12]>0.,X[4],X[5]);
+            // Bit zero is still the shadow flag. Bits 1..3 gate decor
+            // after the player's choice. Bit four marks paper listeners.
+            // No interaction or collision
+            // depends on whether an instance has finished streaming.
+            const int32 Flags=int32(X[12]);
+            if(Flags<0 || Flags>17 || (Flags>=16 && X[9]<=0.) || (Flags>1 && (Inside!=1 || Op!=TEXT("bay"))))
+            {
+                UE_LOG(LogTemp,Error,TEXT("BIAN invalid display flags %s"),*Line);
+                ++Faults;
+                continue;
+            }
+            Bay(Name,At,X[3],X[10],X[9],Size,(Flags&1)!=0,X[4],X[5],uint8((Flags>>1)&7),(Flags&16)!=0);
         }
         else if(Op==TEXT("lamp"))
         {
-            Lights.Add(FPool{At*100.,FLinearColor(X[6],X[7],X[8]),float(X[10]*100.),float(X[9]),Name==TEXT("Spill")?uint8(3):Name==TEXT("Grotto")?uint8(4):Inside});
+            const uint8 When=Name==TEXT("Returned")?6:Name==TEXT("Missing")?2:0;
+            const uint8 Zone=Name==TEXT("Spill")?3:Name==TEXT("Grotto")?4:Name==TEXT("Shaft")?5:
+                Name==TEXT("Basin")?6:Inside;
+            Lights.Add(FPool{At*100.,FLinearColor(X[6],X[7],X[8]),float(X[10]*100.),float(X[9]),Zone,When});
         }
         else if(Op==TEXT("lid"))
         {
@@ -138,7 +152,10 @@ bool URiverDistrict::IsBelow(FVector P)
     const bool Flight=P.X< -16850. && P.X> -17500. && P.Y<410. && P.Y> -2100. && P.Z> -1260.;
     const bool Turn=P.X< -17100. && P.X> -20680. && P.Y< -1350. && P.Y> -2100. && P.Z> -2395.;
     const bool Hall=P.X< -19550. && P.X> -25800. && P.Y<6900. && P.Y> -2490.;
-    return Flight || Turn || Hall;
+    // Funeral workshops and the raised walk share both entrances. The
+    // return path must retain the borrowed mask even at the furthest shed.
+    const bool Yards=P.X< -19110. && P.X> -26360. && P.Y>6210. && P.Y<14040.;
+    return Flight || Turn || Hall || Yards;
 }
 
 URiverDistrict* URiverDistrict::Near(const ARiverRunner& P)
@@ -197,8 +214,13 @@ void URiverDistrict::Shade(float Dt)
     // season actor. Bind lazily or dark streets stay on the day budget
     // and the skylight follows us underground.
     if(!Weather.IsValid() && Runner.IsValid())Weather=Runner->Weather.Get();
+    // The north stair, main watercourse and court below the skylight
+    // receive a little open sky. Blend back to the darker side passages.
+    const float SkyReach=1.f-FMath::SmoothStep(1270.f,3680.f,
+        float(FVector::Dist2D(Eye,FVector(-22370.,1590.,0.))));
+    const float Aperture=Well?SkyReach:0.f;
     if(auto* Season=Weather.Get())
-        Season->UnderStone(Well?FMath::SmoothStep(735.f,1630.f,float(-Eye.Z)):0.f);
+        Season->UnderStone(Well?FMath::SmoothStep(735.f,1630.f,float(-Eye.Z))*(1.f-.244f*Aperture):0.f);
     const bool Balcony=Eye.X>5880. && Eye.X<11690. && FMath::Abs(Eye.Y+13460.)<1620. &&
         Eye.Z>301. && Eye.Z<2810.;
     constexpr int32 Limit=32;
@@ -223,7 +245,18 @@ void URiverDistrict::Shade(float Dt)
     for(int32 I=0;I<Lights.Num();++I)
     {
         const FPool& L=Lights[I];
-        if((L.Zone==1 && !Well) || (L.Zone==0 && Eye.Z< -1640.))continue;
+        if(L.When && !(L.When&Voyage))continue;
+        if(((L.Zone==1 || L.Zone==6) && !Well) || (L.Zone==0 && Eye.Z< -1640.))continue;
+        if(L.Zone==5)
+        {
+            if(Aperture>.013f)
+            {
+                // A pair of broad soft fills singles out the real stupa,
+                // rather than raising exposure throughout the undercroft.
+                Skyline.Add({I,-5800.+.02*FVector::Distance(Eye,L.At),Aperture*(1.f-Dusk*.68f)});
+            }
+            continue;
+        }
         if(L.Zone==4)
         {
             if(!Well)continue;
@@ -268,7 +301,10 @@ void URiverDistrict::Shade(float Dt)
         // neighbouring rooms to borrow the rest of the same light pool.
         const bool Through=Balcony && L.Radius>781.f && L.At.X>7770. &&
             L.At.X<10300. && FMath::Abs(L.At.Y+13460.)<481. && L.At.Z<1250.;
-        Picks.Add({I,D-L.Radius*.91-(InUse?146.:0.)-(Through?2220.:0.),
+        // From the railing we see straight across a 14 m pool. The seven
+        // newly lit flowers must not take all three lights from its far wall.
+        const double Pool=L.Zone==6?2110.:L.When?918.:0.;
+        Picks.Add({I,D-L.Radius*.91-(InUse?146.:0.)-(Through?2220.:0.)-Pool,
             float(FMath::SmoothStep(0.,805.,Edge-D))});
     }
     // A view over the river can have fewer than ten nearby fittings.
@@ -323,9 +359,13 @@ void URiverDistrict::Shade(float Dt)
         Lamp->SetWorldLocation(L.At);
         Lamp->SetLightColor(L.Color);
         Lamp->SetAttenuationRadius(L.Radius);
-        Lamp->SetSourceRadius(L.Radius*(L.Zone>=3?.099f:.047f));
-        Lamp->SetSoftSourceRadius(L.Radius*(L.Zone>=3?.169f:.092f));
-        Lamp->SetVolumetricScatteringIntensity(L.Zone>=3?.48f:(L.Radius>809.f?1.58f:.382f));
+        const bool Broad=L.Zone>=3 && L.Zone<=5;
+        Lamp->SetSourceRadius(L.Radius*(Broad?.099f:.047f));
+        Lamp->SetSoftSourceRadius(L.Radius*(Broad?.169f:.092f));
+        // Large cool fills over the galleries have no visible wick. Keep
+        // the haze at the lanterns and take the luminous balls off the ceiling.
+        const bool Loft=(L.Zone==1 && L.Radius>809.f) || L.Zone==5;
+        Lamp->SetVolumetricScatteringIntensity(Loft?.066f:(Broad?.48f:.382f));
         Lamp->SetVisibility(true);
         Fade(*Slot,C.Gain);
     }
@@ -380,7 +420,8 @@ void URiverDistrict::StepIn(float Dt)
             P->SetNote(TEXT("借来的面具，已挂回洞口。"),2.12f);
         }
     }
-    else if(Here.X< -16898. && Here.X> -17442. && Here.Y<179. && Here.Y> -2019. && Here.Z< -42.)
+    else if((Here.X< -16898. && Here.X> -17442. && Here.Y<179. && Here.Y> -2019. && Here.Z< -42.) ||
+            (Here.Z< -745. && IsBelow(Here)))
     {
         // The garden wall can be reached by climbing from the other side.
         // Return an unmasked drop to the lip, without resetting the city.

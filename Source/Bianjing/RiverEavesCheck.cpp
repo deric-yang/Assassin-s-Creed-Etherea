@@ -79,7 +79,7 @@ void ARiverProbe::EavesShow(float Dt)
         const bool Hear=FParse::Param(FCommandLine::Get(),TEXT("RecitalTest"));
         if(!RouteAction)
         {
-            if(R.Seconds.Num()!=838 || R.Porches.Num()!=83 || R.Lines.Num()!=171 || R.Poses.Num()!=838 ||
+            if(R.Seconds.Num()!=877 || R.Porches.Num()!=83 || R.Lines.Num()!=210 || R.Poses.Num()!=877 ||
                !J.bReady || !J.bIsolated || J.Tales[0].Cast.Num()<2)
             {Finish(false,TEXT("Visitor index or anchors unavailable"));return;}
             if(Name.Contains(TEXT("Assets")))
@@ -118,15 +118,24 @@ void ARiverProbe::EavesShow(float Dt)
                 {Finish(false,TEXT("Misplaced courtyard recording"));return;}
                 InStreet.Add(Por.Person);
             }
+            int32 Extras=0;
             for(int32 Who=0;Who<Hall.People.Num();++Who)
             {
                 const auto& N=Hall.People[Who];
+                if(N.bCrowdOnly)
+                {
+                    if(OnStage.Contains(Who) || InStreet.Contains(Who))
+                    {Finish(false,TEXT("Speaking actor marked as background"));return;}
+                    ++Extras;
+                    continue;
+                }
                 if(!OnStage.Contains(Who) && !InStreet.Contains(Who))
                     UE_LOG(LogTemp,Warning,TEXT("BIAN no recording for %d %s %s %s"),Who,*N.Type,*N.Job,*N.At.ToCompactString());
             }
             Trait(TEXT("cast_spoken"),OnStage.Num());
             Trait(TEXT("voices_assigned"),OnStage.Num()+InStreet.Num());
-            if(OnStage.Num()+InStreet.Num()!=Hall.People.Num())
+            Trait(TEXT("passers_by"),Extras);
+            if(OnStage.Num()+InStreet.Num()+Extras!=Hall.People.Num())
             {Finish(false,TEXT("Incomplete voice cast"));return;}
             Trait(TEXT("conversations"),R.Lines.Num());
             Trait(TEXT("porches"),R.Porches.Num());
@@ -143,6 +152,7 @@ void ARiverProbe::EavesShow(float Dt)
         if(Index==6)
         {
             Peak(TEXT("expressions"),R.Fitted);
+            Peak(TEXT("full_face_masks"),R.FixedVisages);
             Peak(TEXT("voiced_frames"),R.Vowels);
             Peak(TEXT("visemes"),R.Poses.Num());
             Peak(TEXT("recital_requests"),R.Requests);
@@ -150,7 +160,7 @@ void ARiverProbe::EavesShow(float Dt)
             Peak(TEXT("started"),R.Started);
             Peak(TEXT("unprompted"),R.Calls);
             Peak(TEXT("missing_waves"),R.Missing);
-            Finish(!R.Missing && R.Fitted>9 && R.Fitted==Hall.Loaded && R.Vowels>55 && (!Hear || (R.Calls>=2 && R.Started==R.Requests)) &&
+            Finish(!R.Missing && R.Fitted>9 && R.Fitted+R.FixedVisages==Hall.Loaded && R.Vowels>55 && (!Hear || (R.Calls>=2 && R.Started==R.Requests)) &&
                  P->Resets==StartResets && Lessons.Num()==241 && R.Requests==(Hear?10:8) &&
                  Traits.FindRef(TEXT("questions_read"))==4 && Traits.FindRef(TEXT("answers_read"))==4,
                  TEXT("Chant, lecture, pupil, family and bystanders in reach"));return;
@@ -263,10 +273,17 @@ void ARiverProbe::EavesShow(float Dt)
             Finish((Gate?P->bSurveyed && !Traits.Contains(TEXT("inverted")):(Sun?Hall.bGilded:HallTop?Hall.bFeast:Hall.bBench) && Hall.Visits==Index && !Traits.Contains(TEXT("inverted"))) && Traits.FindRef(TEXT("departures"))==3. &&
                 Traits.FindRef(TEXT("balcony_views"))>100.,Gate?TEXT("Gate lookout, turn and return"):TEXT("Balcony, approach and early return"));return;
         }
-        const FHeading& H=Limits?Stops[Index]:(Mouse?Sweeps[Index]:Views[Index]);
+        // Enter just off the marker from both directions. In particular
+        // cross both jade standards at the height of the hanging silk.
+        const bool Oblique=(Sun || HallTop) && Name.Contains(TEXT("Oblique"));
+        constexpr FHeading Side[]={{41,-14,0},{-46,-18,0},{78,-51,0},{-77,43,0},
+            {1,-52,0},{-36,-18,1.92f},{56,-24,4.23f},{-179.8f,-29,8.48f}};
+        static_assert(UE_ARRAY_COUNT(Side)==UE_ARRAY_COUNT(Views));
+        const FHeading& H=Oblique?Side[Index]:Limits?Stops[Index]:(Mouse?Sweeps[Index]:Views[Index]);
         if(!RouteStep)
         {
             if(Gate)Stand(FVector(Index==2?5132.:Index==3?4835.:4900.,Index==3?65.:0.,1063.),H.Yaw);
+            else if(Oblique)Stand(Spot->Mark+FVector(42.,(Index%2==0?-73.:73.),0.),Spot->Face);
             else Stand(Spot->Mark,Spot->Face);
             // Begin within reach of the stop so the delta must actually land
             // there. A discarded mouse event should fail this test.
@@ -308,9 +325,9 @@ void ARiverProbe::EavesShow(float Dt)
                 Peak(TEXT("roll"),FMath::Abs(FRotator::NormalizeAxis(Dir.Roll)));
                 Peak(TEXT("tilt"),FMath::Abs(FRotator::NormalizeAxis(Dir.Pitch)));
                 if(Dir.Quaternion().GetAxisZ().Z<=0.)Trait(TEXT("inverted"));
-                if(Name.Contains(TEXT("Stills")) && (!Index || Index==2 || Index==3 || Index>=5))
+                if(Name.Contains(TEXT("Stills")) && (!Index || HallTop || Sun || Index==2 || Index==3 || Index>=5))
                 {
-                    const double Spacing=!Index?.347:Index>=5?.353:.592;
+                    const double Spacing=!Index?.347:Index>=5?.353:(HallTop || Sun)?.241:.592;
                     if(T>=.386+Spacing*VistaFrame)
                     {
                         if(!Index || T<3.64 || (Index>=5 && RouteStep==3))

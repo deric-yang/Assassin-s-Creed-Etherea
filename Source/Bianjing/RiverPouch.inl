@@ -250,11 +250,15 @@
                 float Y=Paragraph(A->Story,Upper+158,19.7f,36,18,Soot());
                 if(!A->Letter.IsEmpty())
                 {
-                    const bool Full=A->Letter.Len()>95 && Y>Upper+236;
+                    // A note may also carry a lead. Reserve the last line
+                    // for it instead of writing it over the salutation.
+                    const bool Lead=!A->Effect.IsEmpty();
+                    const bool Full=Lead || (A->Letter.Len()>95 && Y>Upper+236);
                     Text(TEXT("展信"),L,Y+(Full?14:28),18.6f,Rubric(),1,0,173,false,81);
-                    Paragraph(A->Letter,Y+(Full?54:73),18.1f,Full?30:32,19,Bark());
+                    const float End=Paragraph(A->Letter,Y+(Full?54:73),18.1f,Full?30:32,19,Bark());
+                    if(Lead)Text(A->Effect,L,End+8.f,17.4f,Rubric(),0,0,Width);
                 }
-                if(!A->Effect.IsEmpty())Paragraph(A->Effect,Y+39,18.f,33,19,Rubric());
+                else if(!A->Effect.IsEmpty())Paragraph(A->Effect,Y+39,18.f,33,19,Rubric());
                 Rule(Top+536);
                 const bool Clothes=A->Kind<2,Magic=A->Kind==5;
                 const bool Clue=A->Kind==2 && J.Tales.ContainsByPredicate([&](const auto& T){return T.Clue==A->Key;});

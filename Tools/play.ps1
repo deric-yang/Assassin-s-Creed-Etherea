@@ -28,6 +28,9 @@ if ($Wait -or $Probe){
     $log=Join-Path $root "QA/play_$Probe.log"
     & "$ueRoot/Binaries/Win64/UnrealEditor-Cmd.exe" @arglist -stdout *> $log
     if ($LASTEXITCODE -ne 0){ throw "Game process failed $LASTEXITCODE" }
+    if(Select-String -LiteralPath $log -Pattern 'BIAN missing (?:grip|shape|visitor|held prop|witness shapes) ' -Quiet){
+        throw "A cast member is missing a mesh, expression or prop. See $log"
+    }
     if(Select-String -Path $log -Pattern 'Failed to compile Material|Default Material will be used|LogMaterial: Error:' -Quiet){throw "Renderer used a fallback. See $log"}
     if ($Probe){
         $report=Join-Path $root "Saved/Checks/$Probe/report.json"

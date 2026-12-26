@@ -1,4 +1,5 @@
 #include "RiverScroll.h"
+#include "RiverDoorway.h"
 #include "RiverAtlas.h"
 #include "RiverEaves.h"
 #include "RiverTraverse.h"
@@ -26,7 +27,7 @@ FString FRiverScroll::Stamp(int32 Page)
         TEXT("阁"),TEXT("风"),TEXT("学"),TEXT("镜"),TEXT("卦"),TEXT("殿"),TEXT("佛"),TEXT("钟"),TEXT("经"),TEXT("绡"),
         TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影"),TEXT("禾"),TEXT("潮"),TEXT("渠"),TEXT("网"),TEXT("鱼"),TEXT("丝"),TEXT("竹"),TEXT("壶"),TEXT("燕"),TEXT("觞"),TEXT("货"),TEXT("窟"),
         TEXT("埠"),TEXT("桩"),TEXT("肆"),TEXT("酒"),TEXT("面"),TEXT("济"),TEXT("饼"),TEXT("槐"),
-        TEXT("霞"),TEXT("丰"),TEXT("鬼"),TEXT("璃")};
+        TEXT("霞"),TEXT("丰"),TEXT("鬼"),TEXT("璃"),TEXT("纸"),TEXT("陶"),TEXT("棺"),TEXT("魂"),TEXT("乐")};
     static_assert(UE_ARRAY_COUNT(Stamps)==ARiverRunner::ChartPages);
     return Stamps[FMath::Clamp(Page,0,int(UE_ARRAY_COUNT(Stamps))-1)];
 }
@@ -50,7 +51,8 @@ int32 FRiverScroll::Suggest(FVector Feet,int32 Marked)const
         const auto& E=Entries[I];
         const int32 Peak=ViewIndex(I);
         if(Peak>=0 && (Clear&(1<<Peak)))continue;
-        const double Distance=FVector::Dist(Feet,E.Destination);
+        const bool Inside=River::Doorway::Lane(I) && River::Doorway::Under(Feet);
+        const double Distance=FVector::Dist(Feet,Inside?River::Doorway::Target(I,E.bLetters):E.Destination);
         const bool Local=Bank==District(Site(E.Destination));
         // A nearby errand has priority over repeatedly pointing back at a
         // visited landmark. In a quiet area suggest the next unreached view.
@@ -193,7 +195,7 @@ FBox2D FRiverScroll::Margin(const ARiverRunner& R) const
     // Keep a quiet margin for the reader. Pick a corner which leaves the
     // traveller, the chosen building and as many other seals as possible free.
     const bool bDetail=R.ChartPage>0;
-    const FVector2D Extent(bDetail?395.:420.,bDetail?351.:180.);
+    const FVector2D Extent(bDetail?395.:420.,River::Doorway::Plan(R.ChartPage)?621.:(bDetail?351.:180.));
     const FVector2D Actor=Now.Paper(Traveller(R));
     double Best=DBL_MAX;
     FBox2D Result(ForceInit);
@@ -221,7 +223,16 @@ FBox2D FRiverScroll::Margin(const ARiverRunner& R) const
 int32 FRiverScroll::Hit(const ARiverRunner& R)const
 {
     if(bBare || !bOnPaper || Pointer.Y<83 || Pointer.Y>Now.Size.Y-84)return 0;
-    const auto Box=Margin(R).ExpandBy(22.);
+    const auto Dock=Margin(R);
+    const auto Box=Dock.ExpandBy(22.);
+    if(River::Doorway::Lane(R.ChartPage) && Dock.IsInside(Pointer))
+    {
+        const FVector2D At=Pointer-River::Doorway::Corner(Dock);
+        const int32 Page=River::Doorway::Pool;
+        if(CanShow(Page) && Entries[Page].bLetters && River::Doorway::PondBox().IsInside(At))return Page;
+        for(const auto& Room:River::Doorway::Rooms())
+            if(Room.Page && CanShow(Room.Page) && River::Doorway::Box(Room).ExpandBy(FVector2D(3.,16.)).IsInside(At))return Room.Page;
+    }
     int32 Best=0;
     double D=26.;
     for(int32 I=1;I<ARiverRunner::ChartPages;++I)

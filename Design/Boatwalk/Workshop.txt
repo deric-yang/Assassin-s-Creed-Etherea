@@ -1,0 +1,224 @@
+place - -153 5.93 .034 180 -8
+run - -171.68 5.93 0
+go - -171.7 3.72 -.285 .22 .24 3. -19 -90
+barrier -
+go - -171.7 3.72 -.285 .18 .24 4 -12 -90
+use -
+wait - .33
+mask - 0
+place - -209.6159 126.8594 -24.9200 178 -8
+wait - 1.35
+retainer - JackalHelm 0
+masked - 0 2 2
+use -
+wait - 1.632
+say Meet0 NightWolf D187 1
+one -
+wait - .99
+say Meet1 NightWolf D196 0
+craft AshSweat 3.291 AshSweat
+wait AshSweatReturn 1.531
+own - AshCrowd 0
+own - AshFlood 0
+exit -
+wait - 1.458
+place - -205.8995 65.1209 -24.9200 4 -8
+wait - 1.35
+retainer - IronOrchid 0
+masked - 0 3 2
+use -
+wait - 1.632
+say Chief0 NightWatch D184 2
+craft AshOrder 3.291 AshOrder
+wait AshOrderReturn 1.531
+one -
+wait - .99
+say Chief1 NightWatch D185 1
+one -
+wait - .99
+say Chief2 NightWatch D186 1
+exit -
+wait - 1.458
+place - -207.3365 124.7645 -24.9200 175 -8
+wait - 1.35
+masked - 0 3 2
+use -
+wait - 1.632
+say Hall0 NightEmpty D200 0
+exit -
+wait - 1.458
+place - -219.5000 100.6070 -20.6100 90 -8
+wait - 1.35
+masked - 0 3 2
+use -
+wait - 1.632
+say Worker0 NightEaves D199 0
+exit -
+wait - 1.458
+place - -249.9950 89.8010 -20.6100 180 -8
+wait - 1.35
+retainer - CypressMan 0
+masked - 0 3 2
+use -
+wait - 1.632
+say Wood0 NightPlan D180 1
+one -
+wait - .99
+say Wood1 NightPlan D181 1
+craft AshDoor 3.291 AshDoor
+wait AshDoorReturn 1.531
+one -
+wait - .99
+say Wood2 NightPlan D182 0
+own - AshPlan
+exit -
+wait - 1.458
+place - -245.2400 65.2100 -20.6100 180 -8
+wait - 1.35
+retainer - NightWarden 0
+masked - 0 3 2
+use -
+wait - 1.632
+say Guard0 NightTiger D197 0
+craft AshBlock 3.291 AshBlock
+wait AshBlockReturn 1.531
+exit -
+wait - 1.458
+place - -227.0682 90.5254 -24.9200 354 -8
+wait - 1.35
+retainer - OchreHand 0
+masked - 0 3 2
+use -
+wait - 1.632
+say Fire0 NightLink D176 1
+one -
+wait - .99
+say Fire1 NightLink D177 1
+craft AshCuff 3.291 AshCuff
+wait AshCuffReturn 1.531
+one -
+wait - .99
+say Fire2 NightLink D178 0
+own - AshLink
+testfolio -
+exit -
+wait - 1.458
+berths - 0
+view Berths -225.551 91.933 -23.512 -223.283 91.697 -23.608 71 2.74
+view Figures -224.557 92.239 -23.647 -223.315 91.663 -23.616 64 1.967
+view Seals -224.226 90.512 -23.468 -223.309 91.546 -23.653 68 1.693
+place - -201.1291 81.0476 -24.9200 358 -8
+wait - 1.35
+retainer - SnowWidow 0
+masked - 0 3 2
+use -
+wait - 1.632
+say Boat0 NightHull D172 1
+one -
+wait - .99
+say Boat1 NightHull D173 1
+craft AshSkiff 3.291 AshSkiff
+wait AshSkiffReturn 1.531
+one -
+wait - .99
+say Boat2 NightHull D174 0
+own - AshHull
+exit -
+wait - 1.458
+place - -227.0682 90.5254 -24.9200 354 -8
+wait - 1.35
+retainer - OchreHand 0
+use -
+wait - 1.632
+say Clay0 NightLink D179 1
+one -
+wait - .99
+say Clay1 NightLink D176 1
+one -
+wait - .99
+say Clay2 NightLink D177 1
+one -
+wait - .99
+say Clay3 NightLink D178 0
+own - AshLink
+exit -
+wait - 1.458
+place - -209.6159 126.8594 -24.9200 178 -8
+wait - 1.35
+retainer - JackalHelm 0
+masked - 0 2 2
+use -
+wait - 1.632
+say Wolf0 NightWolf D187 1
+one -
+wait - .99
+say Wolf1 NightWolf D188 1
+one -
+wait - .99
+say Wolf2 NightWolf D189 2
+two -
+wait - .99
+say Wolf3 NightWolf D191 0
+own - AshFlood
+own - AshCrowd 0
+testfolio -
+exit -
+wait - 1.458
+wait Return 2.876
+retainer - JackalHelm 2
+view Flight -211.616 126.367 -23.28 -218.177 126.1 -23.75 67 1.31
+place - -202.4738 100.9541 -24.9200 359 -8
+wait - 1.35
+masked - 0 3 2
+use -
+wait - 1.632
+say Candles0 NightCandles D198 0
+exit -
+wait - 1.458
+place - -249.9950 89.8010 -20.6100 180 -8
+wait - 1.35
+retainer - CypressMan 0
+masked - 0 3 2
+use -
+wait - 1.632
+say News0 NightPlan D193 0
+own - AshCrowd 0
+own - AshFlood
+exit -
+wait - 1.458
+place - -227.0682 90.5254 -24.9200 354 -8
+wait - 1.35
+retainer - OchreHand 0
+masked - 0 3 2
+use -
+wait - 1.632
+say After0 NightLink D195 0
+berths - 4
+wait Linger 2.59
+testfolio -
+exit -
+wait - 1.458
+view Returns -225.551 91.933 -23.512 -223.283 91.697 -23.608 71 2.74
+view NearView -224.557 92.239 -23.647 -223.315 91.663 -23.616 64 1.967
+place - -205.8995 65.1209 -24.9200 4 -8
+wait - 1.35
+retainer - IronOrchid 0
+masked - 0 3 2
+use -
+wait - 1.632
+say Bounty0 NightWatch D194 1
+one -
+wait - .99
+say Bounty1 NightWatch D185 0
+exit -
+wait - 1.458
+key - B
+wait - 1.09
+inspect Letter AshFlood
+key - Left
+wait - .943
+inspect Cuff AshLink
+spin Reverse 1.362 146 15 1.1
+wait - 1.541
+key - B
+wait - 1.31

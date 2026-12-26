@@ -102,6 +102,69 @@ void URiverSound::Waterways(const FVector& Here,float Duck)
     }
 }
 
+
+// A work sound comes from a real object in the same room. The frequency
+// is set by handwork, not by frame rate, footfall distance or camera cuts.
+void URiverSound::TradeSounds(const FVector& Q)
+{
+    if(!P || !CloseWork || Q.X> -191. || Q.X< -263. || Q.Y<65. || Q.Y>139. ||
+       Q.Z> -18. || P->Mode!=ERunnerMove::Free || P->bMap || P->bTitle || P->bHelp ||
+       (P->Eaves && P->Eaves->Journal.bMenu) || LocalCeiling<.68f)return;
+    const double Now=P->GetWorld()->GetTimeSeconds();
+    if(Now<NextTrade)return;
+    struct FWork
+    {
+        int32 Cue;
+        FVector At;
+        double Radius,Gain;
+    };
+    static const FWork Sources[]={
+        {0,{-207.55,78.39,-23.42},5.63,.234},
+        {0,{-201.18,95.29,-23.81},5.22,.208},
+        {0,{-209.84,101.49,-19.01},6.26,.216},
+        {0,{-206.18,128.96,-23.64},4.83,.144},
+        {1,{-231.13,83.2,-23.85},6.13,.231},
+        {1,{-224.77,93.19,-23.92},5.52,.263},
+        {1,{-224.36,101.03,-23.85},6.14,.221},
+        {2,{-247.16,104.59,-19.71},6.02,.223},
+        {2,{-253.28,99.63,-19.68},5.07,.186},
+        {2,{-246.43,125.52,-19.71},6.77,.205},
+        {3,{-253.87,83.68,-19.63},6.34,.138},
+        {3,{-245.73,78.72,-19.7},5.75,.157},
+        {3,{-227.6,104.15,-19.19},5.55,.132}
+    };
+    const FWork* Chosen=nullptr;
+    double Closest=.94;
+    for(const auto& Spot:Sources)
+    {
+        if(FMath::Abs(Spot.At.Z-Q.Z)>1.47 || Crafts[Spot.Cue].Until>Now)continue;
+        const double D=FVector::Distance(Spot.At,Q)/Spot.Radius;
+        if(D<Closest){Closest=D;Chosen=&Spot;}
+    }
+    if(!Chosen)return;
+    const int32 K=Chosen->Cue;
+    static const TCHAR* const Root[]={TEXT("DryFringe"),TEXT("PotRim"),TEXT("WoodKey"),TEXT("ChestLid")};
+    auto& Bag=Crafts[K];
+    int32 Pool[4],N=0;
+    for(int32 I=0;I<4;++I)if(I!=Bag.Previous && I!=Bag.Second)Pool[N++]=I;
+    const int32 Index=Pool[CraftRandom.RandRange(0,N-1)];
+    const FName PieceName(*FString::Printf(TEXT("%s%d"),Root[K],Index+1));
+    auto* Wave=Samples.FindRef(PieceName).Get();
+    if(!Wave)return;
+    if(Index==Bag.Previous || Index==Bag.Second)++Bag.Repeats;
+    Bag.Second=Bag.Previous;
+    Bag.Previous=Index;
+    Bag.Choices|=1<<Index;
+    ++Bag.Count;
+    const double Rest[]={11.3,7.5,6.1,16.2};
+    Bag.Until=Now+Rest[K]*CraftRandom.FRandRange(.922f,1.37f);
+    NextTrade=Now+CraftRandom.FRandRange(3.31f,4.17f);
+    const float Power=float(Chosen->Gain*(1.-FMath::SmoothStep(.51,1.,Closest)))*LocalCeiling*CraftRandom.FRandRange(.957f,1.033f);
+    const float Pitch=CraftRandom.FRandRange(.965f,1.029f);
+    UGameplayStatics::PlaySoundAtLocation(P,Wave,Chosen->At*100.,Power,Pitch,0.f,CloseWork);
+    if(bListen)UE_LOG(LogTemp,Display,TEXT("BIAN artisan %s %.4f %.5f %.5f"),*PieceName.ToString(),Now,Pitch,Power);
+}
+
 void URiverSound::Contact(ETouch Source,const FVector& At)
 {
     if(!CloseWork || !P || P->bTitle || Arrival<2.3f)return;

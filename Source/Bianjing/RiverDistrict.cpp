@@ -2,11 +2,30 @@
 #include "RiverBend.h"
 #include "RiverFoundry.h"
 #include "RiverMode.h"
+#include "RiverEaves.h"
 #include "RiverGarden.h"
 #include "Engine/AssetManager.h"
 #include "Components/BoxComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
+
+namespace
+{
+    // A view from the south bank can put the main roof more than 320 m
+    // from the lens. Keep the whole silhouette together in surface views.
+    // Only Nanite architecture belongs here. Chairs, screens, tableware,
+    // the diners and their lights keep their individual neighbourhoods.
+    bool FiveHouses(const FString& Key,double Range)
+    {
+        if(Key.StartsWith(TEXT("Song")))
+            return Range>=140. || Key==TEXT("SongLanternRow") ||
+                   Key==TEXT("SongPortal") || Key==TEXT("SongFootlights");
+        if(!Key.StartsWith(TEXT("Fete")))return false;
+        return Key.EndsWith(TEXT("Top")) || Key==TEXT("FeteWatch") || Key==TEXT("FeteArch") ||
+               Key==TEXT("FeteTea") || Key==TEXT("FeteFruit") || Key==TEXT("FeteDawn") ||
+               Key==TEXT("FeteSunset") || Key==TEXT("FeteMoon");
+    }
+}
 
 URiverDistrict::URiverDistrict()
 {
@@ -57,19 +76,38 @@ void URiverDistrict::Open(AActor& Host,ARiverRunner& P)
             D->Install(Cell,Cast<UStaticMesh>(Cell.Source.TryLoad()));
         }
     }
-    else D->Survey(0.f);
+    else
+    {
+        // Resolve the silhouettes as one batch while the opening card is
+        // still up. A request at the first playable tick can be behind all
+        // the local street and crowd work even at high loading priority.
+        TArray<FSoftObjectPath> Shells;
+        for(const auto& Cell:D->Cells)if(Cell.bSkyline)Shells.AddUnique(Cell.Source);
+        const int32 Wanted=Shells.Num();
+        const auto Lease=UAssetManager::GetStreamableManager().RequestSyncLoad(
+            MoveTemp(Shells),false,TEXT("Riverfront roof lines"));
+        int32 Built=0;
+        for(auto& Cell:D->Cells)if(Cell.bSkyline)
+        {
+            D->Install(Cell,Cast<UStaticMesh>(Cell.Source.ResolveObject()));
+            if(Cell.Live.IsValid())++Built;
+        }
+        UE_LOG(LogTemp,Display,TEXT("BIAN skyline before play %d batches %d meshes loaded=%d"),
+               Built,Wanted,Lease && Lease->HasLoadCompleted());
+        D->Survey(0.f);
+    }
     UE_LOG(LogTemp,Display,TEXT("BIAN close surfaces %d placements across %d mesh batches"),D->Samples,D->Cells.Num());
 }
 
 void URiverDistrict::Bay(const FString& Key,FVector At,double Yaw,double Range,double Height,
-                         FVector Scale,bool Shadows,double Pitch,double Roll)
+                         FVector Scale,bool Shadows,double Pitch,double Roll,uint8 Ash,bool bListener)
 {
     if(GUsingNullRHI)return;
     // A batch spans a single material set in a bounded neighbourhood.
     const int32 X=FMath::FloorToInt(At.X/56.);
     const int32 Y=FMath::FloorToInt(At.Y/56.);
     const int32 Z=FMath::FloorToInt((At.Z+12.)/48.);
-    const FString Id=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d"),*Key,X,Y,Z,FMath::RoundToInt(Range),Shadows,Height>0.,Inside);
+    const FString Id=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d"),*Key,X,Y,Z,FMath::RoundToInt(Range),Shadows,Height>0.,Inside,Ash);
     int32& CellId=Indices.FindOrAdd(Id,INDEX_NONE);
     if(CellId==INDEX_NONE)
     {
@@ -78,16 +116,29 @@ void URiverDistrict::Bay(const FString& Key,FVector At,double Yaw,double Range,d
         const FString Family=Height>0.?TEXT("Foundry/")+Key+TEXT("/"):FString(TEXT("Kit/"));
         Cell.Source=FSoftObjectPath(TEXT("/Game/River/")+Family+TEXT("SM_")+Key+TEXT(".SM_")+Key);
         Cell.Interior=Inside;
+        Cell.Ash=Ash;
+        Cell.bOpened=Ash && Key==TEXT("PaleWake");
+        Cell.bInPool=Cell.bOpened || (Ash && Key==TEXT("PaleBud"));
         Cell.bShadow=Shadows;
         Cell.bCasting=Height>0.;
         Cell.bIcon=Key==TEXT("JanusLintel") || Key==TEXT("RushFox") ||
             Key==TEXT("LotusLark") || Key==TEXT("RedDeacon");
-        Cell.Reach=Range*100.;
+        Cell.bSkyline=!Inside && !Cell.bCasting && FiveHouses(Key,Range);
+        // A camera above the opening can see through to the actual bed.
+        // Include the street envelope on either side of the aperture.
+        Cell.bWellRoof=Key.StartsWith(TEXT("DuskManor")) || Key.StartsWith(TEXT("DuskFlag")) ||
+            Key==TEXT("DuskHouseBridge") || Key==TEXT("DuskFaceGate") ||
+            Key==TEXT("DuskStonework") || Key==TEXT("DuskRift") || Key==TEXT("DuskCanal") ||
+            Key==TEXT("DuskHighStair") || Key==TEXT("DuskParapet");
+        Cell.bShell=Cell.bWellRoof || Key==TEXT("DuskRavine") || Key==TEXT("DuskBed") ||
+            (Inside==1 && Key.StartsWith(TEXT("Pale")) && Height<=0. && Range>=80.);
+        Cell.Reach=Cell.bWellRoof?FMath::Max(158.f,float(Range))*100.f:Range*100.;
     }
     auto& Cell=Cells[CellId];
     At*=100.;
     Cell.Area+=At;
     Cell.Transforms.Emplace(FRotator(Pitch,Yaw,Roll),At,Height>0.?Scale*(Height*100.):Scale);
+    if(bListener)Listeners.Add(FListener{CellId,Cell.Transforms.Num()-1,Cell.Transforms.Last().GetRotation()});
     ++Samples;
 }
 
@@ -115,11 +166,12 @@ void URiverDistrict::Install(FCell& Cell,UStaticMesh* Mesh)
         }
     }
     Cell.Live=River::Foundry::Group(&Host,Host.GetRootComponent(),Mesh,
-        Cell.bCasting?Fitted:Cell.Transforms,Cell.Reach,Cell.bShadow);
+        Cell.bCasting?Fitted:Cell.Transforms,Cell.bSkyline?0.f:Cell.Reach,Cell.bShadow);
     if(Cell.Live.IsValid())
     {
         if(Cell.bIcon)Cell.Live->PrestreamTextures(12.f,true);
         Active+=Cell.Transforms.Num();
+        if(Cell.Ash)Tally(Cell,Cell.Live->GetInstanceCount());
         ++Deliveries;
     }
 }
@@ -135,7 +187,7 @@ bool URiverDistrict::Arrival(const ARiverRunner& P,const FVector& Site,bool bPri
     for(auto& Cell:D->Cells)
     {
         if(Cell.Interior==1 || Cell.Live.IsValid() || Cell.bMissing ||
-           Cell.Area.ComputeSquaredDistanceToPoint(Site)>FMath::Square(FMath::Min(4550.f,Cell.Reach)))continue;
+           (!Cell.bSkyline && Cell.Area.ComputeSquaredDistanceToPoint(Site)>FMath::Square(FMath::Min(4550.f,Cell.Reach))))continue;
         if(!bPrime)return false;
         bReady=false;
         Cell.Idle=0.f;
@@ -145,6 +197,99 @@ bool URiverDistrict::Arrival(const ARiverRunner& P,const FVector& Site,bool bPri
         D->bPending=true;
     }
     return bReady;
+}
+
+// The water court and the clay workshop stream independently. Never
+// count a bud towards the potter's seven shelves, even while entering.
+void URiverDistrict::Tally(const FCell& Cell,int32 Delta)
+{
+    if(Cell.bInPool)(Cell.bOpened?Lotuses:ClosedBuds)+=Delta;
+    else (Cell.bCasting?ClayFigures:LitCups)+=Delta;
+}
+
+bool URiverDistrict::WaterVigil(int32 Returned) const
+{
+    return ClosedBuds==7-Returned && Lotuses==Returned;
+}
+
+bool URiverDistrict::Homeward(int32 Returned) const
+{
+    return ClayFigures==7-Returned && LitCups==Returned;
+}
+
+// A sheet of paper with one impossible property. The watcher can turn
+// once as a traveller passes. Both the old and new silhouettes must be
+// behind the actual camera, including the over-the-shoulder offset.
+// Keep its bottom-centre pivot and never move the independent floor box.
+void URiverDistrict::Behind(const FVector& Body,const FVector& Eye,const FVector& Look)
+{
+    const bool Upstairs=FMath::Abs(Body.Z+1975.)<145. &&
+        FMath::Abs(Body.Y-10180.)<446. && Body.X>=-21430. && Body.X<=-19480.;
+    if(!Upstairs && !bFollowed)return;
+    const bool Away=FVector::DistSquared(Body,FVector(-20400.,10180.,-1975.))>FMath::Square(1560.);
+    if(!Upstairs && !Away)return;
+    bFollowed=false;
+    for(auto& Witness:Listeners)
+    {
+        auto& Batch=Cells[Witness.Cell];
+        auto& Pose=Batch.Transforms[Witness.Slot];
+        const auto Foot=Pose.GetLocation();
+        const bool ShouldTurn=Witness.bTurned?!Away:Upstairs && Body.X>Foot.X+70.;
+        if(ShouldTurn!=Witness.bTurned)
+        {
+            auto* Display=Batch.Live.Get();
+            const UStaticMesh* Model=Display?Display->GetStaticMesh():nullptr;
+            if(Model)
+            {
+                const FBox Bounds=Model->GetBoundingBox();
+                const FVector Scale=Pose.GetScale3D()/FMath::Max(.01,Bounds.GetSize().Z);
+                const FVector Centre=Foot+FVector(0.,0.,Pose.GetScale3D().Z*.5);
+                const double Radius=(Scale*Bounds.GetExtent()).Size()+22.;
+                if(FVector::DotProduct(Centre-Eye,Look)<-Radius)
+                {
+                    const double Side=Foot.Y<10180.?-1.:1.;
+                    const FQuat Next=ShouldTurn?
+                        FQuat(FVector::UpVector,FMath::DegreesToRadians(-Side*24.)):Witness.Original;
+                    const FVector Base(Bounds.GetCenter().X,Bounds.GetCenter().Y,Bounds.Min.Z);
+                    const FTransform Aligned(Next,Foot-Next.RotateVector(Base*Scale),Scale);
+                    if(Display->UpdateInstanceTransform(Witness.Slot,Aligned,true,true,true))
+                    {
+                        Pose.SetRotation(Next);
+                        Witness.bTurned=ShouldTurn;
+                    }
+                }
+            }
+            else if(Away)
+            {
+                Pose.SetRotation(Witness.Original);
+                Witness.bTurned=false;
+            }
+        }
+        bFollowed|=Witness.bTurned;
+    }
+}
+
+int32 URiverDistrict::Watchers(int32& Facing,double& Gap) const
+{
+    Facing=0;
+    Gap=0.;
+    int32 Count=0;
+    for(const auto& Witness:Listeners)
+    {
+        const auto& Batch=Cells[Witness.Cell];
+        const auto* Display=Batch.Live.Get();
+        if(!Display || !Display->GetStaticMesh())continue;
+        const FBox Bounds=Display->GetStaticMesh()->GetBoundingBox();
+        const FVector Base(Bounds.GetCenter().X,Bounds.GetCenter().Y,Bounds.Min.Z);
+        FTransform Current;
+        if(!Display->GetInstanceTransform(Witness.Slot,Current,true))continue;
+        const auto& Pose=Batch.Transforms[Witness.Slot];
+        Gap=FMath::Max(Gap,FVector::Distance(Current.TransformPosition(Base),Pose.GetLocation()));
+        if(!Pose.GetRotation().Equals(Current.GetRotation(),.0005))continue;
+        if(Current.GetRotation().GetForwardVector().X>.8)++Facing;
+        ++Count;
+    }
+    return Count;
 }
 
 void URiverDistrict::Survey(float Dt)
@@ -157,29 +302,54 @@ void URiverDistrict::Survey(float Dt)
     {
         FRotator Look;
         PC->GetPlayerViewPoint(Eye,Look);
+        if((bFollowed || (Cover>=0 && Foot.X<-19400. && Foot.Y>9600.)) &&
+           P->Mode==ERunnerMove::Free && !P->bMap && !P->bTitle && !P->bHelp &&
+           (!P->Eaves || !P->Eaves->Journal.bMenu))Behind(Foot,Eye,Look.Vector());
     }
     // Touring cameras and the player can be several streets apart.
+    // The verdict and the table can change even on a stationary view.
+    // Use the existing journal entries, including after reloading a save.
+    if(P->Eaves && (Foot.Z< -400. || Eye.Z< -400.))
+    {
+        static const FString Crowd=TEXT("AshCrowd"),Flood=TEXT("AshFlood");
+        const auto& Bag=P->Eaves->Journal.Satchel;
+        const uint8 Stage=Bag.Contains(Crowd)?2:Bag.Contains(Flood)?4:1;
+        if(Stage!=Voyage){Voyage=Stage;bPending=true;}
+    }
     if(!bPending && Foot.Equals(LastFoot,111.) && Eye.Equals(LastEye,111.))return;
     LastFoot=Foot;LastEye=Eye;
     bPending=false;
     auto& Streams=UAssetManager::GetStreamableManager();
     const bool Cavern=(Foot.X< -16600. && Foot.Z< -265.) || (Eye.X< -16600. && Eye.Z< -275.);
     const bool Approach=FVector::DistSquared(Foot,FVector(-17170.,363.,0.))<FMath::Square(3370.);
+    const bool Above=Eye.Z> -265. && FVector::DistSquared(Eye,FVector(-21300.,920.,230.))<FMath::Square(15000.);
     const bool Streets=Foot.Z> -1630. || Eye.Z> -1630.;
     for(auto& Cell:Cells)
     {
         if(Cell.bMissing)continue;
-        const bool Offstage=(Cell.Interior==1 && !Cavern && !(Approach && Cell.bIcon)) || (Cell.Interior==0 && !Streets);
-        const double D=Offstage?UE_BIG_NUMBER:FMath::Min(Cell.Area.ComputeSquaredDistanceToPoint(Foot),Cell.Area.ComputeSquaredDistanceToPoint(Eye));
+        // Do not evict the skyline in the underground market. A flash
+        // back to a rooftop camera needs it before the next streamer tick.
+        // The static outer meshes remain subject to frustum/occlusion and
+        // Nanite page selection. All interior pieces still stream normally.
+        if(Cell.bSkyline && Cell.Live.IsValid())continue;
+        const bool Stale=Cell.Ash && (Cell.Ash&Voyage)==0;
+        const bool Offstage=Stale || (Cell.Interior==1 && !Cavern && !(Approach && Cell.bIcon) &&
+            !(Cell.bWellRoof && (Above || Approach))) || (Cell.Interior==0 && !Streets);
+        // The async load window and the renderer's per-instance cull are
+        // independent. A wide shot needs both, even with a low view-distance
+        // scale. Nanite streams the fine pages only when they matter.
+        const double D=Offstage?UE_BIG_NUMBER:Cell.bSkyline?0.:
+            FMath::Min(Cell.Area.ComputeSquaredDistanceToPoint(Foot),Cell.Area.ComputeSquaredDistanceToPoint(Eye));
         if(D>FMath::Square(Cell.Reach+2750.))
         {
             if(!Cell.Ticket && !Cell.Live.IsValid())continue;
             Cell.Idle+=Dt;
-            if(Cell.Idle<4.1f){bPending=true;continue;}
+            if(!Stale && Cell.Idle<4.1f){bPending=true;continue;}
             Cell.Ticket.Reset();
             if(auto* Object=Cell.Live.Get())
             {
                 Active-=Cell.Transforms.Num();
+                if(Cell.Ash)Tally(Cell,-Object->GetInstanceCount());
                 Object->DestroyComponent();
                 Cell.Live.Reset();
             }
@@ -194,7 +364,8 @@ void URiverDistrict::Survey(float Dt)
                 Install(Cell,Ready);
                 continue;
             }
-            Cell.Ticket=Streams.RequestAsyncLoad(Cell.Source);
+            Cell.Ticket=Streams.RequestAsyncLoad(Cell.Source,FStreamableDelegateWithHandle(),
+                Cell.bShell?FStreamableManager::AsyncLoadHighPriority:FStreamableManager::DefaultAsyncLoadPriority);
         }
         if(Cell.Ticket && !Cell.Ticket->HasLoadCompleted() && !Cell.Ticket->WasCanceled())
         {

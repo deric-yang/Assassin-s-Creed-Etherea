@@ -170,6 +170,8 @@ def bake():
     watch_sound.design(meta,DEST)
     import within
     within.design(meta,DEST)
+    import ash_foley
+    ash_foley.design(meta,DEST)
     (ROOT/'SourceAssets/Audio/field_manifest.json').write_text(json.dumps(meta,indent=2))
     print(len(meta),'effects')
 if __name__=='__main__':

@@ -6,9 +6,9 @@ from pathlib import Path
 CODE = Path(__file__).resolve().parents[1] / 'Source/Bianjing'
 
 
-def registration():
+def registration(path=CODE / "RiverInkRegister.inl"):
     rows = []
-    for line in (CODE / 'RiverInkRegister.inl').read_text('utf8').splitlines():
+    for line in path.read_text('utf8').splitlines():
         data = line.split('//')[0].strip()
         if data:
             if not data.startswith('{') or not data.endswith('},'):
@@ -53,7 +53,7 @@ def painter(*, proof=False):
     return project
 
 
-def check_registration():
+def check_registration(points=None):
     """Sample the signed area ratio between the fit and the raw camera."""
     project = painter(proof=True)
     cx, cy = project((0, 0, 0))
@@ -62,7 +62,8 @@ def check_registration():
     ex, ey = (ex-cx)*1672/3072, (ey-cy)*941/1728
     sx, sy = (sx-cx)*1672/3072, (sy-cy)*941/1728
     base = ex*sy-ey*sx
-    points = registration()
+    if points is None:
+        points = registration()
     low = high = 1.
     # Include all correction footprints even when a new site is added.
     x0 = math.floor(min((x-a for x, _, a, *_ in points), default=-190))

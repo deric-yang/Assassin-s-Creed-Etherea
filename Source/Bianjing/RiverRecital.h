@@ -19,7 +19,7 @@ struct FRiverRecital
     TMap<FString,FString> Lines;
     int32 Requests=0,Started=0,Missing=0,Calls=0;
     TMap<FString,int32> Poses;
-    int32 Fitted=0,Vowels=0;
+    int32 Fitted=0,FixedVisages=0,Vowels=0;
     void Dress(FVisitor& N,int32 Index);
     void Expression(FVisitor& N,int32 Index,const FVector& Aim,bool Attentive,double Distance);
     FString Last,Caption,Speaker;

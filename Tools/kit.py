@@ -30,6 +30,8 @@ def main():
             if kit.name in table and table[kit.name]['category']!=part:
                 raise ValueError(f"{kit.name} already belongs to {table[kit.name]['category']}. Choose another name for {part}.")
             if kit.name in index:raise ValueError(f'Duplicate kit name {kit.name}')
+            from moon_well import MANTLE,trim
+            if kit.name in MANTLE:trim(kit)
             if args.library_only:
                 assert table[kit.name]['vertices']==len(kit.v),(part,kit.name,table[kit.name]['vertices'],len(kit.v))
                 index[kit.name]=kit.build()

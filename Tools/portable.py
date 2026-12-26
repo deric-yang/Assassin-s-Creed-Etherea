@@ -11,9 +11,16 @@ CREDITS = ('Sources', 'Marcellus', '100STYLE-CC-BY-4', 'OFL-LXGWWenKai-Medium',
            'OFL-MaShanZheng-Regular', 'OFL-ZhiMangXing-Regular', 'Quaternius1', 'Quaternius2')
 PAGES = ('LanternBridge', 'Scholars', 'Vigil', 'Peony', 'Fitting', 'Tomorrow', 'WineShop', 'HighPosts')
 NIGHT_VIEWS = ('GlassLights', 'TallHall', 'RingRoad', 'MaskGate')
+WELL_VIEWS = ('Wellspring', 'WhiteLane', 'ClayWindow', 'PaperLoft', 'Basin', 'SpringStage', 'PipaPlayer')
 NIGHT_CREDITS = ('Kimodo-Apache', 'NVIDIA-Open-Model')
 COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.utoc',
           'global.ucas', 'global.utoc')
+
+
+def evening_views(daybook):
+    if 'const nightViews=' not in daybook:
+        return ()
+    return NIGHT_VIEWS + (WELL_VIEWS if "'WhiteLane'" in daybook else ())
 
 
 def staged(folder):
@@ -29,8 +36,9 @@ def staged(folder):
     names.update('Credits/' + item + '.txt' for item in CREDITS)
     if 'Kimodo-SOMA-RP-v1' in (folder / 'Credits' / 'Sources.txt').read_text(encoding='utf-8-sig'):
         names.update('Credits/' + item + '.txt' for item in NIGHT_CREDITS)
-    if (folder / 'Daybook.html').is_file() and 'const nightViews=' in (folder / 'Daybook.html').read_text(encoding='utf-8-sig'):
-        names.update('Views/' + item + '.jpg' for item in NIGHT_VIEWS)
+    if (folder / 'Daybook.html').is_file():
+        leaves = evening_views((folder / 'Daybook.html').read_text(encoding='utf-8-sig'))
+        names.update('Views/' + item + '.jpg' for item in leaves)
     names.update('Bianjing/Content/Paks/' + item for item in COOKED)
     if any(n.casefold().startswith('bianjing/local/') or n.casefold().endswith('.gguf') for n in names):
         raise ValueError('Unexpected external service in stage')

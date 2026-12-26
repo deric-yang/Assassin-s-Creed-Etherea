@@ -9,6 +9,7 @@
 #include "RiverVerse.h"
 #include "RiverPrimer.h"
 #include "RiverListening.h"
+#include "RiverVigil.h"
 #include "RiverJournal.h"
 #include "RiverRecital.h"
 #include "RiverMien.h"
@@ -30,7 +31,7 @@ enum class ERiverVisit : uint8
     None, Mirror, Tutor, Divination, Incense, Lot, Prayer, Secret, Bell,
     Overlook, Scribe, August, Prodigal, Talk, Scriptorium, Bowl, Wander, Ink,
     Crane, Harp, Medic, Seal, Spinner, Spice, Valley, Kiln, Music, Lantern,
-    Irrigate, Fishery, Towpath, Outing, Rumour, Parcel, Peddler, Quill, Trace, Cabinet, Imprint, Wells, Glasslight
+    Irrigate, Fishery, Towpath, Outing, Rumour, Parcel, Peddler, Quill, Trace, Cabinet, Imprint, Wells, Glasslight, Vigil
 };
 
 struct FMeeting
@@ -50,9 +51,11 @@ struct FMeeting
 };
 struct FVisitor
 {
-    FString Type,Job;
+    FString Type,Job,Portrait;
+    bool bCrowdOnly=false,bFixedVisage=false;
     FName Witness,Exhibit,Crafted,Mask,Gait,Service;
     double Sidestep=0.;
+    int32 Departure=0;
     UStaticMeshComponent* Vessel=nullptr;
     FVector At=FVector::ZeroVector,Path=FVector::ZeroVector;
     double Angle=0.,Phase=0.,Size=1.,Eyes=154.;
@@ -65,6 +68,11 @@ struct FVisitor
     double Fold=0.;
     bool Missing=false,Seated=false;
     float Flinch=0.f;
+    bool bChamber=false;
+    FName Workshop;
+    bool HasCues() const { return bChamber || (bFixedVisage && !Workshop.IsNone()); }
+    FString CueName() const { return bChamber?Job:Workshop.ToString(); }
+    TSharedPtr<struct FChamberView> Chamber;
 };
 
 UCLASS()
@@ -91,6 +99,7 @@ public:
     FRiverVerse Verse;
     FRiverPrimer Primer;
     FRiverListening Listening;
+    FRiverVigil Vigil;
     TArray<FVisitor> People;
     TArray<FMeeting> Sites;
     int32 Selected=INDEX_NONE;

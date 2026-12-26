@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>白事巷走访图 · 汴水听澜</title>
+<style>
+:root{--ink:#203e3c;--teal:#37665f;--russet:#9a3929;--copper:#b06c33;--gold:#e4c187;--rule:#d4c3a4;--page:#fcf7eb;--kai:"Kaiti SC",KaiTi,STKaiti,"Songti SC",SimSun,serif;--song:"Songti SC",SimSun,"Noto Serif CJK SC",serif;--ui:"Microsoft YaHei","PingFang SC",sans-serif;font:16px var(--ui);color:var(--ink);background:#ded9c8}
+*{box-sizing:border-box}
+body{margin:0}
+main{margin:auto;max-width:1760px;background:var(--page);min-height:100vh;box-shadow:0 0 42px #3f331c1a}
+header{display:flex;align-items:center;gap:18px;background:#162f2e;color:#f7e1be;padding:17px 3.2% 15px;border-bottom:3px double #b89966}
+h1,h2,h3,p{margin:0}h1{font:clamp(25px,2.3vw,41px) var(--kai);letter-spacing:.1em}
+.seal{font:25px var(--kai);line-height:38px;border:1px solid #ffcd9d;color:#fff3d4;background:#a63c29;outline:1px solid #c14c38;outline-offset:2px;text-align:center;aspect-ratio:1}
+header p{font:15px var(--song);color:var(--gold);margin-right:auto;letter-spacing:.14em}
+small{font-size:12px;font-weight:400;letter-spacing:.02em;color:var(--teal)} header small{color:var(--gold)}
+button{font:inherit;background:none;cursor:pointer;color:inherit;text-align:inherit;border:0;padding:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #db8328;outline-offset:2px}
+button:hover{background-color:#f0e4ca}
+nav{display:grid;grid-template-columns:repeat(6,1fr);padding:0 3%;border-bottom:1px solid var(--rule)}
+nav button{font:19px var(--kai);padding:14px 2px;text-align:center;position:relative}
+nav button::after{content:"";position:absolute;border-right:1px solid var(--rule);top:20%;right:0;bottom:20%}
+nav button:last-child::after{display:none}
+nav button[aria-pressed=true]{color:var(--russet);background:#f5e9d2;box-shadow:inset 0 -3px var(--russet);font-weight:700}
+nav span{font:13px var(--ui);color:var(--copper);margin-right:15px}
+nav i{font:15px var(--ui);padding:0 6px;color:#9b7d53}
+.divide{display:grid;grid-template-columns:minmax(245px,20.3%) 1fr;gap:2.4%;padding:22px 2.65% 16px;align-items:start}
+aside{border-right:1px solid var(--rule);padding-right:8.5%}
+h2{font:24px var(--kai);color:var(--russet);padding:3px 0 8px;letter-spacing:.05em}
+#intro{font:15px/1.78 var(--song);min-height:5.5em}
+#total{display:block;font:14px/1.6 var(--ui);padding:6px 0 14px;color:#5b513f}
+#legs{border-top:1px solid var(--rule)}
+#legs button{border-bottom:1px solid var(--rule);display:flex;align-items:center;position:relative;gap:9px;width:100%;padding:10px 6px}
+#legs b .stepArrow{margin:0 .26em}
+#legs b{display:block;font:18px var(--kai);line-height:1.4;margin-bottom:2px}
+#legs span.n{flex:none;font:16px var(--kai);text-align:center;width:26px;line-height:24px;border-radius:50%;border:1px solid #b59869;color:#8c642b}
+#legs [aria-pressed=true]{background:#f1e5cb;color:var(--russet)}
+#legs [aria-pressed=true] .n{background:var(--russet);color:var(--page);border-color:var(--russet)}
+#legs small{display:block;line-height:1.6}
+#legs #whole{justify-content:space-between;padding:10px 10px;font:17px var(--kai)}
+.pad{margin-top:12px;display:flex;gap:9px}
+.pad button{flex:1;border:1px solid #b69c72;padding:7px 2px;text-align:center;font-size:13px}
+.legend{display:flex;gap:10px 17px;align-items:center;flex-wrap:wrap;font-size:12px;color:#564b35;margin:12px 2px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:5px;background:var(--russet)}
+.legend i.sea{background:#478078}
+.legend i.door{height:4px;background:#ac6d25}
+.legend i.person{background:#9f3e2d;width:8px;height:8px;border-radius:50%}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:2.3%}
+article{min-width:0}
+article h3{display:flex;align-items:center;justify-content:space-between;padding:3px 3.25% 8px;font:23px var(--kai)}
+article h3 b{font-weight:400}
+article.lit h3 b{color:var(--russet)}
+svg{display:block;width:100%;height:auto;overflow:hidden;font:20px var(--song)}
+svg .room,svg .note{font:700 22px var(--kai);paint-order:stroke;stroke:#fffcf1;stroke-width:5px;stroke-linejoin:round}
+svg .note{font:18px var(--kai);stroke-width:4px;stroke:#f8edda}
+svg .speaker{stroke-width:2.5}
+.street{pointer-events:none}
+.scene{min-width:0}
+#head{font:700 21px/1.45 var(--kai);color:var(--teal);margin:6px 0 3px}
+#hint{font:15px/1.8 var(--ui);min-height:3.5em}
+.caption{border-top:1px solid var(--rule);margin:7px 1.6% 0;padding:5px 0 0}
+footer{padding:12px 3%;font:13px/1.8 var(--ui);border-top:1px solid var(--rule);color:#5d5847}
+footer details{padding-top:4px}summary{cursor:pointer;color:var(--teal);width:fit-content}
+output{display:block;overflow-wrap:anywhere;font-size:12px}
+#floors{display:none}
+@media(min-width:1150px) and (min-height:740px){.maps{max-width:max(760px,calc((100vh - 260px) * 1.84));margin:auto}}
+@media(max-width:1180px){nav span{margin-right:8px}nav i{padding:0 3px}nav button{font-size:17px}aside{padding-right:5.5%}#legs b{font-size:17px}.divide{padding:18px 1.8%}article h3{font-size:19px}}
+@media(max-width:1020px){
+ header{padding:14px 3%}header p{font-size:13px}nav button{font-size:16px}nav span{display:none}
+ .divide{display:flex;flex-direction:column;gap:12px;padding:13px 2%}
+ aside{border:0;width:100%;padding:0 2%}#intro{min-height:0;display:inline}h2{display:inline-block;font-size:22px;padding:0 10px 5px 0}#total{font-size:13px;padding:4px 0 10px}
+ #legs{display:grid;grid-template-columns:repeat(6,1fr)}#legs button{padding:7px 3px;display:block;text-align:center}
+ #legs span.n,.pad,#whole small,#legs small{display:none}#legs #whole{font-size:15px;padding:4px 1px}
+ #legs b{font-size:clamp(13px,1.8vw,15px);margin:0;line-height:1.7;white-space:nowrap}
+ #legs b .stepArrow{margin:0 .21em}
+ .scene{width:100%}.legend{margin-top:8px}.caption{margin-top:6px}
+}
+@media(max-width:740px){
+ .seal{font-size:18px;line-height:27px}header{gap:11px}header p{display:none}header small{margin-left:auto;font-size:11px}
+ nav{grid-template-columns:repeat(3,1fr);padding:0 1%}nav button{font-size:17px;padding:8px 0}
+ nav i{font-size:12px}nav button:nth-child(3)::after{display:none}
+ #legs{grid-template-columns:repeat(3,1fr)}#legs b{font-size:clamp(12px,3.22vw,15px)}
+ #legs b .stepArrow{margin:0 .06em}.legend{gap:5px 12px;margin-top:9px;font-size:11px}
+ .maps{display:block;max-width:530px;margin:auto}article:not(.show){display:none}
+ #floors{display:flex;gap:10px;align-items:center;justify-content:center;padding:3px 2% 5px}
+ #floors button{border:1px solid #b69c72;padding:6px 20px;font-size:14px}
+  #linkNote{color:var(--russet);font:15px var(--kai)}#linkNote:empty{display:none}
+ #floors [aria-pressed=true]{background:#25514c;color:var(--page)}
+ article h3{font-size:17px;padding:7px 3.5% 1px}#head{font-size:19px}
+ h1{letter-spacing:.04em}h2{font-size:20px}#intro{line-height:1.5;font-size:14px}
+ #hint{font-size:14px}.caption{margin:6px 3%}#total{font-size:12px}
+}
+@media(max-width:348px){#legs b{font-size:11px}#legs b .stepArrow{margin:0}.legend{gap:6px}#legs button{padding:9px 0}nav button{font-size:15px}h1{font-size:22px}}
+@media print{header{color:var(--ink);background:transparent;border:0}nav,.pad,#floors,footer{display:none}.maps{display:grid!important;grid-template-columns:1fr 1fr;gap:2%;max-width:none}.maps article{display:block!important}.divide{display:block}aside{border:0;padding:0}#legs{display:none}#intro{min-height:0}.caption{break-inside:avoid}}
+[hidden]{display:none!important}
+#seven{border-bottom:1px solid var(--russet);color:#913b25;padding:3px 1px;font:16px var(--kai);display:inline-block;text-decoration:none;margin:6px 0 0}
+#open{margin-left:auto;color:#ffdfac;letter-spacing:.05em;font:17px var(--kai);padding:6px 14px;border:1px solid #b69360}
+#views{padding:0;border:1px solid #b69360;background:#122725;color:#f5ecd7;width:min(1312px,96vw,calc((100dvh - 182px)*16/9));min-width:min(96vw,680px);max-height:96dvh;max-width:96vw}
+#views::backdrop{background:#091313c9}
+#views .cap{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 22px}
+#views h3{font:22px var(--kai);letter-spacing:.04em}
+#views img{display:block;width:100%;height:auto}
+#views p{font:16px/1.68 var(--song)}
+#views button,#views a{font:15px var(--ui);padding:6px 12px;border:1px solid #a98c615e;white-space:nowrap;color:#eed6ae;text-decoration:none}
+#leaves{display:flex;gap:9px;flex-wrap:wrap;padding:14px 21px 0}
+#views button[aria-pressed=true]{background:#eed6ae;color:#172d2a}
+#views button:hover,#open:hover,#views a:hover{background-color:#784333;color:white}
+@media(max-width:760px){#open{padding:5px 9px;font-size:14px}#open:not([hidden])+small{display:none}
+#views .cap{gap:9px;padding:11px 10px}#views h3{font-size:18px}#leaves{padding:12px 10px 0;gap:5px}#views button,#views a{font-size:13px;padding:6px 8px}#views p{font-size:14px}}
+@media(max-width:472px){#head{font-size:clamp(15px,4vw,19px);text-wrap:balance}}
+@media print{#open,#views{display:none}}
+</style>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0"><defs><g id="details"><g id="buildings"><rect width="1600" height="1112" fill="#fcf7eb" />
+<path d="M67.0 138.0 L1533.0 138.0" stroke="#cbbda7" stroke-width="1.5" />
+<path d="M800.0 160.0 L800.0 950.0" stroke="#cbbda7" stroke-width="1" />
+<rect x="73.0" y="222.0" width="663.1" height="719.0" fill="#eceae3" />
+<rect x="309.5" y="222.0" width="426.6" height="533.3" fill="#f6ead0" />
+<rect x="309.5" y="905.6" width="426.6" height="35.4" fill="#f6ead0" />
+<rect x="309.5" y="755.3" width="20.8" height="150.3" fill="#f6ead0" />
+<rect x="460.1" y="755.3" width="276.0" height="150.3" fill="#f6ead0" />
+<rect x="330.3" y="755.3" width="129.8" height="150.3" fill="#b2d4c9" />
+<path d="M95.7 222.0 L95.7 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M190.3 222.0 L190.3 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M284.9 222.0 L284.9 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M379.5 222.0 L379.5 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M474.1 222.0 L474.1 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M568.7 222.0 L568.7 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M663.3 222.0 L663.3 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 286.8 L736.1 286.8" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 381.4 L736.1 381.4" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 476.0 L736.1 476.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 570.6 L736.1 570.6" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 665.2 L736.1 665.2" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 759.8 L736.1 759.8" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 854.4 L736.1 854.4" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M73.0 222.0 L203.1 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M273.6 222.0 L568.7 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M634.0 222.0 L736.1 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M736.1 222.0 L736.1 941.0" stroke="#253c3b" stroke-width="3" />
+<path d="M736.1 941.0 L73.0 941.0" stroke="#253c3b" stroke-width="3" />
+<path d="M73.0 941.0 L73.0 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M309.5 222.0 L309.5 941.0" stroke="#948975" stroke-width="2" />
+<rect x="309.5" y="256.1" width="85.9" height="43.1" fill="#f1d39d" />
+<path d="M316.7 256.1 L316.7 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M323.8 256.1 L323.8 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M331.0 256.1 L331.0 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M338.1 256.1 L338.1 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M345.3 256.1 L345.3 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M352.4 256.1 L352.4 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M359.6 256.1 L359.6 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M366.8 256.1 L366.8 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M373.9 256.1 L373.9 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M381.1 256.1 L381.1 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M388.2 256.1 L388.2 299.2" stroke="#ac6d25" stroke-width="1" />
+<rect x="309.5" y="676.4" width="85.9" height="43.1" fill="#f1d39d" />
+<path d="M316.7 676.4 L316.7 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M323.8 676.4 L323.8 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M331.0 676.4 L331.0 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M338.1 676.4 L338.1 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M345.3 676.4 L345.3 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M352.4 676.4 L352.4 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M359.6 676.4 L359.6 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M366.8 676.4 L366.8 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M373.9 676.4 L373.9 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M381.1 676.4 L381.1 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M388.2 676.4 L388.2 719.5" stroke="#ac6d25" stroke-width="1" />
+<rect x="540.4" y="450.3" width="23.8" height="90.6" fill="#f1d39d" />
+<path d="M540.4 457.8 L564.3 457.8" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 465.4 L564.3 465.4" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 472.9 L564.3 472.9" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 480.5 L564.3 480.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 488.0 L564.3 488.0" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 495.6 L564.3 495.6" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 503.1 L564.3 503.1" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 510.7 L564.3 510.7" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 518.2 L564.3 518.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 525.8 L564.3 525.8" stroke="#ac6d25" stroke-width="1" />
+<path d="M540.4 533.3 L564.3 533.3" stroke="#ac6d25" stroke-width="1" />
+<path d="M395.4 256.1 L309.5 256.1" stroke="#253c3b" stroke-width="1.8" />
+<path d="M395.4 299.2 L309.5 299.2" stroke="#253c3b" stroke-width="1.8" />
+<path d="M395.4 676.4 L309.5 676.4" stroke="#253c3b" stroke-width="1.8" />
+<path d="M395.4 719.5 L309.5 719.5" stroke="#253c3b" stroke-width="1.8" />
+<path d="M540.4 450.3 L540.4 540.9" stroke="#253c3b" stroke-width="1.8" />
+<path d="M564.3 450.3 L564.3 540.9" stroke="#253c3b" stroke-width="1.8" />
+<rect x="530.9" y="335.2" width="176.9" height="109.4" fill="#fff9eb" />
+<path d="M530.9 335.2 L530.9 372.8" stroke="#253c3b" stroke-width="3.5" />
+<path d="M530.9 408.9 L530.9 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M707.8 335.2 L707.8 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M530.9 335.2 L595.9 335.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M636.1 335.2 L707.8 335.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M530.9 444.6 L539.1 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M565.6 444.6 L601.3 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M632.6 444.6 L674.3 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M699.3 444.6 L707.8 444.6" stroke="#253c3b" stroke-width="3.5" />
+<rect x="530.9" y="542.2" width="176.9" height="100.5" fill="#fff9eb" />
+<path d="M530.9 542.2 L530.9 570.5" stroke="#253c3b" stroke-width="3.5" />
+<path d="M530.9 599.1 L530.9 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M707.8 542.2 L707.8 583.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M707.8 607.4 L707.8 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M530.9 542.2 L600.0 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M633.9 542.2 L674.3 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M699.3 542.2 L707.8 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M530.9 642.7 L602.8 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M631.1 642.7 L707.8 642.7" stroke="#253c3b" stroke-width="3.5" />
+<rect x="339.3" y="335.2" width="125.3" height="109.4" fill="#fff9eb" />
+<path d="M339.3 335.2 L339.3 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M464.6 335.2 L464.6 373.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M464.6 408.6 L464.6 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M339.3 335.2 L385.5 335.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M419.0 335.2 L464.6 335.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M339.3 444.6 L387.6 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M416.8 444.6 L430.8 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M452.0 444.6 L464.6 444.6" stroke="#253c3b" stroke-width="3.5" />
+<rect x="339.3" y="542.2" width="125.3" height="100.5" fill="#fff9eb" />
+<path d="M339.3 542.2 L339.3 558.5" stroke="#253c3b" stroke-width="3.5" />
+<path d="M339.3 582.7 L339.3 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M464.6 542.2 L464.6 571.5" stroke="#253c3b" stroke-width="3.5" />
+<path d="M464.6 598.1 L464.6 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M339.3 542.2 L386.5 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M417.9 542.2 L428.9 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M453.9 542.2 L464.6 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M339.3 642.7 L388.8 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M415.6 642.7 L464.6 642.7" stroke="#253c3b" stroke-width="3.5" />
+<rect x="503.1" y="751.3" width="204.6" height="141.3" fill="#fff9eb" />
+<path d="M503.1 751.3 L503.1 803.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M503.1 831.8 L503.1 892.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M707.8 751.3 L707.8 802.4" stroke="#253c3b" stroke-width="3.5" />
+<path d="M707.8 827.3 L707.8 892.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M503.1 751.3 L585.0 751.3" stroke="#253c3b" stroke-width="3.5" />
+<path d="M624.7 751.3 L707.8 751.3" stroke="#253c3b" stroke-width="3.5" />
+<path d="M503.1 892.6 L541.7 892.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M562.2 892.6 L707.8 892.6" stroke="#253c3b" stroke-width="3.5" />
+<g><title>WhiteHall.W1 · 3.82 m</title>
+<path d="M530.9 372.8 L530.9 408.9" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteHall.S1 · 4.24 m</title>
+<path d="M595.9 335.2 L636.1 335.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteHall.N1 · 2.80 m</title>
+<path d="M539.1 444.6 L565.6 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteHall.N2 · 3.30 m</title>
+<path d="M601.3 444.6 L632.6 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteHall.N3 · 2.64 m</title>
+<path d="M674.3 444.6 L699.3 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteStudio.W1 · 3.02 m</title>
+<path d="M530.9 570.5 L530.9 599.1" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteStudio.E1 · 2.56 m</title>
+<path d="M707.8 583.2 L707.8 607.4" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteStudio.S1 · 3.58 m</title>
+<path d="M600.0 542.2 L633.9 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteStudio.S2 · 2.64 m</title>
+<path d="M674.3 542.2 L699.3 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteStudio.N1 · 3.00 m</title>
+<path d="M602.8 642.7 L631.1 642.7" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayHall.E1 · 3.74 m</title>
+<path d="M464.6 373.2 L464.6 408.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayHall.S1 · 3.54 m</title>
+<path d="M385.5 335.2 L419.0 335.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayHall.N1 · 3.08 m</title>
+<path d="M387.6 444.6 L416.8 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayHall.N2 · 2.24 m</title>
+<path d="M430.8 444.6 L452.0 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayStudio.W1 · 2.56 m</title>
+<path d="M339.3 558.5 L339.3 582.7" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayStudio.E1 · 2.82 m</title>
+<path d="M464.6 571.5 L464.6 598.1" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayStudio.S1 · 3.32 m</title>
+<path d="M386.5 542.2 L417.9 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayStudio.S2 · 2.64 m</title>
+<path d="M428.9 542.2 L453.9 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayStudio.N1 · 2.84 m</title>
+<path d="M388.8 642.7 L415.6 642.7" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>QuietHouse.W1 · 2.98 m</title>
+<path d="M503.1 803.6 L503.1 831.8" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>QuietHouse.E1 · 2.64 m</title>
+<path d="M707.8 802.4 L707.8 827.3" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>QuietHouse.S1 · 4.20 m</title>
+<path d="M585.0 751.3 L624.7 751.3" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>QuietHouse.N1 · 2.16 m</title>
+<path d="M541.7 892.6 L562.2 892.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>East · 6.90 m</title>
+<path d="M568.7 222.0 L634.0 222.0" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g transform="translate(713.2 425.8)"><title>雪鸮 1 · X -194.722  Y 84.69  Z -24.92  · 8°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(713.2 575.2)"><title>雪鸮 2 · X -194.722  Y 100.49  Z -24.92  · 19°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(713.2 615.7)"><title>雪鸮 3 · X -194.722  Y 104.77  Z -24.92  · -19°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(713.2 794.0)"><title>雪鸮 4 · X -194.722  Y 123.618  Z -24.92  · 26°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(713.2 835.7)"><title>雪鸮 5 · X -194.722  Y 128.022  Z -24.92  · -26°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(683.6 898.0)"><title>雪鸮 6 · X -197.858  Y 134.608  Z -24.92  · 63°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(571.2 898.0)"><title>雪鸮 7 · X -209.741  Y 134.608  Z -24.92  · 112°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(497.5 796.9)"><title>雪鸮 8 · X -217.525  Y 123.92  Z -24.92  · 158°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(525.1 416.0)"><title>雪鸮 9 · X -214.61  Y 83.66  Z -24.92  · 198°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(706.2 745.8)"><title>雪鸮 10 · X -195.464  Y 118.519  Z -24.92  · -55°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(524.2 646.8)"><title>雪鸮 11 · X -214.708  Y 108.05  Z -24.92  · 126°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(538.3 450.3)"><title>雪鸮 12 · X -213.21  Y 87.28  Z -24.92  · 32°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(333.7 551.8)"><title>瓷鼠 1 · X -234.847  Y 98.015  Z -24.92  · 149°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(333.7 622.1)"><title>瓷鼠 2 · X -234.847  Y 105.444  Z -24.92  · 212°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(342.5 503.8)"><title>瓷鼠 3 · X -233.91  Y 92.94  Z -24.92  · 5°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(471.1 438.7)"><title>瓷鼠 4 · X -220.322  Y 86.056  Z -24.92  · 19°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(471.1 608.5)"><title>瓷鼠 5 · X -220.322  Y 104.002  Z -24.92  · -11°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(332.9 390.5)"><title>瓷鼠 6 · X -234.931  Y 80.96  Z -24.92  · 214°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(459.6 529.8)"><title>瓷鼠 7 · X -221.534  Y 95.683  Z -24.92  · -126°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<circle cx="666.0" cy="390.8" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>素娘</title></circle>
+<circle cx="420.6" cy="479.6" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>青面陶匠</title></circle>
+<circle cx="620.9" cy="241.6" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>黑狐</title></circle>
+<circle cx="558.9" cy="825.2" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>戴狼面的人</title></circle>
+<circle cx="653.5" cy="579.4" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>订纸屋的女客</title></circle>
+<circle cx="580.3" cy="806.1" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>守灵人</title></circle>
+<circle cx="469.6" cy="830.5" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>后池来信</title></circle>
+<rect x="864.0" y="222.0" width="663.1" height="719.0" fill="#eceae3" />
+<rect x="864.0" y="222.0" width="236.5" height="719.0" fill="#f6ead0" />
+<rect x="1255.6" y="566.5" width="66.2" height="36.5" fill="#e8cca0" />
+<rect x="1100.5" y="566.5" width="29.8" height="36.5" fill="#e8cca0" />
+<rect x="1330.4" y="540.9" width="25.9" height="1.3" fill="#e8cca0" />
+<path d="M1100.5 566.5 L1321.9 566.5" stroke="#253c3b" stroke-width="2" />
+<path d="M1100.5 603.0 L1321.9 603.0" stroke="#253c3b" stroke-width="2" />
+<rect x="1121.3" y="755.3" width="129.8" height="150.3" fill="#d1ded9" />
+<path d="M886.7 222.0 L886.7 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M981.3 222.0 L981.3 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M1075.9 222.0 L1075.9 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M1170.5 222.0 L1170.5 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M1265.1 222.0 L1265.1 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M1359.7 222.0 L1359.7 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M1454.3 222.0 L1454.3 941.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 286.8 L1527.1 286.8" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 381.4 L1527.1 381.4" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 476.0 L1527.1 476.0" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 570.6 L1527.1 570.6" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 665.2 L1527.1 665.2" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 759.8 L1527.1 759.8" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 854.4 L1527.1 854.4" stroke="#d8d1bf" stroke-width="0.75" />
+<path d="M864.0 222.0 L994.1 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M1064.6 222.0 L1359.7 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M1425.0 222.0 L1527.1 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M1527.1 222.0 L1527.1 941.0" stroke="#253c3b" stroke-width="3" />
+<path d="M1527.1 941.0 L864.0 941.0" stroke="#253c3b" stroke-width="3" />
+<path d="M864.0 941.0 L864.0 222.0" stroke="#253c3b" stroke-width="3" />
+<path d="M1100.5 222.0 L1100.5 941.0" stroke="#948975" stroke-width="2" />
+<rect x="1100.5" y="256.1" width="85.9" height="43.1" fill="#f1d39d" />
+<path d="M1107.7 256.1 L1107.7 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1114.8 256.1 L1114.8 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1122.0 256.1 L1122.0 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1129.1 256.1 L1129.1 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1136.3 256.1 L1136.3 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1143.4 256.1 L1143.4 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1150.6 256.1 L1150.6 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1157.8 256.1 L1157.8 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1164.9 256.1 L1164.9 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1172.1 256.1 L1172.1 299.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1179.2 256.1 L1179.2 299.2" stroke="#ac6d25" stroke-width="1" />
+<rect x="1100.5" y="676.4" width="85.9" height="43.1" fill="#f1d39d" />
+<path d="M1107.7 676.4 L1107.7 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1114.8 676.4 L1114.8 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1122.0 676.4 L1122.0 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1129.1 676.4 L1129.1 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1136.3 676.4 L1136.3 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1143.4 676.4 L1143.4 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1150.6 676.4 L1150.6 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1157.8 676.4 L1157.8 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1164.9 676.4 L1164.9 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1172.1 676.4 L1172.1 719.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1179.2 676.4 L1179.2 719.5" stroke="#ac6d25" stroke-width="1" />
+<rect x="1331.4" y="450.3" width="23.8" height="90.6" fill="#f1d39d" />
+<path d="M1331.4 457.8 L1355.3 457.8" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 465.4 L1355.3 465.4" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 472.9 L1355.3 472.9" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 480.5 L1355.3 480.5" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 488.0 L1355.3 488.0" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 495.6 L1355.3 495.6" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 503.1 L1355.3 503.1" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 510.7 L1355.3 510.7" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 518.2 L1355.3 518.2" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 525.8 L1355.3 525.8" stroke="#ac6d25" stroke-width="1" />
+<path d="M1331.4 533.3 L1355.3 533.3" stroke="#ac6d25" stroke-width="1" />
+<path d="M1186.4 256.1 L1100.5 256.1" stroke="#253c3b" stroke-width="1.8" />
+<path d="M1186.4 299.2 L1100.5 299.2" stroke="#253c3b" stroke-width="1.8" />
+<path d="M1186.4 676.4 L1100.5 676.4" stroke="#253c3b" stroke-width="1.8" />
+<path d="M1186.4 719.5 L1100.5 719.5" stroke="#253c3b" stroke-width="1.8" />
+<path d="M1331.4 450.3 L1331.4 540.9" stroke="#253c3b" stroke-width="1.8" />
+<path d="M1355.3 450.3 L1355.3 540.9" stroke="#253c3b" stroke-width="1.8" />
+<rect x="1321.9" y="542.2" width="176.9" height="100.5" fill="#fff9eb" />
+<path d="M1321.9 542.2 L1321.9 566.5" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1321.9 603.0 L1321.9 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1498.8 542.2 L1498.8 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1321.9 542.2 L1330.2 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1356.5 542.2 L1498.8 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1321.9 642.7 L1498.8 642.7" stroke="#253c3b" stroke-width="3.5" />
+<rect x="1130.3" y="542.2" width="125.3" height="100.5" fill="#fff9eb" />
+<path d="M1130.3 542.2 L1130.3 566.5" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1130.3 603.0 L1130.3 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1255.6 542.2 L1255.6 566.5" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1255.6 603.0 L1255.6 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1130.3 542.2 L1255.6 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1130.3 642.7 L1255.6 642.7" stroke="#253c3b" stroke-width="3.5" />
+<rect x="891.6" y="335.2" width="179.8" height="109.4" fill="#fff9eb" />
+<path d="M891.6 335.2 L891.6 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1071.5 335.2 L1071.5 372.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1071.5 409.1 L1071.5 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 335.2 L965.1 335.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1000.9 335.2 L1071.5 335.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 444.6 L903.3 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M926.9 444.6 L967.9 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M998.1 444.6 L1035.7 444.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1060.1 444.6 L1071.5 444.6" stroke="#253c3b" stroke-width="3.5" />
+<rect x="891.6" y="542.2" width="179.8" height="100.5" fill="#fff9eb" />
+<path d="M891.6 542.2 L891.6 583.3" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 604.5 L891.6 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1071.5 542.2 L1071.5 569.4" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1071.5 600.2 L1071.5 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 542.2 L903.3 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M926.9 542.2 L967.9 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M998.1 542.2 L1035.7 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1060.1 542.2 L1071.5 542.2" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 642.7 L968.1 642.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M998.0 642.7 L1071.5 642.7" stroke="#253c3b" stroke-width="3.5" />
+<rect x="891.6" y="751.3" width="179.8" height="141.3" fill="#fff9eb" />
+<path d="M891.6 751.3 L891.6 768.7" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 792.0 L891.6 892.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1071.5 751.3 L1071.5 802.1" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1071.5 833.3 L1071.5 892.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 751.3 L962.2 751.3" stroke="#253c3b" stroke-width="3.5" />
+<path d="M1003.8 751.3 L1071.5 751.3" stroke="#253c3b" stroke-width="3.5" />
+<path d="M891.6 892.6 L914.4 892.6" stroke="#253c3b" stroke-width="3.5" />
+<path d="M938.1 892.6 L1071.5 892.6" stroke="#253c3b" stroke-width="3.5" />
+<g><title>WhiteArchive.W1 · 3.86 m</title>
+<path d="M1321.9 566.5 L1321.9 603.0" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>WhiteArchive.S1 · 2.78 m</title>
+<path d="M1330.2 542.2 L1356.5 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayTreasury.W1 · 3.86 m</title>
+<path d="M1130.3 566.5 L1130.3 603.0" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>ClayTreasury.E1 · 3.86 m</title>
+<path d="M1255.6 566.5 L1255.6 603.0" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressHall.E1 · 3.86 m</title>
+<path d="M1071.5 372.6 L1071.5 409.1" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressHall.S1 · 3.78 m</title>
+<path d="M965.1 335.2 L1000.9 335.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressHall.N1 · 2.50 m</title>
+<path d="M903.3 444.6 L926.9 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressHall.N2 · 3.20 m</title>
+<path d="M967.9 444.6 L998.1 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressHall.N3 · 2.58 m</title>
+<path d="M1035.7 444.6 L1060.1 444.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressStudio.W1 · 2.24 m</title>
+<path d="M891.6 583.3 L891.6 604.5" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressStudio.E1 · 3.26 m</title>
+<path d="M1071.5 569.4 L1071.5 600.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressStudio.S1 · 2.50 m</title>
+<path d="M903.3 542.2 L926.9 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressStudio.S2 · 3.20 m</title>
+<path d="M967.9 542.2 L998.1 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressStudio.S3 · 2.58 m</title>
+<path d="M1035.7 542.2 L1060.1 542.2" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressStudio.N1 · 3.16 m</title>
+<path d="M968.1 642.7 L998.0 642.7" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressBarn.W1 · 2.46 m</title>
+<path d="M891.6 768.7 L891.6 792.0" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressBarn.E1 · 3.30 m</title>
+<path d="M1071.5 802.1 L1071.5 833.3" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressBarn.S1 · 4.40 m</title>
+<path d="M962.2 751.3 L1003.8 751.3" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>CypressBarn.N1 · 2.50 m</title>
+<path d="M914.4 892.6 L938.1 892.6" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g><title>West · 7.45 m</title>
+<path d="M994.1 222.0 L1064.6 222.0" stroke="#ac6d25" stroke-width="4.6" />
+</g>
+<g transform="translate(886.3 575.9)"><title>墨猫 1 · X -260.047  Y 100.555  Z -20.61  · 150°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(886.3 611.9)"><title>墨猫 2 · X -260.047  Y 104.368  Z -20.61  · 210°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(886.3 760.8)"><title>墨猫 3 · X -260.047  Y 120.106  Z -20.61  · 150°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(886.3 799.8)"><title>墨猫 4 · X -260.047  Y 124.224  Z -20.61  · 210°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(944.8 898.4)"><title>墨猫 5 · X -253.858  Y 134.65  Z -20.61  · 115°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(1023.5 898.4)"><title>墨猫 6 · X -245.54  Y 134.65  Z -20.61  · 63°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(1077.1 877.4)"><title>墨猫 7 · X -239.876  Y 132.427  Z -20.61  · -3°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(1077.1 797.3)"><title>墨猫 8 · X -239.876  Y 123.963  Z -20.61  · 21°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(1077.1 521.9)"><title>墨猫 9 · X -239.876  Y 94.854  Z -20.61  · 16°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(886.3 432.6)"><title>墨猫 10 · X -260.047  Y 85.41  Z -20.61  · 143°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<g transform="translate(898.8 745.6)"><title>墨猫 11 · X -258.72  Y 118.497  Z -20.61  · -123°</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<circle cx="967.9" cy="474.1" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>罗木匠</title></circle>
+<circle cx="1012.9" cy="241.5" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>乌衣会门卫</title></circle>
+<circle cx="1269.8" cy="590.0" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>扶栏的伙计</title></circle>
+<path d="M67.0 966.0 L1533.0 966.0" stroke="#cbbda7" stroke-width="1.5" />
+<circle cx="77.0" cy="1001.0" r="6" fill="#9f3e2d" stroke="#fff" stroke-width="1.7" class="speaker"><title>对白与信件</title></circle>
+<path d="M298.0 1001.0 L329.0 1001.0" stroke="#ac6d25" stroke-width="5" />
+<path d="M502.0 1001.0 L533.0 1001.0" stroke="#253c3b" stroke-width="4" />
+<g transform="translate(726.0 1001.0)"><title>引路灯</title><path d="M0 -5.7 4.8 0 0 5.7 -4.8 0Z" fill="#3c716d" stroke="#ffffec" stroke-width="1" /><circle r="1.5" fill="#ffda8c" /></g>
+<path d="M1410.0 1056.0 L1504.6 1056.0" stroke="#253c3b" stroke-width="3" />
+<path d="M1410.0 1051.0 L1410.0 1061.0" stroke="#253c3b" stroke-width="2" />
+<path d="M1457.3 1051.0 L1457.3 1061.0" stroke="#253c3b" stroke-width="2" />
+<path d="M1504.6 1051.0 L1504.6 1061.0" stroke="#253c3b" stroke-width="2" />
+</g><g id="names"><text x="608.0" y="364.9" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room"><tspan x="606" text-anchor="end">素雪</tspan><tspan x="628" text-anchor="start">纸扎铺</tspan></text>
+<text x="578" y="567.5" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room">糊作间</text>
+<text x="402.0" y="364.9" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room"><tspan x="391" text-anchor="end">九泉</tspan><tspan x="413" text-anchor="start">冥器</tspan></text>
+<text x="370" y="567.5" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room" style="font-size:17px">青泥窑</text>
+<text x="655" y="797.0" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room">寄魂堂</text>
+<text x="191.2" y="462.1" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">上街见乙图</text>
+<text x="191.2" y="494.2" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">高差 4.31 米</text>
+<text x="395.2" y="837.2" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">后  池</text>
+<text x="380.9" y="508.4" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">窑院</text>
+<text x="621.5" y="508.4" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">纸作院</text>
+<text x="514.8" y="264.0" text-anchor="middle" fill="#253c3b" font-weight="400" font-size="16" class="note">东门</text>
+<text x="406" y="730.0" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">通柏木行</text>
+<text x="1410.3" y="567.5" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room">留样阁</text>
+<text x="1193.0" y="567.5" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room">封泥库</text>
+<text x="981.5" y="364.9" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room"><tspan x="972" text-anchor="end">万年</tspan><tspan x="994" text-anchor="start">棺材铺</tspan></text>
+<text x="943" y="567.5" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room">漆作</text>
+<text x="981.5" y="797.0" text-anchor="middle" fill="#253c3b" font-weight="700" font-size="19" class="room">柏木行</text>
+<text x="1407.0" y="840.5" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">后池见甲图</text>
+<text x="1033.1" y="507.9" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">漆作院</text>
+<text x="957.7" y="254.2" text-anchor="middle" fill="#253c3b" font-weight="400" font-size="16" class="note">西门</text>
+<text x="1287.5" y="543.4" text-anchor="middle" fill="#253c3b" font-weight="400" font-size="16" class="note">木廊</text>
+<text x="1255.6" y="282.3" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">前阶</text>
+<text x="1255.6" y="703.3" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">后阶</text>
+<text x="1413.8" y="497.7" text-anchor="middle" fill="#3c716d" font-weight="400" font-size="16" class="note">通留样阁</text>
+</g></g></defs></svg>
+<main>
+<header><div class="seal" aria-hidden="true">汴</div><h1>白事巷走访图</h1><p>汴水听澜　·　鬼市踏勘</p><button id="open" type="button" hidden aria-controls="views" aria-haspopup="dialog">沿路实景</button><small id="version">Eaves230</small></header>
+<nav id="choices" aria-label="三家店的走访顺序"></nav>
+<div class="divide">
+<aside>
+<h2 id="title"></h2>
+<p id="intro"></p>
+<small id="total"></small>
+<div id="legs" role="group" aria-label="分段看路"></div>
+<div class="pad"><button id="prev">←　上一段</button><button id="next">下一段　→</button></div>
+<div class="legend"><span><i></i>这段路</span><span><i class="sea"></i>其余路段</span><span><i class="person"></i>人物或信</span><span><i class="door"></i>门洞</span></div>
+</aside>
+<section class="scene" aria-label="两层路线">
+<div id="floors"><button id="low">下街</button><span id="linkNote"></span><button id="high">上街</button></div>
+<div class="maps">
+<article id="bottom"><h3><b>甲　下街与后池</b><small>标高 −24.92 米</small></h3>
+<svg viewBox="49 207 711 749" aria-label="下街平面图" role="img"><use href="#buildings"/><g id="bed" class="street"></g></svg></article>
+<article id="top"><h3><b>乙　上街与木廊</b><small>标高 −20.61 米</small></h3>
+<svg viewBox="840 207 711 749" aria-label="上街平面图" role="img"><use href="#buildings"/><g id="loft" class="street"></g></svg></article>
+</div>
+<div class="caption" aria-live="polite"><p id="head"></p><p id="hint"></p><a id="seven" href="Seven.html" hidden>池边读七封家书　→</a></div>
+</section>
+</div>
+<footer>选择走访顺序后，点一段路看方向。数字 1 至 6 换顺序，← → 逐段看，Esc 回全程。图上方通向暗河，两层高差 4.31 米。
+<details><summary>查看路程的量法和复查记录</summary>
+<p>从白塔后的井上出发，戴面后逐店拜访，再到寄魂堂和后池。全程取角色步行记录，含图外的井道与桥。分段只量巷门以内路引折线的三维长度。画线经过坐标点，拐弯时脚步会有偏差。把光标放在门上可看净宽。人物标的是常用站位，实际去向会随剧情变化。</p>
+<output id="record"></output>
+</details></footer>
+</main>
+<dialog aria-labelledby="photoTitle" id="views">
+ <div class="cap"><h3 id="photoTitle" aria-live="polite"></h3><button id="close" type="button" autofocus>回走访图</button></div>
+ <img width="1600" height="900" id="still" alt="">
+ <div id="leaves" role="group" aria-label="沿途换景"></div>
+ <div class="cap"><p id="story"></p><a id="full" href="index.html">读图录　↗</a></div>
+</dialog>
+<script>
+'use strict'
+const routes=[{"code":"PCW","legs":[{"src":"A","end":"P","runs":[[[[603.52,222.0],[603.52,277.62],[616.95,277.62],[616.95,390.86],[652.62,391.31]]],[]],"last":[652.62,391.31],"floor":0,"metres":23.0,"via":"下街平路"},{"src":"P","end":"C","runs":[[[[652.62,391.31],[616.95,390.86],[552.34,390.86],[511.53,390.86],[402.21,390.86],[407.24,480.97]]],[]],"last":[407.24,480.97],"floor":0,"metres":36.0,"via":"下街平路"},{"src":"C","end":"W","runs":[[[[407.24,480.97],[402.21,390.86],[402.21,277.62],[294.65,277.62]]],[[[1193.21,277.62],[1085.65,277.62],[1085.65,390.86],[983.01,390.86],[981.35,474.12]]]],"last":[981.35,474.12],"floor":1,"metres":65.3,"via":"鹿灯前阶上楼"},{"src":"W","end":"D","runs":[[[[294.65,697.93],[402.21,697.93],[487.35,697.93],[487.35,817.7],[572.34,824.69]]],[[[981.35,474.12],[983.01,584.79],[983.01,697.93],[1085.65,697.93],[1193.21,697.93]]]],"last":[572.34,824.69],"floor":0,"metres":77.3,"via":"鱼灯后阶下楼"},{"src":"D","end":"M","runs":[[[[572.34,824.69],[487.35,817.7],[469.56,830.47]]],[]],"last":[469.56,830.47],"floor":0,"metres":11.3,"via":"下街平路"}],"source":{"report":"heronDawnHUDRoundsPCW23042","sha256":"832b769e6e847f70136a7bce3a235475e7c05e68aa0f0cf90992c250a6c5dd4b","metres":369.441,"steps":36,"guides":25,"walk":"fea718954bfdba3f628c614ef279664a622a8a1d5d4c45b78d3fbec1835e2114"}},{"code":"PWC","legs":[{"src":"A","end":"P","runs":[[[[603.52,222.0],[603.52,277.62],[616.95,277.62],[616.95,390.86],[652.62,391.31]]],[]],"last":[652.62,391.31],"floor":0,"metres":23.0,"via":"下街平路"},{"src":"P","end":"W","runs":[[[[652.62,391.31],[616.95,390.86],[552.34,390.86],[552.34,450.27],[552.34,540.9]]],[[[1343.34,450.27],[1343.34,540.9],[1343.34,584.79],[1193.21,584.79],[983.01,584.79],[981.35,474.12]]]],"last":[981.35,474.12],"floor":1,"metres":81.8,"via":"纸作院木梯上楼"},{"src":"W","end":"C","runs":[[[[294.65,277.62],[402.21,277.62],[402.21,390.86],[407.24,480.97]]],[[[981.35,474.12],[983.01,390.86],[983.01,277.62],[1030.4,277.62],[1085.65,277.62],[1193.21,277.62]]]],"last":[407.24,480.97],"floor":0,"metres":65.3,"via":"鹿灯前阶下楼"},{"src":"C","end":"D","runs":[[[[407.24,480.97],[402.21,584.79],[402.21,697.93],[487.35,697.93],[487.35,817.7],[572.34,824.69]]],[]],"last":[572.34,824.69],"floor":0,"metres":53.6,"via":"下街平路"},{"src":"D","end":"M","runs":[[[[572.34,824.69],[487.35,817.7],[469.56,830.47]]],[]],"last":[469.56,830.47],"floor":0,"metres":11.3,"via":"下街平路"}],"source":{"report":"heronDawnHUDRoundsPWC23042","sha256":"c835fb8893b69e28c198ecce1fbda15b10eb8f97246665abbfb4fff94f034b68","metres":391.271,"steps":38,"guides":27,"walk":"439cfe3c910c0a2c8a95c9eef80047f06558f1069b3b3831c150454339f35d42"}},{"code":"CPW","legs":[{"src":"A","end":"C","runs":[[[[603.52,222.0],[603.52,277.62],[402.21,277.62],[402.21,390.86],[407.24,480.97]]],[]],"last":[407.24,480.97],"floor":0,"metres":48.7,"via":"下街平路"},{"src":"C","end":"P","runs":[[[[407.24,480.97],[402.21,390.86],[511.53,390.86],[552.34,390.86],[616.95,390.86],[652.62,391.31]]],[]],"last":[652.62,391.31],"floor":0,"metres":36.0,"via":"下街平路"},{"src":"P","end":"W","runs":[[[[652.62,391.31],[616.95,390.86],[552.34,390.86],[552.34,450.27],[552.34,540.9]]],[[[1343.34,450.27],[1343.34,540.9],[1343.34,584.79],[1193.21,584.79],[983.01,584.79],[981.35,474.12]]]],"last":[981.35,474.12],"floor":1,"metres":81.8,"via":"纸作院木梯上楼"},{"src":"W","end":"D","runs":[[[[294.65,697.93],[402.21,697.93],[487.35,697.93],[487.35,817.7],[572.34,824.69]]],[[[981.35,474.12],[983.01,584.79],[983.01,697.93],[1085.65,697.93],[1193.21,697.93]]]],"last":[572.34,824.69],"floor":0,"metres":77.3,"via":"鱼灯后阶下楼"},{"src":"D","end":"M","runs":[[[[572.34,824.69],[487.35,817.7],[469.56,830.47]]],[]],"last":[469.56,830.47],"floor":0,"metres":11.3,"via":"下街平路"}],"source":{"report":"heronDawnHUDRoundsCPW23042","sha256":"72a14c4c8e10dfd1eddc6a9101ba3d0172fe1f826cc98ce20bdda1d1e8e72037","metres":411.757,"steps":38,"guides":27,"walk":"8ecb3746eddc74c5a477020cdf1dd5e67277eea2fbb8e532bf8863ed32fb0e16"}},{"code":"CWP","legs":[{"src":"A","end":"C","runs":[[[[603.52,222.0],[603.52,277.62],[402.21,277.62],[402.21,390.86],[407.24,480.97]]],[]],"last":[407.24,480.97],"floor":0,"metres":48.7,"via":"下街平路"},{"src":"C","end":"W","runs":[[[[407.24,480.97],[402.21,390.86],[402.21,277.62],[294.65,277.62]]],[[[1193.21,277.62],[1085.65,277.62],[1085.65,390.86],[983.01,390.86],[981.35,474.12]]]],"last":[981.35,474.12],"floor":1,"metres":65.3,"via":"鹿灯前阶上楼"},{"src":"W","end":"P","runs":[[[[552.34,540.9],[552.34,450.27],[552.34,390.86],[616.95,390.86],[652.62,391.31]]],[[[981.35,474.12],[983.01,584.79],[1193.21,584.79],[1343.34,584.79],[1343.34,540.9],[1343.34,450.27]]]],"last":[652.62,391.31],"floor":0,"metres":81.8,"via":"纸作院木梯下楼"},{"src":"P","end":"D","runs":[[[[652.62,391.31],[616.95,390.86],[616.95,584.79],[616.95,697.93],[604.84,697.93],[604.84,817.7],[572.34,824.69]]],[]],"last":[572.34,824.69],"floor":0,"metres":53.7,"via":"下街平路"},{"src":"D","end":"M","runs":[[[[572.34,824.69],[487.35,817.7],[469.56,830.47]]],[]],"last":[469.56,830.47],"floor":0,"metres":11.3,"via":"下街平路"}],"source":{"report":"heronDawnHUDRoundsCWP23042","sha256":"ed9feb4164d1e1fb0e72cb50418aea180bba18ab2dcbf6c12c062936729603b8","metres":416.962,"steps":38,"guides":27,"walk":"8abab1b20a03b331409ffae323bb916890743b4e1ea5792f02b3cb5a15fc59a5"}},{"code":"WPC","legs":[{"src":"B","end":"W","runs":[[],[[[1030.4,222.0],[1030.4,277.62],[983.01,277.62],[983.01,390.86],[981.35,474.12]]]],"last":[981.35,474.12],"floor":1,"metres":31.7,"via":"上街平路"},{"src":"W","end":"P","runs":[[[[552.34,540.9],[552.34,450.27],[552.34,390.86],[616.95,390.86],[652.62,391.31]]],[[[981.35,474.12],[983.01,584.79],[1193.21,584.79],[1343.34,584.79],[1343.34,540.9],[1343.34,450.27]]]],"last":[652.62,391.31],"floor":0,"metres":81.8,"via":"纸作院木梯下楼"},{"src":"P","end":"C","runs":[[[[652.62,391.31],[616.95,390.86],[552.34,390.86],[511.53,390.86],[402.21,390.86],[407.24,480.97]]],[]],"last":[407.24,480.97],"floor":0,"metres":36.0,"via":"下街平路"},{"src":"C","end":"D","runs":[[[[407.24,480.97],[402.21,584.79],[402.21,697.93],[487.35,697.93],[487.35,817.7],[572.34,824.69]]],[]],"last":[572.34,824.69],"floor":0,"metres":53.6,"via":"下街平路"},{"src":"D","end":"M","runs":[[[[572.34,824.69],[487.35,817.7],[469.56,830.47]]],[]],"last":[469.56,830.47],"floor":0,"metres":11.3,"via":"下街平路"}],"source":{"report":"heronDawnHUDRoundsWPC23041","sha256":"7a236e614becc875a68efac0c2d4149f68040f5d6fc75438fd0c60fd91e4bcfb","metres":408.44,"steps":43,"guides":32,"walk":"6ae01d1de43052e89ce648145f1aa5987ed8951bfc5eb56ad951035de1abe52c"}},{"code":"WCP","legs":[{"src":"B","end":"W","runs":[[],[[[1030.4,222.0],[1030.4,277.62],[983.01,277.62],[983.01,390.86],[981.35,474.12]]]],"last":[981.35,474.12],"floor":1,"metres":31.7,"via":"上街平路"},{"src":"W","end":"C","runs":[[[[294.65,277.62],[402.21,277.62],[402.21,390.86],[407.24,480.97]]],[[[981.35,474.12],[983.01,390.86],[983.01,277.62],[1030.4,277.62],[1085.65,277.62],[1193.21,277.62]]]],"last":[407.24,480.97],"floor":0,"metres":65.3,"via":"鹿灯前阶下楼"},{"src":"C","end":"P","runs":[[[[407.24,480.97],[402.21,390.86],[511.53,390.86],[552.34,390.86],[616.95,390.86],[652.62,391.31]]],[]],"last":[652.62,391.31],"floor":0,"metres":36.0,"via":"下街平路"},{"src":"P","end":"D","runs":[[[[652.62,391.31],[616.95,390.86],[616.95,584.79],[616.95,697.93],[604.84,697.93],[604.84,817.7],[572.34,824.69]]],[]],"last":[572.34,824.69],"floor":0,"metres":53.7,"via":"下街平路"},{"src":"D","end":"M","runs":[[[[572.34,824.69],[487.35,817.7],[469.56,830.47]]],[]],"last":[469.56,830.47],"floor":0,"metres":11.3,"via":"下街平路"}],"source":{"report":"heronDawnHUDRoundsWCP23042","sha256":"80107f92b3d304f1e99b63db9f8afa884672c572c694b44f5c5aaa464c45f22e","metres":392.215,"steps":43,"guides":32,"walk":"8c9b739749d444e0ad391a394b2d9f9387bbb8b5fafddce7db6d934c73108838"}}]
+const $=id=>document.getElementById(id)
+const words={A:'东门',B:'西门',P:'纸扎铺',C:'冥器铺',W:'棺材铺',D:'寄魂堂',M:'后池'}
+const short={P:'纸',C:'陶',W:'棺'}, figs='一二三四五六'
+const introductions={
+ PCW:['两次走石阶','低处进巷，先见纸作和陶作两家。上街走前阶，离开棺材铺后从后阶下来。'],
+ PWC:['从纸阁上楼','在纸扎铺认过人，顺木梯穿过留样阁和封泥库。下楼回到低处，最后去窑院。'],
+ CPW:['从窑院向东','从东门横穿下街，在纸作院改走高廊。从柏木行一侧下来，正好能绕到堂后。'],
+ CWP:['高处回到低处','先去冥器铺和棺材铺。经漆作穿过二层，在纸作院下楼，从东巷往堂里走。'],
+ WPC:['过桥上西街','先见罗木匠，走完二层木廊，才从纸作院下来。能让楼上楼下的两个人错开。'],
+ WCP:['西门的鹿灯','从棺材铺折回鹿灯边，沿前阶下到窑院。低处两家铺子一路向东，末段走东巷。']
+}
+const notes={
+ AP:'低处入口能望见白灯。过黑狐身旁，向东走两步，从临街的一面进纸扎铺。素娘在前厅靠东的纸案边。',
+ AC:'过黑狐的岗哨，沿临街的石路向西，看到鼠灯就往里走。青面陶匠在归舟窗旁。',
+ BW:'在暗河岸边经过石桥，走西面的上街入口。向西拐进棺材铺，罗木匠守着一口小棺。',
+ PC:'从素娘面前折回，从铺子西侧的门穿出去。经过上留样阁的木梯，沿低处走，进冥器铺再去归舟窗。',
+ CP:'回到前厅，走东面的门。穿过木梯前的空地，就能从侧门进入素娘的铺子。',
+ PW:'从纸作院上木梯，过留样阁，穿封泥库和漆作。木廊在窑院上方，脚下也能走人。',
+ WP:'过漆作院到漆作，沿木廊穿过封泥库和留样阁。木梯下到纸作院，再去前厅。',
+ WC:'从棺材铺前门出来，朝东经过西门的岗哨，再走鹿灯前阶。下到鼠灯前，沿窑院走到归舟窗。',
+ CW:'到冥器铺前面的路口，顺着前阶上街。上完台阶向巷子深处拐，从东边的侧门进棺材铺。',
+ PD:'从纸作院往巷子深处走，经过糊作间和订纸屋的女客，沿东巷从侧门进堂。',
+ CD:'穿过窑院和青泥窑，在后阶脚下向东。贴着池边走，从临池一侧进堂。',
+ WD:'沿上街向深处走，穿过漆作。柏木行前有一处鱼灯，顺后阶下去，经过池畔便到堂中。',
+ DM:'寄魂堂的事有了定论，路引就会指向后池。走西面的门，停在纸莲前，按 E 读七户人家的信。'
+}
+let selection=0, leg=-1, floor=0
+const floorNames=['下街','上街'], svgns='http://www.w3.org/2000/svg'
+function node(parent,name,attrs){
+ const n=document.createElementNS(svgns,name)
+ for(const k in attrs)n.setAttribute(k,attrs[k])
+ parent.append(n)
+ return n
+}
+function draw(target,badges,side,walk,n){
+ const lit=leg<0||n===leg, shade=lit?'#a63d29':'#41776f'
+ const piece=node(target,'g',{'data-stage':n,opacity:lit?1:.52})
+ for(const pts of walk.runs[side]){
+   const points=pts.map(p=>p.join(',')).join(' ')
+   const line={points,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}
+   node(piece,'polyline',{...line,stroke:'#fff7e4','stroke-width':lit?11:7})
+   node(piece,'polyline',{...line,stroke:shade,'stroke-width':lit?5.2:4,'stroke-dasharray':lit?'none':'9 7'})
+   if(!lit)continue
+   for(let i=1;i<pts.length;i++){
+      const [x,y]=pts[i-1], dx=pts[i][0]-x, dy=pts[i][1]-y
+      if(Math.hypot(dx,dy)<39)continue
+      let transform='translate('+(x+dx*.54)+' '+(y+dy*.54)+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')'
+      node(piece,'path',{d:'M10 0L-7 -8L-4 0L-7 8Z',transform,fill:shade,stroke:'#fff7e4','stroke-width':1.7,'stroke-linejoin':'round'})
+   }
+ }
+ if(side!==walk.floor||!lit)return
+ const [x,y]=walk.last
+ const icon=node(badges,'g',{transform:'translate('+x+' '+y+')'})
+ node(icon,'circle',{r:14.8,fill:shade,stroke:'#fff7e4','stroke-width':3})
+ const badge=node(icon,'text',{y:6.4,'text-anchor':'middle',fill:'#fff','font-size':19,'font-family':'Georgia,serif','font-weight':700})
+ badge.textContent=n+1
+}
+function pressed(button,active){button.setAttribute('aria-pressed',String(active))}
+function switchFloor(f){
+ floor=f
+ for(const [n,id] of ['bottom','top'].entries()){
+    $(id).classList.toggle('show',n===floor)
+    pressed($(n?'high':'low'),n===floor)
+ }
+}
+// Additional links and frames are bundled only with the illustrated album.
+const gallery=null
+const roomKey={A:'东门',B:'暗河桥',P:'素雪纸扎铺',C:'九泉冥器',W:'万年棺材铺',D:'寄魂堂',M:'后池'}
+const along={
+ PW:['留样阁','封泥库','漆作'],WP:['漆作','封泥库','留样阁'],
+ AC:['鼠灯'],CW:['鼠灯','鹿灯前阶'],WC:['鹿灯前阶','鼠灯'],
+ PD:['纸作院','糊作间'],CD:['青泥窑'],WD:['漆作','柏木行','鱼灯后阶']
+}
+let sequence=[], plate=0
+function routeHash(){
+ return routes[selection].code+(leg>=0?'-'+(leg+1):'')
+}
+function frame(n){
+ plate=(n+sequence.length)%sequence.length
+ const title=sequence[plate], item=gallery[title]
+ $('still').src=item.src
+ $('still').alt=item.title
+ $('story').textContent=item.desc
+ $('photoTitle').textContent=title+'　·　'+(plate+1)+' / '+sequence.length
+ $('full').href='index.html?walk='+routeHash()+'#'+item.number
+ for(const [k,b] of [...$('leaves').children].entries())pressed(b,k===plate)
+ if($('leaves').contains(document.activeElement))$('leaves').children[plate].focus({preventScroll:true})
+}
+function showPhotos(){
+ const path=routes[selection].legs
+ const legs=leg<0?path:[path[leg]]
+ sequence=[...new Set([roomKey[legs[0].src],...legs.flatMap(p=>[...(along[p.src+p.end]||[]),roomKey[p.end]])].filter(Boolean))]
+ if(sequence.some(title=>!(title in gallery)))throw new Error('Missing stop')
+ $('leaves').replaceChildren()
+ sequence.forEach((title,i)=>make('leaves',title,()=>frame(i)))
+ frame(0)
+ $('views').showModal()
+}
+if(gallery){
+ $('open').hidden=false
+ $('open').onclick=showPhotos
+ $('close').onclick=()=>$('views').close()
+}
+
+let stamp
+function display(i,l){
+ selection=i
+ leg=l
+ clearTimeout(stamp)
+ if('#'+routeHash()!==location.hash)stamp=setTimeout(()=>location.replace('#'+routeHash()),210)
+ let r=routes[i], [title,intro]=introductions[r.code], cur=r.legs[leg]
+ $('seven').hidden=!gallery||leg>=0&&cur.end!=='M'
+ if(gallery)$('seven').href='Seven.html?walk='+routeHash()
+ let reading=r.source
+ for(const [j,b] of [...$('choices').children].entries())pressed(b,j===i)
+ $('title').textContent=title
+ $('intro').textContent=intro
+ $('total').textContent=reading?'井上至后池　'+reading.metres.toFixed(1)+' 米　·　'+reading.guides+' 次查路引':'巷内路引预览　·　未登记步行记录'
+ $('record').textContent=reading?reading.report+'　·　'+reading.steps+' 段实走　·　SHA-256　'+reading.sha256:'仅按折线预览'
+ for(const [j,b] of [...$('legs').children].entries()){
+   const p=r.legs[j-1]
+   pressed(b,j===leg+1)
+   if(!p)continue
+   b.querySelector('b').innerHTML=words[p.src]+'<span class="stepArrow">→</span>'+words[p.end]
+   b.querySelector('small').textContent=p.via+'　'+p.metres.toFixed(1)+' 米'
+ }
+ for(const [s,id] of ['bed','loft'].entries()){
+   const svg=$(id)
+   svg.replaceChildren()
+   const badges=document.createElementNS(svgns,'g')
+   for(const [j,p] of r.legs.entries())if(j!==leg)draw(svg,badges,s,p,j)
+   if(cur)draw(svg,badges,s,cur,leg)
+   node(svg,'use',{href:'#names'})
+   svg.append(badges)
+   $(s?'top':'bottom').classList.toggle('lit',!!cur&&!!cur.runs[s].length)
+ }
+ switchFloor(cur?cur.floor:r.legs[0].floor)
+ $('linkNote').textContent=cur&&cur.runs.every(a=>a.length)?(cur.floor?'上楼 →':'← 下楼'):''
+ if(cur){
+    $('head').textContent='第'+figs[leg]+'段　'+cur.via+'　·　'+cur.metres.toFixed(1)+' 米'
+    $('hint').textContent=notes[cur.src+cur.end]+(cur.runs.every(a=>a.length)?' 上下两层画的是同一段梯子。':'')
+ } else {
+    $('head').textContent=[words[r.legs[0].src],...r.legs.map(p=>words[p.end])].join(' → ')
+    const crossings=r.legs.map(p=>p.via).filter(n=>!n.endsWith('平路'))
+    $('hint').textContent='进巷后从'+crossings.join('，再从')+'。图上 1 至 5 标出停步位置。点选各段，可以分清重叠的来路和去路。'
+ }
+}
+function make(parent,label,select){
+ const b=document.createElement('button')
+ b.type='button'
+ b.innerHTML=label
+ b.onclick=select
+ $(parent).append(b)
+ return b
+}
+routes.forEach((r,i)=>{
+ const b=make('choices','<span>'+figs[i]+'</span>'+[...r.code].map(c=>short[c]).join('<i>→</i>'),()=>display(i,-1))
+ b.setAttribute('aria-label',[...r.code].map(c=>words[c]).join('、'))
+})
+make('legs','全程<small>看两层走法</small>',()=>display(selection,-1)).id='whole'
+for(let j=0;j<5;j++)make('legs','<span class="n">'+(j+1)+'</span><span><b></b><small></small></span>',()=>display(selection,j))
+const step=n=>display(selection,(leg+1+n+6)%6-1)
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('low').onclick=()=>switchFloor(0)
+$('high').onclick=()=>switchFloor(1)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return
+ if($('views').open){
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      frame(plate+(e.key==='ArrowRight'?1:-1))
+   }
+   return
+ }
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')step(e.key==='ArrowLeft'?-1:1)
+ else if(e.key==='Escape')display(selection,-1)
+ else if(/^[1-6]$/.test(e.key))display(+e.key-1,-1)
+ else return
+ e.preventDefault()
+})
+function readRoute(){
+ const code=location.hash.match(/^#([WCP]{3})(?:-([1-5]))?$/)
+ const at=code?routes.findIndex(r=>r.code===code[1]):-1
+ display(Math.max(0,at),at>=0&&code[2]?+code[2]-1:-1)
+}
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#'+routeHash())return
+ if($('views').open)$('views').close()
+ readRoute()
+})
+readRoute()
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>汴水听澜 · 灯下行记</title>
+<style>
+:root{color-scheme:dark;--bg:#101919;--paper:#e7d9b7;--copper:#d9ae70;--ink:#abae9d;--line:#c7ac7342;
+--kai:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--text:"SimSun","STSong","Songti SC",serif;
+--ui:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}body{font:16px/1.52 var(--text);margin:0;background:radial-gradient(ellipse at 32% 16%,#202f2c 0%,transparent 69%),linear-gradient(142deg,#141e1d,#101718 65%,#172221);color:var(--paper);min-height:100vh}button,input,a{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:0;padding:0}a{text-decoration:none}button:hover,a:hover{color:#ffe0a7}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #efc68e;outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}svg{display:block}[hidden]{display:none!important}
+main{width:min(1830px,94vw);margin:auto;padding:clamp(14px,2.6vh,35px) 0 26px}
+header,.title,nav,.bar,.step,.rule,.top,.arrows,.links{display:flex;align-items:center}
+header,.bar,.step,.top,.rule{justify-content:space-between}
+.title{gap:19px}.seal{display:grid;place-items:center;border:1px solid #f5bf95;outline:2px solid #a64a36;box-shadow:0 0 0 3px #732f1f;transform:rotate(-4deg);background:#a44030;color:#ffdec2;font:30px/1.15 var(--kai);width:42px;height:48px;border-radius:2px 2px 5px 2px}
+h1,h2,h3,p{margin:0;font-weight:400}h1{font:clamp(29px,2.5vw,43px)/1.02 var(--kai);letter-spacing:.14em}
+.note{display:block;color:#c0b198;font:12px/1.3 var(--ui);letter-spacing:.21em;margin-top:8px}.top{gap:16px}
+nav{gap:clamp(15px,2.1vw,43px);align-self:stretch}nav button{color:#bebea9;display:flex;align-items:center;gap:.56em;position:relative;font:clamp(15px,1.21vw,23px) var(--kai);letter-spacing:.115em;height:100%}
+nav small{font:italic .66em Georgia;color:#aa936b;letter-spacing:.02em}
+nav [aria-current]{color:#ffdb9e}nav [aria-current]::after{content:'';position:absolute;height:1px;background:linear-gradient(90deg,transparent,var(--copper),transparent);left:0;right:0;bottom:2px}
+.rule{margin:clamp(10px,2.15vh,23px) 0;gap:10px;color:#937343}.rule:before,.rule:after{content:"";display:block;height:1px;flex:1;background:var(--line)}
+.show{display:grid;grid-template-columns:minmax(0,1fr) clamp(232px,18vw,350px);gap:clamp(22px,2.25vw,50px)}
+figure{margin:0;position:relative;min-width:0;align-self:start;border:1px solid var(--line);padding:4px;background:#101413;box-shadow:0 18px 68px #040b0a73}
+#plate{isolation:isolate;position:relative;overflow:hidden;aspect-ratio:16/9;line-height:0;--split:50%;background:#0b100f}
+#plate img{width:100%;height:100%;object-fit:contain;user-select:none;position:absolute;inset:0}
+#older{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#plate.dual img{object-fit:fill}
+#glass{position:absolute;inset:0;pointer-events:none}
+.slice{position:absolute;inset:0 auto 0 var(--split);width:1px;background:#fce9b4;box-shadow:1px 0 8px #412c0d}
+.handle{position:absolute;left:50%;top:50%;width:40px;height:40px;border-radius:100%;border:1px solid #edce93;background:#18201cda;color:#fff1d5;display:grid;place-content:center;transform:translate(-50%,-50%);box-shadow:0 1px 7px #080c0b75}
+#compare{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y}
+#plate:has(input:focus-visible) .handle{outline:2px solid #fff6cf;outline-offset:5px}
+#glass span{position:absolute;bottom:14%;line-height:1;padding:8px 11px;border:1px solid #ddc69466;background:#0e1616dc;color:#ffe2ab;font:14px/1 var(--ui);letter-spacing:.15em}
+#l{left:2%}#r{right:2%}
+aside{min-width:0;display:flex;flex-flow:column;gap:14px;padding:clamp(3px,1.3vh,24px) 0 0}
+.kicker{font:14px var(--kai);letter-spacing:.22em;color:var(--copper)}
+.num{font:italic 18px/1 Georgia,serif;letter-spacing:.065em;color:#e0b877}.num span{color:#99a395;font:14px Georgia}
+h2{font:clamp(28px,2.25vw,44px)/1.32 var(--kai);letter-spacing:.09em;color:#f3dfb9;text-wrap:balance}
+#desc{font:clamp(16px,1.13vw,22px)/1.94 var(--text);letter-spacing:.055em;color:#dddbc8;min-height:6em;text-align:justify}
+#tip,footer,.links{font:13px/1.58 var(--ui);letter-spacing:.05em;color:var(--ink)}
+#tip{color:#cfb884;display:flex;align-items:center;gap:8px}#tip:before{content:"";display:inline-block;flex:0 0 6px;height:6px;transform:rotate(45deg);border:1px solid #b59159}
+.links{gap:21px;margin-top:auto;flex-wrap:wrap;padding:0 0 9px}
+.links a{color:#d6be98;border-bottom:1px solid #c496604d}
+.step{border-top:1px solid var(--line);padding-top:17px}
+.arrows{gap:12px}.arrows button,#wide{width:42px;height:39px;border:1px solid var(--line);display:grid;place-items:center;background:#18211d;color:var(--copper)}
+.arrows button:hover,#wide:hover{border-color:#b89562}
+#wide{width:auto;padding:0 12px;display:flex;gap:9px;font:14px var(--ui)}
+.bar{gap:20px;margin-top:clamp(18px,2.32vh,36px)}.bar h3{font:18px var(--kai);letter-spacing:.19em;color:#c9bf9d;white-space:nowrap}
+#toc{flex:1;display:grid;gap:6px;grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+#toc button{height:32px;position:relative;font:14px Georgia;color:#b9bcad;border-bottom:1px solid #8d88694a}
+#toc button[aria-current]{color:#ffd99a;background:linear-gradient(90deg,#8442334f,#9e462ddd,#8442334f);border-color:var(--copper)}
+#toc button:hover{border-color:#efcc91;color:#ffe0ad}
+footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:21px;padding-top:12px;color:#96a397}
+#plate:fullscreen{height:100vh;width:100vw;display:flex;align-items:center}
+#plate:fullscreen img,#plate:fullscreen.dual img{object-fit:contain}
+@media(min-width:1141px) and (min-aspect-ratio:17/9){main{width:min(91vw, 177vh)}.show{grid-template-columns:minmax(0,1fr) clamp(242px,21vw,375px)}}
+@media(max-width:1080px){header{gap:19px;align-items:center;flex-flow:column}.show{display:block}aside{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px 20px;padding:17px 2px 0}.top{grid-column:1/3}#desc{min-height:0;grid-column:1/3;line-height:1.7}
+.links{align-items:center;margin:auto 0 0 auto;padding:0;grid-area:2/2}.step{grid-column:1/3;padding-top:13px}#tip{grid-column:1/3}nav{height:36px;justify-content:center;gap:clamp(12px,3vw,32px)}}
+@media(max-width:690px){main{width:94vw;padding-top:21px}.title{gap:15px}.seal{width:32px;height:39px;font-size:22px}nav button{display:inline-block;white-space:nowrap;font-size:15px;letter-spacing:.02em}nav small,.bar h3,footer #keys{display:none}nav{justify-content:space-between;gap:4px}
+.rule{margin:8px 0 14px}.note{font-size:11px}#glass span{font-size:11px;padding:6px;bottom:7%}.handle{width:31px;height:31px}.links{font-size:12px;gap:10px}.arrows button{width:51px;height:42px}#toc{gap:3px}footer{font-size:12px;line-height:1.6}h2{font-size:25px}#desc{letter-spacing:.015em}.kicker{font-size:14px}}
+@media(max-width:360px){nav{overflow:auto}nav button{font-size:14px}#toc button{font-size:13px}}
+#floorKey{display:flex;width:max-content;max-width:100%;gap:11px;align-items:center;color:#e4bd83;padding:10px 16px;background:#26332c;border:1px solid #a482556b;letter-spacing:.15em;font-family:var(--kai);font-size:17px}
+#floorKey:hover{background:#34463d;color:#ffe9bc}
+#plan{position:fixed;width:min(96vw,134vh);max-width:none;max-height:96vh;height:fit-content;padding:0;border:1px solid #b39462;box-shadow:0 17px 80px #0008;margin:auto;background:#1b2a28;color:#efddb6}
+#plan::backdrop{background:#060e0ee3}
+.planHeader{display:flex;align-items:center;justify-content:space-between;padding:14px 21px;gap:14px}
+#walkLink{color:#ffe2ac;padding:7px 13px;font:16px var(--kai);border:1px solid #af9064;white-space:nowrap}
+#walkLink:hover{background:#415144}
+@media(max-width:750px){.planHeader span#instructions{display:none}#walkLink{padding:6px 8px;font-size:14px;width:max-content}}
+.planHeader h3{font:25px var(--kai);letter-spacing:.12em}
+.planHeader span{font:14px var(--ui);margin-right:auto;color:#d9c9ab}
+#closePlan{font:15px var(--ui);padding:7px 14px;border:1px solid #b99d68}
+#leafPlan{width:100%;overflow:auto;background:#fcf7eb}
+#leafPlan svg{display:block;width:100%;height:auto;max-height:calc(96vh - 66px)}
+#leafPlan .venue{cursor:pointer;outline:none}
+.venue text{text-decoration:underline;text-underline-offset:.22em;text-decoration-color:#b88665;text-decoration-thickness:.085em}
+.venue:hover text,.venue:focus text,.venue[aria-current] text{fill:#a53d24}
+.venue rect{fill:#c97534;fill-opacity:.095;stroke:none}
+.venue:hover rect,.venue:focus rect,.venue[aria-current] rect{fill-opacity:.26;stroke:#c0703a}
+#leafPlan .venue .touch{stroke:none;fill:transparent;pointer-events:all}
+#flips,#planNote{display:none}
+@media(max-width:1080px){#floorKey{font-size:15px;padding:8px 12px;grid-row:4;grid-column:1/2}#tip{grid-column:2;grid-row:4;font-size:12px}}
+@media(max-aspect-ratio:11/10),(max-width:790px){
+ #plan{width:min(96vw,84vh)}
+ #leafPlan svg{max-height:calc(96vh - 123px)}
+ .venue text{font-size:24px}
+ .venue rect:not(.touch){transform-box:fill-box;transform-origin:center;transform:scale(1.22)}
+ #flips{display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 5px;font:15px var(--kai)}
+ #flips button{padding:7px 12px;border:1px solid #b399643f}
+ #flips [aria-pressed=true]{background:#893e2b;color:#fff4cd}
+ .planHeader{padding:12px;gap:7px;flex-wrap:wrap}
+ .planHeader h3{font-size:21px}.planHeader span{font-size:12px}
+ #closePlan{font-size:13px;padding:4px 9px}
+}
+@media(max-aspect-ratio:4/5) and (min-height:615px){#planNote{display:block;padding:4px 16px 13px;color:#c8c4a9;font:14px/1.7 var(--kai)} #leafPlan svg{max-height:calc(96vh - 194px)}}
+@media(max-width:440px){#tip{font-size:11px;letter-spacing:0}#floorKey{padding:7px 9px;letter-spacing:.045em}.planHeader{display:grid;grid-template-columns:auto 1fr auto;gap:0 8px}.planHeader span{font-size:11px;letter-spacing:0}.planHeader h3{font-size:18px}}
+@media(max-width:390px){#toc:has(button:nth-child(13)){grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="title"><span class="seal" aria-hidden="true">汴</span><div><h1>灯下行记</h1><div class="note">汴水听澜　·　实机图录</div></div></div>
+<nav id="chapters" aria-label="分卷"></nav>
+</header>
+<div aria-hidden="true" class="rule"><svg width="82" height="12" viewBox="0 0 82 12" fill="none" stroke="currentColor"><path d="M0 6h20l4-3 4 3-4 3-4-3h12l9-5 9 5-9 5-9-5h22l4-3 4 3-4 3-4-3H82"/><circle cx="41" cy="6" r="1.7" fill="currentColor"/></svg></div>
+<div class="show">
+<figure>
+<div id="plate">
+<img id="now" alt="" draggable="false">
+<img id="older" alt="" hidden draggable="false">
+<div id="glass" aria-hidden="true" hidden><div class="slice"><div class="handle"><svg width="24" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 4 4 9l5 5m6-10 5 5-5 5"/></svg></div></div><span id="l"></span><span id="r"></span></div>
+<input id="compare" type="range" min="0" max="100" value="50" step="1" aria-label="左图所占百分比" hidden>
+</div>
+</figure>
+<aside>
+<div class="top"><div class="kicker" id="part"></div><div class="num" id="counter"></div></div>
+<h2 id="title" aria-live="polite"></h2><p id="desc"></p>
+<div id="tip" hidden>拖动金线，左右对照</div>
+<button id="floorKey" type="button" aria-haspopup="dialog" aria-controls="plan" title="按 M 看白事巷的院落图"><svg width="20" height="19" fill="none" viewBox="0 0 20 19" stroke="currentColor" aria-hidden="true"><path d="m1 4 6-2.5L13 4l6-2v13l-6 2.5L7 15l-6 2.5z M7 1.5V15m6-11v13.5"/></svg>白事巷图</button>
+<div class="links"><a id="letters" href="Seven.html" hidden>纸莲家书　→</a><a id="original" target="_blank" rel="noopener">查看原图 ↗</a><a id="opposite" target="_blank" rel="noopener" hidden>左图 ↗</a></div>
+<div class="step">
+<div class="arrows">
+<button type="button" id="prev" aria-label="上一页" title="上一页（←）"><svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor"><path d="M9 1 2 7l7 6M2 7h20"/></svg></button>
+<button type="button" id="next" aria-label="下一页" title="下一页（→）"><svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor"><path d="M15 1l7 6-7 6M22 7H2"/></svg></button>
+</div>
+<button type="button" id="wide" title="按 F 全屏，按 Esc 返回"><svg width="16" height="16" fill="none" stroke="currentColor"><path d="M1 6V1h5M10 1h5v5m0 4v5h-5M6 15H1v-5"/></svg>全屏</button>
+</div>
+</aside>
+</div>
+<section class="bar" aria-label="本卷目录"><h3 id="volume"></h3><div id="toc"></div></section>
+<footer><div>汴京　·　Windows 试玩版　<span id="edition"></span></div><span id="keys">方向键翻页　　数字键换卷　　M 巷图　　F 全屏　　Esc 返回</span></footer>
+<noscript>请在本机浏览器中启用脚本，或直接打开此目录下的 scenes 文件夹查看原图。</noscript>
+</main>
+<dialog id="plan" aria-labelledby="mapLabel">
+<div class="planHeader"><h3 id="mapLabel">白事巷</h3><span id="instructions">点选十间屋或后池，看实景</span><a href="Walks.html" id="walkLink">六条走访路线</a><button id="closePlan" type="button" autofocus>合图</button></div>
+<div id="leafPlan"><!--drawing--></div>
+<div id="flips"><button id="down" aria-pressed="true" type="button">甲　下街与后池</button><button id="up" aria-pressed="false" type="button">乙　上街与木廊</button></div>
+<p id="planNote"></p>
+</dialog>
+<script>
+'use strict'
+const data=/*plates*/[]
+const $=id=>document.getElementById(id), n=i=>String(i).padStart(2,'0')
+const text=(id,str)=>{$(id).textContent=str}
+const parts=[...new Set(data.map(p=>p.part))], nums='一二三四五六七八九十'
+const chapters=$('chapters'), plate=$('plate'), slider=$('compare')
+let page=-1, book=-1
+function link(box,caption,jump,title){
+  const b=document.createElement('button')
+  b.type='button'
+  b.textContent=caption
+  b.title=title
+  b.setAttribute('aria-label',title)
+  b.onclick=()=>go(jump)
+  box.append(b)
+  return b
+}
+parts.forEach((part,i)=>{
+  const b=link(chapters,part,data.findIndex(e=>e.part===part),part)
+  const at=document.createElement('small')
+  at.textContent=n(i+1);b.prepend(at)
+})
+function mark(box,k){
+  Array.from(box.children).forEach((el,i)=>{
+    if(i===k)el.setAttribute('aria-current','page')
+    else el.removeAttribute('aria-current')
+  })
+}
+function fold(){
+  plate.style.setProperty('--split',slider.value+'%')
+  $('l').hidden=Number(slider.value)<22
+  $('r').hidden=Number(slider.value)>78
+}
+slider.oninput=fold
+let stamp
+function go(i){
+  if(!Number.isInteger(i)||i<0||i>=data.length||i===page)return
+  page=i
+  const p=data[i], duo=Boolean(p.left)
+  clearTimeout(stamp)
+  if(location.hash!=='#'+(i+1))stamp=setTimeout(()=>location.replace('#'+(page+1)),210)
+  if(p.chapter!==book){
+    book=p.chapter
+    mark(chapters,book)
+    const toc=$('toc')
+    toc.replaceChildren()
+    data.forEach((leaf,index)=>{
+      if(leaf.chapter===book)link(toc,n(index+1),index,leaf.title)
+    })
+    toc.style.setProperty('--count',toc.children.length)
+    text('volume','卷'+nums[book]+' · '+p.part)
+  }
+  mark($('toc'),i-data.findIndex(v=>v.chapter===book))
+  text('part','卷'+nums[book]+'　'+p.part)
+  text('title',p.title);text('desc',p.desc)
+  $('counter').innerHTML=n(i+1)+' <span>/ '+n(data.length)+'</span>'
+  $('now').src=p.image
+  $('now').alt=p.title
+  $('original').href=p.image
+  $('letters').hidden=p.title!=='后池'
+  $('original').textContent=duo?'右图 ↗':'查看原图 ↗'
+  text('edition', 'Eaves BOOK_EDITION' + (duo&&!p.turn?'　与 '+p.left.match(/-(\d+)\.png$/)[1]+' 版对照':''))
+  $('prev').disabled=i===0
+  $('next').disabled=i===data.length-1
+  for(const id of ['older','glass','compare','opposite','tip'])$(id).hidden=!duo
+  plate.classList.toggle('dual',duo)
+  if(duo){
+    text('l',p.turn?'转身前':'早期');text('r',p.turn?'再回头':'本次')
+    $('older').src=p.left
+    $('older').alt=p.title+' · '+$('l').textContent
+    $('opposite').href=p.left
+    slider.setAttribute('aria-label',$('l').textContent+'画面所占百分比')
+    slider.value=50;fold()
+  }else{
+    $('older').removeAttribute('src')
+    $('opposite').removeAttribute('href')
+  }
+}
+$('prev').onclick=()=>go(page-1)
+$('next').onclick=()=>go(page+1)
+function wide(){
+  if(document.fullscreenElement)document.exitFullscreen()
+  else if(plate.requestFullscreen)plate.requestFullscreen().catch(()=>window.open(data[page].image,'_blank','noopener'))
+  else $('original').click()
+}
+$('wide').onclick=wide
+plate.ondblclick=ev=>{if(ev.target!==slider)wide()}
+window.addEventListener('hashchange',start)
+function start(){
+  const p=Number(location.hash.slice(1))
+  go(Number.isInteger(p)&&p>0&&p<=data.length?p-1:0)
+}
+const keys=/*rooms*/{}
+const pane=$('plan'), svg=$('leafPlan').querySelector('svg')
+const compact=matchMedia('(max-aspect-ratio:11/10),(max-width:790px)')
+const places=[]
+function turnPlan(top){
+  const box=top?'807 133 787 837':'8 133 786 837'
+  svg.setAttribute('viewBox',compact.matches?box:'0 0 1600 1112')
+  const [,,width,height]=svg.getAttribute('viewBox').split(' ')
+  svg.setAttribute('width',width)
+  svg.setAttribute('height',height)
+  $('up').setAttribute('aria-pressed',String(top))
+  $('down').setAttribute('aria-pressed',String(!top))
+  text('planNote',top?'从漆作往东，过封泥库和木廊就到留样阁。想去后池，从柏木行前的长阶下去。':'想去棺材铺，找西边的前阶。纸作院里另有一架楼梯，直通留样阁。')
+  for(const [a,upper] of places)a.setAttribute('tabindex',!compact.matches||top===upper?'0':'-1')
+}
+function enterMap(){
+  let upper=false
+  for(const [a,b,slot] of places){
+    if(slot===page){
+      a.setAttribute('aria-current','location')
+      upper=b
+    }else a.removeAttribute('aria-current')
+  }
+  turnPlan(upper)
+  pane.showModal()
+}
+for(const t of svg.querySelectorAll('text')){
+ const name=t.textContent.replace(/\s/g,'')
+ if(!Object.prototype.hasOwnProperty.call(keys,name))continue
+ const j=keys[name]-1
+ const x=Number(t.getAttribute('x')), y=Number(t.getAttribute('y'))
+ const g=document.createElementNS(svg.namespaceURI,'g')
+ const panel=document.createElementNS(svg.namespaceURI,'rect')
+ const size=Number(t.getAttribute('font-size'))||19
+ const w=size*name.length+12
+ for(const [k,v] of Object.entries({x:x-w/2,y:y-size,width:w,height:size+11,rx:4}))panel.setAttribute(k,v)
+ g.setAttribute('role','button')
+ g.setAttribute('class','venue')
+ g.setAttribute('tabindex','0')
+ g.setAttribute('aria-label','看实景 · '+name)
+ // The whole centre of a room stays tappable when the plan is reduced.
+ const hit=document.createElementNS(svg.namespaceURI,'rect')
+ for(const [k,v] of Object.entries({x:x-54,y:y-35,width:108,height:86}))hit.setAttribute(k,v)
+ hit.setAttribute('class','touch')
+ g.append(panel,t,hit)
+ svg.append(g)
+ function select(){pane.close();go(j)}
+ g.addEventListener('click',select)
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();select()}})
+ places.push([g, x>800,j])
+}
+const lastWalk=new URLSearchParams(location.search).get('walk')
+if(/^(PCW|PWC|CPW|CWP|WPC|WCP)(-[1-5])?$/.test(lastWalk)){
+ $('walkLink').href='Walks.html#'+lastWalk
+ $('walkLink').textContent='回到走访图'
+}
+$('floorKey').onclick=enterMap
+$('closePlan').onclick=()=>pane.close()
+$('up').onclick=()=>turnPlan(true)
+$('down').onclick=()=>turnPlan(false)
+compact.onchange=()=>turnPlan($('up').getAttribute('aria-pressed')==='true')
+pane.addEventListener('click',e=>{if(e.target===pane)pane.close()})
+
+document.addEventListener('keydown',e=>{
+  if(pane.open||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.target===slider && (e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End'))return
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(page+1)
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(page-1)
+  else if(e.key==='Home')go(0)
+  else if(e.key==='End')go(data.length-1)
+  else if(e.key.toLowerCase()==='f')wide()
+  else if(e.key.toLowerCase()==='m'&&!document.fullscreenElement)enterMap()
+  else if(/^[1-9]$/.test(e.key) && Number(e.key)<=parts.length)go(data.findIndex(p=>p.chapter===Number(e.key)-1))
+  else return
+  e.preventDefault()
+})
+let first=null
+plate.addEventListener('pointerdown',e=>{
+  if(e.target!==slider)first={x:e.clientX,y:e.clientY}
+})
+plate.addEventListener('pointerup',e=>{
+  if(first && Math.abs(first.x-e.clientX)>54 && Math.abs(first.y-e.clientY)<44)go(page+(first.x>e.clientX?1:-1))
+  first=null
+})
+plate.addEventListener('pointercancel',()=>{first=null})
+start()
+</script>
+</body>
+</html>

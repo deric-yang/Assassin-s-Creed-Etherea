@@ -1,8 +1,10 @@
 #include "RiverEaves.h"
+#include "RiverBalcony.h"
 #include "RiverRetrieval.h"
 #include "RiverMode.h"
 #include "RiverRitual.h"
 #include "RiverAssets.h"
+#include "RiverDistrict.h"
 #include "Camera/CameraTypes.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
@@ -359,6 +361,53 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
                 To=Person.At+FVector(-36.,0.,110.);
                 Fov=61.f;
             }
+            if(Person.bChamber || !Person.Workshop.IsNone())
+            {
+                // Keep both hands inside the frame. Aim off-centre to leave
+                // room for the answer sheet, without following the head roll.
+                auto Box=[&](double X,double Y,double Z,double H,double Right,float Width)
+                {
+                    const FVector Seat=FRotator(0.,Person.Angle,0.).RotateVector(FVector(X,Y+D,Z));
+                    From=Person.At+Seat;
+                    const FVector Sight=FVector(-Seat.X,-Seat.Y,0.).GetSafeNormal();
+                    To=Person.At+FVector(-Sight.Y*Right,Sight.X*Right,H);
+                    Fov=Width;
+                };
+                const auto Part=Person.bChamber?Person.Service:Person.Workshop;
+                if(Part=="AshSkiff")Box(149.,71.,143.,119.,33.,59.f);
+                else if(Part=="AshDoor")Box(155.,-69.,155.,132.,35.,60.f);
+                else if(Part=="AshCuff")Box(150.,76.,133.,114.,29.,62.f);
+                else if(Part=="AshOrder")Box(162.,78.,146.,140.,44.,62.f);
+                else if(Part=="AshBlock")Box(154.,71.,152.,135.,32.,60.f);
+                else if(Part=="AshSweat")Box(151.,-73.,142.,129.,35.,61.f);
+                else if(Part=="AshLamps" || Part=="AshRoof" || Part=="AshMourner")
+                    Box(149.,59.,141.,117.,29.,61.f);
+                else if(Part=="SilkTea" || Part=="SilkWine")Box(112.,-81.,152.,123.,27.,61.f);
+                else if(Part=="SilkPipe")Box(119.,57.,132.,108.,27.,60.f);
+                else if(Part=="SilkLute")Box(110.,107.,134.,107.,32.,57.f);
+                else if(Part=="SilkPearl")Box(158.,-38.,148.,120.,36.,63.f);
+                else if(Part=="SilkPatron")Box(63.,-166.,144.,118.,27.,60.f);
+                else if(Part=="SilkFold")Box(106.,61.,137.,109.,25.,59.f);
+                else if(Part=="SilkWillow" || Part=="SilkOriole")
+                    Box(198.,Part=="SilkWillow"?115.:-115.,137.,108.,53.,62.f);
+                else Box(119.,-62.,148.,131.,23.,55.f);
+            }
+            if(S.Tag==TEXT("NightLink") && Player)
+            {
+                // Follow the potter's gaze toward the seven berths. A
+                // missing shape has meaning here. Never cut to a shelf
+                // while any part of its current state is still loading.
+                const int32 Home=FRiverVigil::Count(*this);
+                const auto* District=Home?URiverDistrict::Near(*Player):nullptr;
+                if(District && District->Homeward(Home))
+                {
+                    const double Now=Exit<0.f?Act:Exit;
+                    const double Move=FMath::SmoothStep(1.32,3.13,Now);
+                    From=FMath::Lerp(From,FVector(-22667.3,9206.+D,-2314.4),Move);
+                    To=FMath::Lerp(To,FVector(-22331.6,9266.8,-2365.),Move);
+                    Fov=FMath::Lerp(Fov,72.f,float(Move));
+                }
+            }
             if(S.Tag==TEXT("FeastMaster"))
             {
                 // Seated at the short end. Keep the high reading lamp behind
@@ -403,16 +452,18 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
                 // pan stops against a silk window halfway down the flight.
                 const double FirstAzimuth=Player->InitialAim.Yaw;
                 const double Delta=FMath::UnwindDegrees(S.Face-FirstAzimuth);
-                const double Span=FMath::Clamp(.034*FMath::Abs(Delta),2.19,6.36);
+                const double Span=River::Balcony::Span(Delta,Player->InitialAim.Pitch);
                 const double Turn=FMath::SmoothStep(.03,Span,Time);
-                const double First=FMath::Max(.53,Span-2.48);
-                const double Drift=FMath::SmoothStep(First,8.76,Time);
+                const double First=River::Balcony::First(Span);
+                const double Finish=River::Balcony::End;
+                const double Drift=FMath::SmoothStep(First,Finish,Time);
                 const FVector Rear=FRotator(0.,FirstAzimuth+Delta*Turn,0.).Vector();
                 const double Radius=(Theatre?191.:278.)*(1.-Drift);
                 // Pass over the hood before emerging beyond the lintel.
                 // Duck below the eave on the way back, including early exits.
-                double Lift=FMath::SmoothStep(Theatre?First+.46*(8.76-First):First,8.76,Time);
-                if(Theatre && Exit>=0.f)Lift*=1.-FMath::SmoothStep(.0,1.531,double(Act-Exit));
+                double Lift=FMath::SmoothStep(Theatre?First+.46*(Finish-First):First,Finish,Time);
+                if(Theatre && Exit>=0.f)
+                    Lift*=1.-FMath::SmoothStep(.0,.535*double(Player->MoveDuration-Exit),double(Act-Exit));
                 From=K((Theatre?1305.:1539.)*Drift,(Theatre?-192.:-105.)*Drift*Drift,
                     192.+(Theatre?671.:1202.)*Lift+43.*FMath::Sin(PI*FMath::Min(1.,Drift*3.1)))-Rear*Radius;
                 To=Theatre?K(5251.,432.-2682.*Drift,-854.-536.*Drift):K(9182.,-1684.+3363.*Drift,-1368.);
@@ -523,6 +574,7 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             break;
         }
         case V::Wells:Listening.Camera(*this,From,To,Fov);break;
+        case V::Vigil:Vigil.Camera(Exit<0.f?Act:Exit,From,To,Fov);break;
         case V::Cabinet: case V::Imprint:
             Primer.Camera(*this,From,To,Fov);break;
         case V::Scriptorium:
@@ -608,7 +660,7 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         const double Sweep=FMath::UnwindDegrees(S.Face-StartYaw);
         const FRotator Aim=(To-From).Rotation();
         const bool Promenade=S.Tag==TEXT("LanternSea") || S.Tag==TEXT("Gilded");
-        const double End=Promenade?FMath::Clamp(.034*FMath::Abs(Sweep),2.19,6.36):
+        const double End=Promenade?River::Balcony::Span(Sweep,Player->InitialAim.Pitch):
             FMath::Clamp(.046*FMath::Abs(Sweep),2.81,7.82);
         const double Pan=FMath::SmoothStep(.03,End,double(Exit<0.f?Act:Exit));
         const double Heading=StartYaw+(Sweep+FMath::UnwindDegrees(Aim.Yaw-S.Face))*Pan;

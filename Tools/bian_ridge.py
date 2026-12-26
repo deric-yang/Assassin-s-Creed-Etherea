@@ -4,7 +4,7 @@ from bian_horizon import ray
 from bian_neighbours import plane, loft
 from foothill import earth,advance
 
-def relief():
+def relief(survey=False):
     m=Kit('OrchardRidge')
     m.part='Earth'
     rows=[]
@@ -18,6 +18,7 @@ def relief():
     m.patch('Laurel',rows,True)
     from bian_highwood import ledges
     ledges(m)
+    if survey:return m
     from bian_terrace_grade import seat
     seat(m)
     from underway import cut

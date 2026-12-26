@@ -11,7 +11,7 @@ import zipfile
 
 from airbook import typeface, TRACKS
 from daybook import verify, index as fill_guide
-from portable import PAGES, CREDITS, NIGHT_CREDITS, NIGHT_VIEWS, ROOT
+from portable import PAGES, CREDITS, NIGHT_CREDITS, evening_views, ROOT
 
 SHELF = '汴京随行册'
 ARCHIVE = 'Bianjing-Fieldbook.zip'
@@ -89,7 +89,7 @@ def guide(game):
 《汴梁朝暮》　从虹桥出发，往书院和山寺走一趟。片中可以按章转到感兴趣的地方。
 《牡丹棚里》　四十秒看全场，再用八秒跟着两卷绸走。可以逐帧看抛接、喷火和走索。
 《檐上春游》　重游改建前的汴京。选「慢看动作」里的题目，半速回看拾风筝、滑索落地和放河灯。
-《汴京舆图》　对照正交取景与画稿，再看十处登高点怎样揭开云雾。
+《汴京舆图》　对照正交取景与画稿，再看登高时怎样揭开十二处云雾。
 
 想看手里的异闻怎样走，查当事人的姓名或卷名，可以打开「读路书」或「听原声」。每卷只记一种走法。进城后，你可以另作选择。
 """
@@ -237,8 +237,8 @@ def sources(game):
     yield COVER, index(game, notes)
     yield 'Walk.txt', notes.replace('\n', '\r\n').encode('utf-8-sig')
     yield from plates()
-    extra = 'const nightViews=' in (game/'Daybook.html').read_text(encoding='utf-8-sig')
-    for name in PAGES + (NIGHT_VIEWS if extra else ()):
+    extra = evening_views((game/'Daybook.html').read_text(encoding='utf-8-sig'))
+    for name in PAGES + extra:
         yield f'Views/{name}.jpg', game/'Views'/(name + '.jpg')
     for name in CREDITS + (NIGHT_CREDITS if extra else ()):
         yield f'Credits/{name}.txt', game/'Credits'/(name + '.txt')

@@ -1,0 +1,34 @@
+{
+  "origin": "Original sound effects generated with OpenAI Sound for Bianjing",
+  "date": "2026-12-26",
+  "wav": "61fdafcda5378a22e97a39bb815baeb65848c712842943a03bd4691a326ce13a",
+  "latents": "0368cc9fd9a2ac650d347cda66afeb6ab16bb0df6fd68b5e39bff17fb9954281",
+  "request": {
+    "caption": {
+      "description": "A pristine dry Foley reel for the workrooms of an underground craft market, organized into separated sound cues. Mono perspective from one metre away in a quiet studio. Four sets of detailed natural acoustic sounds with clean silent gaps between groups. Air, paper, porcelain, dark timber. No voices or footsteps, absolutely no musical sound or background noise."
+    },
+    "seconds": 32,
+    "sections": [
+      {
+        "start": 0.31,
+        "end": 6.9,
+        "description": "Two or three separate shivers of many thin dry paper streamers as a draft catches them. A fine delicate flutter against bamboo frames. Each shiver settles completely in two seconds."
+      },
+      {
+        "start": 8.25,
+        "end": 14.68,
+        "description": "Several short isolated movements of a potter moving little glazed earthenware cups on a stone bench, ceramic scraping, with a few small high glancing clinks. Delicate, with seconds of silence in between."
+      },
+      {
+        "start": 16.26,
+        "end": 22.81,
+        "description": "Carpenter working aged hardwood with a wooden mallet on a mortise joint, two distinct groups of gentle, deep hollow resonant knocks, spaced irregularly. Natural hand tool, never rhythmic."
+      },
+      {
+        "start": 24.38,
+        "end": 31.4,
+        "description": "Two or three slow, wavering creaks from the hinge of an old heavy wooden chest, as if lifting the lid just a little. Wooden groan then each creak dies out naturally."
+      }
+    ]
+  }
+}

@@ -157,6 +157,24 @@ def votive():
     table(m,(.527,0,0),3.149,.608,.773)
     candles(m,(.576,.828,.776))
     candles(m,(.523,-.911,.776),4)
+    # Offer the same three choices the gatekeeper lends out. The posts
+    # go inside the masks. Four wax sticks leave the outer stand clear.
+    for i,label in enumerate(('赤狐','花神','判官')):
+        y=(i-1)*.493
+        m.lathe('Charred',(.503,y,.772),[(0,.166),(.03,.166),(.046,.143),(.073,.123),(.079,.096)],12)
+        m.ring('Burnished',(.503,y,.805),.153,.012,12)
+        m.post('Elm',.47,y,.827,.327,.033,8)
+        m.rod('Oak',(.466,y,1.056),(.598,y,1.055),.029,9)
+        plaque(m,label,(.766,y,.779),0,.095,'GoldCord','OldLacquer')
+        m.pipe('MountedMadder',[(.479,y,1.163),(.361,y+.146,1.074),(.428,y+.183,.951),(.447,y+.168,.86)],.017,6)
+    for s in [-1,1]:
+        # Small tied red slips beneath smoke-blackened eaves.
+        for i in range(8):
+            y=s*(1.621+.093*i)
+            q=.09*sin((i+3)*2.19)
+            m.rod('Cord',(.263,y,2.706),(.28,y,2.382+q),.006,5)
+            m.box('GoldCord' if i%3==0 else 'MountedMadder',(.292,y,2.215+q),(.018,.061,.349),q*65)
+            m.ring('Burnished',(.307,y,2.374+q),.016,.005,8,X)
     roof(m,3.157,6.16,1.84,.716,.219,rich=True)
     return m
 

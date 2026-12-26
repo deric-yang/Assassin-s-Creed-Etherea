@@ -183,6 +183,176 @@
                 Next-=L;Begin=End;
             }
         }
+        // Measured diagrams on the unpainted margin, not a second set of
+        // surface landmarks. The little house seals share the map's hit test.
+        void FoldedPlan(const ARiverRunner& R,int32 Selected,const FBox2D& Dock,UTexture2D* Plates)
+        {
+            namespace Doors=River::Doorway;
+            const FVector2D B=Doors::Corner(Dock);
+            const FVector V=(R.GetActorLocation()-FVector(0.,0.,R.GetCapsuleComponent()->GetScaledCapsuleHalfHeight()))*.01;
+            const bool Lane=Doors::Lane(Selected);
+            const bool High=Lane && Doors::Under(V) && V.Z>-22.74;
+            const float X=B.X,Y=B.Y;
+            const FLinearColor Beige(.94f,.806f,.529f),Dark(.025f,.048f,.039f);
+            const FLinearColor Stone(.509f,.754f,.719f);
+            Rect(X-3,Y,357,264,Alpha(Dark,.93f));
+            if(Plates)
+            {
+                const double Offset=Lane?.0:.5;
+                Sheet(Plates,X-3,Y,357,237,FLinearColor(.81f,.76f,.66f),{.0,Offset+.001},{1.,Offset+.499});
+            }
+            Rect(X-3,Y,357,1,Alpha(Brass,.55f));
+            Rect(X-3,Y+263,357,1,Alpha(Brass,.55f));
+            const auto Join=[&](FVector2D A,FVector2D D,FLinearColor Col,float Thick=1.2f)
+            {
+                Line(X+A.X,Y+A.Y,X+D.X,Y+D.Y,Col,Thick);
+            };
+            const auto Legend=[&](FVector2D A,const TCHAR* T,float S,float L,FLinearColor Ink)
+            {
+                Text(T,X+A.X,Y+A.Y-S*.72f,S,Ink,0,.5f,L,true);
+            };
+            const auto Block=[&](const FBox2D& Q,FLinearColor Tint,FLinearColor Ink,bool Double)
+            {
+                Rect(X+Q.Min.X,Y+Q.Min.Y,Q.GetSize().X,Q.GetSize().Y,Tint);
+                const FVector2D NE(Q.Max.X,Q.Min.Y),SW(Q.Min.X,Q.Max.Y);
+                Join(Q.Min,NE,Ink,Double?2.7f:1.27f);Join(NE,Q.Max,Ink);
+                Join(Q.Min,SW,Ink);Join(SW,Q.Max,Ink);
+                if(Double)Join(Q.Min+FVector2D(1.,3.),NE+FVector2D(-1.,3.),Alpha(Ink,.67f),.9f);
+            };
+            // Separate ink from the moving compass. The seals slide along their
+            // own eaves without moving the point they name or the destination.
+            const FVector2D Now=Lane?Doors::LaneXY(V.X,V.Y):Doors::StageXY(V.X,V.Y);
+            const bool VisibleHere=Now.X>5 && Now.X<346 && Now.Y>6 && Now.Y<227 &&
+                (Lane?Doors::Under(V):FMath::Abs(V.Z-16.2)<1.53);
+            const auto Plaque=[&](FVector2D At,const TCHAR* What,float Size,float Len,bool Lit,FLinearColor Ink)
+            {
+                const float Half=Len*.5f;
+                if(VisibleHere && FMath::Abs(Now.X-At.X)<Half+12. && FMath::Abs(Now.Y-At.Y)<21.)
+                {
+                    const double Above=At.Y-22.,Below=At.Y+22.;
+                    At.Y=Above>=12. && (Now.Y>=At.Y || Below>223.)?Above:Below;
+                }
+                const FLinearColor Paint=Alpha(Lit?Lacquer:Dark,Lit?.97f:.78f);
+                Rect(X+At.X-Half,Y+At.Y-10,Len,21,Paint);
+                for(const double Side:{-1.,1.})
+                {
+                    const double End=At.X+Side*Half;
+                    Join({End,At.Y-9.},{End,At.Y+9.},Alpha(Ink,Lit?.93f:.61f),Lit?1.8f:1.2f);
+                    if(Lit)for(const double Edge:{-9.,9.})
+                        Join({End,At.Y+Edge},{End-6.*Side,At.Y+Edge},Brass,1.12f);
+                }
+                Legend(At,What,Size,Len-7.f,Ink);
+            };
+            const auto Thread=[&](FVector2D A,FVector2D D)
+            {
+                Join(A,D,Alpha(Black,.67f),4.28f);
+                Join(A,D,FLinearColor(.954f,.544f,.147f),2.04f);
+            };
+            const auto Needle=[&](FVector2D At)
+            {
+                const double A=FMath::DegreesToRadians(R.GetControlRotation().Yaw);
+                const FVector2D Dir(FMath::Cos(A),FMath::Sin(A));
+                const FVector2D Cross(-Dir.Y,Dir.X);
+                Field(X+At.X,Y+At.Y,7.f,Black,16);
+                for(const auto& Casing:{Black,Letter})
+                {
+                    const float Width=Casing==Black?4.25f:2.f;
+                    for(const double Side:{-1.,1.})
+                        Join(At+Dir*12.9,At+Dir*4.+Cross*(Side*4.33),Casing,Width);
+                    Join(At,At+Dir*12.9,Casing,Width);
+                }
+                Field(X+At.X,Y+At.Y,5.9f,Letter,16);
+                Field(X+At.X,Y+At.Y,3.92f,Lacquer,16);
+            };
+            if(Lane)
+            {
+                const auto Pt=Doors::LaneXY;
+                const auto Pool=Doors::PondBox();
+                const bool bLetters=R.Scroll.Entries[Selected].bLetters;
+                if(!Plates)
+                {
+                    Block(Pool,Alpha(Stone,.15f),Stone,false);
+                    for(const double Along:{69.03,113.46})
+                        for(int32 I=0;I<=8;++I)
+                        {
+                            const double Here=-237.4+I*1.135;
+                            Join(Pt(Here,Along-2.2),Pt(Here,Along+2.2),Brass,I%4==0?2.2f:1.25f);
+                        }
+                    for(double A:{99.57,103.43})Join(Pt(-240.47,A),Pt(-214.,A),High?Brass:Beige,2.f);
+                    for(int32 I=0;I<=6;++I)
+                        Join(Pt(-212.99,87.9+I*1.34),Pt(-210.47,87.9+I*1.34),Brass,1.5f);
+                }
+                // A reader inside sees a thread beginning at the compass.
+                // Its first turn is exactly the same uphill/downhill decision
+                // as the walking guide, even over the kiln or paper workshop.
+                TArray<FVector> LineOfTravel;
+                Doors::Trace(Selected,LineOfTravel,VisibleHere?&V:nullptr,bLetters);
+                const TCHAR* Turn=nullptr;
+                for(int32 I=1;I<LineOfTravel.Num();++I)
+                {
+                    const auto& P=LineOfTravel[I-1];
+                    const auto& Q=LineOfTravel[I];
+                    if(Q.Y<63.15)continue;
+                    const auto From=Pt(P.X,FMath::Max(63.15,P.Y)),To=Pt(Q.X,Q.Y);
+                    Thread(From,To);
+                    if(FMath::Abs(Q.Z-P.Z)<.74 || P.Y<63.15)continue;
+                    const bool Up=Q.Z>P.Z;
+                    if(!Turn)Turn=Up?TEXT("沿金线到朱印处上阶"):TEXT("沿金线到朱印处下阶");
+                    // A scarlet seal and chevron at the middle of each flight.
+                    const FVector2D At=(From+To)*.5;
+                    Field(X+At.X,Y+At.Y,7.92f,Black,12);
+                    Field(X+At.X,Y+At.Y,6.92f,Lacquer,12);
+                    const double Sign=Up?-1.:1.;
+                    for(const double Side:{-1.,1.})
+                        Join(At+FVector2D(0,Sign*3.),At+FVector2D(Side*4.6,-Sign*2.2),Letter,2.2f);
+                }
+                const auto Aim=Doors::Target(Selected,bLetters);
+                const auto Mark=Pt(Aim.X,Aim.Y);
+                if(Selected==Doors::Clay || Selected==Doors::Wood)
+                    Diamond(X+Mark.X,Y+Mark.Y,5.4f,Brass,2.f);
+                Plaque(Pool.GetCenter(),TEXT("后池"),14.f,39.f,bLetters,bLetters?Letter:Stone);
+                for(const auto& Site:Doors::Rooms())
+                {
+                    if(Site.MinY==97. && Site.MinX>-237. && Site.High!=High)continue;
+                    const FBox2D Q=Doors::Box(Site);
+                    const bool Lit=Site.Page && (Site.Page==Selected || Site.Page==R.Scroll.Hover) &&
+                        !(Site.Page==Doors::Pool && R.Scroll.Entries[Doors::Pool].bLetters);
+                    const FLinearColor Ink=Lit?Letter:Site.High?Beige:FLinearColor(.87f,.954f,.86f);
+                    if(!Plates)Block(Q,Dark,Ink,Site.High);
+                    Plaque(Q.GetCenter(),Site.Label,14.8f,FMath::Min(float(Q.GetSize().X+4.),9.f+FCString::Strlen(Site.Label)*15.3f),Lit,Ink);
+                }
+                const TCHAR* Footer=Turn?Turn:High?TEXT("身在二层　·　沿金线走连廊"):
+                    TEXT("点选铺名　·　按 E 设路引");
+                Legend({175.,247.},Footer,14.54f,337,Beige);
+            }
+            else
+            {
+                const auto Pt=Doors::StageXY;
+                if(!Plates)
+                {
+                    Block({Pt(61.46,-159.95),Pt(76.8,-149.82)},Alpha(Brass,.12f),Beige,true);
+                    Block({Pt(61.46,-157.6),Pt(65.44,-150.1)},Lacquer,Letter,false);
+                    Block({Pt(69.24,-159.95),Pt(76.78,-155.89)},Dark,Beige,false);
+                    for(int32 I=0;I<=18;++I)
+                    {
+                        const double At=74.23+I*.682;
+                        Join(Pt(At,-149.2),Pt(At,-146.31),Alpha(Stone,.8f),1.5f);
+                    }
+                }
+                const FVector2D Back=Pt(86.6,-141.63),Side=Pt(74.23,-141.62);
+                Thread(Pt(86.6,-147.7),Back);Thread(Back,Side);
+                Thread(Side,Pt(74.23,-151.93));
+                for(int I:{-1,1})Thread(Pt(74.23,-151.93),Pt(74.23+I*.5,-150.86));
+                Plaque(Pt(63.59,-153.95),TEXT("小春台"),15.4f,55,true,Letter);
+                Plaque(Pt(73.1,-157.92),TEXT("雅间"),15.5f,43,false,Beige);
+                Plaque(Pt(68.74,-154.18),TEXT("茶席"),15.f,40,false,Letter);
+                Plaque(Pt(83.65,-156.52),TEXT("西阁三层"),17.f,84,false,Beige);
+                Plaque(Pt(80.21,-143.91),TEXT("绕回西侧"),14.5f,73,false,Letter);
+                Plaque(Pt(70.54,-147.75),TEXT("楼梯"),15.6f,43,false,Beige);
+                Legend({175.,246.},TEXT("上完两段楼梯，过回廊再进门。"),15,338,Beige);
+            }
+            if(VisibleHere)Needle(Now);
+        }
         void Brushstrokes(float X,float Y,float Length,FLinearColor Tone)
         {
             for(int I=0;I<12;I++)
@@ -449,7 +619,7 @@
             if(Marked)Field(X,Y-R-9.f,5.f,Lacquer,4);
         }
 #include "RiverRoofIndex.inl"
-        void Chart(const ARiverRunner& R,const FString& Here,UTexture2D* Paper,UTexture2D* Silk,UTexture2D* Mist)
+        void Chart(const ARiverRunner& R,const FString& Here,UTexture2D* Paper,UTexture2D* Silk,UTexture2D* Mist,UTexture2D* Plates)
         {
             const auto& Scroll=R.Scroll;
             const int32 Wish=Scroll.Leaf-FRiverWish::FirstLeaf;
@@ -654,15 +824,18 @@
                 Text(Scroll.ViewIndex(Selected)>=0?(Spot.bComplete?TEXT("望点　·　点击印记传送"):TEXT("鸟瞰　·　登高开图")):Spot.Kind,X,Y,17,Parchment,0,0,335,true,123);
                 Text(Spot.Title,X-2,Y+31,36,Letter,1,0,356,true,68);
                 Brushstrokes(X,Y+103,343,Letter);
+                const bool Plan=River::Doorway::Plan(Selected);
+                if(Plan)FoldedPlan(R,Selected,Dock,Plates);
+                const float NextY=Y+(Plan?270:0);
                 for(int32 I=0;I<Spot.Lines.Num();++I)
-                    Text(Spot.Lines[I],X,Y+121+I*32,16,Letter,0,0,360,true);
+                    Text(Spot.Lines[I],X,NextY+121+I*32,16,Letter,0,0,360,true);
                 const bool bMarked=R.Bookmark==Selected;
                 if(Spot.bActive)
                     Text(bMarked && Selected==FRiverWish::Chart && R.Traverse && R.Traverse->Wish.HasRead(R.Traverse->Wish.Follow)?
-                         TEXT("E　再寻河灯"):bMarked?TEXT("E　撤去路引"):TEXT("E　标记此处"),X,Y+305,18,Brass,0,0,210,true);
+                         TEXT("E　再寻河灯"):bMarked?TEXT("E　撤去路引"):TEXT("E　标记此处"),X,NextY+305,18,Brass,0,0,210,true);
                 if(Scroll.ViewIndex(Selected)>=0 && Spot.bComplete)
-                    Text(TEXT("G　传送"),X+238,Y+305,18,Brass,0,0,116,true);
-                else if(Spot.bComplete)Text(TEXT("已访"),X+275,Y+305,18,Parchment,1,0,96,true);
+                    Text(TEXT("G　传送"),X+238,NextY+305,18,Brass,0,0,116,true);
+                else if(Spot.bComplete)Text(TEXT("已访"),X+275,NextY+305,18,Parchment,1,0,96,true);
             }
             else
             {

@@ -208,7 +208,10 @@ def blockout(t):
     for d in (-1,1):
         t.box('Farm_Toe',(d*99.,d*297.,-2.83),(172.,94.,5.5),'Street',block=False)
         t.box('Farm_Toe',(d*99.,-d*297.,-2.83),(172.,94.,5.5),'Street',block=False)
-        t.box('Farm_Heel',(d*201.,0.,-2.83),(32.,688.,5.5),'Street',block=False)
+        # This apron has no collision. Keep the two ends supporting the
+        # horizon beyond the fence, leaving natural soil around the shaft.
+        for lo,hi in ([(-344.,-9.),(26.,344.)] if d<0 else [(-344.,344.)]):
+            t.box('Farm_Heel',(d*201.,(lo+hi)*.5,-2.83),(32.,hi-lo,5.5),'Street',block=False)
         t.box('Farm_Brink',(d*BRINK_X,0.,46.),(1.,501.,104.),'Stone',dress=False)
         t.box('Farm_Brink',(0.,d*BRINK_Y,46.),(371.,1.,104.),'Stone',dress=False)
     for x,y,open_sides in HUTS:

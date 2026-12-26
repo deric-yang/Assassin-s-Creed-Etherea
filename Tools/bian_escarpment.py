@@ -13,12 +13,11 @@ from mathutils.bvhtree import BVHTree
 from bian_mesh import Kit,V,Z,OUT
 from bian_woodland import ray,leaf
 
-def surface():
+def surface(survey=False):
     chunks=[];base=[];start=0
-    catalog=json.loads((OUT/'kit.json').read_text())
+    from moon_well import planting_base
     for key,x,z in (('Headwaters',31.,-.3),('OrchardRidge',0.,0.)):
-        data=(OUT/('SM_'+key+'.glb')).read_bytes()
-        assert hashlib.sha256(data).hexdigest()==catalog[key]['sha256']
+        data=planting_base(key,survey)
         size=struct.unpack_from('<I',data,12)[0]
         doc=json.loads(data[20:20+size])
         def view(index):

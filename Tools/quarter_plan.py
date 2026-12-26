@@ -35,8 +35,15 @@ class Ward:
     def solid(self,p,size,yaw=0,pitch=0,view=False,name='-'):
         self.row('box',name,p,yaw,size,flag=view,pitch=pitch)
 
-    def bay(self,key,p,yaw=0,scale=U,h=0,r=78,shadow=True,pitch=0,roll=0):
-        self.row('bay',key,p,yaw,scale,h,r,shadow,pitch,roll)
+    def bay(self,key,p,yaw=0,scale=U,h=0,r=78,shadow=True,pitch=0,roll=0,ash=0,listener=False):
+        # Bit zero permits shadow casting. Optional bits 1..3 choose a
+        # display for pending / public / private endings to the ship story.
+        # Visibility never changes the collision rows or actor indices.
+        assert 0<=ash<=7 and (not ash or self.layer==1)
+        # A tagged paper figure may turn only after it has left the view.
+        assert not listener or (h>0 and self.layer==1 and not ash)
+        flags=int(shadow)|(ash<<1)|(int(listener)<<4)
+        self.row('bay',key,p,yaw,scale,h,r,flags,pitch,roll)
 
     def lanterns(self,p,lm,r,color=(1.,.348,.112)):
         assert self.layer==0 and 6.4<=r<=17.
@@ -63,6 +70,11 @@ class Ward:
         header='# op model x y z yaw pitch roll sx sy sz fit draw room flag\n'
         assert all(len(row.split())==15 for row in self.rows if not row.startswith('#'))
         out.write_bytes((header+'\n'.join(self.rows)+'\n').encode())
+        from pale_yards import map_rooms,lamp_letters
+        for name,generate in [('TradeDoors',map_rooms),('LotusRow',lamp_letters)]:
+            path=ROOT/'Source/Bianjing'/f'River{name}.inl'
+            body=generate()
+            if not path.exists() or path.read_bytes()!=body:path.write_bytes(body)
 
 def compose():
     w=Ward()
@@ -73,7 +85,14 @@ def compose():
     else:
         import mountain_lace
         mountain_lace.author(w)
+    from moon_well import keep_ledge
+    w.rows=[r for r in w.rows if keep_ledge(r)]
     w.rows.append('# Town')
+    # The two exposed lengths of the landing rail follow SM_Rise. Keep
+    # both turns onto the rampart and the entire central flight clear.
+    for x,y,dir in ((51.35,35.,1),(63.65,-44.,-1)):
+        w.solid((x-2.059*dir,y-21.646*dir,11.083),(.169,4.258,1.047),view=False)
+        w.solid((x,y-23.763*dir,11.083),(4.195,.159,1.047),view=False)
     import shadow_lane
     shadow_lane.author(w)
     import wine_lane

@@ -26,10 +26,28 @@ CATALOGUE = json.loads((KIT / 'kit.json').read_text(encoding='utf8'))
 KIT_NAMES = ('ScreeStone', 'Limestone', 'PloverPine', 'Shale', 'RockFern')
 
 
-def surfaces(key):
+GRADED = {
+    'OrchardRidge':'a39bff944df3d4d8ec3ab3a13bd0a862f5b5a98927ef958dd84660ad084f99f1',
+    'Headwaters':'e7d54eae5f0b98929042a375b2f57647c5edf34921b2f563f3bb736971f4de13',
+}
+BEFORE_WELL = {
+    'Headwaters':'d63f1832016609a03d2ea0757bf3424084c95773e3da1f123a8aca751c53d19a',
+    'OrchardRidge':'c9cef654ca87c32de28fd44c2fe15008aa3809f35b2bb1a87cd501b50ce5f9e8',
+    'ScreeWest':'109a417338083985e8f8461dac953d7452ccf443dd369dfb205dc9cfae858f1f',
+    'WesternEscarpment':'18f3dfe07c9a60e2b9f77e2ccea0edce0bfa402bf38ae3f7b5a6ea19487e9eb8',
+}
+
+def surfaces(key,survey=False):
     """As in shelter.glb, but keep the material groups for stone and carpentry."""
-    source = (KIT / ('SM_' + key + '.glb')).read_bytes()
-    assert hashlib.sha256(source).hexdigest() == CATALOGUE[key]['sha256']
+    baseline = survey and key in BEFORE_WELL
+    prior = GRADED if key in GRADED else BEFORE_WELL
+    folder = 'Graded' if key in GRADED else 'Alluvium'
+    mesh = (ROOT / 'QA/Eaves' / folder if baseline else KIT) / ('SM_' + key + '.glb')
+    if baseline and not mesh.exists():
+        raise FileNotFoundError('Run Blender 4.5.17 with -b -P Tools/bed_survey.py before the placement survey')
+    source = mesh.read_bytes()
+    stamp = prior[key] if baseline else CATALOGUE[key]['sha256']
+    assert hashlib.sha256(source).hexdigest() == stamp, (key, 'survey' if baseline else 'terrain')
     size, = struct.unpack_from('<I', source, 12)
     meta = json.loads(source[20:20+size])
     assert len(meta['nodes']) == 1
@@ -69,7 +87,7 @@ def points(triangles):
 
 class Garden:
     def __init__(self):
-        land = next(surfaces('OrchardRidge'))
+        land = next(surfaces('OrchardRidge',survey=True))
         assert land[0] == 'Laurel'
         self.grid = land[1].reshape(330, 538, 3).astype('f8')
         self.i = -self.grid[:, 0, 0]

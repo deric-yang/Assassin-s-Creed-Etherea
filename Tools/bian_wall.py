@@ -119,13 +119,12 @@ def merlon():
     return curtain(Kit('Merlon'))
 
 def rise():
+    from bian_revet import block,bond,stair_head
     m=Kit('Rise')
     # Positive X runs uphill from the toe to the landing. The invisible ramp smooths each 20 cm step.
     t=19.6/53
     for i in range(53):
         h=(i+.59)*.2
-        from bian_revet import block
-        from bian_revet import bond
         m.box('Gritstone',((i+.5)*t,0,h-.168),(t-.018,4.183,.276))
         for l,r in bond(m,-2.117,2.117,4+(i%3==0),.46*(i%2),.113):
             block(m,m.rng.choice(['Gritstone','Stone','Stone','Grey']),((i+.5)*t,(l+r)*.5,h),
@@ -171,7 +170,8 @@ def rise():
             m.beam('Oak',(x+.094,y,z+.307),(x-.104,y,z+.721),.043,.035)
             m.rod('Brass',(x,y-.041,z+.521),(x,y+.041,z+.521),.043,8)
 
-    return m
+    return stair_head(m)
+
 def suspension():
     from gate_hang import FITTINGS
     for key,tone,round_,k,x,z,h,rows in FITTINGS:

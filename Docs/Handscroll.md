@@ -14,11 +14,37 @@
 
 ## 从白塔到水窗
 
-第十一稿的轴测图收录了 2,725 件地表分区构件。七十一个地点与九个参照点全部在镜头里。画里白塔后的一对灯只标借面井口，井下的铺面没有挤到山顶。河水转弯处，岸边的窗和后面的高楼分别落在琉璃坊与丰乐楼。东边的绮霞台以金环为记。
+第十二稿的[作画底图](../Design/Survey/TwelfthStudy/Survey.png)收录了 1,073 批、2,767 件地表构件。补齐井口石壁、面具架、牛马石刻与还名龛后，[新轴测图](../SourceAssets/Handscroll/Survey.png)收录了 1,089 批、2,798 件。镜头容纳七十六个地点和九个参照点。白塔旁的石阶和两盏红灯通往借面井。井下街市另绘，行人要从地面入井。河水转弯处，岸边的窗是琉璃坊，远处四层挑廊围着丰乐楼。东边的绮霞台以金环为记。
 
-`python Tools/check_ink_marks.py` 分开检查两件事。先在两米方格上核对校准时的局部面积变化，避免把整条街折回来。再把二十九个地面或楼层位置投到画面上，和手工量的地标比对。这张 1672 × 941 画稿上，中心距离平均 5.76 像素，最大 14.95 像素。它们包含了画师为构图作的取舍。换画稿后需要重新量地标。实机打开舆图时，印记还会互相让位，鼠标碰撞与传送需要在游戏里另测。
+`python Tools/check_ink_marks.py` 分开检查两件事。先在两米方格上核对校准时的局部面积变化，避免把整条街折回来。再把三十个地面或楼层位置投到画面上，和手工量的地标比对。这张 1672 × 941 画稿上，中心距离平均 3.78 像素，最大 11.22 像素。它们包含了绘图时的构图偏移。换画稿后需要重新量地标。实机打开舆图时，印记还会互相让位，鼠标碰撞与传送需要在游戏里另测。
+
+### 重画后的定位
+
+1. 以左上角为原点，在统一到 1672 × 941 的新画上量出塔基、桥面、商铺、灯洞、楼层等位置。先用游戏里同一处的坐标配对，在 [check_ink_marks.py](../Tools/check_ink_marks.py) 更新画稿的 SHA-256 和 `LANDMARKS`。误差限按地点大小设定。不要用拟合输出倒填测量值。
+2. 可用 [fit_ink.py](../Tools/fit_ink.py) 预估位移。制图机使用 NumPy 2.5.4 和 SciPy 1.18.1。游戏与游览手册不需要这两个库。先用旧表或调整过范围的表作底，输出到一个新文件。例子重做本稿。
+
+   ```powershell
+   ./Local/py/Scripts/python.exe Tools/fit_ink.py QA/NextRegister.inl --basis Design/Survey/TwelfthStudy/Basis.inl
+   ```
+
+3. 更换画稿时加上 `--sheet QA/CityNext.png`。工具同时约束印记距离、街道朝向和拉伸程度。若有超差，先比对原画和底图，检查控制区域的中心与范围。最后仍要用两米网格核验全图。核对后把结果换入校准表，按上文重新编译并导入新画。在地图上从借面井走到白塔，沿两座桥过河，放大丰乐楼，观察金线会不会突然回头。
+
+## 白事巷与小春台
+
+白事巷有两座入口，低街入素雪纸扎铺，拾阶向西进万年棺材铺。中间的冥器铺后院挨着青泥窑，继续走是后池。丰乐楼的小春台在三层西阁，走回廊，绕回西侧，穿花屏进门。
+
+揭开白塔和丰乐楼一带的云雾后，翻到相应铺面或楼层，会展开一页小图。白事巷图中可以直接点三家铺名或寄魂堂，按 **E** 设路引。从地面去鬼市要先到井边借面。进入巷内，金线随脚下的路改画。遇到朱印，尖朝上就上阶，朝下就下阶。青泥窑楼上是封泥库，糊作间楼上是留样阁。上了楼再看小图，屋名会跟着楼层变。 [白事巷的院落和支线路线](Design/WhiteAlley.md)另记各院落的入口、楼层和在场人物。
+
+[院落和楼层底稿](../Design/Survey/FoldedPlan.png)由 [folded_survey.py](../Tools/folded_survey.py) 按游戏内的屋界、梯口、走廊、舞台与茶席位置测绘。[合页画稿](../SourceAssets/Handscroll/TwoLeaves.png)用 OpenAI ImageGen 在底稿上绘制。[两页的记录](../Design/Survey/TwoLeaves.json)保存说明与校验值。原点和楼层判定在 [RiverDoorway.h](../Source/Bianjing/RiverDoorway.h)，步行线路在 [RiverDoorway.cpp](../Source/Bianjing/RiverDoorway.cpp)。改铺面后用 `./Local/py/Scripts/python.exe Tools/quarter_plan.py --carry` 从室内布置表更新印记，用 `./Local/py/Scripts/python.exe Tools/folded_survey.py QA/PlanNext.png` 另存底稿。如需重绘，更新两幅图和记录，再用 `./Tools/ue.ps1 -Script import_folds.py` 导入。重编后用 `./Tools/boatwalk.ps1 -Include Folded -Render` 核对指引、楼梯、铺名点击与未开雾状态。
 
 ## 小范围校核
+
+### 借面井与背街灯火
+
+从[原稿](../Design/Survey/TwelfthStudy/Survey.png)和[当前实测](../SourceAssets/Handscroll/Survey.png)对看，白塔左上方的入口多了一片树冠和石龛，入井方向、河道、街路和远处的楼群没有变。地图仍用第十二稿。背街灯具在地下，不计入地表测绘。两层院落图上另画有三十盏灯的位置，见[白事巷](Design/WhiteAlley.md)。
+
+[井口复核记录](../Design/Survey/TwelfthStudy/Well.json)保留两次底图、改动的网格与上次井口陈设的指纹。核对时还原旧井口的八行记录、扣去单列的地下引路灯，检查剩下的街坊表能否逐字还原。这个记录只对应这一次补景。以后移动街口、增建楼层或改变山形，仍须从新测绘开始。
+
 
 街巷和底画都没变，只在现有街道新增人物或印记时，重编后执行 `./Tools/survey.ps1 -RefreshPins`。它会检查十二次开雾、各区能选中的条目和总数。只要地形、相机或画作的校验值改变，这条命令就无法代替重绘。最后仍需执行 `./Tools/survey.ps1 -Verify`。
 
@@ -60,14 +86,15 @@
 
 ## 当前图卷
 
-- [轴测底图](../SourceAssets/Handscroll/Survey.png) 取自 `heronEavesSurvey20261226000137`。纵向跨度 385 米，宽高比为 16 比 9，横向约 684.444 米。镜头俯角 38°，朝向角 −165°，画上北方朝右略偏上。中心、两层高度的四隅及 67 个地点共 76 处校核，坐标换算与引擎投影最大差 0.00029 像素。绘画的偏移要另看实景。密集处用引线排开重叠的图签，目标保留实景坐标。
+- [复核底图](../SourceAssets/Handscroll/Survey.png)取自 `heronEavesSurvey20261226231531`。纵向跨度 385 米，宽高比为 16 比 9，横向约 684.444 米。镜头俯角 38°，朝向角 −165°，画上北方朝右略偏上。中心、两层高度的四隅及 76 个地点共 85 处校核，坐标换算与引擎投影最大差 0.00029 像素。绘画的偏移要另看实景。密集处用引线排开重叠的图签，目标保留实景坐标。
 - [第一稿](../Design/Survey/FirstStudy/) 曾在虹桥下游多画了一座桥。[第二稿](../Design/Survey/SecondStudy/) 保留了此前的四塔城区。两岸拓建后转动镜头，纳入农田、山口和四处小院。[第三稿](../Design/Survey/ThirdStudy/) 保存了扩建两岸时的版本。[第四稿](../Design/Survey/FourthStudy/) 保存了调整瓦坡、连桥和步索后的版本。[第五稿](../Design/Survey/FifthStudy/) 调整山体、窟室、讲堂、曲水与四塔。[第六稿](../Design/Survey/SixthStudy/) 的月轮塔和书院重叠较多。[第七稿](../Design/Survey/SeventhStudy/) 露出塔后的讲堂。[第八稿](../Design/Survey/EighthFinal/) 记录山寺与崖顶小殿。
 - [第九稿](../Design/Survey/NinthFinal/City.png) 用更淡的青灰画山路、用赭红点出戏台与狮馆。左下方的小河穿过双汊埠，石桥旁的空院是长庆狮馆，院心可以看见梅花桩。从月轮塔往虹桥看，书肆街在书院和桥市之间。登高时可借虹桥、东门和河口辨方向。画中街巷有伸缩，图签仍然跟着实景移动。
-- [第十稿](../SourceAssets/Handscroll/City.png) 依据本轮的轴测图重绘。南面的重檐望楼和北面的钟楼分守东水门两侧。书肆街新添烤饼和面馆两枚印章，哪一家在跟前，沿图上的引线看。西山坡上补入石阶与树丛。画上的烟、檐和水巷略有夸张，确切的出入口以实景为准。
-- 对照绘画和底图后，在[校准表](../Source/Bianjing/RiverInkRegister.inl)写入中心、半径和墨迹偏移量。先校正整条河谷的纵向位置，再用二十二个局部区域调整塔寺、虹桥、两岸村郭、食铺与城楼。游戏将相同的连续变换用于游人、临时人物、雾、道路和印记，北针在玩家身边取向。地图书签仍然去往原来的三维坐标。路书读取同一份数据。[核对脚本](../Tools/map_fit.py) 每两米抽样一次局部面积变化，第十稿相对正交底图约在 0.511 与 1.738 之间，采样未见反向。
+- [第十稿](../Design/Survey/TenthFinal/City.png) 依据当时的轴测图重绘。南面的重檐望楼和北面的钟楼分守东水门两侧。书肆街新添烤饼和面馆两枚印章，哪一家在跟前，沿图上的引线看。西山坡上补入石阶与树丛。画上的烟、檐和水巷略有夸张，确切的出入口以实景为准。
+- [第十一稿](../Design/Survey/EleventhFinal/City.png)画出两岸水窗和山坡上的绮霞台。[第十二稿](../SourceAssets/Handscroll/City.png)重绘洞口的松石和长阶，展开丰乐楼四层挑廊，另添白事巷与小春台的两幅局部图。
+- 对照绘画和底图后，在[校准表](../Source/Bianjing/RiverInkRegister.inl)写入中心、半径和墨迹偏移量。六十四处校正覆盖河谷、塔寺、虹桥、两岸村郭、食铺与城楼。游戏将相同的连续变换用于游人、临时人物、雾、道路和印记，北针在玩家身边取向。地图书签仍然去往原来的三维坐标。路书读取同一份数据。[核对脚本](../Tools/map_fit.py) 每两米抽样一次局部面积变化，第十二稿相对正交底图约在 0.524 与 1.746 之间，采样未见反向。
 - [云气](../SourceAssets/Handscroll/Clouds.png) 单独绘制，投到考虑地势高低的网格。每次新开游戏，全城重新起雾。已收藏的灯笺和拓印不会揭开地图。未开雾的普通地点无法点选、悬停或翻到。十二个望点仍可辨认。每处望点第一次环望后自动展卷，云气的纹理随画心向左右分开。旧雾与新雾按地区分别计算，已经揭开的街巷始终可见。约两秒半后云气停住，视野退回全卷。玩家可以提前接管移图或收卷。
 - 全图上地名、路引和开雾进度分开显示。未指定路引时，优先提示本区的未解锁望点。在已开雾区域参考距离和游览记录推荐地点。距离按原始三维位置计算，画上引线移开的印章不影响推荐。
-- `heronEavesChartHUD20261226002658` 经十个望点逐区开雾，检查了 737 次路引候选和 253 次未开雾翻页。37 条檐路在 11 次开卷时逐条检查，共有 81 次因仍在雾中而未显示。图上的采样遮蔽率从第一处的 94.86% 降至第九处的 27.53%，最后降至零。已核对全图与放大后的图签位置。落瓦口的图签指向屋面实洞中心，出门后绕开铺位的指引单独定位。[第十稿校核记录](../Design/Survey/Registration.json)
+- `heronEavesChartHUD226a`、补景后的 `heronEavesChartHUD228a` 与补查举杯客人后的 `heronEavesChartHUD20261227001947` 分别逐区登上十二处望点，检查了 988 次路引候选、329 次未开雾翻页。37 条檐路在 13 次开卷时逐条检查，共有 97 次因仍在雾中而隐藏。图上采样遮蔽率从第一处的 97.36% 降至第十一处的 23.77%，再降至零。已复看全图、局部图和书院图。落瓦口的图签指向屋面实洞中心，出门后绕开铺位的指引单独定位。[第十二稿校核记录](../Design/Survey/Registration.json)
 
 第九稿的东门三家铺子增加了能亲手用的汤壶、面案和小秤。[旧底图](../Design/Survey/NinthStudy/BeforeCounters.png)与[旧登记表](../Design/Survey/NinthStudy/BeforeCounters.json)记录改动前的位置。重拍全城底图后，三处铺面之外的测绘文件没有改变。三件旧物与胡二伯的信不另占图签。寻人时可沿原来的铺子与渡口走，当时沿用了第九稿画卷。
 
@@ -75,7 +102,7 @@
 
 醒狮馆的两处梯顶原先各有一段木板盖住侧廊面板。现在托木仍然承重，上层面板止于廊边，转角短栏和楼梯共用柱头。目测可从馆内登两侧楼梯，贴近栏杆转进侧廊，再原路下楼。核对前后的[两处尺寸记录](../Design/Survey/GalleryLandings.json)和[实机路线](../Design/Boatwalk/Seams.txt)。
 
-改动都在檐下。原图的地形、建筑外形、街巷、路标和通行区域没有改变。按原机位重新截取[全城实景](../SourceAssets/Handscroll/Survey.png)，逐项核对原有的 76 个定位点。第十稿保留，原先作画用的底图和登记表存于[第十稿作画记录](../Design/Survey/TenthStudy/)。
+改动都在檐下。原图的地形、建筑外形、街巷、路标和通行区域没有改变。按原机位重新截取[全城实景](../Design/Survey/TenthFinal/Survey.png)，逐项核对原有的 76 个定位点。第十稿保留，原先作画用的底图和登记表存于[第十稿作画记录](../Design/Survey/TenthStudy/)。
 
 在带有美术源文件的工程中，运行 `./Local/py/Scripts/python.exe Tools/landing_fit.py` 检查两侧楼梯、连廊、沿河铺地与书院平台。用 `./Tools/boatwalk.ps1 -Include Seams,Banks -Render -Hz 30` 检查实机行走。两项检查各自负责面板、扶手位置和实际通行情况，仍要观察转角近景。
 
@@ -83,7 +110,8 @@
 
 ## 图画和题字出处
 
-- 第十一稿使用[新轴测图](../SourceAssets/Handscroll/Survey.png)和[第十稿](../Design/Survey/TenthFinal/City.png)两幅参考，以 OpenAI 图像生成工具完成[画作](../SourceAssets/Handscroll/City.png)。[绘图说明](../Design/Survey/City.txt)记录了新街、堤岸和远山的处理方式。
+- 第十二稿依据[井口补景前的实机轴测](../Design/Survey/TwelfthStudy/Survey.png)与[第十一稿](../Design/Survey/EleventhFinal/City.png)使用 OpenAI 图像生成工具重绘。[作画说明](../Design/Survey/City.txt)记录了松石、借面井、绮窗与挑廊的处理。
+- 第十一稿使用[新轴测图](../Design/Survey/EleventhFinal/Survey.png)和[第十稿](../Design/Survey/TenthFinal/City.png)两幅参考，以 OpenAI 图像生成工具完成[画作](../Design/Survey/EleventhFinal/City.png)。[绘图说明](../Design/Survey/EleventhFinal/City.txt)记录了新街、堤岸和远山的处理方式。
 - 第十稿以[作画时的轴测图](../Design/Survey/TenthStudy/Survey.png)和[上一版原画](../Design/Survey/NinthFinal/City.png)为两张输入，用 OpenAI 图像生成重绘。《[绘图说明](../Design/Survey/TenthFinal/City.txt)》记录了构图和配色。[第九稿归档](../Design/Survey/NinthFinal/)保留了画稿、全城实景、登记表、校准表和绘图说明。
 - [第九稿作画时的底图](../Design/Survey/NinthStudy/Survey.png) 来自当时的轴测截图。将[底图缩样](../Design/Survey/NinthStudy/Reference.jpg)和[第八稿](../Design/Survey/EighthFinal/City.png)一同交给 OpenAI 图像生成重绘。之后在远山加栈道、岩层和树丛，重新截图校核。远处小径和隐在林下的檐角都有省略。四塔与桥路的形制、通行处以实景为准。[云气说明](../Design/Survey/Clouds.txt) 单列。
 - 片头以本作侠客、出剑瞬间和虹桥为依据。[绘图说明](../Design/Survey/SwordDance.txt) 同目录下的三幅参考图来自 `heronCowlE4c/Near`、`heronEavesFrontE11c/Sword05` 和 `heronEavesFrontE11c/Rainbow`。游戏另行绘制泼墨题名、英文副题和操作提示。

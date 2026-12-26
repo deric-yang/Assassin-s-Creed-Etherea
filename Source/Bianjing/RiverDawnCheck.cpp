@@ -1,4 +1,7 @@
 #include "RiverProbe.h"
+#include "RiverDoorway.h"
+#include "RiverSound.h"
+#include "RiverVotive.h"
 #include "RiverMode.h"
 #include "RiverDistrict.h"
 #include "RiverEaves.h"
@@ -12,6 +15,7 @@
 #include "RiverLaneSteps.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "ProceduralMeshComponent.h"
 #include "RiverMotion.h"
 #include "Camera/CameraActor.h"
 #include "Components/StaticMeshComponent.h"
@@ -71,6 +75,7 @@ void ARiverProbe::DawnWalk(float Dt)
             Inspection->Destroy(); Inspection=nullptr;
         }
     };
+#include "RiverFoldCheck.inl"
 #include "RiverNightCheck.inl"
 #include "RiverMannersCheck.inl"
 #include "RiverSupperCheck.inl"
@@ -310,7 +315,8 @@ void ARiverProbe::DawnWalk(float Dt)
         if(Op==TEXT("inspect"))
         {
             if(!Bag.bMenu || !Bag.Selected() || Bag.Selected()->Key!=Line[2])
-            {Finish(false,TEXT("Unexpected cabinet item"));return;}
+            {Finish(false,FString::Printf(TEXT("Expected %s in cabinet, got %s on page %d"),*Line[2],
+                Bag.bMenu && Bag.Selected()?*Bag.Selected()->Key:TEXT("(shut or empty)"),Bag.Page));return;}
         }
         else if(Bag.Satchel.Contains(Line[2])!=(Value(3,1.)>0.))
         {Finish(false,TEXT("Wrong gift at landing"));return;}

@@ -1,0 +1,75 @@
+{
+  "registration": "a87dbcaff849ac377f3516ffdd4ecb0cebe7dd61d3a69fc8163114f71325b3a4",
+  "prior": {
+    "probe": "heronEavesSurvey20261226210114",
+    "placements": 2767,
+    "batches": 1073,
+    "capture": "8da84040d8ca4636f4a543d5bdde7d7d04074f2afbd56b2c1987fb781d41d48d"
+  },
+  "repaired": {
+    "probe": "heronEavesSurvey20261226231531",
+    "placements": 2798,
+    "batches": 1089,
+    "capture": "cfddad0005991c815928eab948953814ef7b27e59b981ae0269a3733df5854c8"
+  },
+  "delta": {
+    "Content/River/Data/Quarters.txt": [
+      "c44a8ac17c4ca21994908d71a42ac3a347e9543eb75ebdc85b98d9484e419203",
+      "eb7bee4e075897ca40b8f1b2b611d4287f8262986f11b99a172d7961d3d5c973"
+    ],
+    "Content/River/Foundry/CragOrchid/SM_CragOrchid.uasset": [
+      null,
+      "6b5449f2142a359c0bc084a9b1e41fef1991ffd989405cdc5f1f653839064018"
+    ],
+    "Content/River/Foundry/HornWatcher/SM_HornWatcher.uasset": [
+      null,
+      "0b8f8f6f8c8022be6f18306c74a6f7f52d97239d69b0a538d28ecce0c61ec00b"
+    ],
+    "Content/River/Foundry/RedDeacon/SM_RedDeacon.uasset": [
+      null,
+      "d1618102d01efe3f98b3cb872be83d43cc0cbdc42187056a42d5ecec01ead3e9"
+    ],
+    "Content/River/Foundry/ReinWatcher/SM_ReinWatcher.uasset": [
+      null,
+      "75a47c9eb4851fa4890a8e66f015f98abb9279c858f4aa207fc5aad86fb01fba"
+    ],
+    "Content/River/Foundry/WetCrag/SM_WetCrag.uasset": [
+      null,
+      "99a15f353e91cf3f83e707963391619db3b09ec9d295dd495cc9b6d10345ad5b"
+    ],
+    "Content/River/Kit/SM_DuskArbour.uasset": [
+      null,
+      "2a009d5bb83a9578235e07a198ba54265df6d5559faaafc3a1e20d5a29402f39"
+    ],
+    "Content/River/Kit/SM_DuskBorrow.uasset": [
+      "4fc1a58e5e06945ef84f1de38318a9ed8fa15e7932c5f372c2fba3a8f6f12b20",
+      "6846bfce7e737a80f0a7ae37dbb9304a10d9c7e352a5787b9a631a4707fdf069"
+    ],
+    "Content/River/Kit/SM_DuskChute.uasset": [
+      "32abe588446e6ba3987d856b7a99b0cab1f8a2fce330d1b064b0951585bb3c78",
+      "a0cb7053b5fdc97a3a1683ac5f3bce6eadcc80767417086ddb9eebecd14ec2bc"
+    ],
+    "Content/River/Kit/SM_DuskSill.uasset": [
+      null,
+      "df13df0fca2f3350f6c748b4241df407c2e180e04610e1df4d9df483c8ff929c"
+    ],
+    "Content/River/Kit/SM_DuskSteps.uasset": [
+      "5e9a3196d445482806248454b211718da4a6e23d80a7d80ba8800ee2dc70d4d1",
+      "b83f8fd39eb2ceead719e5f98f8c2fe907bd816347bb8690d9d19d0eb9e42a5f"
+    ],
+    "Content/River/Kit/SM_DuskWall.uasset": [
+      "5f1d0f66fd2a2524a576fb3eff95eb3b30f614b41bc6aab09889281eeaf288d0",
+      "6ab0b4228ff735b5c1d3b2d49c10a93c8de70f5f44e3dcbc2617f34c7b4c73c4"
+    ]
+  },
+  "previous_gate": [
+    "box - -173.528 2.02 0.824 0 0 0 0.476 0.478 4.16 0 0 2 1",
+    "bay DawnLight -173.528 2.934 1.075 90 0 0 1 1 1 1.166 46 2 1",
+    "lamp - -173.528 2.629 1.687 0 0 0 1 0.245 0.058 39 3.114 2 1",
+    "bay PitchOwl -173.528 1.504 0.978 -90 0 0 1 1 1 0.411 32 2 1",
+    "box - -169.872 2.02 0.824 0 0 0 0.476 0.478 4.16 0 0 2 1",
+    "bay DawnLight -169.872 2.934 1.075 90 0 0 1 1 1 1.166 46 2 1",
+    "lamp - -169.872 2.629 1.687 0 0 0 1 0.245 0.058 39 3.114 2 1",
+    "bay RushFox -169.872 1.504 0.978 -90 0 0 1 1 1 0.411 32 2 1"
+  ]
+}

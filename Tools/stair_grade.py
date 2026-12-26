@@ -19,7 +19,7 @@ SIZE = (330, 538)
 
 
 def terrain():
-    name, p, f = next(surfaces('OrchardRidge'))
+    name, p, f = next(surfaces('OrchardRidge',survey=True))
     assert name == 'Laurel' and len(p) == np.prod(SIZE)
     p = p.astype('f8').reshape(*SIZE, 3)
     assert np.allclose(p[:, :, 0], p[:, :1, 0]) and np.allclose(p[:, :, 1], p[:1, :, 1])
@@ -204,7 +204,7 @@ OFFSET = np.array([31.,0.,-.30])
 
 
 def skirt():
-    key,p,f = next(surfaces('Headwaters'))
+    key,p,f = next(surfaces('Headwaters',survey=True))
     assert key=='Laurel'
     n = np.prod(SKIRT)
     v = p[:n].astype('f8') + OFFSET
@@ -461,6 +461,22 @@ def verify(grids,work):
     overhead(work)
     assert all(d<-.04 for _,_,d in review(grids,work))
     assert not masonry(Bearing(*grids),work)[1], 'Inspect the bridge supports'
+    # The cuts for the entrance stair and the shaft destroy the rectangular
+    # vertex order. Repeat contact checks against the actual installed
+    # meshes, rejecting the distant sectors before the footprint clip.
+    cut=[]
+    for name,offset in [('OrchardRidge',0.),('Headwaters',OFFSET)]:
+        label,v,c=next(surfaces(name))
+        assert label=='Laurel'
+        p=(v.astype('f8')+offset).reshape((-1,1,3))
+        near=(p[:,0,0]<-121.)&(p[:,0,0]>-278.)&(abs(p[:,0,1])<189.)&(p[:,0,2]>-.7)
+        tri=c[near[c].any(1)].astype('i8')
+        cut.append((p,tri))
+        spans=constraints(p,tri,work)
+        if name=='OrchardRidge':assert len(spans)==len(work)
+        assert all(d<-.04 for _,_,d in check_works(p,spans))
+        print('After quarrying',name,len(spans),'covered treads, shelves and ramps')
+    assert not masonry(Bearing(*cut),work)[1], 'Inspect cut near an abutment'
 
 
 def roads(path):

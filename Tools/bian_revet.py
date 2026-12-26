@@ -5,6 +5,7 @@ Ridges, broken lips and gutters are modelled at throwing distance.
 from bian_mesh import *
 from bian_stone import block as base_block, grass
 from functools import partial
+from math import degrees
 block=partial(base_block,dressed=True)
 from bian_carpentry import board
 
@@ -129,6 +130,118 @@ def paving(key,bay):
                 grass(m,(x+(.145 if x>0 else -.145),lo+.017,.016),u(.035,.097),10)
                 for i in range(5):
                     m.melon('Rill',(x+u(-.09,.09),lo+u(-.16,.14),.015),u(.013,.036),u(.008,.016),.007,6,3)
+    return m
+
+
+def stair_head(m):
+    """The two posterns have opposite bearings. In either frame the curtain
+    is to the right (+Y) and the uncovered side of the landing is at -Y.
+    The stairs meet a 4.3 m square at z=10.6. Leave both desire lines open."""
+    u=m.rng.uniform
+    pick=m.rng.choice
+    m.part='Turning flags'
+    # The band falls slightly into the outside channel. Keep the old
+    # smooth collision deck as the bed below the dressed stones.
+    runs=[-2.18,-1.87,-1.566,-.949,-.33,.29,.91,1.526,2.149]
+    for row,(a,b) in enumerate(each(runs)):
+        gutter=row==1
+        curb=row==0
+        height=10.609 if gutter else 10.675 if curb else 10.616+.0017*a
+        n=6 if curb or gutter else 4
+        for i,(lo,hi) in enumerate(bond(m,19.60,23.587,n,.47*(row%2),.097)):
+            x=(lo+hi)*.5
+            y=(a+b)*.5
+            z=height+u(-.001,.0013)
+            gap=u(.008,.011)
+            tone=pick(['Rill','Gritstone']) if gutter else pick(['Stone','Grey','Stone','Stone','Gritstone'])
+            block(m,tone,(x,y,z),hi-lo-gap,b-a-gap,.16 if curb else .107,u(.008,.014))
+            if not gutter:continue
+            if i==3:
+                m.box('Iron',(x,y,z+.001),(.297,.197,.016))
+                for j in range(7):
+                    m.box('Burnished',(x-.134+.0446*j,y,z+.012),(.012,.207,.011))
+                outlet=x
+            elif i in (1,5):
+                grass(m,(lo+.051,a+.016,z+.003),u(.052,.112),11)
+            else:
+                for j in range(4):
+                    m.melon('Rill',(lo+u(.02,.21),a+u(.033,.12),z+.005),u(.01,.03),.014,.011,6,3)
+    for i,(l,r) in enumerate(bond(m,-2.18,2.148,6,0,.094)):
+        block(m,'Grey' if i%3!=1 else 'Stone',(23.77,(l+r)*.5,10.673 if i<5 else 10.632),
+              .353,r-l-.011,.159,.019)
+
+    m.part='Drip course'
+    # The end profile conceals the original core from below as well.
+    for i,(z,h,p) in enumerate([(9.711,.211,.067),(9.932,.216,.046),(10.144,.196,.06),
+                                 (10.305,.118,.091),(10.443,.144,.118)]):
+        for a,b in bond(m,19.55,23.94,7-(i>2)*2,.47*(i%2),.095):
+            ashlar(m,pick(['Gritstone','Stone','Grey'] if i!=3 else ['Rill','Gritstone']),
+                   ((a+b)*.5,-2.147,z),b-a-.008,h-.004,.01,p,-pi*.5)
+        for a,b in bond(m,-2.19,2.164,7-(i>2)*2,.48*(i%2),.08):
+            ashlar(m,'Stone' if i%2==0 else 'Gritstone',(23.898,(a+b)*.5,z),b-a-.008,h-.004,.012,p)
+    # An iron-lined water chute with stone cheeks, a dark open centre
+    # and a narrow lip that throws the drip beyond the end of the braces.
+    x=outlet
+    m.beam('Gritstone',(x,-2.2,10.147),(x,-2.649,10.113),.366,.086)
+    m.beam('Iron',(x,-2.2,10.198),(x,-2.644,10.165),.218,.018)
+    m.box('Charred',(x,-2.247,10.257),(.231,.033,.117))
+    for side in (-1,1):
+        q=x+.15*side
+        m.beam('Grey',(q,-2.203,10.236),(q,-2.643,10.203),.069,.14)
+        m.rod('Gritstone',(q,-2.645,10.207),(q,-2.667,10.207),.043,9)
+    m.beam('Burnished',(x-.185,-2.605,10.062),(x+.185,-2.605,10.062),.043,.028)
+
+    m.part='Knee braces'
+    # Transfer the load to the curtain, leaving the long lane below clear.
+    m.box('Timber',(21.75,0,9.574),(4.292,4.268,.087))
+    for i in range(12):
+        m.box('Oak' if i%4==1 else 'Timber',(19.777+i*.357,0,9.521),(.348,4.255,.025))
+    for y in (-1.828,.043,1.806):
+        m.beam('Timber',(19.39,y,9.388),(24.059,y,9.388),.251,.265)
+        m.box('Iron',(24.04,y,9.388),(.057,.272,.283))
+        m.rod('Brass',(24.067,y,9.388),(24.088,y,9.388),.036,9)
+    for x in (19.879,21.73,23.579):
+        m.box('Gritstone',(x,1.943,8.38),(.477,.541,1.829))
+        for j in range(3):
+            m.box('Grey' if j==2 else 'Stone',(x,1.633-j*.28,8.533+j*.237),
+                  (.53+j*.061,1.121+j*.567,.239))
+        m.beam('Timber',(x,2.188,9.18),(x,-2.36,9.18),.281,.267)
+        m.beam('Timber',(x,1.748,7.706),(x,-1.842,9.161),.236,.213)
+        m.beam('Oak',(x,.201,8.42),(x,-.119,9.126),.161,.168)
+        for y in (-2.269,-1.631,.241):
+            m.box('Iron',(x,y,9.176),(.292,.069,.288))
+        m.box('Iron',(x,-2.36,9.179),(.24,.032,.219))
+        m.rod('Burnished',(x,-2.373,9.179),(x,-2.421,9.179),.072,10,.061)
+        m.rod('Brass',(x,-2.418,9.179),(x,-2.434,9.179),.024,8)
+    m.part='Gallery returns'
+    # Return the flight's newel around both exposed sides. The iron shoes
+    # straddle the stone channel. The front of the stair remains open.
+    corners=[V((19.53,-2.112,10.615)),V((23.763,-2.013,10.615)),V((23.763,2.036,10.615))]
+    for a,b in zip(corners,corners[1:]):
+        u=(b-a).normalized()
+        v=Z.cross(u)
+        yaw=degrees(atan2(u.y,u.x))
+        for i in (1,2):
+            p=a.lerp(b,i*.5)
+            m.lathe('Grey',p,[(-.023,.163),(.101,.159),(.125,.12),(.18,.123),(.228,.09)],8)
+            m.box('Timber',p+.639*Z,(.172,.172,.961),yaw)
+            for h in (.264,.858,1.002,1.108):
+                m.box('Iron',p+h*Z,(.189,.186,.033),yaw)
+                m.rod('Burnished',p+h*Z-v*.101,p+h*Z+v*.101,.018,7)
+            m.lathe('Stone',p,[(1.117,.145),(1.163,.134),(1.206,.152),(1.237,.125),
+                               (1.265,.09),(1.289,.019)],12)
+        for h,w,d in ((.276,.087,.079),(.756,.067,.058),(.959,.133,.111),(.976,.115,.121)):
+            m.beam('Timber' if h!=.976 else 'Oak',a+Z*h,b+Z*h,w,d)
+        # Deep criss-crossed joinery and four iron bosses per half-bay.
+        for i in range(8):
+            p=a.lerp(b,(i+.5)*.125)
+            m.beam('Timber',p-u*.19+Z*.266,p+u*.19+Z*.767,.051,.061)
+            m.beam('Oak',p-u*.19+Z*.767,p+u*.19+Z*.266,.079,.038)
+            m.rod('Iron',p+Z*.519-v*.066,p+Z*.519+v*.066,.074,8)
+            m.rod('Burnished',p+Z*.519-v*.076,p+Z*.519+v*.076,.046,8)
+            if i%2==0:
+                q=p+u*.242
+                m.box('Timber',q+Z*.612,(.081,.092,.691),yaw)
     return m
 
 

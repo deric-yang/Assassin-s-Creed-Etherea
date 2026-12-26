@@ -1,0 +1,62 @@
+place - -153 5.93 .034 180 -8
+run - -171.68 5.93 0
+go - -171.7 3.72 -.285 .18 .24 4 -12 -90
+use -
+wait - .48
+mask - 0
+place - -218.61 126.11 -24.92 172 -5
+wait Court 5.41
+lake - 0
+go - -220.48 127.47 -24.92 .196 .24 9 -9 180
+look Plinth 1.453 180 -8
+use -
+wait Desk 1.342
+wait Rising 1.047
+wait Unfold 2.18
+letter - -1 0
+one -
+wait L0 2.75
+letter - 0 0
+one -
+wait L1 1.47
+letter - 1 0
+one -
+wait L2 1.47
+letter - 2 0
+one -
+wait L3 1.47
+letter - 3 0
+one -
+wait L4 1.47
+letter - 4 0
+one -
+wait L5 1.47
+letter - 5 0
+one -
+wait L6 1.47
+letter - 6 0
+two -
+wait Rows 2.87
+letter - -1 0
+exit -
+wait Shore 1.94
+use -
+wait - 2.45
+two -
+wait - .422
+one -
+wait - .417
+two -
+wait Centre 2.56
+letter - 3 0
+three -
+wait - 2.59
+letter - -1 0
+three -
+wait FarRight 2.52
+letter - 6 0
+one -
+wait Reversal 1.43
+letter - 5 0
+exit -
+wait - 1.92

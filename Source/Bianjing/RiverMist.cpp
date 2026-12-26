@@ -1,4 +1,5 @@
 #include "RiverScroll.h"
+#include "RiverDoorway.h"
 #include "RiverMode.h"
 #include "RiverSurvey.h"
 #include "RiverWatch.h"
@@ -89,7 +90,7 @@ FVector2D FRiverScroll::Site(const FVector& World)
 FVector2D FRiverScroll::Traveller(const ARiverRunner& R)
 {
     const FVector Feet=R.GetActorLocation()-FVector(0.,0.,R.GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-    return Site(Feet*.01);
+    return Site(River::Doorway::Under(Feet*.01)?River::Doorway::Well():Feet*.01);
 }
 int32 FRiverScroll::Vista(int32 Index)
 {

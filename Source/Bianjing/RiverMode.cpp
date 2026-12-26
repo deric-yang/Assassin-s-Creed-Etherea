@@ -1,5 +1,6 @@
 #include "RiverMode.h"
 #include "RiverTimber.h"
+#include "RiverBalcony.h"
 #include "RiverVotive.h"
 #include "RiverRetrieval.h"
 #include "RiverSpire.h"
@@ -1472,6 +1473,8 @@ void ARiverRunner::CalcCamera(float Dt,FMinimalViewInfo& Out)
         Path.Apply(GetActorLocation(),Out);
     }
     else if(Mode==ERunnerMove::Dive || Mode==ERunnerMove::Recover)StrawCamera(Out);
+    if(Mode==ERunnerMove::Free || (Mode==ERunnerMove::Courtyard && Eaves && Eaves->Current()==ERiverVisit::Overlook))
+        River::Balcony::BetweenLamps(GetActorLocation(),Out.Location);
 #if !UE_BUILD_SHIPPING
     static const bool TraceWharf=FParse::Param(FCommandLine::Get(),TEXT("WharfTrace"));
     if(TraceWharf && bWanderer && Boom && (Mode==ERunnerMove::Free || Mode==ERunnerMove::Offer))

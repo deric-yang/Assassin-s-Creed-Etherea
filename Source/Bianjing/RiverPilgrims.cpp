@@ -1,6 +1,7 @@
 #include "RiverEaves.h"
 #include "RiverNight.h"
 #include "RiverBanquet.h"
+#include "RiverChamber.h"
 #include "Components/PointLightComponent.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
@@ -305,12 +306,14 @@ void ARiverEaves::PeopleStep(float Dt)
     for(int32 I=0;I<People.Num();++I)
     {
         auto& N=People[I];
+        if(N.Departure>0 && I!=Focal)River::Night::Leave(*this,N,Dt);
         if(N.Missing)continue;
         const double Range=FVector::Dist(N.At+.5*N.Path,Here);
         const bool Focus=I==Focal;
         const bool Wine=!N.Service.IsNone();
-        const bool Near=(Wine?River::Banquet::InRoom(N,Range,Here.Z-N.At.Z):
-            SameStreet(N) && Range<4130.+N.Path.Size()*.5) || Focus;
+        const bool Ready=!N.HasCues() || River::Chamber::Ready(N,Range,Here.Z-N.At.Z,Focus);
+        const bool Near=Ready && ((Wine?River::Banquet::InRoom(N,Range,Here.Z-N.At.Z):
+            SameStreet(N) && Range<4130.+N.Path.Size()*.5) || Focus);
         if(!Near)
         {
             if(N.Body && N.Body->IsVisible())
@@ -323,12 +326,24 @@ void ARiverEaves::PeopleStep(float Dt)
         if(!N.Body && Spun<(I<First?2:3))
         {
             ++Spun;
-            const bool Grip=N.Service=="Salute" || N.Service=="Soloist";
-            auto& Skin=Wardrobe.FindOrAdd(Grip?N.Type+TEXT("#Stem"):N.Gait.IsNone()?N.Type:N.Type+TEXT("#")+N.Gait.ToString());
+            const bool Model=!N.Portrait.IsEmpty();
+            const bool Grip=!Model && (N.Service=="Salute" || N.Service=="Soloist");
+            const FString Key=Model?TEXT("Portrait#")+N.Portrait:Grip?N.Type+TEXT("#Stem"):
+                N.Gait.IsNone()?N.Type:N.Type+TEXT("#")+N.Gait.ToString();
+            auto& Skin=Wardrobe.FindOrAdd(Key);
             if(!Skin)Skin=River::Asset<USkeletalMesh>(Grip?
                 TEXT("People/")+N.Type+TEXT("/MienStem/SK_")+N.Type+TEXT("MienStem"):River::Gaits::Costume(N));
-            if(!Skin && N.Gait.IsNone())Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/SK_")+N.Type);
-            if(!Skin){N.Missing=true;continue;}
+            if(!Skin && Grip)
+            {
+                UE_LOG(LogTemp,Warning,TEXT("BIAN missing grip %s"),*Key);
+                Skin=River::Asset<USkeletalMesh>(River::Gaits::Costume(N));
+            }
+            if(!Skin && !Model && N.Gait.IsNone())Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/SK_")+N.Type);
+            if(!Skin)
+            {
+                UE_LOG(LogTemp,Error,TEXT("BIAN missing visitor %s"),*Key);
+                N.Missing=true;continue;
+            }
             N.Body=River::Movable<USkeletalMeshComponent>(this,RootComponent);
             N.Body->AddTickPrerequisiteActor(this);
             N.Body->SetSkeletalMeshAsset(Skin);
@@ -336,12 +351,18 @@ void ARiverEaves::PeopleStep(float Dt)
             if(!River::Night::Dress(*this,N)){N.Missing=true;continue;}
             N.Body->SetWorldScale3D(FVector(N.Size));
             N.Body->SetLightingChannels(true,false,true);
-            N.Body->bEnableUpdateRateOptimizations=Wine && N.Seated;
-            N.Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+            N.Body->bEnableUpdateRateOptimizations=Wine && N.Seated && !N.bChamber;
+            N.Body->VisibilityBasedAnimTickOption=N.HasCues()?EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones:
+                EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
             N.Body->SetAnimInstanceClass(URiverMotion::StaticClass());
             N.Motion=Cast<URiverMotion>(N.Body->GetAnimInstance());
             if(!N.Motion){N.Missing=true;continue;}
             if(Wine)River::Banquet::Serve(*this,N);
+            else if(!N.Workshop.IsNone())
+            {
+                N.Motion->LoadLibrary(N.Type,{N.Workshop,"Walk","Rest"});
+                if(N.HasCues())River::Chamber::Bind(*this,N);
+            }
             else if(River::Gaits::Small(N.Gait))
             {
                 N.Motion->bSmall=true;
@@ -351,6 +372,11 @@ void ARiverEaves::PeopleStep(float Dt)
             else N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Talk","Nod","Carry","Pick","Point","Pause","Call"});
             if(!Wine && !N.Path.IsNearlyZero())
                 River::Gaits::Select(*N.Motion,N.Type,N.Gait.IsNone()?FName("Lane"):N.Gait);
+            if(N.bFixedVisage && !N.Path.IsNearlyZero())
+            {
+                N.Body->SetMorphTarget(TEXT("OrchidL"),.73f,true);
+                N.Body->SetMorphTarget(TEXT("OrchidR"),.64f,true);
+            }
             N.Motion->StartPhase=FMath::Frac(N.Phase);
             N.Tool=HandTool(this,N.Body,N.Job);
             ++Loaded;
@@ -375,6 +401,12 @@ void ARiverEaves::PeopleStep(float Dt)
         const float LineTime=Statement?FMath::Max(0.f,Act-(Start<0.f?.247f:Start)):0.f;
         const float Length=Statement?Recital.Length(Journal.Recording):0.f;
         if(Wine)River::Banquet::Attend(N,T,At,Look,Pose,Rate);
+        else if(N.Departure>0 && !Focus && N.At.Y> -537.9)
+        {
+            Pose="Walk";
+            Rate=FMath::Clamp(148.f/FMath::Max(46.f,M.Nominal("Walk")*float(N.Size)),.82f,1.32f);
+        }
+        else if(!N.Workshop.IsNone()){Pose=N.Workshop;Rate=1.f;}
         else if(Courier && !N.Gait.IsNone())River::Gaits::Pass(N,*Player,T,Dt,At,Look,Pose,Rate);
         else if(Courier)
         {
@@ -402,7 +434,7 @@ void ARiverEaves::PeopleStep(float Dt)
         if(N.Flinch>0)
         {
             N.Flinch-=Dt;
-            if(!Wine){Pose="Call";Rate=.84f;}
+            if(!Wine && N.Workshop.IsNone()){Pose="Call";Rate=.84f;}
         }
         if(N.Seated && !Wine)
         {
@@ -414,7 +446,7 @@ void ARiverEaves::PeopleStep(float Dt)
         // Let them take a few short steps to face the visitor. Reverse exactly
         // as far as they came if the player leaves before the turn is complete.
         M.Greeting=FVector2D::ZeroVector;
-        if(Focus && !N.Seated && !Courier &&
+        if(Focus && !N.Seated && !N.bChamber && !Courier &&
            (Current()==ERiverVisit::Scribe || Current()==ERiverVisit::Talk))
         {
             const auto& S=Sites[Selected];
@@ -453,7 +485,12 @@ void ARiverEaves::PeopleStep(float Dt)
             // Rest on the silent tail while waiting for the invitation.
             if(WindowPhase<0.f)WindowPhase=.966f+.031f*float(FMath::Sin(.763*T));
         }
-        M.Pose(Pose,Dt,Rate,.23f,WindowPhase);
+        // Let the man in the wolf mask blend out of his gesture into walking.
+        // A prop always travels on the same timeline as its two palms.
+        const bool Cued=N.HasCues() && (N.bChamber || Pose==N.Workshop);
+        if(Cued)WindowPhase=River::Chamber::Phase(N,N.bChamber?Age:T,Dt,Focus);
+        M.Pose(Pose,Dt,Rate,Cued?.01f:.23f,WindowPhase);
+        if(Cued)River::Chamber::Frame(N,Range,Focus);
         if(Wine && Range>1050.)continue;
         const bool Respond=Focus || N.Flinch>0 || (Range<(Wine?162.:253.) && !Broom && (!Courier || !N.Gait.IsNone()) && !Chant);
         const FVector WatchAt=At+Look.Vector()*(N.Seated && !Chant?361.:49.)+
@@ -470,7 +507,7 @@ void ARiverEaves::PeopleStep(float Dt)
             Listener=FMath::Lerp(Listener,Detail,.925*Attend);
         }
         Recital.Expression(N,I,Respond?Listener:WatchAt,Respond || Chant || Beads || N.Seated,Range);
-        M.Look(Respond?Listener:WatchAt,Wine?(Respond?.38f:.06f):Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
+        M.Look(Respond?Listener:WatchAt,N.bChamber?0.f:!N.Workshop.IsNone()?(Focus?.19f:0.f):Wine?(Respond?.38f:.06f):Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
         if(!N.Witness.IsNone())
         {
             if(Beads && N.Exhibit.IsNone() && !N.Crafted.IsNone() && N.Tool)

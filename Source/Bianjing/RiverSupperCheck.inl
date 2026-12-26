@@ -1,4 +1,4 @@
-    if(Name.Contains(TEXT("Counter")) || Name.Contains(TEXT("Fare")))
+    if(Name.Contains(TEXT("Counter")) || Name.Contains(TEXT("Fare")) || Op==TEXT("testfolio"))
     {
         using FMeal=FRiverSupper;
         if(!P->Fair || !P->Fair->Supper || !P->Eaves || !P->Eaves->Journal.bIsolated)
@@ -108,14 +108,15 @@
             {Fail(TEXT("Inset is missing"));return;}
             Trait(TEXT("counter_turns"));Next();return;
         }
-        if(Op==TEXT("repocket"))
+        if(Op==TEXT("repocket") || Op==TEXT("testfolio"))
         {
             const auto Dir=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Checks"));
             if(J.bWritable || !J.Path.IsEmpty() || !FPaths::IsUnderDirectory(RootFolder,Dir))
             {Fail(TEXT("Unsafe practice folio"));return;}
             auto& Writer=P->Eaves->Journal;
             FRiverJournal Read;
-            Read.Path=RootFolder/FString::Printf(TEXT("Counter%03d.json"),Index);
+            const bool Cabinet=Op==TEXT("repocket");
+            Read.Path=RootFolder/FString::Printf(TEXT("%s%03d.json"),Cabinet?TEXT("Counter"):TEXT("Voyage"),Index);
             if(FPaths::FileExists(Read.Path)){Fail(TEXT("Practice folio exists"));return;}
             Writer.Path=Read.Path;Writer.bWritable=true;Writer.Persist();
             const bool Saved=Writer.bWritable;
@@ -125,11 +126,11 @@
             Read.Tales=J.Tales;
             if(!Saved || !Read.Restore() || Read.Change!=J.Change || Read.Dress!=J.Dress ||
                Read.Blade!=J.Blade || Read.Charm!=J.Charm || Read.Satchel.Num()!=J.Satchel.Num() ||
-               River::Penny::Next(Read.Satchel)!=int(Value(2)))
+               (Cabinet && River::Penny::Next(Read.Satchel)!=int(Value(2))))
             {Fail(TEXT("Lost the thread at a counter"));return;}
             for(const auto& Item:J.Satchel)
                 if(!Read.Satchel.Contains(Item)){Fail(TEXT("Lost a counter gift"));return;}
-            Trait(TEXT("counter_reloads"));Next();return;
+            Trait(Cabinet?TEXT("counter_reloads"):TEXT("folio_checks"));Next();return;
         }
         if(Op==TEXT("fare"))
         {

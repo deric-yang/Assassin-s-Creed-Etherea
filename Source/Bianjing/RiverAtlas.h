@@ -12,6 +12,7 @@ struct FAtlasEntry
     // Optional surveyed elevations along a mountain approach, in metres.
     TArray<double> Heights;
     FVector Destination=FVector::ZeroVector;
+    bool bLetters=false;
     bool bComplete=false;
     bool bActive=true;
     static FAtlasEntry Find(const ARiverRunner& P,int32 Page);

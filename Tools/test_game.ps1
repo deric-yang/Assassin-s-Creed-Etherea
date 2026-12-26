@@ -55,6 +55,9 @@ if(Test-Path -LiteralPath $log){
     if(Select-String -LiteralPath $log -Pattern 'LogLoad: Error: Failed to enter' -Quiet){
         throw "Map selection failed. Check the launch arguments and $log"
     }
+    if(Select-String -LiteralPath $log -Pattern 'BIAN missing (?:grip|shape|visitor|held prop|witness shapes) ' -Quiet){
+        throw "A cast member is missing a mesh, expression or prop. See $log"
+    }
     if(Select-String -Path $log -Pattern 'Failed to compile Material|Default Material will be used|LogMaterial: Error:' -Quiet){throw "Renderer used a fallback. See $log"}
     Select-String -Path $log -Pattern 'BIAN begin|BIAN residents|BIAN .* (FAIL|PASS)|Fatal error|Error: ' |Select-Object -Last 8|ForEach-Object {$_.Line}
 }

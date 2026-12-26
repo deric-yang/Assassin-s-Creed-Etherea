@@ -30,6 +30,39 @@ def architecture(names):
     return RayMeshIntersector(trimesh.util.concatenate(meshes))
 
 
+def district_lens(rows):
+    """Trace the rendered buildings around a moving upper landing.
+
+    Their placement is in Quarters.txt. The reading terrace used in the
+    older pass is across town. Include overhangs and dressed blocks by
+    bounds, even if the object's origin lies outside the lens path.
+    """
+    from daylight_trace import items, geometry
+    catalog = json.loads((ROOT/'SourceAssets/Architecture/kit.json').read_bytes())
+    foundry = json.loads((ROOT/'Design/Foundry.json').read_bytes())
+    eyes = np.array([[float(row[k]) for k in 'xyz'] for row in rows])
+    lo, hi = eyes.min(0)-1., eyes.max(0)+1.
+    parts = {}
+    for name, tm in items(catalog,foundry,bounds_m=(lo,hi)):
+        parts.setdefault(name,[]).append(tm)
+    meshes = []
+    for name, transforms in parts.items():
+        xyz, faces = geometry(name,catalog,foundry)
+        faces = faces.reshape((-1,3))
+        for tm in transforms:
+            placed = xyz @ tm[:3,:3].T + tm[:3,3]
+            take = np.ones(len(faces),dtype=bool)
+            for i in range(3):
+                v = placed[:,i][faces]
+                take &= (v.max(1)>=lo[i]) & (v.min(1)<=hi[i])
+            if take.any():
+                used, triangles = np.unique(faces[take].ravel(),return_inverse=True)
+                meshes.append(trimesh.Trimesh(placed[used],triangles.reshape((-1,3)),process=False))
+    if not meshes:
+        raise ValueError('No district surfaces near the camera')
+    return RayMeshIntersector(trimesh.util.concatenate(meshes))
+
+
 def lens(series, tree):
     def read(*fields):
         return np.array([[float(s[k]) for k in fields] for s in series])
@@ -73,6 +106,8 @@ def measure(folder, check):
     if spire:
         from tower_forms import PREFIX
         tree = architecture({'SutraTurn'} | {p+s for p in PREFIX for s in ('Crown','Ring5')})
+    elif 'BalconyGilded' in folder.name or 'BalconyLanternSea' in folder.name:
+        tree = district_lens(rows)
     else:
         tree = architecture({'Gate', 'Lookout', 'Merlon'} if gate else {'PrecinctBooks'})
     results = {}

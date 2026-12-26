@@ -10,7 +10,8 @@ CATEGORIES=['衣装','兵刃','证物','信札','珍玩','异物']
 MARKET={'CloudSilk':5,'GoldKnife':4,'Firefly':3}
 START=['Heron','Reed','OldJian','ReedDagger']
 RESPONSES=['Mare','ClayPrint','EarCup','MoonHares','Overstep','SeamBowl','FoldGauge','PeelWeight','FirstFare']
-NIGHT=['DoubleFan','WildGoose','InkFlask','CenserBird','BrokenOath','LarkSong','LarkSilk','LarkNote','LarkPass']
+NIGHT=['DoubleFan','WildGoose','InkFlask','CenserBird','BrokenOath','LarkSong','LarkSilk','LarkNote','LarkPass',
+       'AshHull','AshLink','AshPlan','AshCrowd','AshFlood']
 
 
 def bundle():

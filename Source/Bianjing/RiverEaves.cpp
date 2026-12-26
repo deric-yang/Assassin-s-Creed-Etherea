@@ -1,4 +1,5 @@
 #include "RiverEaves.h"
+#include "RiverBalcony.h"
 #include "RiverRitual.h"
 #include "RiverNight.h"
 #include "RiverGaits.h"
@@ -174,7 +175,18 @@ void ARiverEaves::Depart()
     // Give it time to return, without slowing a normal conversation.
     const float Height=Spring.Kind==FRiverSpring::Kite?
         FMath::SmoothStep(142.f,1488.f,Spring.FloatHeight):0.f;
-    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?2.86f:Current()==ERiverVisit::Wells?2.512f:.84f+3.63f*Height);
+    float Return=2.86f;
+    if(Current()==ERiverVisit::Overlook)
+    {
+        const auto& S=Sites[Selected];
+        const bool Feast=S.Tag==TEXT("LanternSea");
+        if(Feast || S.Tag==TEXT("Gilded"))
+        {
+            const double Sweep=FMath::UnwindDegrees(S.Face-Player->InitialAim.Yaw);
+            Return=float(River::Balcony::Back(Feast,Exit,Sweep,Player->InitialAim.Pitch));
+        }
+    }
+    Player->MoveDuration=Exit+(Current()==ERiverVisit::Overlook?Return:Current()==ERiverVisit::Wells?2.512f:.84f+3.63f*Height);
     if((Current()==ERiverVisit::Talk || Current()==ERiverVisit::Scribe) && People.IsValidIndex(Focal) &&
        People[Focal].Motion && People[Focal].Motion->Greeting.X!=0.)Player->MoveDuration=Exit+1.08f;
     if(Current()==ERiverVisit::Quill)Player->MoveDuration=Exit+Verse.Back();
@@ -293,7 +305,7 @@ void ARiverEaves::ActStep(float Dt)
                 South?TEXT("芦湾的渔棚、晒场和汀洲，已收入图中。"):
                 School?TEXT("书院的楼阁、石阶与西廊，已收入图中。"):TEXT("西岸的柳阴、茶楼与纸马街，已收入图中。");
         }
-        if(Act>8.74f)Depart();
+        if(Act>((East || Feast)?River::Balcony::End:8.74))Depart();
     }
     Growth=FMath::Max(0.f,Growth-Dt);
 }

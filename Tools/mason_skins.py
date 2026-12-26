@@ -11,7 +11,7 @@ COLOURS={
 }
 
 def stonework(k):
-    return k.startswith(('Embank','Cartway','QuayBlocks','PuntWalk','InletPath','WharfParapet','ReturnLeaves','StormDoors','Song','Dusk','Silent','SedgePier','Ember','Fete','Wake','Blaze')) or k in ('GateSpan','OilSpan','Merlon','Rise')
+    return k.startswith(('Embank','Cartway','QuayBlocks','PuntWalk','InletPath','WharfParapet','ReturnLeaves','StormDoors','Song','Dusk','Pale','Silent','SedgePier','Ember','Fete','Wake','Blaze')) or k in ('GateSpan','OilSpan','Merlon','Rise')
 
 def bind(k,slot):
     if stonework(k) and slot in COLOURS:return 'MI_Hewn'+slot

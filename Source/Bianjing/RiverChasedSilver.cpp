@@ -90,11 +90,51 @@ namespace BianCase
         for(int I=0;I<24;I++)W.Hoop({0.,.0,-11.93-I*.333},1.671-.021*I,.238,I%3?Jade:Black,16);
         W.Oval({0.,0.,-21.733},{1.73,1.73,1.94},Jade,20,10);
     }
+    static void BrokenLink(FHandwork& W,const FFinish& Iron)
+    {
+        const FFinish Bright(0xB2A298,.871f,.259f),Clay(0x63816D,.022f,.881f),Oxide(0x865331,.148f,.708f);
+        // The shackle was filed at the top. The left and right cuts were
+        // forced apart along different axes and still carry tool marks.
+        auto At=[](double T)
+        {
+            const double K=(T-.5)*2.;
+            const double A=.136+T*(UE_DOUBLE_TWO_PI-.272);
+            return FVector(8.13*FMath::Sin(A),1.064*K*K*K,9.44*FMath::Cos(A));
+        };
+        for(int I=0;I<56;++I)
+        {
+            const FVector A=At(double(I)/56.),B=At(double(I+1)/56.);
+            const double Width=1.149+.052*FMath::Sin(I*1.724);
+            W.Rod(A,B,Width,Width,Iron.Tone(.97f+.083f*FMath::Sin(I*5.1f)),12,false);
+            if(I!=55)W.Oval(B,FVector(Width),Iron,12,6);
+            if(I%7==3)
+                W.Oval(A+FVector(.12,.986,.061),{.421,.167,.359},Oxide,9,4);
+        }
+        for(int I=0;I<2;I++)
+        {
+            const double Sign=I?-1.:1.;
+            const FVector P=At(double(I));
+            const FVector Q=P-FVector(Sign*.166,.0,.0);
+            W.Rod(P,Q,1.171,1.166,Bright,18);
+            for(int J=-4;J<=4;++J)
+            {
+                const double T=.227*J,L=FMath::Sqrt(1.266-T*T)*.936;
+                W.Rod(Q+FVector(0.,T-.071*L,-L),Q+FVector(.0,T+.071*L,L),.026,.019,Iron,5);
+            }
+        }
+        for(int I=0;I<8;I++)
+            W.Oval(At(.385+.006*I)+FVector(-.52,.746,.436*FMath::Cos(I*1.74)),
+                {.466,.369,.524},Clay.Tone(.941f+.146f*FMath::Cos(I*2.f)),8,4);
+        W.Hoop({0.,.0,-11.88},3.848,.912,Iron,24,FQuat(FVector::YAxisVector,UE_DOUBLE_HALF_PI));
+        W.Hoop({0.,.0,-16.731},3.166,.836,Oxide,24,Front());
+    }
+
     void Silver(FHandwork& W,const FBianArticle& A)
     {
         const FFinish Alloy(A.Dye,.64f,.384f),Rim(0xD5A853,.593f,.312f),Patina(0x4C5750,.328f,.591f);
         const FFinish Silk(0xAA422F),Brass(0x7B512F,.556f,.39f);
-        if(A.Form==TEXT("Coin"))Coin(W,A.Key==TEXT("Tomorrow"),Alloy);
+        if(A.Form==TEXT("Link"))BrokenLink(W,Alloy);
+        else if(A.Form==TEXT("Coin"))Coin(W,A.Key==TEXT("Tomorrow"),Alloy);
         else if(A.Form==TEXT("Mirror"))Glass(W,Alloy);
         else if(A.Form==TEXT("Bell"))
         {

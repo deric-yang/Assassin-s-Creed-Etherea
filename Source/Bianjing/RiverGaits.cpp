@@ -39,6 +39,7 @@ bool River::Gaits::Small(FName Gait){return Gait=="Spring" || Gait=="Dash";}
 
 FString River::Gaits::Costume(const FVisitor& N)
 {
+    if(!N.Portrait.IsEmpty())return TEXT("People/")+N.Portrait+TEXT("/Portrait/SK_")+N.Portrait+TEXT("Portrait");
     if(N.Gait=="Tipsy")return TEXT("People/WineGuest/Portrait/SK_WineGuestPortrait");
     if(N.Gait=="Grace")return TEXT("People/CourtHost/Portrait/SK_CourtHostPortrait");
     if(Small(N.Gait))return TEXT("People/")+N.Type+TEXT("/Sapling/SK_")+N.Type+TEXT("Sapling");
@@ -55,6 +56,7 @@ void River::Gaits::Arrivals(ARiverEaves& Town)
         V.Gait=Style;
         V.Type=Style=="Tipsy"?TEXT("Baker"):Style=="Dash"?TEXT("Traveller"):TEXT("Musician");
         V.Job=TEXT("Stroll");
+        V.bCrowdOnly=true;
         V.Size=Size;
         V.At={X*100.,Y*100.,1.};
         V.Path={(End-X)*100.,0.,0.};

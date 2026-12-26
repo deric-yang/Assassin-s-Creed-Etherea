@@ -49,41 +49,47 @@ def hanging(m,x,y,z,h=.51,color='ReedFlame'):
 
 def gate():
     m=Kit('DuskBorrow')
-    m.box('Charred',(0,0,3.78),(.841,5.27,.333))
-    m.box('Vermilion',(.012,0,3.23),(.217,4.884,.198))
+    # Z zero sits 1.081 m below the upper pavement. Lift the canopy and
+    # its complete joints, leaving the steps, feet and plaque proportions.
+    lift=.872
+    m.box('Charred',(0,0,3.78+lift),(.841,5.27,.333))
+    m.box('Vermilion',(.012,0,3.23+lift),(.217,4.884,.198))
     for s in (-1,1):
         y=s*1.828
         m.part='Posts'
         block(m,'KilnMoss',(0,y,.18),.67,.691,.521,.047)
         m.lathe('Stone',(0,y,0),[(.171,.341),(.254,.332),(.284,.297),(.324,.288),(.38,.32),(.483,.241)],16)
-        m.post('Vermilion',0,y,.345,3.37,.198,16,.183)
-        for z in [.604,2.513,3.114]:
+        m.post('Vermilion',0,y,.345,3.37+lift,.198,16,.183)
+        for z in [.604,1.311,2.513+lift,3.114+lift]:
             m.post('Iron',0,y,z-.037,.085,.209,16)
             m.ring('Burnished',(0,y,z+.048),.207,.013,16)
             for t in arc(0,tau,9)[:-1]:
                 m.melon('Brass',(.206*cos(t),y+.206*sin(t),z),.017,.017,.017,6,4)
         for j in range(6):
             m.ring('Cord',(0,y,.91+.051*j),.213,.032,14)
-        m.box('Timber',(0,y,3.73),(2.047,.156,.22))
-        for a in (-1,1):brackets(m,0,y,3.217,a,.946,True)
+        m.box('Timber',(0,y,3.73+lift),(2.047,.156,.22))
+        for a in (-1,1):brackets(m,0,y,3.217+lift,a,.946,True)
         for h in (2.59,3.26):
-            m.beam('Charred',(.138,y,h),(.733,y,3.38),.112)
-        m.beam('Vermilion',(.109,y,3.337),(.981,y,3.337),.109)
+            m.beam('Charred',(.138,y,h+lift),(.733,y,3.38+lift),.112)
+        m.beam('Vermilion',(.109,y,3.337+lift),(.981,y,3.337+lift),.109)
         for z in [3.36,3.62]:
-            m.box('Burnished',(.18,s*.96,z),(.068,1.54,.046))
+            m.box('Burnished',(.18,s*.96,z+lift),(.068,1.54,.046))
         for j in range(10):
-            m.box('Vermilion',(.136,(.29+.142*j)*s,3.467),(.087,.071,.25))
-        m.box('Oak',(0,y,1.717),(.218,.122,2.511))
-        plaque(m,'借一面' if s<0 else '忘一名',(.184,y,1.805),0,.318,'HempPaper','Sealed',True)
-        m.rod('Iron',(-.081,y,3.39),(-.521,y,3.39),.053)
-        for i in range(7):m.ring('Iron',(-.511,y,3.319-i*.092),.071,.013,9,X if i%2 else Y)
-        m.ring('Brass',(-.511,y,2.517),.198,.03,14,Y)
+            m.box('Vermilion',(.136,(.29+.142*j)*s,3.467+lift),(.087,.071,.25))
+        m.box('Oak',(0,y,1.717+lift*.5),(.218,.122,2.511+lift))
+        plaque(m,'借一面' if s<0 else '忘一名',(.195,y,2.426),0,.362,'HempPaper','Sealed',True)
+        m.rod('Iron',(-.081,y,3.39+lift),(-.521,y,3.39+lift),.053)
+        for i in range(8):m.ring('Iron',(-.511,y,3.319+lift-i*.092),.071,.013,9,X if i%2 else Y)
+        m.ring('Brass',(-.511,y,2.425+lift),.198,.03,14,Y)
+        # Link the oil lantern to the projecting end of its joist.
+        m.rod('Iron',(.914,y,3.32+lift),(.914,y,4.037),.022,7)
+        for h in [4.071,4.124]:m.ring('Brass',(.914,y,h),.032,.009,8)
     m.part='Keystone'
-    plaque(m,'鬼市',(.294,0,3.503),0,.522,'GoldCord','Ink')
-    drape(m,(.668,-1.89,3.413),(.67,1.89,3.413),.448,.216,turn=1.9)
+    plaque(m,'鬼市',(.294,0,3.503+lift),0,.522,'GoldCord','Ink')
+    drape(m,(.668,-1.89,3.413+lift),(.67,1.89,3.413+lift),.448,.216,turn=1.9)
     for i in range(14):
-        m.beam('Timber',(-1.16,(i-6.5)*.367,3.92),(1.16,(i-6.5)*.367,3.92),.112,.111)
-    roof(m,4.064,5.711,2.974,1.054,.273,rich=True)
+        m.beam('Timber',(-1.16,(i-6.5)*.367,3.92+lift),(1.16,(i-6.5)*.367,3.92+lift),.112,.111)
+    roof(m,4.064+lift,5.711,2.974,1.054,.273,rich=True)
     return m
 
 def straight(m,a,b,top,thick,width=.41):
@@ -96,14 +102,16 @@ def straight(m,a,b,top,thick,width=.41):
         block(m,'Gritstone' if i%4 else 'Stone',k,width,f.length/n-.006,thick,.024,atan2(f.y,f.x)+pi/2)
     m.beam('Brick',a-Z*thick*.79,b-Z*thick*.79,width*.93,.072)
 
-def railing(m,start,end,out=1,n=6,rope=False):
+def railing(m,start,end,out=1,n=6,rope=False,without_posts=False,omit_end=False):
     a,b=V(start),V(end)
     d=(b-a).normalized()
     s=Z.cross(d).normalized()*out
     f=atan2(d.y,d.x)
     for i in range(n+1):
         mid=a.lerp(b,i/n)
-        if rope:
+        if (without_posts and i in (0,n)) or (omit_end and i==n):
+            pass  # tenon into the standing post on the through rail
+        elif rope:
             m.rod('Timber',mid-Z*.136,mid+Z*1.07,.061,8,.073)
             for j in range(6):
                 m.ring('Cord',mid+Z*(.84+.026*j),.073,.017,9)
@@ -205,9 +213,18 @@ def chase():
     flagging(m,-205.62,-199.50,-20.23,-14.345,B)
     for x in (-174.398,-169.01):
         straight(m,(x,-20.34,0),(x,4.29,0),.173,.33)
-        railing(m,(x,-20.2,.138),(x,4.2,.138),1,11)
+        # Beyond the bridge the coping meets a solid outcrop, so the
+        # last freestanding post ends at the bridge on the rock side.
+        dx=1 if x<W else -1
+        a=x+.154*dx
+        railing(m,(a,-10.111,.138),(a,3.712,.138),1,7)
+        if dx<0:
+            railing(m,(a,-11.683,.138),(a,-10.111,.138),1,1,omit_end=True)
+        # Continuous plinth tucked under the post feet.
+        t=-10.482 if dx>0 else -11.908
+        m.beam('Brick',(a,t,-.01),(a,3.95,-.01),.228,.271)
     straight(m,(-174.54,-20.23,0),(-168.793,-20.23,0),.173,.33)
-    railing(m,(-174.39,-20.23,.132),(-168.99,-20.23,.132),1,3)
+    # The rear cap is set into the hillside above the elbow.
     # A shallow sloping arch begins past the gate, disappearing into
     # the well. The overland garden remains intact above the turning stair.
     return set_pivot(m,(W,0,0))
@@ -217,6 +234,14 @@ def channel():
     m.part='Limestone'
     lining(m,(-174.335,4.34,-.51),(-174.335,-14.98,A-.58),.54,11.08,.83)
     lining(m,(-169.068,-14.816,A-.53),(-169.068,4.34,-.51),11.04,.54,.86)
+    # At the open mouth the limestone lies under the rail, not in front
+    # of the stairs. Roll the embedded spurs back below the coping where
+    # the first course meets daylight. Kit vertices are mirrored on Y.
+    def curb(x,my,z):
+        if z<=-.23 or my>10.:return (x,my,z)
+        t=min(1.,(10.-my)/4.)
+        return (x,my,z-(z+.23)*.904*t*t*(3.-2.*t))
+    m.v=[curb(*p) for p in m.v]
     lining(m,(-169.068,-20.44,A-.66),(-169.068,-14.51,A-.52),11.24,11.09,.842)
     lining(m,(-174.51,-20.24,A-.62),(-168.87,-20.24,A-.62),11.16,11.16,.876)
     # Backing returns stay behind the natural ridges, closing the ends of
@@ -237,7 +262,7 @@ def channel():
         if i%2:
             m.box('Charred',(x,-10.056,-.316),(.245,1.12,.226))
             m.rod('Burnished',(x,-9.59,-.32),(x,-9.472,-.32),.07,8)
-    railing(m,(-174.39,-10.112,.262),(-168.99,-10.112,.262),1,3)
+    railing(m,(-174.244,-10.111,.138),(-169.164,-10.111,.138),1,3,without_posts=True)
     # Wind-blown roots bend from the lip into the well.
     u=m.rng.uniform
     for i in range(34):
@@ -282,5 +307,291 @@ def channel():
             drape(m,(x,L+2.48,z+h-.261),(x,L-2.42,z+h-.261),.84,.375,turn=i,fold=.259)
     return set_pivot(m,(W,0,0))
 
+def keepers():
+    # The last half-metre of pavement at either rail. Outboard mats and
+    # bases meet the ground even to the west, where the turf starts to rise.
+    m=Kit('DuskSill')
+    m.part='Dressed corners'
+    u=m.rng.uniform
+    for side in (-1,1):
+        o=V((side*2.73,4.307,0))
+        block(m,'Stone',o+Z*.069,.959,.983,.317,.038)
+        for key,z,w,d,h in [('KilnMoss',.091,.996,1.017,.124),('Stone',.186,.86,.89,.087),
+                              ('Gritstone',.337,.793,.803,.241),('Brick',.469,.87,.89,.058),
+                              ('Stone',.524,.97,.974,.096)]:
+            block(m,key,o+Z*(z+.5*h),w,d,h+.008,.014)
+        # Bronze rosette and tether through the front mortise.
+        p=o+V((0,.409,.333))
+        m.rod('Iron',p-Y*.024,p+Y*.032,.103,12)
+        m.rod('Burnished',p+Y*.019,p+Y*.049,.076,12)
+        m.ring('Brass',p+Y*.055-Z*.046,.068,.015,12,Y)
+        for i in [-1,1]:
+            m.melon('Brass',p+X*.297*i,.021,.021,.021,6,4)
+        for i in range(11):
+            p=o+X*side*u(.295,.461)+Y*(.433-.067*i)
+            grass(m,p,.16+u(.01,.14),7)
+        for i in range(9):
+            c=o+V((side*u(.51,.558),u(-.469,.285),.014))
+            m.melon('Gritstone',c,.084,.072,u(.027,.081),7,4)
+    return m
+
+def rim(m, line, face, wet=False):
+    """Dress the exposed *side* of the two existing terrain cuts. Station
+    heights are the higher lip of Headwaters and OrchardRidge. A return
+    bends under the uphill side so there is no open back at a low angle.
+    The path still has the same walls, rail and sky opening.
+    """
+    from bian_woodland import crown
+    u=m.rng.uniform
+    tangent=Z.cross(face)
+    points=[]
+    for p,q in zip(line,line[1:]):
+        a,b=V(p),V(q)
+        count=max(1,ceil(abs((b-a).dot(tangent))/.33))
+        for i in range(count):
+            points.append(a.lerp(b,i/count))
+    points.append(V(line[-1]))
+    # Cut face at d=0, lip of existing coping at d=.36. A low wet
+    # seam and two irregular beds, slanting gently away from the cut.
+    bands=[]
+    for j,(t,d) in enumerate([(-1.,.145),(.0,.186),(.217,.183),(.289,.09),
+                                (.52,.157),(.71,.139),(.95,.117),(1.,.041),
+                                (1.,-.213),(.851,-.644),(-1.,-.627)]):
+        row=[]
+        for i,p in enumerate(points):
+            depth=d+.027*sin(i*.78+j*.5)+.037*sin(i*.373-j*.291)+u(-.044,.05)
+            h=-.255 if t<0 else .109+t*(p.z+.124)
+            if t>=0:
+                h+=min(.264,p.z*.093)*(.55*sin(i*.6+j*.91)+u(-.32,.32))
+            row.append(V((p.x,p.y,h))+face*depth)
+        bands.append(row)
+    m.patch('CliffBand',bands)
+    m.face('CliffBand',m.ids([r[0] for r in reversed(bands)]))
+    m.face('CliffBand',m.ids([r[-1] for r in bands]))
+    for i in range(2,len(points)-1,2):
+        # Clefts, mossed ledges and broken ribs. Stay behind the rail.
+        p=points[i]
+        g=u(.167,.61)
+        h=max(.107,min(1.67,p.z*.66))
+        o=V((p.x,p.y,.035+p.z*u(.091,.38)))+face*.067
+        key='MossySpur' if i%6==0 or wet else 'CliffBand'
+        off=u(.12,.59)
+        rings=[]
+        for t,f in [(-.36,.251),(-.093,.787),(.263,1.),(.93,.824),(1.018,.598)]:
+            pts=[]
+            for v in arc(off,off+tau,8)[:-1]:
+                pts.append(o+tangent*(cos(v)*g*f+.163*t)-face*(sin(v)*.212*f+u(-.037,.037))+
+                           Z*(h*(t+.096*cos(v))))
+            rings.append(pts)
+        m.profile(key,rings)
+        if i%4==0 or p.z<1.1:
+            a=bands[7][i]-Z*.056
+            grass(m,a,u(.134,.42),12)
+            if i%8 or wet:
+                crown(m,512+i,a,u(.341,.683),'ElmSpray',6,False)
+        if p.z<.85 or i%4:continue
+        # Ivy caught behind a flake of rock. No per-frame leaf actors.
+        c=bands[6][i]-Z*.031
+        length=u(.312,.851)*min(p.z,2.361)
+        vine=[c]
+        for j in range(1,10):
+            s=j*.111
+            a=c+face*min(.221,.85*s)-Z*s*length+tangent*.112*sin(j*.71)
+            vine.append(a)
+            leaf(m,'ElmSpray',a,face*.053-Z*.216+tangent*.138*(-1)**j,u(-1.,1.),.106)
+        m.pipe('Bark',vine,.012,4,face)
+
+
+def knotted_tree(m):
+    """A wind-trained pine growing out of the revetment over the closed
+    return. The lower bough carries strips from the vanished names.
+    """
+    from bian_woodland import crown
+    u=m.rng.uniform
+    trunk=[V(p) for p in [(-3.66,-14.61,1.72),(-3.038,-14.426,2.136),
+           (-2.524,-14.2,2.682),(-2.113,-14.1,3.683),(-1.627,-14.189,4.02),
+           (-1.026,-14.191,4.79),(-1.174,-14.196,5.14),(-.533,-14.16,5.42),
+           (-.376,-14.18,5.931),(-.562,-13.93,6.276)]]
+    # The long branch must clear a returning third-person camera on the
+    # cap. Stagger the lift at the root to keep it inside the cut.
+    trunk=[p+Z*min(1.421,i*.438) for i,p in enumerate(trunk)]
+    m.pipe('Bark',trunk,[.514,.384,.316,.249,.243,.202,.161,.138,.094,.064],10,Y)
+    for i in range(7):
+        a=trunk[2]+Y*u(-.198,.216)-Z*u(.01,.178)
+        p=[a]
+        side=(-1)**i
+        for j in range(1,6):
+            p.append(a-X*(j*.128+.105*sin(j*1.267))+
+                     Y*(j*side*(.192+.058*i)+.095*sin(j*1.13))-Z*(j*(.255+.046*i)))
+        m.pipe('Bark',p,[.113,.095,.063,.048,.028,.011],7)
+    # Branches taken from actual bends; each terminal spray rests on
+    # several secondary twigs rather than a single round clump.
+    for j,(k,dx,dy,dz,size) in enumerate([(3,2.904,.543,-.379,.826),(3,.618,-2.42,-.26,.895),
+             (4,.47,2.594,.118,.892),(5,2.268,-.83,-.427,1.104),
+             (6,-1.83,.37,.31,.896),(7,1.752,1.744,.057,1.074),
+             (8,-1.892,-1.157,.259,1.089),(9,.823,0.,.277,1.263)]):
+        a=trunk[k]
+        b=a+V((dx,dy,dz))
+        d=Z.cross(b-a).normalized()
+        span=[a]
+        for i in range(1,7):
+            t=i/6
+            span.append(a.lerp(b,t)+d*.118*sin(t*8)+Z*(.126*sin(t*6+j)-.226*sin(t*pi)))
+        m.pipe('Bark',span,[.121,.101,.077,.069,.056,.033,.014],8)
+        for i in (2,3,4,5,6):
+            p=span[i]
+            q=p+V((.113,.087,.127))+d*u(.32,.709)*(-1)**i
+            m.pipe('Bark',[p,p.lerp(q,.47)-Z*.082,q],[.032,.023,.011],5)
+            crown(m,j*11+i,q,size*u(.591,.933),'FirSpray',8,True,True)
+        if j not in (0,1,2,5):continue
+        for i in ((2,3,5) if j==0 else (4,)):
+            p=span[i]
+            axis=(span[i+1]-span[i-1]).normalized()
+            m.ring('MountedMadder',p,.103,.038,10,axis)
+            for s in (-1,1):
+                h=u(.391,.827)
+                path=[p+Y*s*.035+X*(.123*t*s+.048*sin(t*7))+Y*(.063*sin(t*5))-Z*(t*h)
+                      for t in arc(0.,1.,7)]
+                m.pipe('MountedMadder',path,[.022,.029,.033,.046,.034,.039,.032,.023],5,X)
+                if s>0:
+                    m.ring('Burnished',path[-1]-Z*.018,.05,.011,10,Y)
+
+
+def woodland_bed(m):
+    """A low gravel spine with moss to either side of the wash stones.
+    Use the existing cutout material for the fronds. Large bulk grass
+    blades close to this view can read as up-ended flags.
+    """
+    from bian_woodland import crown
+    u=m.rng.uniform
+    m.part='Moss verge'
+    m.box('MossySpur',(0,-14.254,.197),(4.86,7.526,.057))
+    def rosette(a,size,k):
+        for i in range(k):
+            d=ray(2.4*i+u(-.26,.23))
+            leaf(m,'ElmSpray',a+d*.026,d*u(.51,1.21)*size+Z*size*u(.193,1.13),u(-.919,1.237),.483*size)
+    for j in range(9):
+        r=-17.412+j*.79
+        x=.256*sin(j*.847)
+        block(m,'Gritstone' if j%3 else 'Stone',(x,r,.263+u(-.009,.011)),u(1.076,1.484),u(.641,.788),.123,.038,u(-.067,.086))
+        for s in (-1,1):
+            a=V((x+s*u(.678,.826),r+u(-.327,.327),.211))
+            rosette(a,u(.097,.193),7)
+            for i in range(5):
+                k=u(.031,.091)
+                o=V((x+s*u(.756,1.062),r+u(-.323,.327),.216))
+                m.melon('Gritstone',o,k,k*.713,k*.591,6,3)
+            for i in range(2):
+                o=V((s*u(1.781,2.337),r+u(-.387,.389),.221))
+                width=u(.201,.459)
+                m.melon('MossySpur',o,width,width*.862,u(.107,.346),8,4)
+                crown(m,370+29*j+11*s+i,o+Z*.096,u(.341,.673),'ElmSpray',7)
+                rosette(o-X*s*(width*.97)-Y*.141,u(.164,.367),12)
+                # Copper-brown leaves lie flat beside the path.
+                for k in range(6):
+                    p=V((s*u(1.071,1.649),r+u(-.327,.376),.232+u(0,.005)))
+                    d=ray(u(0,tau))*u(.046,.081)
+                    b=Z.cross(d)*u(.32,.57)
+                    m.face('Vermilion' if i else 'Bark',m.ids([p-d,p-b,p+d+Z*.013,p+b]))
+
+
+def niche(m):
+    """A small open-air votive recess opposite the toll, on top of the
+    tunnel. The rail across the light well is the foremost garden edge.
+    """
+    u=m.rng.uniform
+    m.part='Votive niche'
+    y=-18.958
+    for z,w,d,h,stone in [(.348,2.753,1.942,.217,'KilnMoss'),(.445,2.373,1.622,.149,'Stone'),
+                           (.812,1.95,1.264,.411,'Gritstone'),(.926,2.336,1.653,.136,'Stone')]:
+        block(m,stone,(0,y,z),w,d,h,.023)
+    # The fox hangs from a bronze pin. A dark tablet behind the mask
+    # leaves a clear edge to its chin and both ears against the high rock.
+    m.box('Charred',(0,y-.21,1.618),(1.893,.316,1.443))
+    m.box('MountedMadder',(0,y-.042,1.517),(.629,.043,1.217))
+    m.rod('Burnished',(0,y-.046,1.722),(0,y+.23,1.722),.033,8)
+    for s in (-1,1):
+        x=s*.849
+        block(m,'Gritstone',(x,y+.222,1.111),.399,.398,.21,.022)
+        m.post('Vermilion',x,y+.222,1.088,1.138,.108,12,.093)
+        for z in (1.148,2.07):
+            m.post('Burnished',x,y+.222,z-.033,.068,.116,12)
+        for i in range(4):
+            a=(i+1)*s*.184
+            m.box('Timber',(a,y,1.56),(.037,.044,1.318))
+        x=s*.602
+        for i in range(3):
+            h=.173+i*.062
+            p=V((x-.083*s*i,y+.623+.065*sin(i*7),.921))
+            m.post('WickRed',p.x,p.y,p.z,h,.034,8)
+            m.melon('OilTip',p+Z*(h+.038),.022,.024,.049,6,4)
+        # Bundles of unclaimed names hang under the eaves.
+        for i in range(6):
+            a=s*(.981+i*.081)
+            o=V((a,y+.25,2.263))
+            k=u(.196,.623)
+            m.rod('Cord',o-Z*k,o,.007,4)
+            m.box('HempPaper' if i%4 else 'MountedMadder',o-Z*(k+.089),(.076,.029,.231),u(-31,31))
+            m.rod('MountedMadder',o-Z*(k+.297),o-Z*(k+.186),.011,5,.019)
+    m.box('Elm',(0,y,2.201),(2.948,.838,.136))
+    block(m,'Stone',(0,y,2.359),3.112,1.446,.142,.035)
+    for i in range(-12,13):
+        x=i*.129
+        m.pipe('Gritstone',[(x,y-.726,2.354),(x,y-.38,2.421),(x,y,2.608),
+                                (x,y+.38,2.421),(x,y+.753,2.354)],.082,8)
+        m.rod('Gritstone',(x,y+.699,2.352),(x,y+.771,2.352),.088,10)
+    m.beam('Stone',(-1.664,y,2.661),(1.664,y,2.661),.179,.149)
+    plaque(m,'还名龛',(0,y+.428,2.137),90,.223,'Burnished','Ink')
+    m.lathe('Burnished',(0,y+.549,.909),[(0,.104),(.052,.076),(.105,.168),(.183,.189),
+            (.194,.208),(.219,.202),(.212,.154),(.191,.122)],16)
+    for i in (-1,0,1):
+        a=V((i*.031,y+.569,1.092))
+        m.rod('Bark',a,a+Z*.255+X*i*.041,.007,6)
+    woodland_bed(m)
+    for s in (-1,1):
+        p=V((1.671*s,-17.876,.213))
+        m.lathe('Gritstone',p,[(0,.289),(.096,.324),(.144,.28),(.198,.183),
+                (.591,.132),(.666,.166),(.717,.297),(.811,.312),(.858,.251)],10)
+        m.box('HoneySilk',p+Z*1.006,(.272,.29,.342))
+        for side in (-1,1):
+            m.box('Bark',p+Y*.149*side+Z*1.031,(.311,.021,.024))
+        for sign in (-1,1):
+            for side in (-1,1):
+                m.box('Stone',p+Z*1.019+X*.149*sign+Y*.149*side,(.073,.073,.408))
+        m.lathe('Gritstone',p,[(1.177,.239),(1.247,.379),(1.461,.123),(1.498,.103),
+                (1.568,.124),(1.672,.021)],8)
+
+
+def arbour():
+    m=Kit('DuskArbour')
+    u=m.rng.uniform
+    m.part='Cut and rock garden'
+    rim(m,[(-2.841,y,z) for y,z in [(-21.04,4.671),(-20.287,5.472),(-18.4,5.739),
+            (-16.31,5.29),(-14.46,4.519),(-12.203,3.086),(-11.28,3.24),
+            (-10.72,4.018),(-8.19,2.84),(-5.31,2.116),(-3.41,1.578),
+            (-1.25,1.053),(1.6,.517),(3.23,.164),(3.9,.055)]],X)
+    rim(m,[(2.841,y,z) for y,z in [(-11.6,.085),(-12.27,.179),(-12.88,.725),
+            (-13.72,1.726),(-15.073,2.328),(-16.3,2.002),(-19.07,2.776),
+            (-20.57,2.275),(-20.88,1.856)]],-X,True)
+    rim(m,[(x,-20.37,z) for x,z in [(3.359,1.848),(2.798,2.381),(2.257,2.79),
+            (.156,4.391),(-2.038,4.883),(-2.99,5.701),(-3.583,5.991)]],Y)
+    # Low bed under the rendered wall. A gap at the stairhead for
+    # the stone horse and the watcher on the gate side.
+    m.part='Fern bed'
+    for i in range(25):
+        p=V((3.163,3.271-.598*i,.132))
+        block(m,'KilnMoss',p,.577,.607,u(.198,.314),.027)
+        for j in range(4):
+            a=p+X*u(-.196,.196)+Y*u(-.241,.241)-Z*.047
+            grass(m,a,u(.138,.351),16)
+            for k in range(7):
+                d=ray(k*2.399)
+                leaf(m,'ElmSpray',a,d*u(.117,.221)+Z*u(.139,.452),u(-1.,1.),.116)
+    m.part='Bent pine'
+    knotted_tree(m)
+    niche(m)
+    return m
+
+
 def author():
-    for f in (gate,chase,channel):yield f()
+    for f in (gate,chase,channel,keepers,arbour):yield f()

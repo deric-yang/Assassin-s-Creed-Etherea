@@ -21,6 +21,7 @@ void ARiverEaves::Reply()
         case V::Talk:River::Banquet::Speak(*this);break;
         case V::Outing:Spring.Welcome(*this);break;
         case V::Wells:Listening.Begin(*this);break;
+        case V::Vigil:Vigil.Begin(*this);break;
         case V::Cabinet:case V::Imprint:Primer.Page(*this);break;
         case V::Quill:Verse.Welcome(*this);break;
         case V::Music:case V::Kiln:case V::Lantern:
@@ -147,6 +148,15 @@ void ARiverEaves::Select(int32 Which)
     if(!Sites.IsValidIndex(Selected) || Exit>=0.f || !Choices.IsValidIndex(Which))return;
     using V=ERiverVisit;
     const auto& S=Sites[Selected];
+    if(S.Work==V::Vigil)
+    {
+        if(Vigil.Choose(*this,Which))
+        {
+            ++Clicks;Start=Act;
+            if(Player->Sound)Player->Sound->Cue("Rustle");
+        }
+        return;
+    }
     if(S.Work==V::Talk && River::Banquet::Speak(*this,Which))
     {
         ++Clicks;Start=Act;

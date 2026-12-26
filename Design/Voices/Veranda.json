@@ -1,5 +1,5 @@
 {
- "count": 838,
+ "count": 877,
  "frequency": 60,
  "channels": [
   "Part",
@@ -8,8 +8,8 @@
   "Lift"
  ],
  "file": "Veranda.bin",
- "sha256": "631124f38b6ef8017078d9ac7add21134908f41d2eac53a39a0fca38b4b3604c",
- "bytes": 1561090,
+ "sha256": "0b7d96d853a573bcd80d0318bbaab07eb69642b8e965e71168be0cb31aa6ac3e",
+ "bytes": 1644663,
  "acoustic_only": [
   "D081"
  ],

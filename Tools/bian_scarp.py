@@ -136,11 +136,9 @@ def shoulder():
     from broken_beds import carve
     return carve(faces(m))
 
-def torrents():
-    m=Kit('FallsSpring')
-    m.part='Brocade stream'
+def streams(m,drops):
     rng=m.rng
-    for x,y,z,to,w,reach in DROPS:
+    for x,y,z,to,w,reach in drops:
         # The three sheets fan out a little in flight. The longitudinal
         # UV is elapsed flight time rather than distance from the sheet lip.
         # Five arcs carry the main veil. The finer arcs shed trailing
@@ -178,6 +176,10 @@ def torrents():
             seed=(j%39)+(48 if plume else 0)
             quad=m.ids([c+(a*i+b*k)*e for i,k in [(-1.,-.713),(1.,-.713),(1.,.713),(-1.,.713)]])
             m.face('FallSpray',quad,[(seed+.13,.13),(seed+.87,.13),(seed+.87,.87),(seed+.13,.87)])
+def torrents():
+    m=Kit('FallsSpring')
+    m.part='Brocade stream'
+    streams(m,DROPS)
     # Pools have no exposed sides. The water occupies a thin shell over
     # the real floor. The centre accretes whitewater at the impact point.
     pools=[(-187.568,-70.41,34.59,-183.496,1.03)]

@@ -11,6 +11,8 @@
 !/SourceAssets/Prints/Chambers/
 /SourceAssets/Prints/Chambers/*
 !/SourceAssets/Prints/Chambers/*.png
+!/SourceAssets/Prints/Chambers/SongPetals.txt
+!/SourceAssets/Prints/Chambers/SevenCrossings.txt
 !/SourceAssets/Prints/Afterword/
 /SourceAssets/Prints/Afterword/*
 !/SourceAssets/Prints/Afterword/*.png
@@ -27,6 +29,7 @@
 /SourceAssets/Handscroll/*
 !/SourceAssets/Handscroll/Survey.png
 !/SourceAssets/Handscroll/City.png
+!/SourceAssets/Handscroll/TwoLeaves.png
 !/SourceAssets/Handscroll/Clouds.png
 !/SourceAssets/Handscroll/SwordDance.png
 !/SourceAssets/Handscroll/Locations.png

@@ -1,5 +1,7 @@
 #include "RiverNight.h"
+#include "RiverDoorway.h"
 #include "RiverEaves.h"
+#include "RiverMode.h"
 #include "RiverMotion.h"
 #include "RiverFoundry.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -56,11 +58,26 @@ void Gather(ARiverEaves& H)
         N.Phase=Row.GetNumberField(TEXT("phase"));
         N.Type=Row.GetStringField(TEXT("body"));
         N.Mask=FName(*Row.GetStringField(TEXT("mask")));
+        if(Row.TryGetStringField(TEXT("portrait"),N.Portrait))
+        {
+            N.Eyes=Row.GetNumberField(TEXT("eyes"))*N.Size;
+            N.Mask=NAME_None;
+            N.bFixedVisage=true;
+        }
+        N.bCrowdOnly=!Row.HasField(TEXT("k"));
+        FString Craft;
+        if(Row.TryGetStringField(TEXT("craft"),Craft))N.Workshop=FName(*Craft);
         FString Walk;
         if(Row.TryGetStringField(TEXT("gait"),Walk))N.Gait=FName(*Walk);
         N.Job=N.At.Z> -300.?TEXT("Porter"):TEXT("Market");
         FString Key;
         if(!Row.TryGetStringField(TEXT("k"),Key))continue;
+        if(Key==TEXT("Wolf") && (H.Journal.Satchel.Contains(TEXT("AshCrowd")) ||
+            H.Journal.Satchel.Contains(TEXT("AshFlood"))))
+        {
+            H.People.Pop(EAllowShrinking::No);
+            continue;
+        }
         if(Key==TEXT("Pearl"))
         {
             N.Seated=true;
@@ -72,14 +89,82 @@ void Gather(ARiverEaves& H)
             Reading(H,Row.GetIntegerField(TEXT("line"))),Point(Row,TEXT("mark")),
             Row.GetNumberField(TEXT("face")),H.People.Num()-1,Key==TEXT("Keeper")?93.:139.});
     }
+    H.Sites.Add({ERiverVisit::Vigil,TEXT("LotusMail"),TEXT("后池　·　七盏纸莲"),
+        TEXT("读池边的家书"),FString(),Doorway::Mail()*100.,180.,INDEX_NONE,171.});
     if(H.Journal.Satchel.Contains(TEXT("LarkPass")))Reserve(H,*Page);
     UE_LOG(LogTemp,Display,TEXT("BIAN market guests %d"),H.People.Num()-First);
 }
 
+void Leave(ARiverEaves& H,FVisitor& N,float Dt)
+{
+    // The courier leaves the side door, walks under the bridge, then
+    // leaves by the white gate. Advance outside the draw radius too.
+    static const FVector2D Marks[]={
+        {-211.035,126.909},{-214.28,126.12},{-218.74,126.12},
+        {-218.74,110.},{-217.42,94.},{-217.42,66.28},{-206.771,66.28},
+        {-206.771,12.4},{-206.77,4.},{-202.55,4.},{-202.55,-5.38}};
+    auto Gone=[&]()
+    {
+        N.Departure=0;N.Missing=true;
+        if(N.Body)
+        {
+            N.Body->SetVisibility(false,true);
+            N.Body->SetComponentTickEnabled(false);
+        }
+    };
+    const double Distance=FVector::DistSquared(N.At,H.Player->GetActorLocation());
+    if(N.Departure>=UE_ARRAY_COUNT(Marks))
+    {
+        if(Distance>FMath::Square(1117.))Gone();
+        return;
+    }
+    if(N.Departure>4 && Distance>FMath::Square(3100.)){Gone();return;}
+    const FVector2D Delta=Marks[N.Departure]*100.-FVector2D(N.At);
+    const double Aim=FMath::RadiansToDegrees(FMath::Atan2(Delta.Y,Delta.X));
+    N.Angle=FMath::FixedTurn(N.Angle,Aim,double(Dt)*257.);
+    const double Align=FMath::Abs(FMath::FindDeltaAngleDegrees(N.Angle,Aim));
+    const double Step=Dt*148.*(1.-FMath::SmoothStep(20.,87.,Align));
+    N.At+=FVector(Delta.GetSafeNormal()*FMath::Min(Step,Delta.Size()),0.);
+    if(Delta.Size()<=Step+.048)++N.Departure;
+}
+
 bool Dress(ARiverEaves& H,FVisitor& N)
 {
-    if(N.Mask.IsNone() || GUsingNullRHI)return true;
+    if(GUsingNullRHI)return true;
     auto* Body=N.Body;
+    // Each suit has a different padded back. Fit the sheath between the
+    // spine and the braid on the actual ref pose, then use the shared
+    // upper-body joint. No per-frame lookup or floating world-space prop.
+    const bool Mace=N.Portrait==TEXT("NightWarden") || N.Portrait==TEXT("JackalHelm");
+    if(Mace || N.Portrait==TEXT("EbonBlade") || N.Portrait==TEXT("IronOrchid"))
+    {
+        const FName Socket(TEXT("spine_03"));
+        const auto Index=Body->GetBoneIndex(Socket);
+        const auto* Style=Mace?TEXT("WolfBack"):TEXT("WhisperDao");
+        auto* Blade=Foundry::CastMesh(Style);
+        if(!Blade || Index==INDEX_NONE)
+        {
+            UE_LOG(LogTemp,Error,TEXT("BIAN missing patrol harness %s"),Style);
+            return false;
+        }
+        const bool Captain=N.Portrait==TEXT("IronOrchid");
+        const bool Wolf=N.Portrait==TEXT("JackalHelm");
+        const double Depth=Captain?17.1:Wolf?29.7:Mace?27.2:24.48;
+        const double Length=Captain?81.7:Mace?87.:96.4;
+        const FVector Sling(1.7,-Depth,120.24);
+        const FVector Direction=FVector(.58,Captain?-.121:Wolf?.075:-.081,1.).GetSafeNormal();
+        const FQuat Slant=FQuat::FindBetweenNormals(FVector::UpVector,Direction);
+        const FBox Box=Blade->GetBoundingBox();
+        const FVector Scale(Length/FMath::Max(.01,Box.GetSize().Z));
+        const auto& Skeleton=Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+        const FTransform Fit(Slant,Sling-Slant.RotateVector(Box.GetCenter()*Scale),Scale);
+        auto* Harness=Movable<UStaticMeshComponent>(&H,Body,Socket);
+        Harness->SetStaticMesh(Blade);
+        Harness->SetRelativeTransform(Fit*Skeleton.GetBoneAbsoluteTransform(Index).Inverse());
+        Harness->SetLightingChannels(true,false,true);
+        Harness->SetCastShadow(false);
+    }
+    if(N.Mask.IsNone())return true;
     const int32 Head=Body->GetBoneIndex(TEXT("head"));
     auto* Mesh=Foundry::CastMesh(N.Mask.ToString());
     if(!Mesh || Head==INDEX_NONE)
@@ -163,6 +248,97 @@ bool Counter(ARiverEaves& H,int32 Choice)
             J.Change>0?TEXT("鬼市"):TEXT("还差一文，可在城郊旧匣中找到"),J.Change);
         return true;
     }
+    const bool Public=Has(TEXT("AshCrowd")),Private=Has(TEXT("AshFlood"));
+    const bool Done=Public || Private;
+    if(Tag==TEXT("NightWatch"))
+    {
+        if(!Beat)Beat=Done?194:184;
+        Say(Beat);
+        H.Aside=TEXT("乌衣会　·　井下有井下的规矩");
+        if(Beat!=185)Ask(185,TEXT("白事巷里都有些什么铺子？"));
+        if(Beat!=186 && !Done)Ask(186,TEXT("你们守在这里等谁？"));
+        return true;
+    }
+    const bool Paper=Has(TEXT("AshHull")),Iron=Has(TEXT("AshLink")),Wood=Has(TEXT("AshPlan"));
+    auto Guide=[&]()
+    {
+        H.Aside=!Paper?TEXT("空棺过水　·　去白灯笼下的素雪纸扎铺问问"):
+            !Iron?TEXT("空棺过水　·　问隔壁冥器铺院里的青面陶匠"):
+            !Wood?TEXT("空棺过水　·　往西上石阶，到棺材铺院里找罗木匠"):
+            TEXT("空棺过水　·　沿过道到后池，在寄魂堂里找戴狼面的人");
+    };
+    struct FWitness
+    {
+        const TCHAR* Shop;
+        const TCHAR* Token;
+        int32 First;
+        const TCHAR* Ask;
+        const TCHAR* Then;
+    };
+    static const FWitness Trades[]={
+        {TEXT("NightHull"),TEXT("AshHull"),172,TEXT("谁定的纸船？"),TEXT("没找到人，怎么就急着办丧事？")},
+        {TEXT("NightLink"),TEXT("AshLink"),176,TEXT("泥船夫是给谁做的？"),TEXT("谁把它给砸了？")},
+        {TEXT("NightPlan"),TEXT("AshPlan"),180,TEXT("活人会订棺材？"),TEXT("沈七打算拿棺材做什么？")}
+    };
+    for(const auto& W:Trades)
+    {
+        if(Tag!=W.Shop)continue;
+        const int32 A=W.First;
+        if(Done)
+        {
+            const bool News=(Public && A==172) || (Private && A==180);
+            if(News)Say(Public?192:193);
+            else Say(A==176?195:A==172?175:183);
+            if(A==176)
+            {
+                H.Aside=Public?TEXT("归舟窗　·　七个泥人都被家人领走了，原处留下七盏灯。"):
+                    TEXT("归舟窗　·　只亮了四盏灯。沈七和另两人的泥像还在。");
+                return true;
+            }
+            H.Aside=News?(Public?TEXT("次日　·　借百家之声"):TEXT("次日　·　随潮而去")):
+                Public?TEXT("空棺过水　·　向素娘打听码头的消息"):TEXT("空棺过水　·　回去问问罗木匠");
+            return true;
+        }
+        if(!Beat)Beat=A+(Has(W.Token)?3:0);
+        Say(Beat);
+        H.Aside=TEXT("空棺过水");
+        if(Beat==A)Ask(A+1,W.Ask);
+        else if(Beat==A+1)Ask(A+2,W.Then);
+        else
+        {
+            if(Beat==A+2)Grant(W.Token);
+            Guide();
+            if(Beat==A+3)Ask(A,TEXT("从头再跟我说说吧。"));
+        }
+        return true;
+    }
+    if(Tag==TEXT("NightWolf"))
+    {
+        if(!Beat)Beat=187;
+        const bool Trust=Paper && Iron && Wood;
+        if(!Trust)Guide();
+        else H.Aside=TEXT("空棺过水");
+        Say(Beat);
+        if(Beat==187 && !Trust)Ask(196,TEXT("你这双手，怎么像是划船的？"));
+        if(Beat==187 && Trust)Ask(188,TEXT("纸样、铁环、船图我都带来了。沈七？"));
+        if(Beat==188)Ask(189,TEXT("她在给你办丧事。你还想瞒多久？"));
+        if(Beat==189)
+        {
+            H.Aside=TEXT("空棺过水　·　这一回，由你拿主意");
+            Ask(190,TEXT("告诉你妻子，让她带街坊抬空棺去码头讨说法。"));
+            Ask(191,TEXT("瞒住她。你按计划上船，事后我再送信。"));
+        }
+        if((Beat==190 || Beat==191) && !Done)
+        {
+            Grant(Beat==190?TEXT("AshCrowd"):TEXT("AshFlood"));
+            auto& Spot=H.Sites[H.Selected];
+            Spot.Reach=-1.;
+            H.People[Spot.Person].Departure=1;
+            H.Aside=Beat==190?TEXT("口信已托人捎去　·　回纸扎铺听后续"):TEXT("家书已托付　·　回棺材铺听后续");
+        }
+        return true;
+    }
+    if(Tag!=TEXT("NightPearl") && Tag!=TEXT("NightPaper"))return false;
     const bool Mother=Tag==TEXT("NightPaper");
     const bool Letter=Has(TEXT("LarkNote")),Seat=Has(TEXT("LarkPass"));
     if(Seat || Letter)

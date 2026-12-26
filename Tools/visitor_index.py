@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT/'Design/Voices'
 DATA = ROOT/'Content/River/Data/Visitors.json'
+LINES, CAPTIONS = 877, 210
 GROUPS = ['hello', *('book'+str(n) for n in range(1,8)), 'tales', 'wards','porches','outskirts','lamplight']
 
 
@@ -73,7 +74,7 @@ def visitor_data():
         reader = int(key[1:])
         assert 1<=reader<=len(PORCH_ROLES)==83
         neighborhood[key] = dict(body=role,x=pos[1],y=pos[2],line=text,role=PORCH_ROLES[reader-1])
-    assert len(by_key)==838 and len(heard)==171 and len(neighborhood)==83
+    assert len(by_key)==LINES and len(heard)==CAPTIONS and len(neighborhood)==83
     return dict(seconds=by_key,utterances=heard,porches=neighborhood)
 
 
@@ -81,7 +82,7 @@ def publish(verify):
     expected = (json.dumps(visitor_data(), ensure_ascii=False, sort_keys=True, indent=1)+'\n').encode('utf8')
     if verify:assert DATA.read_bytes()==expected, DATA
     else:DATA.write_bytes(expected)
-    print('Checked 838 utterances, 171 subtitles and 83 ambient voices')
+    print(f'Checked {LINES} utterances, {CAPTIONS} subtitles and 83 ambient voices')
 
 
 if __name__ == '__main__':

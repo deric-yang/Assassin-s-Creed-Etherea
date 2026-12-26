@@ -1,5 +1,6 @@
 #include "RiverBanquet.h"
 #include "RiverEaves.h"
+#include "RiverChamber.h"
 #include "RiverAssets.h"
 #include "RiverMotion.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -112,6 +113,8 @@ void Gather(ARiverEaves& H)
         N.Phase=Row.GetNumberField(TEXT("phase"));
         N.Type=Row.GetStringField(TEXT("body"));
         N.Job=Row.GetStringField(TEXT("job"));
+        Row.TryGetStringField(TEXT("portrait"),N.Portrait);
+        N.bCrowdOnly=!Row.HasField(TEXT("key"));
         const bool OnStaff=N.Job==TEXT("Attendant") || N.Job==TEXT("Market") || N.Job==TEXT("Listen");
         if(!OnStaff)N.Service=FName(*N.Job);
         FString Style;
@@ -125,7 +128,10 @@ void Gather(ARiverEaves& H)
                 Reading(H,Row.GetIntegerField(TEXT("line"))),Point(Row,TEXT("mark")),
                 Row.GetNumberField(TEXT("face")),H.People.Num()-1,Row.GetNumberField(TEXT("reach"))});
         }
-        N.Seated=N.Service=="Anecdote" || N.Service=="Salute" || N.Service=="Strings";
+        N.bChamber=Row.HasField(TEXT("chamber")) && Row.GetBoolField(TEXT("chamber"));
+        N.Seated=N.Service=="Anecdote" || N.Service=="Salute" || N.Service=="Strings" ||
+            N.Service=="SilkPipe" || N.Service=="SilkLute" || N.Service=="SilkFold" ||
+            N.Service=="SilkPearl" || N.Service=="SilkPatron";
     }
     UE_LOG(LogTemp,Display,TEXT("BIAN five houses %d tables %d people"),Page->GetIntegerField(TEXT("tables")),List.Num());
 }
@@ -137,6 +143,7 @@ bool InRoom(const FVisitor& N,double Distance,double Height)
     const bool Stage=N.Service=="Soloist" || N.Service=="Strings";
     const bool Floor=N.At.Z<847. && FMath::Abs(N.At.Y+13460.)<1091. && N.At.X>7210. && N.At.X<10580.;
     const double Grace=N.Body && N.Body->IsVisible()?249.:0.;
+    if(N.bChamber)return Distance<1990.+Grace && FMath::Abs(Height)<477.+.46*Grace;
     return Distance<(Stage || Floor?3980.:2690.)+Grace+.5*N.Path.Size() &&
         (Stage || Floor || FMath::Abs(Height)<1000.+.46*Grace);
 }
@@ -168,6 +175,11 @@ struct FGrip
 void Serve(ARiverEaves& H,FVisitor& N)
 {
     N.Motion->LoadLibrary(N.Type,{N.Service});
+    if(N.bChamber)
+    {
+        River::Chamber::Bind(H,N);
+        return;
+    }
     if(N.Service=="PearlSong")
     {
         N.Vessel=Item(&H,N.Body,TEXT("PearlLute"));
@@ -227,6 +239,7 @@ void Serve(ARiverEaves& H,FVisitor& N)
 void Attend(const FVisitor& N,double Time,FVector& At,FRotator& Facing,FName& Pose,float& Rate)
 {
     Pose=N.Service;
+    if(N.bChamber){Rate=1.f;return;}
     Rate=.955f+.126f*float(FMath::Cos(1.82*N.Phase));
     if(Pose=="Soloist" || Pose=="Strings"){Rate=1.f;return;}
     if(Pose!="Tasting")return;
