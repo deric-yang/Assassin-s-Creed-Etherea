@@ -1,0 +1,222 @@
+[
+ {
+  "sha256": "0a79f26159bfb8d42af8a1bdf922d1a6ca4556a17fb7b67e88ce40b7185cf15f",
+  "source": "Mien",
+  "source_sha256": "7b53e3942124eacade8b8deb2d45139bb064c969e55518de170d3c8e158d7ea8",
+  "model": "Fisher",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1568,
+  "stem_mm": 12.74,
+  "grip_low_mm": -53.086,
+  "grip_high_mm": 39.504,
+  "height_scale": 0.81812
+ },
+ {
+  "sha256": "3fa858b71782b5faf7f632c710fe1b431c58d247bdb2a8128f638840ac867c4b",
+  "source": "Mien",
+  "source_sha256": "2ccf90c54479ae82259e98f94f329f68b34f076e5cf00163aad487a321a77df8",
+  "model": "Traveller",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1852,
+  "stem_mm": 13.24,
+  "grip_low_mm": -49.775,
+  "grip_high_mm": 41.174,
+  "height_scale": 0.83289
+ },
+ {
+  "sha256": "3e53f17003262baa6cf63d261977d233985ea25eb52eaf68a207760f95fbcc33",
+  "source": "Mien",
+  "source_sha256": "4c946116581139f70d8cedd079f75a4acf1ccbfb371add542173e4b9e0245945",
+  "model": "Hostess",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1465,
+  "stem_mm": 13.61,
+  "grip_low_mm": -59.256,
+  "grip_high_mm": 56.796,
+  "height_scale": 0.65272
+ },
+ {
+  "sha256": "ef71ce6fe41e4cf55a844acc501909274ad432b357f90147f85288d00eae9fd6",
+  "source": "Mien",
+  "source_sha256": "3e7bc5eca71dedf53013ca0a6fe83060a6add04fdf5f8e4740d85a5e345a4de8",
+  "model": "Merchant",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1624,
+  "stem_mm": 13.9,
+  "grip_low_mm": -76.614,
+  "grip_high_mm": 50.135,
+  "height_scale": 0.59764
+ },
+ {
+  "sha256": "6b3cf7d01fd5abdebfb644d3dddf0fe99539b8b9bc20c2c722ac701cb52d9dda",
+  "source": "Mien",
+  "source_sha256": "03e0ae6b9ba0539b6416a4ba413e71dbae08812d3f5e79793f48e846b0a509a8",
+  "model": "Herbalist",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1573,
+  "stem_mm": 13.14,
+  "grip_low_mm": -57.031,
+  "grip_high_mm": 42.938,
+  "height_scale": 0.75773
+ },
+ {
+  "sha256": "d23a853370d8b95dae8402a3badfc45a7d59ae0793ca9aafe126fe6e3c9a9bb8",
+  "source": "Mien",
+  "source_sha256": "1059b5f65b44744cf91f31a660a199e421b2fa0c879165e70f9a47ac809d346e",
+  "model": "Matron",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1990,
+  "stem_mm": 13.34,
+  "grip_low_mm": -57.098,
+  "grip_high_mm": 56.265,
+  "height_scale": 0.66821
+ },
+ {
+  "sha256": "451f278d8317210c5d0a096ae33cfd6158fe2dd36a9295199c408c9c23ec61a7",
+  "source": "Mien",
+  "source_sha256": "7a8eda897054e01a354dc4ecd0c64c95b68c3d480f8632f9f8f800d38389af7c",
+  "model": "Runner",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1852,
+  "stem_mm": 13.2,
+  "grip_low_mm": -64.057,
+  "grip_high_mm": 53.78,
+  "height_scale": 0.64284
+ },
+ {
+  "sha256": "22cfab1336be566ceba50c9f44c65034ebd9f33bc70e534d9a7065d0ef788752",
+  "source": "Mien",
+  "source_sha256": "29e7bd5bfb43af42c332cd1f2bf83f6ec1d2c370c95adfcc8ab6f549677159e7",
+  "model": "Musician",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1408,
+  "stem_mm": 12.41,
+  "grip_low_mm": -51.401,
+  "grip_high_mm": 47.33,
+  "height_scale": 0.76724
+ },
+ {
+  "sha256": "dbdb58dd9dcb73514fdd64a5cf035b28de700a84fec7987cb16312b8f56d71a5",
+  "source": "Mien",
+  "source_sha256": "0ca92765b73094deab8a130f4c921773cfdad4846780452a01a01ab1f9fb6b63",
+  "model": "Embroiderer",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1995,
+  "stem_mm": 12.12,
+  "grip_low_mm": -47.311,
+  "grip_high_mm": 50.488,
+  "height_scale": 0.77454
+ },
+ {
+  "sha256": "de6c79b818af3cf200149f746e39950eefdc319d33108d0e892fe9431d975ea4",
+  "source": "Mien",
+  "source_sha256": "917c5acb7e120d5fc812ac856585ff0fab77e32629f9fc7034811bdec3c2ebd6",
+  "model": "InkMaster",
+  "targets": [
+   "Blink",
+   "Bridge",
+   "Forehead",
+   "Lift",
+   "Malar",
+   "Mandible",
+   "Part",
+   "Round",
+   "Spread"
+  ],
+  "vertices": 1778,
+  "stem_mm": 12.64,
+  "grip_low_mm": -44.088,
+  "grip_high_mm": 47.327,
+  "height_scale": 0.82863
+ }
+]

@@ -9,7 +9,15 @@ roster=json.loads((ROOT/'Content/River/Data/Riverfolk.json').read_text())['resid
 mien=json.loads((ROOT/'Design/mien.json').read_text())['imports']
 palette=json.loads((ROOT/'Design/paint.json').read_text())['cast']
 rolls=json.loads((ROOT/'Design/rolled_cuffs.json').read_text())
-pilot='-MienOnly' in u.SystemLibrary.get_command_line()
+ledger=ROOT/'Design/Willow.json'
+willow=json.loads(ledger.read_text(encoding='utf8')) if ledger.exists() else {}
+portraits=ROOT/'Design/Silhouettes.json'
+listings=json.loads(portraits.read_bytes()) if portraits.exists() else {}
+younger={fit['role']:key for key,fit in listings.items() if fit['small']}
+portrait_pass='-Portraits' in u.SystemLibrary.get_command_line()
+filtering=re.search(r'-Willow=([a-zA-Z0-9,]+)',u.SystemLibrary.get_command_line())
+selected=set(filtering[1].split(',')) if filtering else set()
+pilot=portrait_pass or '-MienOnly' in u.SystemLibrary.get_command_line() or bool(selected)
 out=json.loads((ROOT/'QA/livery.json').read_text()) if pilot else {}
 # Stage and cuju groups read as ensembles. The original skin and uncovered
 # fabric areas remain on the imported colour map.
@@ -31,16 +39,24 @@ def tex(g,path):
     if kind not in ('NORMAL','COLOR','MASKS','LINEAR_COLOR'):raise ValueError(fmt)
     return g.tex(path,kind,False),kind
 def number(bone,axis,info):return float(re.search(axis+r': ([-.0-9]+)',info['bones'][bone]).group(1))
-def run(name,child=False):
+def run(name,child=False,stand=None):
+    alternate=stand or (younger.get(name) if child else None)
     base='/Game/River/People/'+name
     info=json.loads((ROOT/'QA'/name/'import.json').read_text())
-    label=name+'Small' if child else name
-    g=Graph(label,folder=base,skinned=True)
-    t=[tex(g,base+'/'+name+'Surface'+str(i)) for i in range(3)]
+    label=stand or (name+'Small' if child else name)
+    group='/Game/River/People/'+stand if stand else base
+    g=Graph(label,folder=group,skinned=True)
+    silk=base+'/'+name+'Surface'
+    if alternate:
+        key=listings[alternate]['source']
+        silk='/Game/River/People/'+key+'/Textile/'+key+'Surface'
+    elif name in willow and not child:
+        silk=base+'/Willow/'+willow[name]['source']+'Surface'
+    t=[tex(g,silk+str(i)) for i in range(3)]
     n,albedo,mr=[o[0] for o in t]
     # Allow the authored colour chart to stream to full size in an
     # interview, without permanently pinning it for distant crowds.
-    colour=u.load_asset(base+'/'+name+'Surface1')
+    colour=u.load_asset(silk+'1')
     if name in mien and colour.get_editor_property('max_texture_size')==1024:
         colour.set_editor_property('max_texture_size',2048)
         E.save_loaded_asset(colour,False)
@@ -84,7 +100,22 @@ if(Variant>=6.)
     colour=lerp(colour,Hue.bgr*(value+.127)*.372,1.-smoothstep(.8,2.17,abs(Bind.z-waist)));
 }
 return saturate(lerp(Source,colour,coat*min(.962,.487+.117*Variant)));'''%tuple(controls)
-    if child and name in rolls:
+    if stand=='ShieldFoot':
+        # The fitted contact and forearm guard use the original surface.
+        # Shade only the under-sleeve between the plates and vambrace,
+        # preserving folds in the normal, colour and occlusion maps.
+        formula=formula.split('return saturate(lerp(Source,colour')[0]+"""
+float m=abs(Bind.x);
+float fabric=smoothstep(22.4,29.8,m)*(1.-smoothstep(44.15,47.75,m));
+float red=Source.r-Source.b*.77;
+fabric*=smoothstep(.086,.281,value)*smoothstep(.004,.075,red);
+fabric*=smoothstep(117.,126.,Bind.z)*(1.-smoothstep(138.6,145.,Bind.z));
+float rib=.93+.051*cos(Bind.x*2.1+Bind.y*3.9);
+float3 cloth=lerp(float3(.257,.047,.038),float3(.297,.069,.041),rib)*value*stripe;
+float3 wrapped=lerp(Source,cloth,fabric);
+return saturate(wrapped);
+"""
+    if child and not alternate and name in rolls:
         # Local X > 0 is the left arm. Each sleeve was rolled to its
         # own length before binding. Keep its dye off the bare forearm.
         qa,qb=rolls[name]
@@ -97,8 +128,9 @@ return saturate(lerp(Source,colour,coat*min(.962,.487+.117*Variant)));'''%tuple(
         # and bodies sharing this material keep their base response.
         zone=g.make('TextureCoordinate',coordinate_index=1)
         from mien_eye import ARCH,inject
-        cfg=json.loads((ROOT/'SourceAssets'/'Characters'/name/'Prepared'/mien[name][0]/'measurements.json').read_text())['landmarks']
-        eye=inject(g,cfg,zone,albedo,n,mr,name)
+        form='Portrait' if stand else ('Sapling' if alternate else mien[name][0])
+        cfg=json.loads((ROOT/'SourceAssets'/'Characters'/(stand or name)/'Prepared'/form/'measurements.json').read_text())['landmarks']
+        eye=inject(g,cfg,zone,albedo,n,mr,alternate or name)
         formula=ARCH.replace('modulus','fmod')+'float3 Source=Eye.rgb;\n'+formula
         if courier:
             g.result('BASE_COLOR',3,ARCH.replace('modulus','fmod')+'return Eye.rgb;','Courier coat and fittings',Eye=eye,Zone=zone)
@@ -111,6 +143,25 @@ return saturate(lerp(Source,colour,coat*min(.962,.487+.117*Variant)));'''%tuple(
         g.result('METALLIC',1,'return Spec.b*.537;','Small metal details',Spec=mr)
         g.output('SPECULAR',.335)
     material=g.finish()
+    if alternate:
+        mesh=u.load_asset(group+'/'+form+'/SK_'+(stand or name)+form)
+        slots=mesh.get_editor_property('materials')
+        assert len(slots)==1
+        slot=slots[0]
+        slot.set_editor_property('material_interface',material)
+        mesh.set_editor_property('materials',[slot])
+        assert E.save_loaded_asset(mesh,False)
+        if stand:return
+    elif name in willow and not child:
+        for form in willow[name]['variants']:
+            mesh=u.load_asset(base+'/'+form+'/SK_'+name+form)
+            assert mesh
+            slots=mesh.get_editor_property('materials')
+            assert len(slots)==1
+            slot=slots[0]
+            slot.set_editor_property('material_interface',material)
+            mesh.set_editor_property('materials',[slot])
+            assert E.save_loaded_asset(mesh,False)
     if courier:
         mesh=u.load_asset(base+'/Mien/SK_FerryRunnerMien')
         slots=mesh.get_editor_property('materials')
@@ -156,8 +207,13 @@ return saturate(lerp(Source,colour,coat*min(.962,.487+.117*Variant)));'''%tuple(
     out[label]=dict(inputs=[o[1] for o in t],neck=neck,waist=belt,wrist=wrist,instances=assignments)
     (ROOT/'QA/livery.json').write_text(json.dumps(out,indent=2))
 for name in people:
+    if portrait_pass:break
     if name in ('Chestnut','Miller') or (name=='FerryRunner' and name not in mien):continue
+    if selected and name not in selected:continue
     if not pilot or name in mien:run(name)
-for name in small:run(name,True)
+if not selected:
+    for name in small:run(name,True)
+    for key,fit in listings.items():
+        if not fit['small']:run(fit['role'],False,key)
 assert sum(len(d['instances']) for d in out.values())==len(roster)
 u.log('BIAN wardrobe ready')

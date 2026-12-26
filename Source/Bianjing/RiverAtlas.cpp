@@ -446,6 +446,51 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
     }
     // New stops along the lane and downstream. Directions name things seen at
     // the fork. A rumour does not bypass an unopened lookout.
+    case 68:case 69:
+    {
+        const bool Market=Page==68;
+        if(!P.Eaves)break;
+        const TCHAR* Tag=Market?TEXT("Gilded"):TEXT("LanternSea");
+        const auto* S=P.Eaves->Sites.FindByPredicate([&](const FMeeting& M){return M.Tag==Tag;});
+        if(!S)break;
+        E.Title=S->Speaker;
+        E.Kind=Market?TEXT("鸟瞰　·　织灯街"):TEXT("鸟瞰　·　汴河北湾");
+        E.Destination=S->Mark*.01;
+        E.bComplete=Market?P.Eaves->bGilded:P.Eaves->bFeast;
+        if(Market)
+        {
+            E.Lines={TEXT("到鳌山双龙的东边，寻灯串上山。"),TEXT("穿过两道花木，折向南，上大阶。"),
+                TEXT("凤凰金轮下，按 E 回望万家灯火。")};
+            E.Trail={{131.97,36.},{145.71,36.},{145.71,23.},{159.73,23.},{159.73,31.65},{173.824,31.65}};
+        }
+        else
+        {
+            E.Lines={TEXT("从虹桥顺东岸北行，到三叠长阶。"),TEXT("进丰乐楼，登侧梯直上四层。"),
+                TEXT("找临河的一对青灯，按 E 凭栏。")};
+            E.Trail={{16.38,-86.71},{16.38,-91.97},{22.13,-95.99},{22.16,-105.},{21.42,-120.83},
+                {22.46,-134.6},{74.14,-134.6},{74.14,-147.7},{75.01,-147.7},{85.75,-147.7}};
+        }
+        break;
+    }
+    case 70:
+        E.Title=TEXT("鬼市");
+        E.Kind=TEXT("借面井　·　地下长街");
+        E.Destination={-171.7,3.72,-.285};
+        E.Lines={TEXT("到白塔背后，沿山脚找双灯。"),TEXT("在井口按 E 借面，再按可换。"),TEXT("下石阶过秤门，去找扎纸人。")};
+        E.Trail={{-153.,5.93},{-171.68,5.93},{-171.7,3.72}};
+        E.bComplete=P.Eaves && (P.Eaves->Journal.Satchel.Contains(TEXT("LarkNote")) ||
+            P.Eaves->Journal.Satchel.Contains(TEXT("LarkPass")));
+        if(E.bComplete)E.Lines.Add(TEXT("井下母女的旧事，已有了下文。"));
+        break;
+    case 71:
+        E.Title=TEXT("琉璃坊");
+        E.Kind=TEXT("曲岸　·　水上连廊");
+        E.Destination={6.903,-111.42,3.803};
+        E.Lines={TEXT("沿东岸北行，找临水的三层楼。"),TEXT("绕到北侧走外梯，从二层转向河面。"),
+            TEXT("在水窗边按 E，等河灯亮起。")};
+        E.Trail={{16.38,-86.71},{16.38,-91.97},{15.471,-98.772},{15.52,-116.73},{10.55,-117.27},{11.799,-112.791},{6.903,-111.42}};
+        E.bComplete=P.Eaves && P.Eaves->Visited.Contains(TEXT("Glazier"));
+        break;
     case 60:case 61:case 62:case 63:case 64:case 65:case 66:case 67:
     {
         struct FAddress
@@ -477,7 +522,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("槐下面馆"),TEXT("书肆街　·　面馆"),{-36.37,-70.95,.198},271,272,
              TEXT("从书摊往东走，过代书铺。"),TEXT("转身找蓝布棚子，面就晾在门边。"),TEXT("问问安三，谁最爱往面里添醋。"),TEXT("夫子点一碗面，要用半碗醋。")}
         };
-        static_assert(60+UE_ARRAY_COUNT(Sites)==ARiverRunner::ChartPages);
+        static_assert(60+UE_ARRAY_COUNT(Sites)==68 && ARiverRunner::ChartPages==72);
         const auto& Spot=Sites[Page-60];
         E.Title=Spot.Name;E.Kind=Spot.Where;E.Destination=Spot.Door;
         E.bComplete=Cast && Cast->Greeted(Spot.From,Spot.To);

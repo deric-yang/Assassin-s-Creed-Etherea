@@ -2,6 +2,7 @@
 #include "RiverAssets.h"
 #include "RiverJoinery.h"
 #include "RiverRitual.h"
+#include "RiverFoundry.h"
 #include "RiverMode.h"
 #include "RiverSound.h"
 #include "Components/StaticMeshComponent.h"
@@ -159,6 +160,10 @@ void ARiverEaves::Articles()
         Lamp({-7071.,-13030.,287.},217.f,357.f,{1.f,.762f,.509f});
         Lamp({-7334.,-13021.,277.},94.f,303.f,{1.f,.633f,.424f});
         Lamp({-7713.,-13314.,346.},68.f,331.f,{1.f,.711f,.394f});
+        // A pair of paper lamps bracketing the belfry door. Each light ends
+        // at its own bay, avoiding another shadow pass on the hillside.
+        Lamp({-16447.2,-9245.7,1814.},306.f,383.f,{1.f,.674f,.366f});
+        Lamp({-16740.8,-9245.7,1814.},235.f,350.f,{1.f,.724f,.531f});
     }
     if(auto Plan=River::Read(TEXT("Precincts")))
     {
@@ -282,6 +287,20 @@ void ARiverEaves::Articles()
     }
     Strip=Drawn.Make(this,RootComponent);
     Strip->SetVisibility(false);
+    // Wheel track, bed and loose load use the same origin as SM_Harvest.
+    River::Foundry::Display(this,RootComponent,TEXT("WheatDray"),{3900.,0.,-.4},132.,0.,12400.f,{1.052,1.31,1.});
+    River::Foundry::Display(this,RootComponent,TEXT("FlaxLoad"),{3900.,0.,67.8},77.,90.,12400.f,{.982,1.802,1.});
+    if(auto* Ties=River::Foundry::CastMesh(TEXT("RiceTies")))
+    {
+        TArray<FTransform> Sheaves;
+        for(double Side:{-1.,1.})
+            for(double End:{-1.,1.})
+                Sheaves.Add(River::Foundry::Fit(Ties,{3900.+74.*End,Side*71.4,106.8},
+                    27.,Side*End*90.,{.731,1.716,1.}));
+        River::Foundry::Group(this,RootComponent,Ties,Sheaves,4250.f);
+    }
+    // The iron pin through the dragon crown and the end of the swing share the same datum.
+    River::Foundry::Display(this,RootComponent,TEXT("SoundingBronze"),{-16594.,-9421.,1621.},295.2);
     FHandwork Timber;
     Timber.Rod({-149.,0.,0.},{149.,0.,0.},16.8,16.2,0x694029,24);
     for(double Part:{-148.,-116.,-112.,-12.,12.,112.,116.,148.})

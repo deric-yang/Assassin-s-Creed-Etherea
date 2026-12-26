@@ -3,7 +3,8 @@ param(
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='Preview',
     [switch]$Compiled,
     [switch]$Iterative,
-    [switch]$SharedMachine
+    [switch]$SharedMachine,
+    [switch]$StageInTemp
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -23,6 +24,15 @@ catch { Write-Warning 'Review the map before distribution. See Docs/Handscroll.m
 $cookFlags='-CoreLimit=7'
 if($SharedMachine){$cookFlags='-CoreLimit=3 -ini:Editor:[CookSettings]:MemoryMinFreeVirtual=3072'}
 $plan=@('BuildCookRun',"-project=$project",'-noP4',"-clientconfig=$Config",'-platform=Win64','-cook','-stage','-prereqs','-pak','-iostore','-package','-archive',"-archivedirectory=$destination",'-unattended','-utf8output','-nocompileeditor','-installed','-NoDebugInfo','-unrealexe=UnrealEditor-Cmd.exe',"-additionalcookeroptions=$cookFlags")
+# Let UAT clean only its own fresh staging area. The archive and Saved
+# folders stay at the usual paths, including on a shared workstation.
+if ($StageInTemp) {
+    $leaf = 'BianjingStage-' + $Name + '-' + [Guid]::NewGuid().ToString('N')
+    $stageRoot = Join-Path ([IO.Path]::GetTempPath()) $leaf
+    $stage = New-Item -ItemType Directory -Path $stageRoot -ErrorAction Stop
+    $plan += "-stagingdirectory=$($stage.FullName)"
+    Write-Output "Stage $($stage.FullName)"
+}
 if(!$Compiled){$plan+='-build'}
 if($Iterative){$plan+='-iterate'}
 & "$ueRoot/Build/BatchFiles/RunUAT.bat" @plan *> $log

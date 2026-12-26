@@ -1,4 +1,5 @@
 #include "RiverJournal.h"
+#include "RiverFoundry.h"
 #include "RiverEaves.h"
 #include "RiverJoinery.h"
 #include "RiverCurios.h"
@@ -136,6 +137,36 @@ void FRiverJournal::Display(ARiverEaves& H)
         else Model.Apply(Mannequin);
         if(A->Form==TEXT("Robe") && H.WovenSample)
             Mannequin->SetMaterial(0,H.WovenSample);
+        // Keep the same Tripo casting and glaze as on the counter. The
+        // hand-shaped silhouette is also the fallback on a missing casting.
+        auto* Casting=Mannequin->GetNumChildrenComponents()>0?
+            Cast<UStaticMeshComponent>(Mannequin->GetChildComponent(0)):nullptr;
+        const bool bMerchant=A->Key==TEXT("InkFlask") || A->Key==TEXT("BrokenOath") || A->Key==TEXT("CenserBird");
+        UStaticMesh* Mesh=bMerchant?River::Foundry::CastMesh(A->Key):nullptr;
+        if(Mesh)
+        {
+            if(!Casting)
+            {
+                Casting=River::Movable<UStaticMeshComponent>(&H,Mannequin);
+                Casting->SetCastShadow(false);
+                Casting->SetLightingChannels(false,false,true);
+                Casting->SetVisibleInSceneCaptureOnly(true);
+                Lens->ShowOnlyComponent(Casting);
+            }
+            Casting->SetStaticMesh(Mesh);
+            const FBox Bound=Mesh->GetBoundingBox();
+            StageSize=FMath::Max(Bound.GetExtent().Size(),.01);
+            const FQuat Spin(FVector::ZAxisVector,UE_DOUBLE_PI*.545);
+            const FVector Size(50.2/StageSize);
+            Casting->SetRelativeTransform(FTransform(Spin,Spin.RotateVector(-Size*Bound.GetCenter()),Size));
+            Casting->SetVisibility(true);
+            Mannequin->ClearAllMeshSections();
+        }
+        else if(Casting)
+        {
+            Casting->SetVisibility(false);
+            Casting->SetStaticMesh(nullptr);
+        }
         Profile=A->Key;Drawn=Fold;StagedAir=Air;
     }
     Mannequin->SetVisibility(true);

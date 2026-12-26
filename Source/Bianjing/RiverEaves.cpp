@@ -1,11 +1,14 @@
 #include "RiverEaves.h"
 #include "RiverRitual.h"
+#include "RiverNight.h"
+#include "RiverGaits.h"
 #include "RiverLaneShow.h"
 #include "RiverParade.h"
 #include "RiverRetrieval.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
 #include "RiverSound.h"
+#include "RiverBanquet.h"
 #include "RiverMotion.h"
 #include "RiverVeil.h"
 #include "RiverSteel.h"
@@ -41,6 +44,9 @@ void ARiverEaves::Open(ARiverRunner& Hero)
     Primer.Open(*this);
     Listening.Open(*this);
     Recital.Open(*this);
+    River::Night::Gather(*this);
+    River::Gaits::Arrivals(*this);
+    River::Banquet::Gather(*this);
 }
 
 void ARiverEaves::Tick(float Dt)
@@ -274,12 +280,16 @@ void ARiverEaves::ActStep(float Dt)
         const bool School=Spot.Tag==TEXT("Reading");
         const bool North=Spot.Tag==TEXT("Windpost");
         const bool South=Spot.Tag==TEXT("Heronpost");
-        bool& Seen=North?bUpstream:South?bFisheries:School?bBench:bWillow;
+        const bool East=Spot.Tag==TEXT("Gilded");
+        const bool Feast=Spot.Tag==TEXT("LanternSea");
+        bool& Seen=East?bGilded:Feast?bFeast:North?bUpstream:South?bFisheries:School?bBench:bWillow;
         if(Act>2.71f && Exit<0.f && !Seen)
         {
             Seen=true;
             if(Player->Sound)Player->Sound->Cue("ShrineBell");
-            Speech=North?TEXT("北郭的水车、麦畦和草舍，已收入图中。"):
+            Speech=East?TEXT("织灯街的高铺、灯楼和绮霞台，已收入图中。"):
+                Feast?TEXT("丰乐楼、琉璃坊和两岸的水榭，已收入图中。"):
+                North?TEXT("北郭的水车、麦畦和草舍，已收入图中。"):
                 South?TEXT("芦湾的渔棚、晒场和汀洲，已收入图中。"):
                 School?TEXT("书院的楼阁、石阶与西廊，已收入图中。"):TEXT("西岸的柳阴、茶楼与纸马街，已收入图中。");
         }

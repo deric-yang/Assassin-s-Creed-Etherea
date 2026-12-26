@@ -1,8 +1,11 @@
 #include "RiverEaves.h"
+#include "RiverNight.h"
+#include "RiverBanquet.h"
 #include "Components/PointLightComponent.h"
 #include "RiverMode.h"
 #include "RiverAssets.h"
 #include "RiverMotion.h"
+#include "RiverGaits.h"
 #include "RiverJoinery.h"
 #include "RiverLeaves.h"
 #include "RiverSound.h"
@@ -169,6 +172,14 @@ void ARiverEaves::Populate()
     Site(V::Overlook,TEXT("Heronpost"),TEXT("候潮台"),TEXT("远眺芦湾的渔火"),28.73,180.5,7.44,-147.,
         TEXT("水边有人在等第一网鱼。"),INDEX_NONE,263.);
 
+    Site(V::Overlook,TEXT("Gilded"),TEXT("绮霞台"),TEXT("回望万家灯火"),173.824,31.65,14.04,-176.,
+        TEXT("太阳藏进了城墙，街上却升起了千百个小太阳。"),INDEX_NONE,251.);
+    Site(V::Overlook,TEXT("LanternSea"),TEXT("丰乐楼"),TEXT("凭栏俯瞰河湾"),73.377,-134.6,20.52,180.,
+        TEXT("满堂欢声里，竟能听见河口船工的一声长哨。"),INDEX_NONE,233.);
+
+    Site(V::Glasslight,TEXT("Glazier"),TEXT("琉璃坊　·　水窗"),TEXT("倚窗等船灯"),6.903,-111.42,3.803,164.359,
+        TEXT("窗台上有行小字。\n「你说要看满河的灯。别急，等到黄昏，连月亮也会乘船来。」"),INDEX_NONE,146.);
+
     // The dyke mouths are deliberately left clear for the spring carts.
     // Marks at the two windlasses sit on the measured 18 cm deck surface.
     Site(V::Irrigate,TEXT("Turnspit"),TEXT("北郭水车"),TEXT("引水入麦畦"),-15.5,-190.,.18,0.);
@@ -185,17 +196,17 @@ void ARiverEaves::Populate()
     Guest(TEXT("Woodworker"),TEXT("Sweep"),-14.88,-192.11,.18,-134.,.963);
     Guest(TEXT("ReedGirl"),TEXT("Listen"),-21.46,-162.06,0.,8.,.901);
     Guest(TEXT("Fisher"),TEXT("Listen"),-12.4,-172.83,-.248,4.,1.02);
-    Guest(TEXT("Hostess"),TEXT("Relay"),-17.86,-158.95,0.,90.,.957,{.22,35.1,0.});
-    Guest(TEXT("Herbalist"),TEXT("Sweep"),-19.61,-109.41,0.,-2.,.98);
-    Guest(TEXT("Merchant"),TEXT("Relay"),17.04,-95.81,0.,-90.,1.01,{.435,-38.48,0.});
-    Guest(TEXT("GateClerk"),TEXT("Study"),24.24,-121.,.137,167.,.964);
+    Guest(TEXT("Hostess"),TEXT("Relay"),-15.68,-158.95,0.,101.,.957,{-6.66,35.1,0.});
+    Guest(TEXT("Herbalist"),TEXT("Sweep"),-21.47,-109.41,0.,-2.,.98);
+    Guest(TEXT("Merchant"),TEXT("Relay"),22.34,-95.81,0.,-90.,1.01,{.378,-38.48,0.});
+    Guest(TEXT("GateClerk"),TEXT("Study"),24.24,-121.,.011,167.,.964);
     Guest(TEXT("Embroiderer"),TEXT("Listen"),25.52,-195.6,.137,-24.,.91);
     Guest(TEXT("Merchant"),TEXT("Relay"),16.93,-200.14,0.,-90.,1.,{.0,-36.,0.});
     Guest(TEXT("SilkDyer"),TEXT("Relay"),-16.11,-231.47,0.,91.,.951,{-.2,30.16,0.});
     Guest(TEXT("Fisher"),TEXT("Listen"),12.41,173.28,-.248,-149.,.96);
     Guest(TEXT("Woodworker"),TEXT("Sweep"),23.25,212.87,4.26,-38.,.99);
     Guest(TEXT("Hauler"),TEXT("Relay"),17.63,197.53,0.,89.,.965,{.27,36.42,0.});
-    Guest(TEXT("Baker"),TEXT("Relay"),17.5,143.78,0.,-90.,.97,{.31,-32.14,0.});
+    Guest(TEXT("Baker"),TEXT("Relay"),17.5,138.91,0.,-90.,.97,{.31,-27.27,0.});
     Guest(TEXT("Merchant"),TEXT("Listen"),23.99,113.95,.137,169.,1.);
     Guest(TEXT("Fisher"),TEXT("Listen"),-12.36,168.02,-.248,-10.,.964);
     Guest(TEXT("Runner"),TEXT("Relay"),-16.94,90.4,0.,88.,1.037,{-.21,54.26,0.});
@@ -271,6 +282,8 @@ void ARiverEaves::Alarm()
 void ARiverEaves::PeopleStep(float Dt)
 {
     const FVector Here=Player->GetActorLocation();
+    const bool Below=Here.X< -16600. && Here.Z< -426.;
+    auto SameStreet=[Below](const FVisitor& N){return Below==(N.At.Z< -1310.);};
     // On arriving in a dense district, dress the person at the player's
     // feet first. The scene list puts distant extras before witnesses.
     // Reserve one slot within the existing three loads per tick, keeping
@@ -282,7 +295,7 @@ void ARiverEaves::PeopleStep(float Dt)
         for(int32 I=0;I<People.Num();++I)
         {
             const auto& N=People[I];
-            if(N.Body || N.Missing)continue;
+            if(N.Body || N.Missing || !SameStreet(N))continue;
             if(I==Focal){First=I;break;}
             const double Gap=FVector::DistSquared(N.At+.5*N.Path,Here);
             if(Gap<Best){Best=Gap;First=I;}
@@ -295,7 +308,9 @@ void ARiverEaves::PeopleStep(float Dt)
         if(N.Missing)continue;
         const double Range=FVector::Dist(N.At+.5*N.Path,Here);
         const bool Focus=I==Focal;
-        const bool Near=Range<4130.+N.Path.Size()*.5 || Focus;
+        const bool Wine=!N.Service.IsNone();
+        const bool Near=(Wine?River::Banquet::InRoom(N,Range,Here.Z-N.At.Z):
+            SameStreet(N) && Range<4130.+N.Path.Size()*.5) || Focus;
         if(!Near)
         {
             if(N.Body && N.Body->IsVisible())
@@ -308,23 +323,34 @@ void ARiverEaves::PeopleStep(float Dt)
         if(!N.Body && Spun<(I<First?2:3))
         {
             ++Spun;
-            auto& Skin=Wardrobe.FindOrAdd(N.Type);
-            if(!Skin)Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/Mien/SK_")+N.Type+TEXT("Mien"));
-            if(!Skin)Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/SK_")+N.Type);
+            const bool Grip=N.Service=="Salute" || N.Service=="Soloist";
+            auto& Skin=Wardrobe.FindOrAdd(Grip?N.Type+TEXT("#Stem"):N.Gait.IsNone()?N.Type:N.Type+TEXT("#")+N.Gait.ToString());
+            if(!Skin)Skin=River::Asset<USkeletalMesh>(Grip?
+                TEXT("People/")+N.Type+TEXT("/MienStem/SK_")+N.Type+TEXT("MienStem"):River::Gaits::Costume(N));
+            if(!Skin && N.Gait.IsNone())Skin=River::Asset<USkeletalMesh>(TEXT("People/")+N.Type+TEXT("/SK_")+N.Type);
             if(!Skin){N.Missing=true;continue;}
             N.Body=River::Movable<USkeletalMeshComponent>(this,RootComponent);
             N.Body->AddTickPrerequisiteActor(this);
             N.Body->SetSkeletalMeshAsset(Skin);
             Recital.Dress(N,I);
+            if(!River::Night::Dress(*this,N)){N.Missing=true;continue;}
             N.Body->SetWorldScale3D(FVector(N.Size));
             N.Body->SetLightingChannels(true,false,true);
-            N.Body->bEnableUpdateRateOptimizations=false;
+            N.Body->bEnableUpdateRateOptimizations=Wine && N.Seated;
             N.Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
             N.Body->SetAnimInstanceClass(URiverMotion::StaticClass());
             N.Motion=Cast<URiverMotion>(N.Body->GetAnimInstance());
             if(!N.Motion){N.Missing=true;continue;}
-            if(N.Seated)N.Motion->LoadLibrary(N.Type,{"ReadSeat"});
+            if(Wine)River::Banquet::Serve(*this,N);
+            else if(River::Gaits::Small(N.Gait))
+            {
+                N.Motion->bSmall=true;
+                N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Pause","Call","Wave","Nod"});
+            }
+            else if(N.Seated)N.Motion->LoadLibrary(N.Type,{"ReadSeat"});
             else N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Talk","Nod","Carry","Pick","Point","Pause","Call"});
+            if(!Wine && !N.Path.IsNearlyZero())
+                River::Gaits::Select(*N.Motion,N.Type,N.Gait.IsNone()?FName("Lane"):N.Gait);
             N.Motion->StartPhase=FMath::Frac(N.Phase);
             N.Tool=HandTool(this,N.Body,N.Job);
             ++Loaded;
@@ -348,7 +374,9 @@ void ARiverEaves::PeopleStep(float Dt)
         const bool Statement=Focus && !N.Witness.IsNone() && Exit<0.f;
         const float LineTime=Statement?FMath::Max(0.f,Act-(Start<0.f?.247f:Start)):0.f;
         const float Length=Statement?Recital.Length(Journal.Recording):0.f;
-        if(Courier)
+        if(Wine)River::Banquet::Attend(N,T,At,Look,Pose,Rate);
+        else if(Courier && !N.Gait.IsNone())River::Gaits::Pass(N,*Player,T,Dt,At,Look,Pose,Rate);
+        else if(Courier)
         {
             const double Leg=N.Path.Size()/104.;
             const double P=FMath::Fmod(T,2.*(Leg+2.14));
@@ -374,9 +402,9 @@ void ARiverEaves::PeopleStep(float Dt)
         if(N.Flinch>0)
         {
             N.Flinch-=Dt;
-            Pose="Call";Rate=.84f;
+            if(!Wine){Pose="Call";Rate=.84f;}
         }
-        if(N.Seated)
+        if(N.Seated && !Wine)
         {
             // Look away on an alarm without playing a standing flinch
             // through the top of the table or letting the book vanish.
@@ -418,8 +446,16 @@ void ARiverEaves::PeopleStep(float Dt)
             Window->SetVisibility(true);
             Window->SetIntensity((Lecturer?2.9f:5.68f)*Blend());
         }
-        M.Pose(Pose,Dt,Rate,.23f);
-        const bool Respond=Focus || N.Flinch>0 || (Range<253. && !Broom && !Courier && !Chant);
+        float WindowPhase=-1.f;
+        if(Pose=="PearlSong")
+        {
+            if(Player->Sound)WindowPhase=Player->Sound->PearlPhase();
+            // Rest on the silent tail while waiting for the invitation.
+            if(WindowPhase<0.f)WindowPhase=.966f+.031f*float(FMath::Sin(.763*T));
+        }
+        M.Pose(Pose,Dt,Rate,.23f,WindowPhase);
+        if(Wine && Range>1050.)continue;
+        const bool Respond=Focus || N.Flinch>0 || (Range<(Wine?162.:253.) && !Broom && (!Courier || !N.Gait.IsNone()) && !Chant);
         const FVector WatchAt=At+Look.Vector()*(N.Seated && !Chant?361.:49.)+
             FVector(0,0,N.Size*(N.Seated?(Chant?84.:148.):Chant?113.:Beads?102.:65.));
         FVector Listener=Here+FVector(0,0,63);
@@ -434,7 +470,7 @@ void ARiverEaves::PeopleStep(float Dt)
             Listener=FMath::Lerp(Listener,Detail,.925*Attend);
         }
         Recital.Expression(N,I,Respond?Listener:WatchAt,Respond || Chant || Beads || N.Seated,Range);
-        M.Look(Respond?Listener:WatchAt,Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
+        M.Look(Respond?Listener:WatchAt,Wine?(Respond?.38f:.06f):Respond?.9f:(Chant || Broom || Beads || N.Seated)?.84f:0.f,Dt);
         if(!N.Witness.IsNone())
         {
             if(Beads && N.Exhibit.IsNone() && !N.Crafted.IsNone() && N.Tool)

@@ -13,6 +13,9 @@ def process(name,stage,fetch=True):
     def step(label,api,payload):
         record=folder/(label+'.task.json')
         if not record.is_file():
+            if api=='text-to-model':
+                if not 0<len(payload['prompt'])<=1024 or len(payload.get('negative_prompt',''))>255:
+                    raise ValueError('Tripo text limit is 1024 characters, negative prompt 255')
             payload=dict(payload,external_task_id='bian-'+name+'-'+label)
             save(folder/(label+'.request.json'),payload)
             response=tripo.submit(api,payload,record)

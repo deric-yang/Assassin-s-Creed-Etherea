@@ -14,7 +14,7 @@ from ink_index import ART, ROOT, check_size, proof, registered_art, verify
 # Indexed by page, not by the order in which the player visits.
 SITES = {
     5: "东水门", 13: "望火楼", 24: "月轮塔", 25: "听潮塔", 26: "栖云塔",
-    27: "含章塔", 28: "观澜阁", 29: "听风脊", 48: "望禾台", 49: "候潮台",
+    27: "含章塔", 28: "观澜阁", 29: "听风脊", 48: "望禾台", 49: "候潮台", 68: "绮霞台", 69: "丰乐楼",
 }
 
 

@@ -233,7 +233,10 @@ void ARiverWard::Muster(ARiverRunner& Hero)
 }
 void ARiverWard::Arm(FVector From,double Heading,FVector To,EGateArm Style)
 {
-    auto* Mesh=Asset<USkeletalMesh>(TEXT("People/GateClerk/Watch/SK_Watch"));
+    const bool Lamellar=Style==EGateArm::Sword ||
+        (Style==EGateArm::Spear && (Sentinels.Num()==0 || (Sentinels.Num()%2)==0));
+    auto* Mesh=Asset<USkeletalMesh>(Lamellar?TEXT("People/ShieldFoot/Armed/SK_ShieldFootArmed"):
+                                          TEXT("People/GateClerk/Watch/SK_Watch"));
     if(!Mesh)return;
     FSentry& S=Sentinels.AddDefaulted_GetRef();
     S.LastStep=S.From=S.Here=From;S.To=To.IsZero()?From:To;
@@ -276,7 +279,7 @@ void ARiverWard::Arm(FVector From,double Heading,FVector To,EGateArm Style)
     const FQuat Rest=Bind.GetBoneAbsoluteTransform(Bind.FindBoneIndex(TEXT("hand_r"))).GetRotation();
     const FQuat Align=FRotationMatrix::MakeFromZX(FVector::YAxisVector,FVector::XAxisVector).ToQuat();
     S.Pole->SetRelativeTransform(FTransform(Rest.Inverse()*Align,Rest.UnrotateVector({-7.24,-.53,-1.5})));
-    if(Style!=EGateArm::Spear)
+    if(!Lamellar && Style!=EGateArm::Spear)
     {
         auto* Crest=Plume(Style).Make(this,S.Body);
         Crest->AttachToComponent(S.Body,FAttachmentTransformRules::SnapToTargetIncludingScale,"Head");
@@ -408,7 +411,12 @@ void ARiverWard::Walk(FSentry& S,float Dt,int32 I)
     S.Talk=FMath::Max(0.,S.Talk-Dt);
     if(FMath::Abs(ToPlayer.Z-92.)>196. || Range>1240.)S.Watch=0.;
     const bool Stop=S.Watch>0.;
-    S.Pose=FMath::FInterpConstantTo(S.Pose,Stop?1.f:0.f,Dt,Stop?1.74f:1.24f);
+    S.Pose=FMath::FInterpConstantTo(S.Pose,Stop?1.f:0.f,Dt,Stop?1.48f:1.24f);
+    // Frames 0-42 enter the stop. Keep the rest of the 60 Hz clip alive
+    // while giving orders. Let the lift settle before backing out.
+    if(S.Pose>=.99999f)
+        S.Beat=FMath::Fmod(S.Beat+Dt*(.913+.164*S.Breath),2.3);
+    else if(S.Pose<=.821f)S.Beat=0.;
     if(S.Pose>.77f && !S.bRaised)
     {
         S.bRaised=true;
@@ -453,8 +461,12 @@ void ARiverWard::Walk(FSentry& S,float Dt,int32 I)
     const float Interval=Near?0.f:.078f;
     if(S.Body->GetComponentTickInterval()!=Interval)S.Body->SetComponentTickInterval(Interval);
     const float MarchSpeed=Moving?static_cast<float>(FMath::Min(171.,Travel/FMath::Max(double(Dt),.0001))):0.f;
-    if(S.Pose>.0f)S.Motion->Pose(S.Check,Dt,0.f,.14f,S.Pose);
-    else if(Moving)S.Motion->Pose(S.March,Dt,MarchSpeed/133.f,.18f);
+    if(S.Pose>.0f)
+    {
+        const double Idle=S.Beat*FMath::SmoothStep(.821f,1.f,S.Pose);
+        S.Motion->Pose(S.Check,Dt,0.f,.173f,float((S.Pose*.7+Idle)/3.));
+    }
+    else if(Moving)S.Motion->Pose(S.March,Dt,MarchSpeed/127.6f,.18f);
     else S.Motion->Pose(S.Rest,Dt,.89f+.21f*S.Breath,.191f);
     if(S.Lamp)
     {

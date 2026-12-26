@@ -1,0 +1,108 @@
+{
+ "Musician": {
+  "delta_deg": 3.76,
+  "feet_mm": 4.0,
+  "hands": [
+   [
+    0.193,
+    1.166,
+    0.212,
+    0.227,
+    1.234,
+    0.219
+   ],
+   [
+    -0.112,
+    0.805,
+    0.246,
+    -0.06,
+    0.857,
+    0.282
+   ]
+  ],
+  "source": "Flow Stalls and the original S_PearlWindow",
+  "operation": "Change strings on transient attacks",
+  "onsets_s": [
+   0.305,
+   2.025,
+   3.35,
+   3.99,
+   7.805,
+   9.615,
+   10.63,
+   10.9,
+   11.265,
+   11.58,
+   11.785,
+   12.46,
+   15.5,
+   16.01,
+   16.265,
+   16.49,
+   17.04,
+   17.775,
+   18.71
+  ],
+  "contacts": {
+   "l": {
+    "pads": 175,
+    "gap_mm": [
+     -0.0,
+     0.0
+    ],
+    "wrist_deg": 43.45
+   },
+   "r": {
+    "pads": 313,
+    "gap_mm": [
+     -0.0,
+     0.06
+    ],
+    "wrist_deg": 43.45
+   }
+  },
+  "clearance": {
+   "body_mm": {},
+   "string_distance_mm": {
+    "l": [
+     0.06,
+     1.53,
+     3.24,
+     3.64
+    ],
+    "r": [
+     0.32,
+     1.52,
+     1.92,
+     2.02
+    ]
+   }
+  },
+  "sha256": "17f352f10ada302cafe027cb936996dad8c82031217b5ad903bdb79803c435bf"
+ },
+ "Matron": {
+  "delta_deg": 0.64,
+  "feet_mm": 4.0,
+  "hands": [
+   [
+    0.077,
+    0.706,
+    0.262,
+    0.087,
+    0.735,
+    0.281
+   ],
+   [
+    -0.087,
+    0.707,
+    0.262,
+    -0.077,
+    0.708,
+    0.281
+   ]
+  ],
+  "source": "Flow Stalls legs on Matron",
+  "operation": "At rest in front of the vestibule curtain",
+  "sha256": "bd76b0bf8dc2ba7452efb3714fb7eea243b649be85040c0d1d5b2bb4d4cf2b82"
+ }
+}

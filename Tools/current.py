@@ -98,6 +98,7 @@ def water():
     normal=g.custom(3,waves(False,True),'Cross swell, capillaries, superposed wakes and falling rain',**common)
     g.output('NORMAL',normal)
     import river_fields
+    river_fields.prepare('T_LanternReach',size=(2048,1024))
     # Slipping layers of torn-up whitewater. The density and illuminated
     # areas share one band-limited field to avoid crosshatching the wake.
     air=g.custom(3,signature+"""
@@ -139,6 +140,8 @@ return .109+.047*a+.045*smoothstep(9.,12.9,abs(p.x))*(1.-smoothstep(12.86,16.67,
 """,'Wind ripple roughness',**common)
     # Broken lines of reflected overcast sky remain legible under the bridge.
     import light_table
+    floats=g.make('TextureObjectParameter',texture=u.load_asset(texture_name('rock_pitted_mossy','disp')),
+        sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS,parameter_name='WickTable')
     g.result('EMISSIVE_COLOR',3,signature+"""
 float3 v=normalize(Eye-P);
 float3 ray=reflect(-v,Bend);
@@ -151,8 +154,59 @@ float3 sky=lerp(float3(.137,.189,.211),float3(.036,.057,.119),Night);
 // A long silver edge in the shaded cut catches the moving normal.
 float cut=smoothstep(12800.,13600.,P.y)*smoothstep(1286.,1667.,P.x);
 airy+=cut*(.113+.223*horizon+.093*smoothstep(.02,.23,length(Bend.xy)));
-return sky*(airy+smoothstep(108.,566.,gate)*shine*(.472+1.32*horizon));
-""",'Wind silver and foam',Froth=air,Eye=g.get('CameraPositionWS'),Bend=normal,Night=light_table.phase(g),**common)
+float3 waterSky=sky*(airy+smoothstep(108.,566.,gate)*shine*(.472+1.32*horizon));
+// Static lamp islands at their surveyed XY, grouped by height. A new
+// reflected ray on each fragment breaks the light below the lanterns.
+// No scene capture, no scan through the district's light pool.
+float3 metre=P*.01;
+float extent=length(Eye-P)*.01;
+float limit=(1.-smoothstep(48.,87.,extent))*(1.-smoothstep(16.,23.,abs(metre.x)));
+float pixel=length(fwidth(metre.xy));
+float3 candle=0.;
+[branch] if(Night*limit>.001 && metre.z>-3.1 && metre.z<-.27 && v.z>0.)
+{
+    float2 heading=v.xy*rsqrt(max(.01,dot(v.xy,v.xy)));
+    float2 crosswind=Bend.xy;
+    float2 slope=.331*crosswind+.438*heading*dot(heading,crosswind);
+    float3 r=reflect(-v,normalize(float3(slope,1.)));
+    float climb=rcp(max(.028,r.z));
+    float horizonGate=smoothstep(.019,.113,r.z);
+    float level=clamp(log2(max(.1,pixel*5.21))+.17,0.,3.15);
+    float4 shelves=float4(-.23,2.38,5.98,9.69);
+    [unroll] for(int band=0;band<4;band++)
+    {
+        float crossing=(shelves[band]-metre.z)*climb;
+        float2 hit=metre.xy+r.xy*crossing;
+        float2 uv=float2(hit.y/512.,hit.x/64.)+.5;
+        float inside=1.-smoothstep(.426,.499,max(abs(uv.x-.5),abs(uv.y-.5)));
+        float2 lookup=float2(uv.x,(band+clamp(uv.y,.01,.99))*.25);
+        float3 paper=Texture2DSampleLevel(Reach,ReachSampler,lookup,level).rgb;
+        float dim=1.-smoothstep(24.,56.,crossing);
+        candle+=paper*paper*(inside*dim);
+    }
+    if(WashFrame.z*WickReady>.5)
+    {
+        // The same atlas origin follows the camera-side tile as the
+        // waves. R follows floating wicks. G follows the cabin roofs.
+        // A grazing ray sees the candle well ahead of the paper cup.
+        float2 invSize=1./float2(46.08,53.76);
+        float2 centre=(metre.xy-WashFrame.xy*.01)*invSize+.5;
+        float2 seek=r.xy*climb*invSize;
+        float2 baseUV=centre+seek*.221;
+        float2 boatUV=centre+seek*1.432;
+        float2 rimA=abs(baseUV-.5),rimB=abs(boatUV-.5);
+        float cups=Texture2DSampleLevel(WickTable,WickTableSampler,baseUV,0.).r;
+        float hulls=Texture2DSampleLevel(WickTable,WickTableSampler,boatUV,0.).g;
+        cups*=1.-smoothstep(.421,.493,max(rimA.x,rimA.y));
+        hulls*=1.-smoothstep(.397,.489,max(rimB.x,rimB.y));
+        candle+=float3(1.,.447,.142)*(.486*cups+.717*hulls);
+    }
+    float glint=.264+.831*pow(1.-saturate(v.z),2.1);
+    candle*=glint*Night*limit*horizonGate*(1.-.83*Froth.x);
+}
+return waterSky+candle;
+""",'Wind silver, lantern silk and foam',WickTable=floats,
+        WickReady=g.make('ScalarParameter',parameter_name='WickReady',default_value=0.),Reach=g.tex(BASE+'/Textures/T_LanternReach','MASKS'),Froth=air,Eye=g.get('CameraPositionWS'),Bend=normal,Night=light_table.phase(g),**common)
     g.output('SPECULAR',.586)
     g.output('METALLIC',.133)
     g.finish()

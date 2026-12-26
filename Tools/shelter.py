@@ -143,6 +143,18 @@ def blockers():
         if key in ('CornWheel','Sill','GateTies','Hoist','Toll'):continue
         if key in EFFECTS or catalog[key]['category'] in IGNORE or o['folder'].startswith('Fen/'):continue
         shapes[key].append(pose(**o))
+    # The cook-time neighbourhoods are not actors in L_Bian. Rasterise
+    # the same pitched skins the renderer streams above the river. Do not
+    # include contact meshes, ornaments or the rooms below the street.
+    ledger=(ROOT/'Content/River/Data/Quarters.txt').read_text('ascii').splitlines()
+    pitches={line.split()[1].removesuffix('Walk') for line in ledger if line.startswith('lid ')}
+    for line in ledger:
+        if not line.startswith('bay '):continue
+        _,key,*fields=line.split()
+        x,y,z,a,b,c,sx,sy,sz,fit,reach,zone,shadow=map(float,fields)
+        if zone or fit:continue
+        if key in pitches or key in ('SongBrow','SongString','SongSuite','WakeLink','WakeLadder','WakeDown','WakePiles','BlazeBower','BlazeDrum','BlazeArch','BlazePlinth') or key.startswith(('SongPlatform','SongQuay','SongOrchardRoof','SongInland','SongSky','SongCottage','BlazeField','BlazeLane','BlazeAxis','BlazeStreet','BlazeBalcony','WakeEaves','WakeWorkshop','WakeFestival','WakePierced','WakeCornice')):
+            shapes[key].append(pose((x,y,z),a,b,c,(sx,sy,sz)))
     return catalog,shapes
 
 def source_id(catalog,shapes):
@@ -207,11 +219,25 @@ def bake(wide=False):
                 v=tap(result,x+i*.26*w,y+j*.26*d,z+1.62)
                 samples[k+'_%d_%d'%(i,j)]=dict(height=round(v,2),ok=bool(v>=z+h-.8))
         from cornlands import HUTS
+        import bow_quay
         for n,(x,y,_) in enumerate(HUTS):
+            if bow_quay.action('FenCottage',x,y)=='take':continue
+            if (x,y)==(24.,133.):
+                # The hut here was replaced by the fishmongers' market.
+                for i in (-1,0,1):
+                    v=tap(result,25.66+i*2.28,132.7+.86,1.71)
+                    samples['fishmonger_%d'%i]=dict(height=round(v,2),ok=bool(3.71<=v<=6.56))
+                continue
             for i in (-1,0,1):
                 v=tap(result,x+i*2.77,y+1.65,1.71)
                 samples['farm_%02d_%d'%(n,i)]=dict(height=round(v,2),ok=bool(3.09<=v<=5.52))
-        for k,x,y,z,lo,hi in [('north walk',-16.38,-190.,1.62,.135,.221),
+        for k,x,y,z,lo,hi in [('banquet ceiling',89.,-134.6,10.45,30.,33.),
+            ('west suite',68.,-154.85,13.3,22.,25.),
+            ('flute room',68.,-114.61,10.34,17.5,20.5),
+            ('north gallery',87.,-154.33,13.7,16.,18.7),
+            ('rear stage',101.,-134.03,10.22,28.,33.),
+            ('wine house steps',47.,-134.6,7.3,4.88,5.14),
+            ('north walk',-16.38,-190.,1.62,.135,.221),
             ('lower pier',10.13,170.8,-.3,-1.7,-.59),('watch',28.73,180.5,9.,7.397,7.61),
             ('stupa',-163,-133,24.,56.,68.),('third court',-163,-90.,16.7,21.,31.),
             ('high link',-143.,-92.,13.62,15.,23.),('garden',-80.,-101.,2.,-4.,1.07),

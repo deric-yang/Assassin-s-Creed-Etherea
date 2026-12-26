@@ -11,7 +11,7 @@ import zipfile
 
 from airbook import typeface, TRACKS
 from daybook import verify, index as fill_guide
-from portable import PAGES, CREDITS, ROOT
+from portable import PAGES, CREDITS, NIGHT_CREDITS, NIGHT_VIEWS, ROOT
 
 SHELF = '汴京随行册'
 ARCHIVE = 'Bianjing-Fieldbook.zip'
@@ -237,9 +237,10 @@ def sources(game):
     yield COVER, index(game, notes)
     yield 'Walk.txt', notes.replace('\n', '\r\n').encode('utf-8-sig')
     yield from plates()
-    for name in PAGES:
+    extra = 'const nightViews=' in (game/'Daybook.html').read_text(encoding='utf-8-sig')
+    for name in PAGES + (NIGHT_VIEWS if extra else ()):
         yield f'Views/{name}.jpg', game/'Views'/(name + '.jpg')
-    for name in CREDITS:
+    for name in CREDITS + (NIGHT_CREDITS if extra else ()):
         yield f'Credits/{name}.txt', game/'Credits'/(name + '.txt')
     for name in SCREENINGS:
         yield f'Views/{name}', chapter('Review') if name == 'Review.html' else ROOT/'Docs/Views'/name
@@ -282,7 +283,7 @@ def inspect_book(folder):
             if f.read(8)[4:] != b'ftyp':
                 raise ValueError('Missing film ' + name)
     counts = {'InkPaths': (1, 0, 0), 'InkVoices': (1, 97, 69),
-              'SixAirs': (0, 36, 6), 'BianAtlas': (13, 0, 0), 'Views/Review': (0, 0, 0)}
+              'SixAirs': (0, 36, 6), 'BianAtlas': (3 + len(json.loads((ROOT/'Design/Survey/Registration.json').read_text('utf8'))['chart']['covered']), 0, 0), 'Views/Review': (0, 0, 0)}
     for title, expected in counts.items():
         path = folder/(title + '.html')
         h = path.read_bytes()

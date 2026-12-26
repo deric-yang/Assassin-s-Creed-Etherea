@@ -710,22 +710,34 @@ def furniture(m,t,monastery):
     m.part='Offering table' if monastery else 'Desk'
     k='OldLacquer' if monastery else 'Elm'
     if abs(h-3.45)<.01:
-        # Cast bell, interior shadow and dotted archaic bands.
-        c=V((x,y,z+1.01))
-        m.lathe('Brass',c,[(0,1.048),(.124,1.079),(.207,.984),(1.617,.813),(2.068,.716),(2.235,.515),(2.325,.11)],36)
-        for v,r in [(.137,1.077),(.31,.986),(.49,.968),(1.45,.841),(1.538,.829),(1.966,.77)]:
-            m.ring('Burnished',c+Z*v,r,.029,36)
-        for i in range(32):
-            u=V((cos(i*tau/32),sin(i*tau/32),0))
-            for j in range(5):m.melon('Burnished',c+Z*(.634+j*.164)+u*(.924-j*.019),.05,.05,.052,6,4)
-        m.ring('Brass',c+Z*2.537,.28,.089,24,Y)
-        m.box('Timber',(x,y,z+3.972),(.19,.19,1.52))
+        # SoundingBronze is a separate PBR mesh. Suspend the open dragon
+        # crown from the lintel by two forged straps and a 71 mm pin.
+        a=V((x,y,z+3.7955))
+        m.rod('Iron',a-X*.468,a+X*.468,.0355,19)
+        for s in (-1,1):
+            p=a+X*(s*.392)
+            m.ring('Iron',p,.055,.021,22,X)
+            m.rod('Burnished',p+X*(s*.024),p+X*(s*.061),.071,21,.047)
+            m.box('Iron',p+Z*.52525,(.049,.114,1.0065))
+            m.box('Iron',p+Z*1.0595,(.065,.409,.066))
+            for side in (-1,1):
+                q=p+Y*(side*.188)
+                m.box('Iron',q+Z*.8685,(.081,.033,.434))
+                for drop in (.7665,.9405):
+                    m.rod('Brass',q+Z*drop,q+Z*drop+Y*(side*.037),.023,12)
+            m.box('Iron',p+Z*.6625,(.066,.398,.041))
         m.box('Cinnabar',(x,y,z+4.664),(5.071,.337,.356))
         # Brace the bell to either side. Leave the striker's travel free.
         for s in [-1,1]:
             base(m,x-2.192,y+s*.842,z,4.52,.179,True)
             base(m,x+2.192,y+s*.842,z,4.52,.179,True)
             m.box('Vermilion',(x+s*2.192,y,z+4.45),(.288,2.373,.272))
+        for s in [-1,1]:
+            brace=V((x+s*2.192,y+.842,z+4.3))
+            high=brace+V((-s*.724,.911,0))
+            m.beam('Elm',brace,high,.085,.093)
+            m.beam('Elm',brace-Z*.41,high*.62+brace*.38,.066,.073)
+            lantern(m,high,1.21,.76,'Amber')
         m.box('Timber',(x+2.94,y,z+5.78),(4.594,.231,.35))
         for q in (1.7,4.):
             m.beam('Vermilion',(x+q,y-1.43,z+6.916),(x+q,y,z+5.78),.164,.241)

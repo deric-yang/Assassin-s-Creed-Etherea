@@ -1,0 +1,437 @@
+{
+  "BakerBurden": {
+    "bad": 0,
+    "bank_sha256": "0fbf645f0d2785a6987d3961d8d443c1f6b2d4f7a79b5cceee32c8f573620001",
+    "highest_joint_step_deg": 9.403,
+    "penetration_mm": 0.0,
+    "rig": "Baker",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "Baker",
+    "slide_mm": [
+      0.353,
+      0.191
+    ],
+    "source": "amble_734.json"
+  },
+  "BakerLane": {
+    "bad": 0,
+    "bank_sha256": "0fbf645f0d2785a6987d3961d8d443c1f6b2d4f7a79b5cceee32c8f573620001",
+    "highest_joint_step_deg": 11.376,
+    "penetration_mm": 0.0,
+    "rig": "Baker",
+    "sample_count": 67,
+    "seconds": 1.1,
+    "skin": "Baker",
+    "slide_mm": [
+      0.183,
+      0.155
+    ],
+    "source": "amble_734.json"
+  },
+  "BakerTipsy": {
+    "bad": 0,
+    "bank_sha256": "0fbf645f0d2785a6987d3961d8d443c1f6b2d4f7a79b5cceee32c8f573620001",
+    "highest_joint_step_deg": 8.597,
+    "penetration_mm": 0.0,
+    "rig": "Baker",
+    "sample_count": 81,
+    "seconds": 1.33333,
+    "skin": "WineGuest",
+    "slide_mm": [
+      0.037,
+      0.0
+    ],
+    "source": "loose_801.json"
+  },
+  "EmbroidererLane": {
+    "bad": 0,
+    "bank_sha256": "aa11c04bad3923a613d24443e7ecbcbf0e9edde023b5766d577e0c6cccf89ca5",
+    "highest_joint_step_deg": 8.463,
+    "penetration_mm": 0.0,
+    "rig": "Embroiderer",
+    "sample_count": 73,
+    "seconds": 1.2,
+    "skin": "Embroiderer",
+    "slide_mm": [
+      0.498,
+      0.108
+    ],
+    "source": "lithe_414.json"
+  },
+  "FisherBurden": {
+    "bad": 0,
+    "bank_sha256": "1864462fc399c5b294802825f645a43d3b096eae7f16940833451f2b27e0bc62",
+    "highest_joint_step_deg": 8.448,
+    "penetration_mm": 0.0,
+    "rig": "Fisher",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "Fisher",
+    "slide_mm": [
+      0.003,
+      0.0
+    ],
+    "source": "amble_734.json"
+  },
+  "FisherLane": {
+    "bad": 0,
+    "bank_sha256": "1864462fc399c5b294802825f645a43d3b096eae7f16940833451f2b27e0bc62",
+    "highest_joint_step_deg": 8.582,
+    "penetration_mm": 0.0,
+    "rig": "Fisher",
+    "sample_count": 61,
+    "seconds": 1.0,
+    "skin": "Fisher",
+    "slide_mm": [
+      0.007,
+      0.0
+    ],
+    "source": "hurry_509.json"
+  },
+  "GateClerkBurden": {
+    "bad": 0,
+    "bank_sha256": "0a90ca8a0c3001200be6c81f96f24bdf35cce22f261be0ab4e0d4226e3f76e3b",
+    "highest_joint_step_deg": 8.785,
+    "penetration_mm": 0.0,
+    "rig": "GateClerk",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "GateClerk",
+    "slide_mm": [
+      0.86,
+      0.317
+    ],
+    "source": "amble_734.json"
+  },
+  "GateClerkLane": {
+    "bad": 0,
+    "bank_sha256": "0a90ca8a0c3001200be6c81f96f24bdf35cce22f261be0ab4e0d4226e3f76e3b",
+    "highest_joint_step_deg": 9.998,
+    "penetration_mm": 0.0,
+    "rig": "GateClerk",
+    "sample_count": 67,
+    "seconds": 1.1,
+    "skin": "GateClerk",
+    "slide_mm": [
+      0.34,
+      0.253
+    ],
+    "source": "amble_734.json"
+  },
+  "HaulerBurden": {
+    "bad": 0,
+    "bank_sha256": "0a7b7a054fd09e3255d4ef13614236ce3791e70d17c11d873cd72dc3500ae2b3",
+    "highest_joint_step_deg": 8.933,
+    "penetration_mm": 0.0,
+    "rig": "Hauler",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "Hauler",
+    "slide_mm": [
+      0.198,
+      0.954
+    ],
+    "source": "amble_734.json"
+  },
+  "HaulerLane": {
+    "bad": 0,
+    "bank_sha256": "0a7b7a054fd09e3255d4ef13614236ce3791e70d17c11d873cd72dc3500ae2b3",
+    "highest_joint_step_deg": 10.007,
+    "penetration_mm": 0.0,
+    "rig": "Hauler",
+    "sample_count": 67,
+    "seconds": 1.1,
+    "skin": "Hauler",
+    "slide_mm": [
+      0.208,
+      0.463
+    ],
+    "source": "amble_734.json"
+  },
+  "HerbalistLane": {
+    "bad": 0,
+    "bank_sha256": "e2bbf9c0578bd6071556084e4eea694bf12082f266fe8e789e92ae052327a56a",
+    "highest_joint_step_deg": 10.127,
+    "penetration_mm": 0.0,
+    "rig": "Herbalist",
+    "sample_count": 75,
+    "seconds": 1.23333,
+    "skin": "Herbalist",
+    "slide_mm": [
+      0.015,
+      0.339
+    ],
+    "source": "slow_778.json"
+  },
+  "HostessLane": {
+    "bad": 0,
+    "bank_sha256": "f2c9e2c755c20f2f19e23c370cf5594faa4c78fc822713ff661d2fb7c1c1537c",
+    "highest_joint_step_deg": 8.802,
+    "penetration_mm": 0.0,
+    "rig": "Hostess",
+    "sample_count": 73,
+    "seconds": 1.2,
+    "skin": "Hostess",
+    "slide_mm": [
+      0.1,
+      0.072
+    ],
+    "source": "lithe_414.json"
+  },
+  "InkMasterLane": {
+    "bad": 0,
+    "bank_sha256": "af797b3fa81ddcd88c9edcddd5772c9eecbfb5cddf49960c8631ae88f135d3b5",
+    "highest_joint_step_deg": 9.46,
+    "penetration_mm": 0.0,
+    "rig": "InkMaster",
+    "sample_count": 75,
+    "seconds": 1.23333,
+    "skin": "InkMaster",
+    "slide_mm": [
+      0.001,
+      0.394
+    ],
+    "source": "slow_778.json"
+  },
+  "MatronLane": {
+    "bad": 0,
+    "bank_sha256": "11d67890e0977687655d0986a91e34df6f601dcf06f57e9ada02fbbf5ccabe20",
+    "highest_joint_step_deg": 8.283,
+    "penetration_mm": 0.0,
+    "rig": "Matron",
+    "sample_count": 75,
+    "seconds": 1.23333,
+    "skin": "Matron",
+    "slide_mm": [
+      0.0,
+      0.0
+    ],
+    "source": "slow_778.json"
+  },
+  "MerchantBurden": {
+    "bad": 0,
+    "bank_sha256": "73bc9a57c0dfd481c88e818b70b9240debc9ed01faa67ebae777f8e0476192ad",
+    "highest_joint_step_deg": 8.495,
+    "penetration_mm": 0.0,
+    "rig": "Merchant",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "Merchant",
+    "slide_mm": [
+      0.093,
+      0.154
+    ],
+    "source": "amble_734.json"
+  },
+  "MerchantLane": {
+    "bad": 0,
+    "bank_sha256": "73bc9a57c0dfd481c88e818b70b9240debc9ed01faa67ebae777f8e0476192ad",
+    "highest_joint_step_deg": 9.657,
+    "penetration_mm": 0.0,
+    "rig": "Merchant",
+    "sample_count": 67,
+    "seconds": 1.1,
+    "skin": "Merchant",
+    "slide_mm": [
+      0.136,
+      0.172
+    ],
+    "source": "amble_734.json"
+  },
+  "MusicianGrace": {
+    "bad": 0,
+    "bank_sha256": "0ea02d96005031d464e65781a6abe75cd1c1e96e91a6aca3fa87ab1217cfb7f6",
+    "highest_joint_step_deg": 8.24,
+    "penetration_mm": 0.0,
+    "rig": "Musician",
+    "sample_count": 73,
+    "seconds": 1.2,
+    "skin": "CourtHost",
+    "slide_mm": [
+      0.011,
+      0.62
+    ],
+    "source": "lithe_414.json"
+  },
+  "MusicianLane": {
+    "bad": 0,
+    "bank_sha256": "0ea02d96005031d464e65781a6abe75cd1c1e96e91a6aca3fa87ab1217cfb7f6",
+    "highest_joint_step_deg": 8.76,
+    "penetration_mm": 0.0,
+    "rig": "Musician",
+    "sample_count": 73,
+    "seconds": 1.2,
+    "skin": "Musician",
+    "slide_mm": [
+      0.036,
+      0.112
+    ],
+    "source": "lithe_414.json"
+  },
+  "MusicianSpring": {
+    "bad": 0,
+    "bank_sha256": "c1474a364eb054eace010465a5a9aa1599c036f5bb1c9842cc7cd0a206a8ef18",
+    "highest_joint_step_deg": 16.375,
+    "penetration_mm": 0.0,
+    "rig": "Musician",
+    "sample_count": 55,
+    "seconds": 0.9,
+    "skin": "Thistle",
+    "slide_mm": [
+      0.2,
+      0.369
+    ],
+    "source": "spring_78.json"
+  },
+  "PotterLane": {
+    "bad": 0,
+    "bank_sha256": "c79837a2c59ce79cf232aad369737ad586263665dbe76795c042d63f5ec371b8",
+    "highest_joint_step_deg": 8.938,
+    "penetration_mm": 0.0,
+    "rig": "Potter",
+    "sample_count": 67,
+    "seconds": 1.1,
+    "skin": "Potter",
+    "slide_mm": [
+      0.89,
+      0.008
+    ],
+    "source": "amble_734.json"
+  },
+  "ReedGirlLane": {
+    "bad": 0,
+    "bank_sha256": "000a61bd434215da8769a346ede286d4e29bee43b13d6f944a729fc510b96c64",
+    "highest_joint_step_deg": 8.911,
+    "penetration_mm": 0.0,
+    "rig": "ReedGirl",
+    "sample_count": 73,
+    "seconds": 1.2,
+    "skin": "ReedGirl",
+    "slide_mm": [
+      0.174,
+      0.066
+    ],
+    "source": "lithe_414.json"
+  },
+  "RiverElderLane": {
+    "bad": 0,
+    "bank_sha256": "1c50fb10e760b08e6239a1d9c3fb873d06d1f202ccb25a67298e7a82d74ad0ec",
+    "highest_joint_step_deg": 9.408,
+    "penetration_mm": 0.0,
+    "rig": "RiverElder",
+    "sample_count": 75,
+    "seconds": 1.23333,
+    "skin": "RiverElder",
+    "slide_mm": [
+      0.005,
+      0.018
+    ],
+    "source": "slow_778.json"
+  },
+  "RunnerBurden": {
+    "bad": 0,
+    "bank_sha256": "55286aa3a5e8f2060f82e24b04d29ce7a60129b4f8d1e1d776335d7143f3ae7b",
+    "highest_joint_step_deg": 8.617,
+    "penetration_mm": 0.0,
+    "rig": "Runner",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "Runner",
+    "slide_mm": [
+      2.044,
+      0.53
+    ],
+    "source": "amble_734.json"
+  },
+  "RunnerLane": {
+    "bad": 0,
+    "bank_sha256": "55286aa3a5e8f2060f82e24b04d29ce7a60129b4f8d1e1d776335d7143f3ae7b",
+    "highest_joint_step_deg": 9.365,
+    "penetration_mm": 0.0,
+    "rig": "Runner",
+    "sample_count": 61,
+    "seconds": 1.0,
+    "skin": "Runner",
+    "slide_mm": [
+      0.935,
+      0.789
+    ],
+    "source": "hurry_509.json"
+  },
+  "SilkDyerLane": {
+    "bad": 0,
+    "bank_sha256": "ebb8ac24a3405dbaa5c943aab704e079d77de68f4280098dd53e29cd91a3d972",
+    "highest_joint_step_deg": 7.584,
+    "penetration_mm": 0.0,
+    "rig": "SilkDyer",
+    "sample_count": 73,
+    "seconds": 1.2,
+    "skin": "SilkDyer",
+    "slide_mm": [
+      0.0,
+      0.001
+    ],
+    "source": "lithe_414.json"
+  },
+  "TravellerDash": {
+    "bad": 0,
+    "bank_sha256": "3d7f28adc991ac3f45cd2ab4aa0eefdf555959bea938a70a3a1c48baa6eebbe8",
+    "highest_joint_step_deg": 12.3,
+    "penetration_mm": 0.0,
+    "rig": "Traveller",
+    "sample_count": 49,
+    "seconds": 0.8,
+    "skin": "Sparrow",
+    "slide_mm": [
+      0.0,
+      0.0
+    ],
+    "source": "play_657.json"
+  },
+  "TravellerLane": {
+    "bad": 0,
+    "bank_sha256": "c5a93bbd0d3fd604351bdbc03fbe7a3a17f5ddaf5eef2b1ea4dee2189918fed0",
+    "highest_joint_step_deg": 8.854,
+    "penetration_mm": 0.0,
+    "rig": "Traveller",
+    "sample_count": 67,
+    "seconds": 1.1,
+    "skin": "Traveller",
+    "slide_mm": [
+      0.0,
+      0.001
+    ],
+    "source": "amble_734.json"
+  },
+  "WoodworkerBurden": {
+    "bad": 0,
+    "bank_sha256": "2dc7269da9d6521fb2f3c5fc29870aea82810ee4b897618be85ad8f8b92cb34a",
+    "highest_joint_step_deg": 9.738,
+    "penetration_mm": 0.0,
+    "rig": "Woodworker",
+    "sample_count": 71,
+    "seconds": 1.16667,
+    "skin": "Woodworker",
+    "slide_mm": [
+      0.116,
+      1.481
+    ],
+    "source": "amble_734.json"
+  },
+  "WoodworkerLane": {
+    "bad": 0,
+    "bank_sha256": "2dc7269da9d6521fb2f3c5fc29870aea82810ee4b897618be85ad8f8b92cb34a",
+    "highest_joint_step_deg": 8.911,
+    "penetration_mm": 0.0,
+    "rig": "Woodworker",
+    "sample_count": 61,
+    "seconds": 1.0,
+    "skin": "Woodworker",
+    "slide_mm": [
+      0.093,
+      0.162
+    ],
+    "source": "hurry_509.json"
+  }
+}

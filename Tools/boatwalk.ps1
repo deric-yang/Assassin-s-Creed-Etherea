@@ -2,7 +2,7 @@
 param(
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='',
     [ValidatePattern('^[0-9]{1,14}$')][string]$Tag=(Get-Date -Format 'yyyyMMddHHmmss'),
-    [string[]]$Include=@(),[switch]$Render,
+    [string[]]$Include=@(),[switch]$Render,[switch]$Timing,
     [ValidateRange(20,90)][int]$Hz=30, [string]$Python=''
 )
 $ErrorActionPreference='Stop'
@@ -38,6 +38,22 @@ $routes=[ordered]@{
 if($Render){
     $routes.Add('Shoes','Shoes')
     $routes.Add('Borders','Borders')
+}
+# Extended paths are opt-in. Keep the historical smoke run short. The
+# underground branches and the close-ups need the actual rendered actors.
+$sites=@('Letter','Listening','Seat','Lanterns','Bend','Glass','Tiles','Ridge',
+         'Banquet','BanquetBack','HighLamps','Bowls','Song','Toast','Reach')
+if($Timing){
+    if(!$Name -or !$Include.Count -or ($Include | Where-Object {$_ -notin $sites})){
+        throw 'Use -Timing with an installed build and named district walks'
+    }
+    $Render=$true
+}
+foreach($walk in $sites){
+    if($walk -in $Include){
+        if(!$Render){throw "Choose -Render to review $walk"}
+        $routes.Add($walk,$walk)
+    }
 }
 foreach($id in $Include){
     if(!$routes.Contains($id)){throw "Unknown case $id. Use -Render to check the sightline from the gallery."}
@@ -88,7 +104,15 @@ foreach($id in $routes.Keys){
         if($Hz -notin 20,30,60){throw 'Use 20, 30 or 60 Hz for the Ranks check'}
         $opts+=' -RankTrace'
     }
-    if($Name){
+    if($id -in 'HighLamps','Bowls','Song','Toast','Reach','Glass','Bend'){
+        $opts+=' -LampHour'
+    }
+    if($Timing){
+        # No fixed delta, screenshots or artificial caps in frame time reports.
+        & "$PSScriptRoot/test_game.ps1" -Name $Name -Probe $probe -Quiet -Width 1920 -Height 1080 -Timeout 1800 -Options "$opts -RiverQuiet -RiverTiming -RiverTitles -NoRiverShots" | Out-Null
+        & $Python (Join-Path $PSScriptRoot 'pace_review.py') $Name $probe
+        if($LASTEXITCODE){throw "Check timing on $probe"}
+    }elseif($Name){
         & "$PSScriptRoot/test_game.ps1" -Name $Name -Probe $probe -Quiet -Hz $Hz -Options $opts -Timeout 1800 -NoGraphics:(!$Render)|Out-Null
     }else{
         & "$PSScriptRoot/play.ps1" -Probe $probe -Offscreen -Hz $Hz -Options "$opts -RiverQuiet" -NoGraphics:(!$Render)|Out-Null
@@ -100,6 +124,16 @@ foreach($id in $routes.Keys){
         & $Python (Join-Path $PSScriptRoot 'stage_sight.py') (Join-Path $root $logPath) --hz $Hz
         if($LASTEXITCODE){throw "Sightlines failed in $probe"}
     }
+    if($id -in 'Letter','Listening','Seat' -and
+        ($r.blocked_unmasked -ne 1 -or $r.cover_checks -lt 6 -or $r.visible_costumes -lt 35 -or
+         $r.faces -lt 6 -or $r.owned_checks -ne 8 -or $r.wallet_checks -ne 4 -or $r.metres -lt 570)){
+        throw "Check mask control, exchanges and the crossing in $probe"
+    }
+    if($id -in 'Banquet','BanquetBack' -and ($r.metres -lt 760 -or $r.on_foot -ne 73 -or $r.blocked)){
+        throw "Check the four galleries and stairs in $probe"
+    }
+    if($id -eq 'Ridge' -and ($r.metres -lt 430 -or $r.on_foot -ne 28)){throw "Check terrace path in $probe"}
+    if($id -eq 'Song' -and ($r.matched_lines -ne 18 -or $r.owned_checks -ne 1)){throw "Check banquet dialogue in $probe"}
     if($id -eq 'Answer' -and ($r.drum_rounds -ne 3 -or $r.prize_drums -ne 1 -or $r.checked_beats -ne 8 -or
         $r.took_batons -ne 4 -or $r.returned_batons -ne 4 -or $r.interrupted_drum -ne 1 -or $r.drum_answers -ne 9 -or
         $r.baton_sounds -ne 11 -or $r.baton_keys -ne 13 -or $r.best_streak -ne 4)){throw 'Review the guest musician and both sets of shoes'}

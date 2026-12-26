@@ -27,6 +27,10 @@ public:
     int32 Saturated=0;
 private:
     UPROPERTY(Transient) TObjectPtr<UTexture2D> Atlas;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> Wicks;
+    float GlowAge=1.f;
+    int32 GlowTests=0;
+    void FloatLight(float Dt);
     UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> Bound;
     UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Spray;
     UPROPERTY(Transient) TObjectPtr<ARiverRunner> Rider;

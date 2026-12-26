@@ -70,7 +70,7 @@ namespace
 
 void ARiverProbe::QuietRooms(float Dt)
 {
-    if(!P->Sound || P->Sound->Rooms!=15 || P->Sound->Band.Num()!=6)
+    if(!P->Sound || P->Sound->Rooms!=15 || P->Sound->Band.Num()!=8)
     {Finish(false,TEXT("Expected all four courtyards and a working sound device"));return;}
     auto& Sound=*P->Sound;
     struct FSitting

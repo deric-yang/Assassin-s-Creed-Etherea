@@ -6,6 +6,8 @@
 #include "ProceduralMeshComponent.h"
 #include "Components/BoxComponent.h"
 
+#include "RiverFan.inl"
+
 namespace BianCase
 {
     void EarCup(FHandwork& W)
@@ -172,6 +174,7 @@ void River::Effigy(const FBianArticle& Item,FHandwork& Out)
 {
     const auto& F=Item.Form;
     if(F==TEXT("MoonWheel"))FRiverListening::Carve(Out,1,true);
+    else if(F==TEXT("TwinAir"))BianCase::TwinAir(Out);
     else if(F==TEXT("EarCup"))BianCase::EarCup(Out);
     else if(F==TEXT("ServedBowl") || F==TEXT("SplitTally") || F==TEXT("PeelPoise") ||
         Item.Key==TEXT("FirstFare"))BianCase::CounterPiece(Out,Item);

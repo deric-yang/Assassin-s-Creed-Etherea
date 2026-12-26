@@ -13,14 +13,16 @@ def add(n):
     body=folder+'/'+key
     out=ROOT/'QA'/n/'Clasp.json'
     glb=src/(n+'.glb')
-    base=load(path+'/Small/'+prefix+'Small' if data['source']=='Small' else path+'/'+prefix)
+    base=load(path+'/Small/'+prefix+'Small' if data['source'] in ('Small','Sapling') else path+'/'+prefix)
     if changed(out,data,glb,[body]):
         pull(glb,folder,key,base.skeleton)
     mesh=load(body)
     assert mesh.skeleton==base.skeleton,n
     targets=[m.get_name() for m in mesh.get_editor_property('morph_targets')]
     assert sorted(targets)==sorted(data['targets']),(targets,n)
-    mesh.set_editor_property('materials',base.get_editor_property('materials'))
+    skin=load(path+'/'+data['source']+'/'+prefix+data['source'])
+    assert skin.skeleton==base.skeleton,n
+    mesh.set_editor_property('materials',skin.get_editor_property('materials'))
     assert E.save_loaded_asset(mesh,False)
     out.write_text(json.dumps(dict(sha256=data['sha256'],skeleton=mesh.skeleton.get_path_name(),
                               asset=body,targets=targets),indent=2))

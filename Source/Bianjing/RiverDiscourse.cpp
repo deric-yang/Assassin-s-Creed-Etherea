@@ -1,7 +1,9 @@
 #include "RiverEaves.h"
+#include "RiverBanquet.h"
 #include "RiverMode.h"
 #include "RiverSound.h"
 #include "RiverVeil.h"
+#include "RiverSeason.h"
 #include "ProceduralMeshComponent.h"
 
 void ARiverEaves::Reply()
@@ -16,6 +18,7 @@ void ARiverEaves::Reply()
     Aside.Reset();
     switch(S.Work)
     {
+        case V::Talk:River::Banquet::Speak(*this);break;
         case V::Outing:Spring.Welcome(*this);break;
         case V::Wells:Listening.Begin(*this);break;
         case V::Cabinet:case V::Imprint:Primer.Page(*this);break;
@@ -95,6 +98,9 @@ void ARiverEaves::Reply()
             Choices={TEXT("拓下塔砖上的字")};break;
         case V::Spice:
             Choices={TEXT("辨香"),TEXT("问香客来处")};break;
+        case V::Glasslight:
+            Choices={Player->Weather && Player->Weather->bEvening?TEXT("等一场天明"):TEXT("等华灯初上")};
+            break;
         case V::Valley:
             Choices={TEXT("顺着风听")};break;
         case V::Crane:
@@ -141,6 +147,11 @@ void ARiverEaves::Select(int32 Which)
     if(!Sites.IsValidIndex(Selected) || Exit>=0.f || !Choices.IsValidIndex(Which))return;
     using V=ERiverVisit;
     const auto& S=Sites[Selected];
+    if(S.Work==V::Talk && River::Banquet::Speak(*this,Which))
+    {
+        ++Clicks;Start=Act;
+        return;
+    }
     if(S.Work==V::Peddler || S.Work==V::Rumour || S.Work==V::Parcel || S.Work==V::Trace)
     {
         Journal.Choose(*this,Which);return;
@@ -247,6 +258,17 @@ void ARiverEaves::Select(int32 Which)
         case V::Spinner:Speech=A?TEXT("竹篾一旋，檐下的影子追着你的手跑。"):TEXT("巷口来一阵风，竹哨的声音越过了屋脊。");WheelMotion=3.f;break;
         case V::Seal:Speech=TEXT("拓纸上浮出「河清」二字，旁边还有窑工按下的一枚指印。");break;
         case V::Spice:InspectDetail=Which+1;Speech=A?TEXT("桂皮、白芷，再添几片去岁晒的橘皮。"):TEXT("这位施主自陈州来，愿故乡今年少些涝。");break;
+        case V::Glasslight:
+            if(Player->Weather)
+            {
+                Player->Weather->ChangeHour();
+                const bool Dusk=Player->Weather->bEvening;
+                Choices={Dusk?TEXT("等一场天明"):TEXT("等华灯初上")};
+                Speech=Dusk?TEXT("楼上的灯一盏盏亮了。风一吹，河里就有了好几条灯街。"):
+                    TEXT("天光落在水面，第一船早茶正往城里送。窗台上放着两只空杯。");
+                Sound="WatchBell";
+            }
+            break;
         case V::Valley:Speech=TEXT("钟声从云外转回来，应声的却是山门下的风铎。");Sound="ShrineBell";break;
         case V::Crane:Speech=TEXT("纸鹤顺风兜了一圈，飞过塔檐。");AirTime=Age;break;
         default:break;

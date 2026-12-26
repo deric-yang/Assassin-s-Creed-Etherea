@@ -6,8 +6,9 @@ from functools import lru_cache
 def vec(v):return 'FVector('+','.join('%.5f'%x for x in v)+')'
 @lru_cache(None)
 def chart(name,small=False):
-    r=Rig(name,'Small' if small else 'Mien')
-    info=json.loads((CAST/name/'Prepared/Mien/measurements.json').read_text())
+    rev='Sapling' if small and (CAST/name/'Prepared/Sapling/measurements.json').exists() else 'Small' if small else 'Mien'
+    r=Rig(name,rev)
+    info=json.loads((CAST/name/'Prepared'/('Sapling' if rev=='Sapling' else 'Mien')/'measurements.json').read_text())
     cfg=info['landmarks']
     attrs=r.prim['attributes']
     coord=r.g.accessor(attrs['TEXCOORD_2'])*256.+[162,180]
@@ -45,7 +46,7 @@ def bake():
         n=p['skin'];id=p['id']
         assert id==f'B{i:02d}' and profiles[id]['skin']==n
         eye,lip=chart(n,p.get('child',False))
-        weight=profiles[id]['profile']
+        weight=np.asarray(profiles[id]['profile'])*(.47 if p.get('child',False) else 1.)
         E,L=(q[0]+np.asarray(weight)@q[-4:] for q in (eye,lip))
         # Use the centre between closed lips and the articulated jaw.
         J=lip[1]

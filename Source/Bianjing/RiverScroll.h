@@ -9,7 +9,7 @@ class ARiverRunner;
 struct FRiverScroll
 {
     static constexpr double Width=1672., Height=941.;
-    static constexpr int32 Views=10,All=(1<<Views)-1;
+    static constexpr int32 Views=12,All=(1<<Views)-1;
     static constexpr int32 U=128,V=72;
     static FVector2D Site(const FVector& World);
     static FVector2D Site(const FVector2D& XY){return Site(FVector(XY,0.));}

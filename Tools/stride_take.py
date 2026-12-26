@@ -9,7 +9,10 @@ from scipy.interpolate import CubicSpline
 @lru_cache(3)
 def chart(key):
     cmu=key[0].isdigit()
-    if cmu:m=stride_cmu.read(key)
+    if key.startswith('K_'):
+        import kimodo_stride
+        m=kimodo_stride.read(key)
+    elif cmu:m=stride_cmu.read(key)
     else:
         m=parse(key)
         stance=parse('Geno_stance')

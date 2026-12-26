@@ -7,18 +7,24 @@
 在 Windows 上从 Bianjing 工程根目录执行下列命令。仓库包含当前原画、登记表和引擎纹理。
 
 1. 先走通新街巷。在 `RiverAtlas.cpp` 登记地点，检查 `RiverPilgrims.cpp` 的站位、`RiverMist.cpp` 的分区及望点。城域边界变化时，在 `RiverSurvey.h` 调整取景。执行 `./Tools/build.ps1`。
-2. 执行 `./Tools/survey.ps1 -Capture`。游戏会输出一幅不含地名和玩家标记的正交图，大小为 3072 × 1728 像素。程序取全部地点和九个空间参照点，核对舆图计算与引擎投影结果。最大误差达到一像素就要先查镜头。
+2. 执行 `./Tools/survey.ps1 -Capture`。测绘镜头单独装入全部地表分区，并检查实例数，排除地下街市。游戏会输出一幅不含地名和玩家标记的正交图，大小为 3072 × 1728 像素。程序取全部地点和九个空间参照点，核对舆图计算与引擎投影结果。最大误差达到一像素就要先查镜头。
 3. 查看轴测图。按新布局修改 [绘图说明](../Design/Survey/City.txt) 中的河道、地形和定位点。用刚截的图做图生图，维持画幅、比例、主要桥路和塔院位置，以绢本淡墨和薄设色重绘。地名、印章、光点由游戏后加。把画存为新的 PNG，例如 `QA/CityNext.png`。逐处比对桥、塔、院落及人物所在的河岸。
-4. 执行 `./Tools/survey.ps1 -Apply ./QA/CityNext.png`。执行前先把上版底图、画稿、说明和登记表归档到 `Design/Survey/` 下的新目录。脚本会用本次底图和画稿更新工程，导入纹理，运行十处望点的开雾检查，并将校验值写入 [登记表](../Design/Survey/Registration.json)。查看输出目录中的 `Atlas0.png` 至 `Atlas10.png`、局部图和书院详图。坐标误差只能说明投影是否准确。若画上的路与实景错位，须调整画作或镜头后重测。少量连续偏移可在 `RiverInkRegister.inl` 中按椭圆中心与半径（米）、纸面改变量（折算到 1672 × 941 的统一坐标）逐区校准，改动后重新编译，运行 `./Tools/survey.ps1 -RefreshPins`，复看十景及路书。新画若已对准，要撤掉旧校准。
+4. 执行 `./Tools/survey.ps1 -Apply ./QA/CityNext.png`。执行前先把上版底图、画稿、说明和登记表归档到 `Design/Survey/` 下的新目录。脚本会用本次底图和画稿更新工程，导入纹理，运行十二处望点的开雾检查，并将校验值写入 [登记表](../Design/Survey/Registration.json)。查看输出目录中的 `Atlas0.png` 至 `Atlas12.png`、局部图和书院详图。坐标误差只能说明投影是否准确。若画上的路与实景错位，须调整画作或镜头后重测。少量连续偏移可在 `RiverInkRegister.inl` 中按椭圆中心与半径（米）、纸面改变量（折算到 1672 × 941 的统一坐标）逐区校准，改动后重新编译，运行 `./Tools/survey.ps1 -RefreshPins`，复看十二景及路书。新画若已对准，要撤掉旧校准。
 5. 运行 `./Tools/survey.ps1 -Verify`。把关卡、原图、绘图说明、登记表与纹理一并提交。打包时也会提醒检查过时的版本。检测覆盖关卡文件、街巷、屋顶、山台、塔院、相机和地点代码。四塔的各层和塔顶、寺院与学舍的屋壳、山壁和新水道即使沿用旧文件名，导入后也会重新校验。小件装饰的影响仍要对照天际线判断。
+
+## 从白塔到水窗
+
+第十一稿的轴测图收录了 2,725 件地表分区构件。七十一个地点与九个参照点全部在镜头里。画里白塔后的一对灯只标借面井口，井下的铺面没有挤到山顶。河水转弯处，岸边的窗和后面的高楼分别落在琉璃坊与丰乐楼。东边的绮霞台以金环为记。
+
+`python Tools/check_ink_marks.py` 分开检查两件事。先在两米方格上核对校准时的局部面积变化，避免把整条街折回来。再把二十九个地面或楼层位置投到画面上，和手工量的地标比对。这张 1672 × 941 画稿上，中心距离平均 5.76 像素，最大 14.95 像素。它们包含了画师为构图作的取舍。换画稿后需要重新量地标。实机打开舆图时，印记还会互相让位，鼠标碰撞与传送需要在游戏里另测。
 
 ## 小范围校核
 
-街巷和底画都没变，只在现有街道新增人物或印记时，重编后执行 `./Tools/survey.ps1 -RefreshPins`。它会检查十次开雾、各区能选中的条目和总数。只要地形、相机或画作的校验值改变，这条命令就无法代替重绘。最后仍需执行 `./Tools/survey.ps1 -Verify`。
+街巷和底画都没变，只在现有街道新增人物或印记时，重编后执行 `./Tools/survey.ps1 -RefreshPins`。它会检查十二次开雾、各区能选中的条目和总数。只要地形、相机或画作的校验值改变，这条命令就无法代替重绘。最后仍需执行 `./Tools/survey.ps1 -Verify`。
 
-桑坞、竹涧、草市与燕尾坡共用 `RiverSpring.cpp`。街道坐标和人物动作原本写在一起，所以绣娘原地转身也会触发重测。这种情况下，先保留登记时完整的旧源码、底图和登记表，执行 `-Capture`，逐处检查新旧实景。再运行 `-RefreshPins` 拍十次开雾。若提示该文件改变，核对后可以执行 `python Tools/ink_index.py --refresh-pins 新的开雾测试名 --prior-cast 旧源码位置`。它核验旧文件指纹、新底图和开雾实测，只接受出演者朝向角的字面量变化。改动坐标、体型、道具、道路或其他底图输入仍需审核布局和重绘。最后运行 `-Verify`。第八稿画成后，桑坞的读书人从面对木板改为面向缫车，保留了[作画时的登记表](../Design/Survey/EighthStudy/Registration.json)。
+桑坞、竹涧、草市与燕尾坡共用 `RiverSpring.cpp`。街道坐标和人物动作原本写在一起，所以绣娘原地转身也会触发重测。这种情况下，先保留登记时完整的旧源码、底图和登记表，执行 `-Capture`，逐处检查新旧实景。再运行 `-RefreshPins` 拍十二次开雾。若提示该文件改变，核对后可以执行 `python Tools/ink_index.py --refresh-pins 新的开雾测试名 --prior-cast 旧源码位置`。它核验旧文件指纹、新底图和开雾实测，只接受出演者朝向角的字面量变化。改动坐标、体型、道具、道路或其他底图输入仍需审核布局和重绘。最后运行 `-Verify`。第八稿画成后，桑坞的读书人从面对木板改为面向缫车，保留了[作画时的登记表](../Design/Survey/EighthStudy/Registration.json)。
 
-第九稿有一处铺路修整。渡口步道沿用同一个网格、材质槽和摆放位置，把过亮的素色石板换成磨过的石面。常规建城时由 [dress.py](../Tools/dress.py) 指定。已经测绘好的旧关卡可由 [punt_stone.py](../Tools/punt_stone.py) 单独更换这个材质。保留[此前的登记表](../Design/Survey/NinthStudy/BeforePaving.json)和[编辑器记录](../Design/Survey/NinthStudy/Paving.json)，重新执行 `./Tools/survey.ps1 -Capture`，对照旧图和新底图，进游戏沿河走一遍。确认仅铺装表面变化后，重新拍十次开雾。用 `python Tools/ink_index.py --refresh-pins 新的开雾测试名 --prior-paving QA/Paving.json` 核对前后关卡指纹、材质替换、地标和新底图，再执行 `./Tools/survey.ps1 -Verify`。此检查只用于这次铺路，不能替代变更布局后的重绘。
+第九稿有一处铺路修整。渡口步道沿用同一个网格、材质槽和摆放位置，把过亮的素色石板换成磨过的石面。常规建城时由 [dress.py](../Tools/dress.py) 指定。已经测绘好的旧关卡可由 [punt_stone.py](../Tools/punt_stone.py) 单独更换这个材质。保留[此前的登记表](../Design/Survey/NinthStudy/BeforePaving.json)和[编辑器记录](../Design/Survey/NinthStudy/Paving.json)，重新执行 `./Tools/survey.ps1 -Capture`，对照旧图和新底图，进游戏沿河走一遍。确认仅铺装表面变化后，重新拍十二次开雾。用 `python Tools/ink_index.py --refresh-pins 新的开雾测试名 --prior-paving QA/Paving.json` 核对前后关卡指纹、材质替换、地标和新底图，再执行 `./Tools/survey.ps1 -Verify`。此检查只用于这次铺路，不能替代变更布局后的重绘。
 
 《泥中有耳》联名结局中把五个字移到两道绳之间，碑座的位置和外形没动。[改字前的登记表](../Design/Survey/NinthStudy/BeforeLetters.json)与第九稿的登记表比对，除碑上这块网格，其他场景文件、地点和画作校验值均相同。为确认山水、道路和桥梁没有变化，再拍全景，与铺装修整后的底图同幅对照。第九稿归档的底图和开雾记录均为改字后重拍。
 
@@ -36,7 +42,7 @@
 
 在本地仓库中可直接打开 [Tools/ink_view.html](../Tools/ink_view.html)。要带走单独的文件，从仓库根目录运行 `python Tools/ink_view.py --base-only`，双击 `Distribution/Films/InkStudy.html`。左边是实机轴测图，右边是水墨画稿。拖动中线可对照屋脊、渡口和寺院，放大后拖动图面可移图。画稿为非等比构图，个别檐角和山脊经过取舍。核对印记用游戏输出的注册误差。
 
-在保留了登记表所列实机截图的制作机上，运行 `python Tools/ink_view.py` 生成 `Distribution/Films/BianAtlas.html`。选“登高开雾”，用左右键走完当次记录的十个望点。初入和每次登高各有一张实际画面。脚本先核对登记表、测试结果、地点计数和遮蔽率。画面取自制作机的独立游历，不会改写玩家的进度。每次采纳新画稿或更新地标后重新执行一次即可。两个文件都可离线使用。
+在保留了登记表所列实机截图的制作机上，运行 `python Tools/ink_view.py` 生成 `Distribution/Films/BianAtlas.html`。选“登高开雾”，用左右键走完当次记录的十二个望点。初入和每次登高各有一张实际画面。脚本先核对登记表、测试结果、地点计数和遮蔽率。画面取自制作机的独立游历，不会改写玩家的进度。每次采纳新画稿或更新地标后重新执行一次即可。两个文件都可离线使用。
 
 ## 赏画
 
@@ -50,7 +56,7 @@
 
 - 舆图中按 **F** 或按下左摇杆，查看已开雾的木桥、步索和落口。按左右键换路，**R** 选最近一条，**E** 设路引。再次按 **F** 或 **Esc** 返回原来的街巷图视角。合卷后看上方的路引。第一根缆桩和另一头相差几层时，记得看清上下方。
 - 线条取自 [Lofts.json](../Content/River/Data/Lofts.json) 的三维节点，与通行碰撞、落脚取样和 [Blender 木作](../Tools/bian_trusses.py) 共用 [trusses.py](../Tools/trusses.py) 中的测量数据。落口的图标位于瓦面。程序同时检查檐下出口、通道两端和沿途各点的区域，任一处仍有雾便不能点选。
-- 增删通道或改变走向时，重新生成木作、碰撞和测绘。核对 [RiverRoofIndex.cpp](../Source/Bianjing/RiverRoofIndex.cpp) 上的数字与通道顺序。只改文字或定位逻辑时，运行 `./Tools/survey.ps1 -RefreshPins`。单独检查键鼠切换可用 `heronEavesSlateHUD`，这条检查模拟开雾状态。十处望点逐一解锁由 `heronEavesChartHUD` 另测。
+- 增删通道或改变走向时，重新生成木作、碰撞和测绘。核对 [RiverRoofIndex.cpp](../Source/Bianjing/RiverRoofIndex.cpp) 上的数字与通道顺序。只改文字或定位逻辑时，运行 `./Tools/survey.ps1 -RefreshPins`。单独检查键鼠切换可用 `heronEavesSlateHUD`，这条检查模拟开雾状态。十二处望点逐一解锁由 `heronEavesChartHUD` 另测。
 
 ## 当前图卷
 
@@ -59,7 +65,7 @@
 - [第九稿](../Design/Survey/NinthFinal/City.png) 用更淡的青灰画山路、用赭红点出戏台与狮馆。左下方的小河穿过双汊埠，石桥旁的空院是长庆狮馆，院心可以看见梅花桩。从月轮塔往虹桥看，书肆街在书院和桥市之间。登高时可借虹桥、东门和河口辨方向。画中街巷有伸缩，图签仍然跟着实景移动。
 - [第十稿](../SourceAssets/Handscroll/City.png) 依据本轮的轴测图重绘。南面的重檐望楼和北面的钟楼分守东水门两侧。书肆街新添烤饼和面馆两枚印章，哪一家在跟前，沿图上的引线看。西山坡上补入石阶与树丛。画上的烟、檐和水巷略有夸张，确切的出入口以实景为准。
 - 对照绘画和底图后，在[校准表](../Source/Bianjing/RiverInkRegister.inl)写入中心、半径和墨迹偏移量。先校正整条河谷的纵向位置，再用二十二个局部区域调整塔寺、虹桥、两岸村郭、食铺与城楼。游戏将相同的连续变换用于游人、临时人物、雾、道路和印记，北针在玩家身边取向。地图书签仍然去往原来的三维坐标。路书读取同一份数据。[核对脚本](../Tools/map_fit.py) 每两米抽样一次局部面积变化，第十稿相对正交底图约在 0.511 与 1.738 之间，采样未见反向。
-- [云气](../SourceAssets/Handscroll/Clouds.png) 单独绘制，投到考虑地势高低的网格。每次新开游戏，全城重新起雾。已收藏的灯笺和拓印不会揭开地图。未开雾的普通地点无法点选、悬停或翻到。十个望点仍可辨认。每处望点第一次环望后自动展卷，云气的纹理随画心向左右分开。旧雾与新雾按地区分别计算，已经揭开的街巷始终可见。约两秒半后云气停住，视野退回全卷。玩家可以提前接管移图或收卷。
+- [云气](../SourceAssets/Handscroll/Clouds.png) 单独绘制，投到考虑地势高低的网格。每次新开游戏，全城重新起雾。已收藏的灯笺和拓印不会揭开地图。未开雾的普通地点无法点选、悬停或翻到。十二个望点仍可辨认。每处望点第一次环望后自动展卷，云气的纹理随画心向左右分开。旧雾与新雾按地区分别计算，已经揭开的街巷始终可见。约两秒半后云气停住，视野退回全卷。玩家可以提前接管移图或收卷。
 - 全图上地名、路引和开雾进度分开显示。未指定路引时，优先提示本区的未解锁望点。在已开雾区域参考距离和游览记录推荐地点。距离按原始三维位置计算，画上引线移开的印章不影响推荐。
 - `heronEavesChartHUD20261226002658` 经十个望点逐区开雾，检查了 737 次路引候选和 253 次未开雾翻页。37 条檐路在 11 次开卷时逐条检查，共有 81 次因仍在雾中而未显示。图上的采样遮蔽率从第一处的 94.86% 降至第九处的 27.53%，最后降至零。已核对全图与放大后的图签位置。落瓦口的图签指向屋面实洞中心，出门后绕开铺位的指引单独定位。[第十稿校核记录](../Design/Survey/Registration.json)
 
@@ -73,11 +79,12 @@
 
 在带有美术源文件的工程中，运行 `./Local/py/Scripts/python.exe Tools/landing_fit.py` 检查两侧楼梯、连廊、沿河铺地与书院平台。用 `./Tools/boatwalk.ps1 -Include Seams,Banks -Render -Hz 30` 检查实机行走。两项检查各自负责面板、扶手位置和实际通行情况，仍要观察转角近景。
 
-`ink_index.py --refresh-pins` 的 `--prior-gallery` 参数只用于这次校核。需要同时对上旧登记表、重测底图、实际导入的模型、碰撞布置以及两个接头范围以外的三角面，还要重新检查十个望点的开雾。改建街道和增建城区仍按上面的作画步骤执行。
+`ink_index.py --refresh-pins` 的 `--prior-gallery` 参数只用于这次校核。需要同时对上旧登记表、重测底图、实际导入的模型、碰撞布置以及两个接头范围以外的三角面，还要重新检查十二个望点的开雾。改建街道和增建城区仍按上面的作画步骤执行。
 
 ## 图画和题字出处
 
-- 第十稿以[作画时的轴测图](../Design/Survey/TenthStudy/Survey.png)和[上一版原画](../Design/Survey/NinthFinal/City.png)为两张输入，用 OpenAI 图像生成重绘。《[绘图说明](../Design/Survey/City.txt)》记录了构图和配色。[第九稿归档](../Design/Survey/NinthFinal/)保留了画稿、全城实景、登记表、校准表和绘图说明。
+- 第十一稿使用[新轴测图](../SourceAssets/Handscroll/Survey.png)和[第十稿](../Design/Survey/TenthFinal/City.png)两幅参考，以 OpenAI 图像生成工具完成[画作](../SourceAssets/Handscroll/City.png)。[绘图说明](../Design/Survey/City.txt)记录了新街、堤岸和远山的处理方式。
+- 第十稿以[作画时的轴测图](../Design/Survey/TenthStudy/Survey.png)和[上一版原画](../Design/Survey/NinthFinal/City.png)为两张输入，用 OpenAI 图像生成重绘。《[绘图说明](../Design/Survey/TenthFinal/City.txt)》记录了构图和配色。[第九稿归档](../Design/Survey/NinthFinal/)保留了画稿、全城实景、登记表、校准表和绘图说明。
 - [第九稿作画时的底图](../Design/Survey/NinthStudy/Survey.png) 来自当时的轴测截图。将[底图缩样](../Design/Survey/NinthStudy/Reference.jpg)和[第八稿](../Design/Survey/EighthFinal/City.png)一同交给 OpenAI 图像生成重绘。之后在远山加栈道、岩层和树丛，重新截图校核。远处小径和隐在林下的檐角都有省略。四塔与桥路的形制、通行处以实景为准。[云气说明](../Design/Survey/Clouds.txt) 单列。
 - 片头以本作侠客、出剑瞬间和虹桥为依据。[绘图说明](../Design/Survey/SwordDance.txt) 同目录下的三幅参考图来自 `heronCowlE4c/Near`、`heronEavesFrontE11c/Sword05` 和 `heronEavesFrontE11c/Rainbow`。游戏另行绘制泼墨题名、英文副题和操作提示。
 - 字图由 [ink_names.py](../Tools/ink_names.py) 生成。[字体出处](TYPE.md) 按字体列出。Windows 启动画面取自游戏题页的实际渲染帧。

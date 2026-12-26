@@ -8,12 +8,12 @@ manager=u.InterchangeManager.get_interchange_manager_scripted()
 def load(p):
     if not E.does_asset_exist(p):raise ValueError('Missing '+p)
     return u.load_asset(p)
-def add(name,variant):
+def add(name,variant,bind=None):
     folder='/Game/River/People/'+name
     src=ASSETS/name/'Prepared'/variant/(name+'.glb')
     rev=json.loads((src.parent/'measurements.json').read_text())
     previous=ROOT/'QA'/name/variant/'import.json'
-    base=load(folder+'/SK_'+name)
+    base=load(bind or folder+'/SK_'+name)
     dest=folder+'/'+variant
     key='SK_'+name+variant
     path=dest+'/'+key
@@ -48,7 +48,8 @@ def add(name,variant):
 
 
 if __name__=='__main__':
-    entries=({'Fisher':['MienDrumGrip']} if '-DrumGrip' in u.SystemLibrary.get_command_line()
+    entries=({r['model']:['MienStem'] for r in json.loads((ROOT/'Design/Stem.json').read_text())} if '-Serve' in u.SystemLibrary.get_command_line()
+             else {'Fisher':['MienDrumGrip']} if '-DrumGrip' in u.SystemLibrary.get_command_line()
              else json.loads((ROOT/'Design/mien.json').read_text())['imports'])
     for name,variants in entries.items():
         for variant in variants:add(name,variant)

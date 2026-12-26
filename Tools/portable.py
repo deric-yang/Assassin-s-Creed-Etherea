@@ -10,6 +10,8 @@ RUNTIME = 'Manifest_NonUFSFiles_Win64.txt'
 CREDITS = ('Sources', 'Marcellus', '100STYLE-CC-BY-4', 'OFL-LXGWWenKai-Medium',
            'OFL-MaShanZheng-Regular', 'OFL-ZhiMangXing-Regular', 'Quaternius1', 'Quaternius2')
 PAGES = ('LanternBridge', 'Scholars', 'Vigil', 'Peony', 'Fitting', 'Tomorrow', 'WineShop', 'HighPosts')
+NIGHT_VIEWS = ('GlassLights', 'TallHall', 'RingRoad', 'MaskGate')
+NIGHT_CREDITS = ('Kimodo-Apache', 'NVIDIA-Open-Model')
 COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.utoc',
           'global.ucas', 'global.utoc')
 
@@ -25,6 +27,10 @@ def staged(folder):
         names.add('Daybook.html')
         names.update('Views/' + image + '.jpg' for image in PAGES)
     names.update('Credits/' + item + '.txt' for item in CREDITS)
+    if 'Kimodo-SOMA-RP-v1' in (folder / 'Credits' / 'Sources.txt').read_text(encoding='utf-8-sig'):
+        names.update('Credits/' + item + '.txt' for item in NIGHT_CREDITS)
+    if (folder / 'Daybook.html').is_file() and 'const nightViews=' in (folder / 'Daybook.html').read_text(encoding='utf-8-sig'):
+        names.update('Views/' + item + '.jpg' for item in NIGHT_VIEWS)
     names.update('Bianjing/Content/Paks/' + item for item in COOKED)
     if any(n.casefold().startswith('bianjing/local/') or n.casefold().endswith('.gguf') for n in names):
         raise ValueError('Unexpected external service in stage')

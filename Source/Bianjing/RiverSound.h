@@ -14,6 +14,7 @@ class URiverSound final : public UObject
 public:
     void Open(ARiverRunner* Player);
     void Mix(float Dt);
+    float PearlPhase() const;
     USoundAttenuation* FestivalRange() const {return Playhouse.Get();}
     void Cue(FName Sound);
     void Footfall(const FVector& At,float Speed,bool bLanding);
@@ -46,6 +47,11 @@ private:
     UPROPERTY() TObjectPtr<class USoundAttenuation> Playhouse;
     UPROPERTY() TObjectPtr<class USoundAttenuation> NearWater;
     UPROPERTY() TObjectPtr<UAudioComponent> WhiteWater;
+    UPROPERTY() TObjectPtr<UAudioComponent> PearlWindow;
+    bool bHeardPearl=false;
+    float PearlBlend=0.f;
+    double PearlOrigin=-1.;
+    void Bower(const FVector& At,float Dt);
     void OpenScenery();
     void Waterways(const FVector& Here,float Duck);
     UPROPERTY() TObjectPtr<USoundAttenuation> Rapids;

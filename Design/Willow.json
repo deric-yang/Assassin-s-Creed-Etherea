@@ -1,0 +1,2006 @@
+{
+  "Baker": {
+    "contacts": [
+      [
+        3.0,
+        2.6545,
+        -0.8906,
+        -0.1057,
+        -0.1608,
+        38.9198
+      ],
+      [
+        3.0,
+        3.1329,
+        0.9559,
+        -0.2977,
+        -0.2102,
+        42.9417
+      ]
+    ],
+    "face": {
+      "beard": 0.21,
+      "left": [
+        118.4,
+        114.49,
+        21.21,
+        10.03,
+        0.47,
+        1.3
+      ],
+      "mouth": [
+        166.41,
+        200.66,
+        45.47,
+        -7.77,
+        -1.11
+      ],
+      "right": [
+        209.65,
+        113.76,
+        19.56,
+        10.7,
+        -2.21,
+        1.31
+      ],
+      "scale": 1.09
+    },
+    "fitted": {
+      "min_jacobian": 0.66188,
+      "sha256": "d27609cdaeb1c153b1eff7c4a5d6d10b54804953c51c752f710011cddb336eb9",
+      "triangles": 48046,
+      "vertices": 27145
+    },
+    "height_cm": 168,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:36:17.623842Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "792e7f13-2453-4cfe-8d63-1d4fddf345ae",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:35:12.705388Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 50200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese cheerful and noticeably fat male cook about 28, round full cheeks, clean shaven double chin and gentle closed mouth smile. Simple ivory linen cap tied over hair. Warm beige crossover baker's tunic with sleeves rolled just below each elbow, short tied undyed waist apron and tobacco trousers, dark cloth slippers. Proper human forearms, even features. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "4cfa6582122bbacc6823452a864170a6e11c79225b7888b6ac4423861993a3b7",
+        "source": "SourceAssets/Characters/FlourCook/model.glb",
+        "task_id": "21e3a4e6-51e6-4909-9aa8-ad0366c53c3f",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:36:36.295563Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "f9ca6b82dff0ce30faa8783703a172b963f5c943f9d02d6febcc2ca5a43c0129",
+        "source": "SourceAssets/Characters/FlourCook/rig.glb",
+        "task_id": "d6a6afc2-e58e-4633-bca8-fb37d136b297",
+        "type": "animate_rig"
+      }
+    },
+    "source": "FlourCook",
+    "variants": {
+      "Mien": {
+        "seam": 104,
+        "sha256": "0bc58c6968ce5bf4ed8d2a7a9871652c38a78fd3adb1be077b474e5cfe0f2bd5",
+        "triangles": 63946,
+        "vertices": 35753
+      },
+      "MienToolGrip": {
+        "seam": 104,
+        "sha256": "083036ad6f7532b998c08df861a76908a17213d9f58f2408213682ae2f31ed71",
+        "triangles": 63946,
+        "vertices": 35753
+      }
+    }
+  },
+  "Embroiderer": {
+    "contacts": [
+      [
+        3.0,
+        1.7606,
+        -0.755,
+        0.1929,
+        -0.0255,
+        -12.6479
+      ],
+      [
+        3.0,
+        1.2876,
+        -0.5526,
+        0.2295,
+        -0.047,
+        -11.4853
+      ]
+    ],
+    "face": {
+      "left": [
+        122.66,
+        146.36,
+        19.44,
+        9.31,
+        2.03,
+        1.24
+      ],
+      "mouth": [
+        164.22,
+        225.57,
+        26.21,
+        -4.71,
+        -0.19
+      ],
+      "right": [
+        203.48,
+        146.52,
+        18.53,
+        9.97,
+        -1.57,
+        1.37
+      ],
+      "scale": 0.967
+    },
+    "fitted": {
+      "min_jacobian": 0.6106,
+      "sha256": "d5f4178b2bcb64fc4b7bcdda0accaa72be9043f89da12f9bd2dea752f1ef3807",
+      "triangles": 59946,
+      "vertices": 36947
+    },
+    "height_cm": 163,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:21:20.033695Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "f8219f86-44cd-42a8-961f-d7628c18e5c0",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:20:00.522583Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 58800,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese mature lady of the silk trade with wide-set brown eyes, soft cheeks and arched black brows. High sculpted black hair bun with an ornate gilt comb and jade flower. Vermilion silk crossover tunic embroidered with ivory and gold plum blossom details on the sleeve cuffs. Woven cream waist sash, pale red split half apron, soft taupe trousers, red embroidered shoes. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "a98a417ae955b27b6c9b95f6ffd7c8870efa603a32665d83c43fdb6b98325b21",
+        "source": "SourceAssets/Characters/RedStitch/model.glb",
+        "task_id": "5d1d8079-840b-4e82-b57f-e0ef6d69a0c7",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:21:27.517204Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "4f7be72f257c694013bf09e6ce43acfd582f153a7200b9d43b2d34899d18ce7b",
+        "source": "SourceAssets/Characters/RedStitch/rig.glb",
+        "task_id": "4f9190e1-bfd0-418c-ad31-4e3b4a24de9b",
+        "type": "animate_rig"
+      }
+    },
+    "source": "RedStitch",
+    "variants": {
+      "Mien": {
+        "seam": 68,
+        "sha256": "0ca92765b73094deab8a130f4c921773cfdad4846780452a01a01ab1f9fb6b63",
+        "triangles": 71878,
+        "vertices": 43451
+      },
+      "MienToolGrip": {
+        "seam": 68,
+        "sha256": "0dad35daf2d808c4620e95d3c1d882dc814d504e65023e94bc526b3d362ad371",
+        "triangles": 71878,
+        "vertices": 43451
+      }
+    }
+  },
+  "Fisher": {
+    "contacts": [
+      [
+        3.0,
+        -0.9781,
+        -1.9244,
+        0.0635,
+        0.0489,
+        -8.6952
+      ],
+      [
+        3.0,
+        0.5713,
+        -0.1542,
+        0.0864,
+        -0.0248,
+        -5.911
+      ]
+    ],
+    "face": {
+      "beard": 1.27,
+      "left": [
+        116.37,
+        126.51,
+        17.78,
+        11.08,
+        1.07,
+        1.14
+      ],
+      "mouth": [
+        158.6,
+        209.43,
+        32.79,
+        1.1,
+        -0.12
+      ],
+      "right": [
+        196.78,
+        127.38,
+        16.57,
+        11.04,
+        -1.06,
+        1.19
+      ],
+      "scale": 1.069
+    },
+    "fitted": {
+      "min_jacobian": 0.82685,
+      "sha256": "950bac546af63524a8d3cf49d57cb4e8c80fcbc5a9bf49ccdf4d1dfe9235ac00",
+      "triangles": 53992,
+      "vertices": 30624
+    },
+    "height_cm": 170,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:27:23.396098Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "fb46abb7-b900-4b59-b818-1ddf017e2ff1",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:15:01.661682Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 54300,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese weathered fisherman aged 46 from the Kaifeng wharves. Even tan face with quiet inquisitive eyes and short black-grey beard, topknot, worn hemp overdress with dark brown belt and indigo collar. Wrapped forearms, tied cuffs, grey-green wide linen breeches tied below the knee, black cloth boots. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "130b59b355b7155baeb9dd2462bf9d6c09f09f73304a560b43424d06d8bca8a7",
+        "source": "SourceAssets/Characters/NetMaster/model.glb",
+        "task_id": "8fa60f14-0f2d-462d-8ae8-30bbd7120aa8",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:27:43.080673Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "085f6d0dc71395a2832f8488c32886cb4e4e71588560a91e21989637629ea037",
+        "source": "SourceAssets/Characters/NetMaster/rig.glb",
+        "task_id": "75fc7a46-ec5d-4ead-9bfa-8f8b4da40a88",
+        "type": "animate_rig"
+      }
+    },
+    "source": "NetMaster",
+    "variants": {
+      "Mien": {
+        "seam": 78,
+        "sha256": "7b53e3942124eacade8b8deb2d45139bb064c969e55518de170d3c8e158d7ea8",
+        "triangles": 66814,
+        "vertices": 37505
+      },
+      "MienToolGrip": {
+        "seam": 78,
+        "sha256": "cdab884102dc812a69cc9881a5ce16f734294702cc15039c3222ef8bd3e39941",
+        "triangles": 66814,
+        "vertices": 37505
+      }
+    }
+  },
+  "GateClerk": {
+    "contacts": [],
+    "face": {
+      "beard": 1.38,
+      "left": [
+        122.81,
+        137.09,
+        18.84,
+        7.16,
+        1.86,
+        1.43
+      ],
+      "mouth": [
+        163.93,
+        219.27,
+        32.4,
+        3.57,
+        0.43
+      ],
+      "right": [
+        208.02,
+        136.81,
+        18.82,
+        7.9,
+        -1.55,
+        1.45
+      ],
+      "scale": 1.004
+    },
+    "fitted": {
+      "min_jacobian": 0.78187,
+      "sha256": "534b90c808073409c42fd75c2d5a72f7c3a8f2fcf47522f192a56cd7402dd856",
+      "triangles": 50870,
+      "vertices": 29109
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:39:58.762332Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "86a8246e-58a6-46a0-b2d5-46f5892604de",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:38:26.061113Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 51500,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese serious city gate official about 36, angular square jaw, composed expression, thin black mustache and low folded black silk head cap. Cinnabar brown round collar official tunic to mid thigh, dark leather girdle with tarnished brass plaques, clean dark trousers and short black leather boots. Symmetric brown almond eyes, straight nose. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "cf3bfd3b52298e26755c39a487a0bbac00c0f02a3031dee6dace2ef5bf49d192",
+        "source": "SourceAssets/Characters/GateScribe/model.glb",
+        "task_id": "07faf1d6-ceb4-42a2-b8f0-0c975baf5789",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:40:10.404773Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "c0acfd368e8c8518710c1c1982ae7f2189d237dfb6004cb26e61585d778ac4e1",
+        "source": "SourceAssets/Characters/GateScribe/rig.glb",
+        "task_id": "25f2e47f-c94b-43cb-b1a0-87688d7a284f",
+        "type": "animate_rig"
+      }
+    },
+    "source": "GateScribe",
+    "variants": {
+      "Mien": {
+        "seam": 93,
+        "sha256": "245beb6c5edb8233d3e65d70b0d70cff5be9a6c0a01c01996bbf580e377b80c3",
+        "triangles": 64510,
+        "vertices": 36572
+      }
+    }
+  },
+  "Hauler": {
+    "contacts": [
+      [
+        3.0,
+        -2.7305,
+        -3.26,
+        0.0463,
+        0.0048,
+        -18.5935
+      ],
+      [
+        3.0,
+        -3.1816,
+        -1.7268,
+        0.1273,
+        -0.2038,
+        -18.0589
+      ]
+    ],
+    "face": {
+      "beard": 0.91,
+      "left": [
+        115.9,
+        119.25,
+        17.1,
+        9.6,
+        2.1,
+        0.85
+      ],
+      "mouth": [
+        156.6,
+        208.5,
+        38,
+        -1.1,
+        -0.9
+      ],
+      "right": [
+        200.55,
+        118.78,
+        17.12,
+        9.8,
+        -2.7,
+        1.12
+      ],
+      "scale": 1.06
+    },
+    "fitted": {
+      "min_jacobian": 0.57781,
+      "sha256": "b38617331c0c2ebc241b62304a58d6d5aef647a3636939b73905c59c71d01c87",
+      "triangles": 54780,
+      "vertices": 31037
+    },
+    "height_cm": 177,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:26:12.005557Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "4266136c-5f32-4f80-b051-5360dba79c06",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:23:38.987876Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 55400,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese very broad strong male wharf porter in his thirties. Sunburnt deep warm skin, broad weathered nose, short stubble and grey linen tied over his hair. Dusty indigo crossover cotton worker's vest, sturdy flint blue sleeves rolled neatly just below elbows. Brown wrapped waist sash, loose charcoal trousers and cloth shoes. Powerful shoulders and defined elbows, callused fingers. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "fae20c3ffbb83bce386a91faa5677a49c25921a50e2f69802e65fb9bbdb58500",
+        "source": "SourceAssets/Characters/WharfPorter/model.glb",
+        "task_id": "4d289479-8c63-4ff4-9857-e4e9d2bed4cd",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:26:22.271893Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "f8e65aa7a1bc20ad2bdd23e83272dc95205396ee57657ab08d271266460feff7",
+        "source": "SourceAssets/Characters/WharfPorter/rig.glb",
+        "task_id": "2d0e10ae-4218-4653-9154-43d1d2edcf39",
+        "type": "animate_rig"
+      }
+    },
+    "source": "WharfPorter",
+    "variants": {
+      "Mien": {
+        "seam": 92,
+        "sha256": "d2878b25cdfcfbd83325bcfe22be84e420a496b9d74a9df8d48c5b6d387b2e61",
+        "triangles": 68436,
+        "vertices": 38499
+      },
+      "MienToolGrip": {
+        "seam": 92,
+        "sha256": "fb52cc71584a3d23ed3e4cd0a1924061b013c810e3283aad3a5052819d8e2c5e",
+        "triangles": 68436,
+        "vertices": 38499
+      }
+    }
+  },
+  "Herbalist": {
+    "contacts": [
+      [
+        3.0,
+        -1.0239,
+        -3.0785,
+        0.0652,
+        0.0989,
+        -0.6294
+      ],
+      [
+        3.0,
+        -0.3439,
+        -0.9218,
+        -0.0228,
+        -0.0768,
+        -7.0373
+      ]
+    ],
+    "face": {
+      "beard": 0.05,
+      "left": [
+        116.3,
+        129.2,
+        17.21,
+        11.5,
+        1.37,
+        1.11
+      ],
+      "mouth": [
+        156.81,
+        213.49,
+        33.2,
+        -2.23,
+        -0.68
+      ],
+      "right": [
+        199.26,
+        128.27,
+        16.71,
+        11.1,
+        -1.43,
+        1.22
+      ],
+      "scale": 1.041
+    },
+    "fitted": {
+      "min_jacobian": 0.78329,
+      "sha256": "e4a199502780457832a2fd85bac76952710937cbe18dbc694770d3b82c2dc603",
+      "triangles": 52046,
+      "vertices": 29730
+    },
+    "height_cm": 167,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:00:38.028158Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "0efd31c8-b0ae-48b5-8d1f-f5a51e2cd745",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:58:44.680317Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 52100,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese middle-aged female apothecary, sturdy, calm, firm dark eyes, black hair streaked with silver in a low coil with a simple short pale bone pin. Celadon linen crossover tunic with pale linen sleeves and neat indigo cuff ties. A short tied tea coloured waist apron with tiny herb embroidered hem. Brown cotton trousers and flat slippers. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "e60fafe97c19d23e5fb71000b3ed83cbe6f52cb44de545ef143b5d35243f08e3",
+        "source": "SourceAssets/Characters/HerbLady/model.glb",
+        "task_id": "dbf0ae71-05bd-4298-9aaa-8c77daf5271f",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:00:50.167803Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "b842855aef8b5fbb19350c1249f004b2fc004c84df4421e3ca523a3300bdaa66",
+        "source": "SourceAssets/Characters/HerbLady/rig.glb",
+        "task_id": "f371c5e4-657a-4812-945c-1b1b36ae99fb",
+        "type": "animate_rig"
+      }
+    },
+    "source": "HerbLady",
+    "variants": {
+      "Mien": {
+        "seam": 94,
+        "sha256": "03e0ae6b9ba0539b6416a4ba413e71dbae08812d3f5e79793f48e846b0a509a8",
+        "triangles": 65338,
+        "vertices": 36993
+      },
+      "MienPaperGrip": {
+        "seam": 94,
+        "sha256": "4c6d8a0100a48b08668acedaa4ec7e1e12bbab7c38a8a175a075330d97d9e7ef",
+        "triangles": 65338,
+        "vertices": 36993
+      }
+    }
+  },
+  "Hostess": {
+    "contacts": [
+      [
+        3.0,
+        -1.6225,
+        1.3999,
+        0.0439,
+        -0.2266,
+        -15.1616
+      ],
+      [
+        3.0,
+        -1.6026,
+        0.3846,
+        0.0591,
+        -0.3914,
+        -16.1233
+      ]
+    ],
+    "face": {
+      "beard": 0.04,
+      "left": [
+        124.16,
+        152.44,
+        18.8,
+        11.1,
+        3.89,
+        0.79
+      ],
+      "mouth": [
+        162.15,
+        233.45,
+        33.78,
+        -7.21,
+        -0.81
+      ],
+      "right": [
+        208.5,
+        151.87,
+        18.4,
+        10.14,
+        -3.67,
+        0.75
+      ],
+      "scale": 0.998
+    },
+    "fitted": {
+      "min_jacobian": 0.78005,
+      "sha256": "cf797829f39cf42e9f2ec6f96d3103310c45c965fab1536c700207b3bf716ac0",
+      "triangles": 51468,
+      "vertices": 29572
+    },
+    "height_cm": 160,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:48:08.830182Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "a64bd1ac-d013-4732-b128-0d9d30284eeb",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:46:05.587627Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 52000,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese stout middle aged hostess of a busy tavern. Warm strong cheeks, two tightly coiled side buns of black hair secured with short bone pins, gentle closed lip smile. Warm terracotta rust linen crossover tunic with ivory trim, small plum split half-apron, plain loose claret trousers and cloth slippers. Strong hands, bent fabric at waist. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "ef2bc9887a8cb139ac7c459c453bdb3db70f0fd4727462a4b70b256f9ea8f6f8",
+        "source": "SourceAssets/Characters/WineAunt/model.glb",
+        "task_id": "4c045be7-b65d-454e-8971-34c286a73ec4",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:48:18.565934Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "d178ece9e3f73477aa9add7b7bbf0e4519ee7064f1210bad27840f39826d128d",
+        "source": "SourceAssets/Characters/WineAunt/rig.glb",
+        "task_id": "552b224d-ecc2-4014-81e3-aea477154f62",
+        "type": "animate_rig"
+      }
+    },
+    "source": "WineAunt",
+    "variants": {
+      "Mien": {
+        "seam": 81,
+        "sha256": "4c946116581139f70d8cedd079f75a4acf1ccbfb371add542173e4b9e0245945",
+        "triangles": 64436,
+        "vertices": 36612
+      },
+      "MienPaperGrip": {
+        "seam": 81,
+        "sha256": "db513425aad8b18066c2a99b8cfb9d8b1b451c8e9713cf5c8c70bda6baabb594",
+        "triangles": 64436,
+        "vertices": 36612
+      }
+    }
+  },
+  "InkMaster": {
+    "contacts": [
+      [
+        3.0,
+        -0.0333,
+        -0.0219,
+        0.0558,
+        -0.05,
+        -13.6741
+      ],
+      [
+        3.0,
+        -0.0945,
+        1.0367,
+        0.0975,
+        -0.3427,
+        -13.9458
+      ]
+    ],
+    "face": {
+      "beard": 1.1,
+      "left": [
+        125.25,
+        116.65,
+        15.86,
+        9.04,
+        -0.19,
+        1.34
+      ],
+      "mouth": [
+        163.61,
+        203.42,
+        32.8,
+        -1.98,
+        -0.38
+      ],
+      "right": [
+        207.36,
+        116.37,
+        15.9,
+        8.72,
+        -1.18,
+        1.31
+      ],
+      "scale": 1.082
+    },
+    "fitted": {
+      "min_jacobian": 0.88066,
+      "sha256": "8ad81f5fb646f4a06cc2c5899295b9d75e70d7d07273fac2192e4ee6d0fb175c",
+      "triangles": 57384,
+      "vertices": 32092
+    },
+    "height_cm": 177,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:51:46.906854Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "2be3db36-eb0b-42d8-8c2d-7d8b16126988",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:50:30.847360Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 57800,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese slender mature scholarly man of letters, about 52 with fine black goatee and thin moustache, dark eyes, lean angular face and a neatly folded black cotton cap. Muted petrol blue damask lapel tunic with a pale grey inner collar. Small dark grey woven belt, deep grey-blue trousers and square-toed black boots. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "d1253ecac8e9e0bf63496ebb36bf5e38890f9f96b54e51d3de96904eefebbfb7",
+        "source": "SourceAssets/Characters/PoetQu/model.glb",
+        "task_id": "5f1fe483-8e9b-4082-9428-d57125900414",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:51:53.933945Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "5b2f23fd17f0b70d19550889d5cbc561b5463da78e69fcf30541a01443a61a4f",
+        "source": "SourceAssets/Characters/PoetQu/rig.glb",
+        "task_id": "fea21253-1c29-4584-88ee-7d680d9ef732",
+        "type": "animate_rig"
+      }
+    },
+    "source": "PoetQu",
+    "variants": {
+      "Mien": {
+        "seam": 83,
+        "sha256": "917c5acb7e120d5fc812ac856585ff0fab77e32629f9fc7034811bdec3c2ebd6",
+        "triangles": 70158,
+        "vertices": 39086
+      },
+      "MienToolGrip": {
+        "seam": 83,
+        "sha256": "514c698e38c51b9e939bf934f9dc20c4f643dd2e64348f1fcdd0767c39bb12dc",
+        "triangles": 70158,
+        "vertices": 39086
+      }
+    }
+  },
+  "Matron": {
+    "contacts": [
+      [
+        3.0,
+        1.1396,
+        2.5334,
+        0.0281,
+        -0.2057,
+        -10.7212
+      ],
+      [
+        3.0,
+        -0.3545,
+        -0.8281,
+        0.0226,
+        -0.1917,
+        -9.6437
+      ]
+    ],
+    "face": {
+      "beard": 0.08,
+      "left": [
+        125.07,
+        132.55,
+        16.05,
+        7.65,
+        -1.45,
+        1.45
+      ],
+      "mouth": [
+        162.63,
+        215.13,
+        39.4,
+        -9.21,
+        0.33
+      ],
+      "right": [
+        200.6,
+        132.33,
+        17.2,
+        7.35,
+        1.08,
+        1.48
+      ],
+      "scale": 1.01
+    },
+    "fitted": {
+      "min_jacobian": 0.9246,
+      "sha256": "cdead0095b46203466a2480e153bca1ef555bce0e0196485393d561170364e34",
+      "triangles": 53352,
+      "vertices": 30010
+    },
+    "height_cm": 157,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:32:29.044855Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "5f178e55-6a8f-4f7f-b475-fd40a58c7933",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:30:40.748367Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 54200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese elderly grandmother vendor with gentle narrow face, fine smile lines, grey hair gathered in a round high bun, lean arms. Worn faded mulberry cotton jacket with muted ivory cuffs, plain taupe waist apron tied short and split, clay grey trousers, embroidered dark flat fabric shoes. Soft composed expression, symmetrical jaw. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "432f943f4115f732337e08e4da0ea395ab6fb07dca2199bd0401dfff1b4adde7",
+        "source": "SourceAssets/Characters/OldHua/model.glb",
+        "task_id": "3a608883-5d99-4a12-a816-dff1acae2715",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:32:36.908371Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "4774058715fb70fa9b4ca7556ddeda518f60b1acc916e280ab95097de5ca21c5",
+        "source": "SourceAssets/Characters/OldHua/rig.glb",
+        "task_id": "7a15633e-8a0d-42ac-b5de-0f279df4a38a",
+        "type": "animate_rig"
+      }
+    },
+    "source": "OldHua",
+    "variants": {
+      "Mien": {
+        "seam": 113,
+        "sha256": "1059b5f65b44744cf91f31a660a199e421b2fa0c879165e70f9a47ac809d346e",
+        "triangles": 65226,
+        "vertices": 36684
+      },
+      "MienPaperGrip": {
+        "seam": 113,
+        "sha256": "4eff1c1fcd6f91742b17f1a75ba4b8740c012e5bd7f6fa4c5e08b757cc4f4b24",
+        "triangles": 65226,
+        "vertices": 36684
+      },
+      "MienToolGrip": {
+        "seam": 113,
+        "sha256": "edf7e106c14e29f24d1dbf94678b37ebc56f5de0530a88daef39394bdeec92c9",
+        "triangles": 65226,
+        "vertices": 36684
+      }
+    }
+  },
+  "Merchant": {
+    "contacts": [
+      [
+        3.0,
+        -1.2594,
+        -3.7672,
+        0.0401,
+        0.0871,
+        -10.7744
+      ],
+      [
+        3.0,
+        -0.4491,
+        -4.5788,
+        -0.0612,
+        0.0737,
+        -13.2193
+      ]
+    ],
+    "face": {
+      "beard": 1.18,
+      "left": [
+        120.83,
+        117.05,
+        18.5,
+        8.7,
+        -0.95,
+        1.8
+      ],
+      "mouth": [
+        164.34,
+        207.88,
+        41.4,
+        0.75,
+        -0.75
+      ],
+      "right": [
+        208.5,
+        116.52,
+        18.2,
+        8.8,
+        1.04,
+        1.4
+      ],
+      "scale": 1.046
+    },
+    "fitted": {
+      "min_jacobian": 0.70846,
+      "sha256": "10d48291c97b46a9ced84ebf25c8e17375ec46b88f3b049010353d48ad253619",
+      "triangles": 54436,
+      "vertices": 30543
+    },
+    "height_cm": 174,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:44:04.487546Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "c041d781-2480-40ec-9f17-27ae3d6733bc",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:42:57.688721Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 54500,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese heavyset wealthy silk trader in his fifties with broad jaw and round cheeks, trim salt-and-pepper moustache and small black cap. Rich deep midnight-blue silk crossover jacket with subtle woven brocade scroll pattern, faded gold band on the cuffs and a neatly tied muted burgundy wide waist sash, charcoal balloon trousers and dark cloth shoes. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "195967b13019e8a445ea68c228f71a8c32fe3bafe0bbcc6e401f0801a6991d10",
+        "source": "SourceAssets/Characters/SpiceDealer/model.glb",
+        "task_id": "a200e377-8657-4ec7-b008-d68f25f8411d",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:44:15.979819Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "c6ecf306b24e201cfeadbf23879bcf1d4ceb74099c398d232ef2b7fca74bdaf7",
+        "source": "SourceAssets/Characters/SpiceDealer/rig.glb",
+        "task_id": "b47274e6-9f7f-4d6b-bdd8-40f513947e7c",
+        "type": "animate_rig"
+      }
+    },
+    "source": "SpiceDealer",
+    "variants": {
+      "Mien": {
+        "seam": 102,
+        "sha256": "3e7bc5eca71dedf53013ca0a6fe83060a6add04fdf5f8e4740d85a5e345a4de8",
+        "triangles": 68160,
+        "vertices": 38093
+      },
+      "MienPaperGrip": {
+        "seam": 102,
+        "sha256": "3762720454add7d2c9543ba6347ffc7aa31ef72d8f75efe6b6eec71843524292",
+        "triangles": 68160,
+        "vertices": 38093
+      }
+    }
+  },
+  "Musician": {
+    "contacts": [
+      [
+        3.0,
+        0.1911,
+        -1.7468,
+        0.1591,
+        0.1666,
+        -8.3473
+      ],
+      [
+        3.0,
+        3.1897,
+        -0.3339,
+        0.0283,
+        -0.3238,
+        -14.0072
+      ]
+    ],
+    "face": {
+      "beard": 0.02,
+      "left": [
+        115.92,
+        129.73,
+        17.65,
+        11.18,
+        2.74,
+        1.36
+      ],
+      "mouth": [
+        157.29,
+        208.57,
+        31.32,
+        -2.58,
+        -1.34
+      ],
+      "right": [
+        201.61,
+        128.68,
+        17.75,
+        10.77,
+        -2.17,
+        1.44
+      ],
+      "scale": 1.068
+    },
+    "fitted": {
+      "min_jacobian": 0.6157,
+      "sha256": "48ea51446fd1331e41a3ed0538d1058e38c3e089594cd7c440e9bbf41503112e",
+      "triangles": 57452,
+      "vertices": 32189
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:44:21.993111Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "39b62a4d-ad01-4190-a53d-52df49f2d7da",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:40:03.437367Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 58200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, highlights, shadows on face, hood, wide sleeves, long skirts, hanging items, exposed ankles, bare feet, high heels, props, platform, text, modern, group, weapon",
+          "pbr": true,
+          "prompt": "One full body adult Chinese woman traditional musician aged 26 from Kaifeng, kind bright brown eyes, black hair double bun with a single golden hairpin. Authentic historical Han Chinese muted green and ivory silk crossed-collar long sleeve blouse with pale peony embroidery and fitted cuffs. Narrow jade belt and mother-of-pearl buttons. Deep indigo silk baggy breeches all the way down, tucked into medieval flat black cloth-soled boots with wrapped ankles. Squat soles, feet flat. Lifelike East Asian features. Northern Song era Kaifeng, 1100 CE. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty, visible separated trouser legs under short tunic. Symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "f45d189a4231ca1fd969f50442fb5e88f13faf900c3c46fe0ffadcebc6c4e999",
+        "source": "SourceAssets/Characters/SpringLyre/model.glb",
+        "task_id": "a2d12526-1df6-4481-8f09-2e0ab1f4de0b",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:45:41.582124Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "0cf6539e367f39da8947cbc3318cdd94af4fa17625608119f2a65fc28aa5eee4",
+        "source": "SourceAssets/Characters/SpringLyre/rig.glb",
+        "task_id": "b6231747-3f35-402c-9bea-e343f5705ffc",
+        "type": "animate_rig"
+      }
+    },
+    "source": "SpringLyre",
+    "variants": {
+      "Mien": {
+        "seam": 85,
+        "sha256": "29e7bd5bfb43af42c332cd1f2bf83f6ec1d2c370c95adfcc8ab6f549677159e7",
+        "triangles": 70724,
+        "vertices": 39344
+      },
+      "MienPaperGrip": {
+        "seam": 85,
+        "sha256": "95b75c8b54ea7937cfaca19f99a58f01dce7009ae110cbad5f382f343fa34742",
+        "triangles": 70724,
+        "vertices": 39344
+      },
+      "MienToolGrip": {
+        "seam": 85,
+        "sha256": "370bf8908c5b1d16922b0154709091f6119c626475ab368e48cb3fd9fe66af28",
+        "triangles": 70724,
+        "vertices": 39344
+      }
+    }
+  },
+  "Potter": {
+    "contacts": [
+      [
+        3.0,
+        0.6581,
+        -0.0226,
+        0.1058,
+        -0.094,
+        -8.794
+      ],
+      [
+        3.0,
+        0.5258,
+        0.44,
+        0.1804,
+        -0.2265,
+        -10.7533
+      ]
+    ],
+    "face": {
+      "beard": 0.02,
+      "left": [
+        114.73,
+        148.95,
+        17.08,
+        10.71,
+        1.33,
+        1.48
+      ],
+      "mouth": [
+        159.65,
+        225.55,
+        35.61,
+        -6.31,
+        -1.34
+      ],
+      "right": [
+        198.64,
+        145.21,
+        16.74,
+        10.58,
+        -2.91,
+        1.34
+      ],
+      "scale": 1.127
+    },
+    "fitted": {
+      "min_jacobian": 0.50281,
+      "sha256": "64e68f34d56fa02a79396a41153fc9e86ff575dc8a2392595deebff45186cd4a",
+      "triangles": 50972,
+      "vertices": 28928
+    },
+    "height_cm": 158,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:54:48.734786Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "a052e055-75f9-4858-a146-050ddcd9e88d",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:52:44.572636Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 52500,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese strong middle-aged woman who throws pottery, tan skin, short sleeves worn over a close sleeve ochre inner shirt. Mingling streaks of dried clay. Warm lined expression, smiling eyes, hair wrapped in a cream headscarf. Rust linen cross-lapel jacket tucked into deep grey cotton trousers, brown belt, both ankles wrapped in puttees, wide stance in tied black cloth boots. Clear empty space between the legs, feet spaced to shoulder width. No skirt and no apron. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "0183a4da46ba43736d83aadad406d37490893e71356c91c0656795d1fa6e5ae8",
+        "source": "SourceAssets/Characters/BrickLady/model.glb",
+        "task_id": "ffce7394-e376-4b33-89ff-809a6cac6d60",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:54:57.792052Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "22e6387b342c8e1de6a53bc47835099d91e556dbe2332101a1ae82ceffe1f1b0",
+        "source": "SourceAssets/Characters/BrickLady/rig.glb",
+        "task_id": "aa97fff0-0588-41b4-971c-b22e92eedeb2",
+        "type": "animate_rig"
+      }
+    },
+    "source": "BrickLady",
+    "variants": {
+      "Mien": {
+        "seam": 94,
+        "sha256": "d739225127a256fca591c9d02b105b91158217c8299fb4caf640c093b4a5bf12",
+        "triangles": 64050,
+        "vertices": 36040
+      },
+      "MienPaperGrip": {
+        "seam": 94,
+        "sha256": "dd9c4e66019766c8e760561e3ffe4c4de5d64ec3c1f53f4aa778d79e6a681d0d",
+        "triangles": 64050,
+        "vertices": 36040
+      }
+    }
+  },
+  "ReedGirl": {
+    "contacts": [],
+    "face": {
+      "left": [
+        125.45,
+        154.11,
+        18.91,
+        9.27,
+        1.38,
+        1.48
+      ],
+      "mouth": [
+        163.48,
+        228.78,
+        31.63,
+        -6.97,
+        -1.25
+      ],
+      "right": [
+        201.42,
+        153.04,
+        19.82,
+        9.11,
+        -2.1,
+        1.24
+      ],
+      "scale": 0.925
+    },
+    "fitted": {
+      "min_jacobian": 0.81452,
+      "sha256": "51988c37b5442f2aa1aacdaa35b8e735b138bfe65f29e159d7427194f9f62341",
+      "triangles": 59768,
+      "vertices": 36819
+    },
+    "height_cm": 161,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:13:10.901531Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "800317b8-a4da-4132-9f47-df8abae896be",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:11:36.232882Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 56600,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese young woman who picks tea, around twenty, soft almond shaped eyes, black hair gathered high and fastened with a single yellow ribbon. Natural freckles and a soft smile. Subtle jade linen crossover jacket and olive green short wrap skirt split to hip at the sides over dark moss pleated trousers. Flat embroidered cloth shoes. Work-worn sleeves and fine stitching at cream cuffs. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "7268434641a961c76f22e44428d6095a567f80c5978b59dd70ab42ea0a0d2192",
+        "source": "SourceAssets/Characters/TeaScout/model.glb",
+        "task_id": "0d2ce9be-5cde-4d1f-852c-bd1a59390366",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:13:18.717926Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "b657f2ad2084addebc107db54b46373f0c57ce65f671da0b187d879ad15a33a2",
+        "source": "SourceAssets/Characters/TeaScout/rig.glb",
+        "task_id": "5e717f5b-f0d8-4948-910a-a8953b45c960",
+        "type": "animate_rig"
+      }
+    },
+    "source": "TeaScout",
+    "variants": {
+      "Mien": {
+        "seam": 75,
+        "sha256": "5161e98e8bb2108454bba83d041a674c7640cfe47128571e40a2e7115c385f6e",
+        "triangles": 72116,
+        "vertices": 43490
+      }
+    }
+  },
+  "RiverElder": {
+    "contacts": [],
+    "face": {
+      "beard": 1.37,
+      "left": [
+        124.45,
+        122.21,
+        14.53,
+        12.24,
+        -0.81,
+        1.21
+      ],
+      "mouth": [
+        159.82,
+        207.89,
+        35.34,
+        0.4,
+        -0.81
+      ],
+      "right": [
+        197.61,
+        120.94,
+        14.8,
+        13.2,
+        1.41,
+        1.13
+      ],
+      "scale": 1.073
+    },
+    "fitted": {
+      "min_jacobian": 0.74174,
+      "sha256": "05e7b612e03044828b359a58a86e2864b9972e871e8892da755e73de7d45bb60",
+      "triangles": 54440,
+      "vertices": 30562
+    },
+    "height_cm": 165,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T20:56:23.321368Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "1d632970-0708-4c0b-ba81-6de7aed3f8b4",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T20:54:51.333824Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 54500,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese older river pilot of sixty with a lean face, horizontal wrinkles and crow's feet, tanned cheeks, short salt-white beard and moustache. Grey hair tied up in a small topknot. Weathered narrow oxblood and grey sailor jacket belted with a hemp sash, quilted brown trousers tied at the ankle and dark shoes. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "a5be9755edc35c70db7211a6c0e61394a646815733f296029f15172dfff75067",
+        "source": "SourceAssets/Characters/BoatUncle/model.glb",
+        "task_id": "9c821a66-210c-4f97-83ab-ed386295d843",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T20:56:33.758637Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "9aaf5603d0940cba33ba8c22b7def73335fa0a59dd890f683b6b020276e1c717",
+        "source": "SourceAssets/Characters/BoatUncle/rig.glb",
+        "task_id": "0e9c61ff-7ce3-4519-9978-bd1953eb9dcb",
+        "type": "animate_rig"
+      }
+    },
+    "source": "BoatUncle",
+    "variants": {
+      "Mien": {
+        "seam": 103,
+        "sha256": "94b3f43f9b0e68bff3bb1e54006fa7fa994dc11d8f694455ba0d6949003ae45b",
+        "triangles": 67922,
+        "vertices": 37988
+      }
+    }
+  },
+  "Runner": {
+    "contacts": [
+      [
+        3.0,
+        0.1203,
+        -1.726,
+        0.0185,
+        -0.0106,
+        -13.2069
+      ],
+      [
+        3.0,
+        -0.2065,
+        0.3934,
+        0.0787,
+        -0.2276,
+        -9.4014
+      ]
+    ],
+    "face": {
+      "beard": 0.08,
+      "left": [
+        125.97,
+        155.42,
+        14.35,
+        9.26,
+        0.66,
+        1.33
+      ],
+      "mouth": [
+        164.36,
+        235.91,
+        29.85,
+        -1.82,
+        0.18
+      ],
+      "right": [
+        204.36,
+        154.66,
+        14.36,
+        10.16,
+        -1.61,
+        1.38
+      ],
+      "scale": 1.056
+    },
+    "fitted": {
+      "min_jacobian": 0.6743,
+      "sha256": "610a74dcb22907780f630148afb61ee0add19278df6c2a4764e5bf37a67ee42a",
+      "triangles": 58620,
+      "vertices": 32974
+    },
+    "height_cm": 172,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:12:02.395572Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "a034b9ef-a156-42eb-8c0f-cb6fd4c91417",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:10:45.866468Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 59100,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese river boat acrobat aged 27, athletic and lean, warm tanned fair even skintone, expressive natural masculine eyes and strong cheekbones, short black hair tied in a small high topknot under a thin green headband. Short fitted jade green Chinese crossed collar riding jacket, ivory wrapped forearms, dark green leather belt, pale stylized kingfisher on his chest, faded indigo trousers tight around simple black cloth boots. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "72d3188e3148b8e85ad6be0594ba9fd1348f841258734f6899eb1a030ee9e565",
+        "source": "SourceAssets/Characters/SkiffWing/model.glb",
+        "task_id": "943982bb-2880-4f24-ae97-72b37efcd5e9",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:12:26.235241Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "e00f6714a0bddf60772ea95268915664a76e0a9ead5509c78afd1787e1d23007",
+        "source": "SourceAssets/Characters/SkiffWing/rig.glb",
+        "task_id": "629d35da-ae99-41e0-94ad-89b905fbb232",
+        "type": "animate_rig"
+      }
+    },
+    "source": "SkiffWing",
+    "variants": {
+      "Mien": {
+        "seam": 69,
+        "sha256": "7a8eda897054e01a354dc4ecd0c64c95b68c3d480f8632f9f8f800d38389af7c",
+        "triangles": 70204,
+        "vertices": 39245
+      },
+      "MienPaperGrip": {
+        "seam": 69,
+        "sha256": "59b1d91ad9fd3e357c7e4fff486c9a5e05450d7953c86426871994ec12bdad85",
+        "triangles": 70204,
+        "vertices": 39245
+      },
+      "MienToolGrip": {
+        "seam": 69,
+        "sha256": "b1b3c3c27d4be6f3b41dabc4bfbaedeb13b97c377caee9208a2cb59929045c00",
+        "triangles": 70204,
+        "vertices": 39245
+      }
+    }
+  },
+  "SilkDyer": {
+    "contacts": [
+      [
+        3.0,
+        0.2809,
+        1.0068,
+        0.0434,
+        -0.1019,
+        -8.2807
+      ],
+      [
+        3.0,
+        0.4491,
+        0.3734,
+        0.0361,
+        -0.4468,
+        -7.165
+      ]
+    ],
+    "face": {
+      "left": [
+        117.33,
+        142.55,
+        17.23,
+        10.91,
+        1.95,
+        1.19
+      ],
+      "mouth": [
+        162.66,
+        221.33,
+        29.04,
+        -1.49,
+        -0.62
+      ],
+      "right": [
+        198.77,
+        139.93,
+        18.68,
+        10.62,
+        -2.17,
+        1.53
+      ],
+      "scale": 1.028
+    },
+    "fitted": {
+      "min_jacobian": 0.73174,
+      "sha256": "431bc84bed4ca19a322ca9a0d8eb0307b2db49d49bad7f80afaef927952c6904",
+      "triangles": 55144,
+      "vertices": 31122
+    },
+    "height_cm": 166,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:17:23.566163Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "550b8dbd-1532-4a5c-b90a-ddd2c7912434",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:16:08.626678Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 55200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese female fabric dyer aged about thirty, strong jaw and forearms, sun-kissed face and symmetrical dark eyes. Hair pulled into a compact knot under a light indigo blue head cloth. Sleeve ends tied back to the wrists. Dusty blue flax crossover tunic spotted with indigo dye, short tied apron, charcoal cotton trousers and flat cloth shoes. Fine weathering of the cloth weave. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "68dcfa54226809018a4c195ff54da112fa19e5e80dd2959bb7246355a066b0f2",
+        "source": "SourceAssets/Characters/BlueVat/model.glb",
+        "task_id": "ea9de861-582e-42e0-89c9-1903ca7df281",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:17:45.068187Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "5b553f851ae27c52885fed643081d3e9ddba2b4260dc7a64bf233e7577568389",
+        "source": "SourceAssets/Characters/BlueVat/rig.glb",
+        "task_id": "b7eb07f6-505f-4a80-8faa-c344269377b0",
+        "type": "animate_rig"
+      }
+    },
+    "source": "BlueVat",
+    "variants": {
+      "Mien": {
+        "seam": 83,
+        "sha256": "0e7a09f16b51ac433e0f5d734326016b946f664d4967e715fa6e2f8033114d14",
+        "triangles": 67118,
+        "vertices": 37687
+      },
+      "MienToolGrip": {
+        "seam": 83,
+        "sha256": "733426ab4edf84f99430bbb7367974029cbf4400c0b27eb8288daf7458d25ec9",
+        "triangles": 67118,
+        "vertices": 37687
+      }
+    }
+  },
+  "Traveller": {
+    "contacts": [
+      [
+        3.0,
+        0.2593,
+        -2.0067,
+        0.0569,
+        -0.1041,
+        -3.4104
+      ],
+      [
+        3.0,
+        0.7817,
+        -1.4999,
+        -0.0286,
+        -0.2405,
+        -4.6133
+      ]
+    ],
+    "face": {
+      "beard": 0.03,
+      "left": [
+        123.83,
+        138.13,
+        15.23,
+        9.34,
+        1.83,
+        1.42
+      ],
+      "mouth": [
+        159.54,
+        215.32,
+        24.75,
+        -0.12,
+        0.81
+      ],
+      "right": [
+        201.84,
+        137.81,
+        15.64,
+        10.2,
+        -2.37,
+        1.31
+      ],
+      "scale": 1.017
+    },
+    "fitted": {
+      "min_jacobian": 0.68942,
+      "sha256": "f1c5ab3449332caf35893a0d7bb627527dcbda53a60825f9a0bea87e761d3989",
+      "triangles": 58516,
+      "vertices": 32544
+    },
+    "height_cm": 168,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:08:27.184439Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "c800d969-2f06-4127-94c7-7301332c8932",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:05:54.746777Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 61200,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese woman acrobat aged 23, lean graceful, oval soft East Asian face, black almond eyes with brown lids, dark hair coiled high with a single jade pin. Late Northern Song grey jade-green cross-collar jacket with dark teal vest, intricate tiny apricot leaf embroidery, restrained marigold sash, ivory close cuffs, distinct two charcoal silk trouser legs below her short tailored tunic and calf gaiters, cloth shoes. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "d386844bf5559524a7a5658574733718166d08840bb49032bf27650ebbad0a3a",
+        "source": "SourceAssets/Characters/WaterLark/model.glb",
+        "task_id": "b48eaefe-e0cf-41a8-98a5-e30faad129b7",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:08:35.455167Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "b01be5f09817b6ef599eb4da3ac52c546aa1e8f894dc55177b64959771b18d92",
+        "source": "SourceAssets/Characters/WaterLark/rig.glb",
+        "task_id": "d3c260c6-58e2-46e0-970d-d87fbefd6cef",
+        "type": "animate_rig"
+      }
+    },
+    "source": "WaterLark",
+    "variants": {
+      "Mien": {
+        "seam": 66,
+        "sha256": "2ccf90c54479ae82259e98f94f329f68b34f076e5cf00163aad487a321a77df8",
+        "triangles": 69784,
+        "vertices": 38695
+      },
+      "MienPaperGrip": {
+        "seam": 66,
+        "sha256": "be821aabf1775ba12820a4df2d4ce90983753a2bc493555b4e56812813d49242",
+        "triangles": 69784,
+        "vertices": 38695
+      },
+      "MienToolGrip": {
+        "seam": 66,
+        "sha256": "89d3821002828db19df7a1841828e5a3d79cff66533e76899757fbaacf062186",
+        "triangles": 69784,
+        "vertices": 38695
+      }
+    }
+  },
+  "Woodworker": {
+    "contacts": [
+      [
+        3.0,
+        0.5401,
+        -2.1234,
+        0.0053,
+        0.0121,
+        -10.8799
+      ],
+      [
+        3.0,
+        -1.3173,
+        1.0413,
+        0.0396,
+        -0.0723,
+        -10.0964
+      ]
+    ],
+    "face": {
+      "beard": 0.7,
+      "left": [
+        115.62,
+        117.46,
+        18.34,
+        10.53,
+        1.36,
+        1.5
+      ],
+      "mouth": [
+        158.95,
+        210.54,
+        30.06,
+        -1.91,
+        -1.2
+      ],
+      "right": [
+        202.46,
+        116.81,
+        17.1,
+        10.2,
+        -2.5,
+        1.09
+      ],
+      "scale": 1.061
+    },
+    "fitted": {
+      "min_jacobian": 0.7111,
+      "sha256": "5270bd3e76248254548e6fbb016042ee4af257d2bfe294773abd16cd05d16c0c",
+      "triangles": 50292,
+      "vertices": 28686
+    },
+    "height_cm": 181,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T19:55:30.712047Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "53d54017-a902-4ca3-a95a-1b13bdd21766",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T19:53:24.678187Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 52100,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese male Chinese ship carpenter aged 43, high cheekbones, warm tan clear skin, black moustache and a short goatee, grey linen cap wrapped round his topknot. Sturdy build. Ochre hemp cross-collar jacket with indigo cuffs over white undershirt, double brown belt, charcoal trousers, black cloth shoes with light leg wraps. Well worn fabric with neat stitched patches. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "fc25a7a01b79c038cbd0370ccd1e75519d2431779e51a953ca211cb448bffc76",
+        "source": "SourceAssets/Characters/PangSan/model.glb",
+        "task_id": "6cebf6ad-8c17-4eff-a0c0-0f2a6dc7e6d1",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T19:55:38.255937Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "bfcb1d474b08ee0e1d61385889cd7ca25b0c9cc21c5f1aaa74476b0233bf6e44",
+        "source": "SourceAssets/Characters/PangSan/rig.glb",
+        "task_id": "b4907fde-16c2-4316-a373-9eed669138d4",
+        "type": "animate_rig"
+      }
+    },
+    "source": "PangSan",
+    "variants": {
+      "Mien": {
+        "seam": 78,
+        "sha256": "5f26bc8d52b42972570f9c9d02ff182e4d62a8abe6ff47f5f7fa7dbfaa58f382",
+        "triangles": 63878,
+        "vertices": 36016
+      },
+      "MienToolGrip": {
+        "seam": 78,
+        "sha256": "b722a55466a50be2a4da7a86f452e1b8743f7584d34849c3906b454905c3d793",
+        "triangles": 63878,
+        "vertices": 36016
+      }
+    }
+  }
+}

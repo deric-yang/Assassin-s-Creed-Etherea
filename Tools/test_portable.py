@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from portable import PAGES, ROOT, archive_name, staged
+from portable import PAGES, NIGHT_VIEWS, ROOT, archive_name, staged
 from daybook import verify as verify_index
 
 
@@ -34,11 +34,23 @@ def check_daybook(folder):
         raise ValueError('Broken introduction routes')
     if 'href="Walk.txt"' not in page or not (folder / 'Walk.txt').read_text(encoding='utf-8-sig').startswith('汴水听澜'):
         raise ValueError('Missing or unreadable keyboard guide')
-    for picture in PAGES:
+    pictures = PAGES
+    if 'const nightViews=' in page:
+        from ast import literal_eval
+        night = literal_eval(page.split('const nightViews=', 1)[1].split(';', 1)[0])
+        if tuple(item[1] for item in night) != NIGHT_VIEWS:
+            raise ValueError('Night views do not match the local images')
+        text = (folder / 'Walk.txt').read_text(encoding='utf-8-sig')
+        notes = text.split('\n三条夜游路\n', 1)[1].split('\n头一回先往哪里走\n', 1)[0]
+        for prefix, name, alt in night:
+            if not alt or sum(line.startswith(prefix) for line in notes.splitlines()) != 1:
+                raise ValueError('Lost night view for ' + name)
+        pictures += NIGHT_VIEWS
+    for picture in pictures:
         with (folder / 'Views' / (picture + '.jpg')).open('rb') as stream:
             if stream.read(2) != b'\xff\xd8':
                 raise ValueError('Missing illustration ' + picture)
-    print(len(PAGES), 'illustrated routes and Chinese text verified', flush=True)
+    print(len(pictures), 'illustrations and Chinese text verified', flush=True)
 
 
 def copy_archive(name, tag, local_temp=False):

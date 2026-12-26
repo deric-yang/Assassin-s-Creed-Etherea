@@ -23,7 +23,7 @@ void ARiverProbe::HearWheel(float Dt)
             What,RouteStep,T,L.Sheet,int32(L.Busy()),int32(J.bMenu),J.Air,A?A->Refrain:-1);
         Finish(false,What);
     };
-    if(!Spot || !J.bReady || !J.bIsolated || J.bWritable || !J.Path.IsEmpty() || (Score && (!A || A->Scores.Num()!=6)))
+    if(!Spot || !J.bReady || !J.bIsolated || J.bWritable || !J.Path.IsEmpty() || (Score && (!A || A->Scores.Num()!=8)))
     {Fail(TEXT("Unsafe visit or score unavailable"));return;}
     if(P->Resets!=StartResets || T>8.){Fail(TEXT("Unable to resume"));return;}
     auto Next=[&](int To){RouteStep=To;MarkSeconds=Seconds;};

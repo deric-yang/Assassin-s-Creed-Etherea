@@ -75,39 +75,49 @@ void ARiverSeason::Tick(float DeltaSeconds)
     }
 }
 
+void ARiverSeason::UnderStone(float Blend)
+{
+    const float Deep=FMath::Clamp(Blend,0.f,1.f);
+    if(FMath::IsNearlyEqual(Deep,Cavern,1.e-6f))return;
+    Cavern=Deep;
+    SetHour(FMath::SmoothStep(0.f,1.f,TimeOfDay));
+}
+
 void ARiverSeason::SetHour(float A)
 {
-    auto Colour=[A](FLinearColor Day,FLinearColor Dusk){return FMath::Lerp(Day,Dusk,A);};
+    auto Colour=[A,this](FLinearColor Day,FLinearColor Dusk,FLinearColor Well){return FMath::Lerp(FMath::Lerp(Day,Dusk,A),Well,Cavern);};
+    auto Level=[A,this](float Day,float Dusk,float Well){return FMath::Lerp(FMath::Lerp(Day,Dusk,A),Well,Cavern);};
     if(SharedWeather)
         if(auto* Values=GetWorld()->GetParameterCollectionInstance(SharedWeather))
             Values->SetScalarParameterValue(TEXT("Hour"),A);
     if(Ceiling) Ceiling->SetScalarParameterValue(TEXT("LampHour"),A);
     if(Sky)
     {
-        Sky->SetLightColor(Colour({.749f,.888f,.954f},{.737f,.786f,1.f}));
-        Sky->SetIntensity(FMath::Lerp(1.651f,1.338f,A));
+        Sky->SetLightColor(Colour({.749f,.888f,.954f},{.737f,.786f,1.f},{.297f,.749f,.881f}));
+        Sky->SetIntensity(Level(1.651f,1.338f,.419f));
     }
     if(Sun)
     {
-        Sun->SetIntensity(FMath::Lerp(3.461f,.683f,A));
-        Sun->SetLightColor(Colour({1.f,.835f,.634f},{.587f,.653f,.987f}));
+        Sun->SetIntensity(Level(3.461f,.683f,.0281f));
+        Sun->SetLightColor(Colour({1.f,.835f,.634f},{.587f,.653f,.987f},{.37f,.74f,.91f}));
     }
     if(Haze)
     {
-        Haze->SetFogDensity(FMath::Lerp(.152f,.227f,A));
-        Haze->SetFogInscatteringColor(Colour({.421f,.562f,.605f},{.256f,.284f,.434f}));
-        Haze->SetDirectionalInscatteringColor(Colour({.133f,.173f,.191f},{.136f,.157f,.238f}));
+        Haze->SetFogDensity(Level(.152f,.227f,.275f));
+        Haze->SetFogInscatteringColor(Colour({.421f,.562f,.605f},{.256f,.284f,.434f},{.019f,.132f,.164f}));
+        Haze->SetDirectionalInscatteringColor(Colour({.133f,.173f,.191f},{.136f,.157f,.238f},{.014f,.067f,.085f}));
         Haze->SetVolumetricFogAlbedo(Colour(FLinearColor::FromSRGBColor(FColor(166,184,193)),
-                                           FLinearColor::FromSRGBColor(FColor(174,173,204))).ToFColorSRGB());
+                                           FLinearColor::FromSRGBColor(FColor(174,173,204)),{.122f,.403f,.49f}).ToFColorSRGB());
     }
     if(Lens)
     {
         auto& S=Lens->Settings;
         S.ColorOffset=FMath::Lerp(FVector4(.00211,.00368,.00431,0.),FVector4(.00952,.0107,.01641,0.),double(A));
-        S.BloomIntensity=FMath::Lerp(.397f,.592f,A);
-        S.AutoExposureBias=FMath::Lerp(-.747f,-.216f,A);
+        S.ColorOffset=FMath::Lerp(S.ColorOffset,FVector4(.00133,.00346,.00412,0.),double(Cavern));
+        S.BloomIntensity=Level(.397f,.592f,.712f);
+        S.AutoExposureBias=Level(-.747f,-.216f,-.186f);
         S.bOverride_ColorGain=true;
-        S.ColorGain=FMath::Lerp(FVector4(1.,1.,1.,1.),FVector4(.976,.964,1.052,1.),double(A));
+        S.ColorGain=FMath::Lerp(FVector4(1.,1.,1.,1.),FVector4(.976,.964,1.052,1.),double(A)*(1.-Cavern));
     }
     // Once the hour has settled, the actor goes dormant including all the local lights.
     for(int32 I=0;I<Lanterns.Num();++I)

@@ -186,26 +186,57 @@ def cart(large,hitched=False):
             for s in [-1,1]:bundle(m,.277,.225*s,.804,.928)
     return m
 def hay():
+    # Only fittings live here. Wheel mesh, bound sheaves and main load
+    # retain the original Tripo pigments and have independent mip caps.
+    from foundry import surface, LIBRARY
+    from mathutils.bvhtree import BVHTree
+    import numpy as np
+    q,tri=surface(LIBRARY/'FlaxLoad'/'model.glb')
+    q=(q-(q.max(0)+q.min(0))*.5)*[.982,1.802,1]*.77/np.ptp(q[:,2])
+    q=np.stack([-q[:,1],q[:,0],q[:,2]+1.063],1)
+    assert np.all(np.abs(q[:,:2])<[1.666,.765]) and q[:,2].min()>.675
+    tree=BVHTree.FromPolygons(q.tolist(),tri.tolist(),all_triangles=True)
     m=Kit('Harvest')
-    for y in [-1.166,1.166]:
-        wheel(m,-.634,y,.59,.589)
-        wheel(m,.911,y,.59,.589)
-        m.box('Oak',(0,y,.72),(3.769,.15,.197))
-    m.box('Timber',(0,0,.723),(3.878,2.39,.198))
-    for y in [-1.18,1.18]:
-        for x in arc(-1.88,1.88,7):
-            m.box('Oak',(x,y,.943),(.117,.101,.783))
-        m.box('Timber',(0,y,1.033),(3.956,.121,.145))
-    for x in [-1.923,1.928]:m.box('Oak',(x,0,1.033),(.156,2.411,.49))
-    m.box('Straw',(0,0,1.043),(3.796,2.33,.508))
-    m.part='Reeds'
-    for a in range(107):
-        x=m.rng.uniform(-1.859,1.859);y=m.rng.uniform(-1.095,1.095)
-        m.melon('Straw',(x,y,1.216),.351,.239,m.rng.uniform(.12,.215),7,4)
-    for i in range(565):
-        xyz=V((m.rng.uniform(-1.92,1.92),m.rng.uniform(-1.159,1.159),m.rng.uniform(1.312,1.404)))
-        d=V((m.rng.uniform(-.346,.346),m.rng.uniform(-.214,.214),m.rng.uniform(.0,.104)))
-        m.rod(['Straw','Ochre','Bamboo','Cream'][i%4],xyz-d,xyz+d,.013,4,.003,False)
+    pick=m.rng.uniform
+    # Lapped tailboards. Iron tongues and pegs catch each board. Leave
+    # the open kickstep under the runner's heels on the city side.
+    for s in (-1,1):
+        x=s*1.702
+        for j in range(3):
+            z=.799+.117*j
+            m.box('Oak' if j!=1 else 'Timber',(x,0,z),(.055,1.788,.114))
+            m.box('Timber',(x+s*.023,0,z+.05),(.019,1.76,.008))
+        for side in (-1,1):
+            y=side*.772
+            m.box('Timber',(x+s*.052,y,.904),(.08,.071,.442))
+            for z in (.808,1.022):
+                m.box('Iron',(x+s*.086,y,z),(.029,.096,.072))
+                m.rod('Iron',(x+s*.09,y,z),(x+s*.112,y,z),.023,8,.011)
+            for z in (.883,1.107):
+                m.box('Iron',(x+s*.072,y,z),(.064,.084,.026))
+            m.ring('Iron',(x+s*.109,y,1.004),.042,.007,15,X)
+    # Each kinked stalk grows from a specific point on the new heap.
+    # Refuse a strand if either tip could cross the side or tail board.
+    m.part='Awns'
+    for i in range(572):
+        x=pick(-1.43,1.43)
+        y=pick(-.58,.58)
+        hit,_,_,_=tree.ray_cast(V((x,y,1.57)),-Z,.47)
+        if not hit or hit.z<1.17:continue
+        theta=pick(-.73,.73)+pi*(i%2)
+        along=V((cos(theta),sin(theta),0.))
+        for j in range(1+i%4):
+            start=hit-Z*pick(.015,.045)+V((pick(-.018,.018),pick(-.014,.014),0))
+            tip=start+along*pick(.129,.387)+V((pick(-.022,.022),pick(-.039,.039),pick(.039,.109)))
+            mid=start.lerp(tip,pick(.42,.62))+Z*pick(.016,.057)
+            if abs(tip.x)>1.565 or abs(tip.y)>.799:continue
+            key=['Straw','Ochre','Bamboo','Cream','Straw','Cream','Straw'][i%7]
+            m.pipe(key,[start,mid,tip],[.0043,.0048,.0013],3)
+            if j==2:
+                m.rod(key,mid,mid.lerp(tip,.77)+V((.012,.016,.027)),.0041,3,.0018)
+    loose=[m.v[k] for k in m.group['Awns']]
+    assert all(abs(x)<1.59 and abs(y)<.814 and z>1.09 for x,y,z in loose)
+    print('PROOF straw and awns',len(q),len(loose),np.max(np.abs(loose),0))
     return m
 def author():
     for k in [False,True]:

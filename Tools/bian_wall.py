@@ -115,21 +115,21 @@ def doors():
     for x in arc(-3.5,3.5,5):m.box('Timber',(x,0,6.691),(.281,10.633,.219))
     return m
 def merlon():
-    m=Kit('Merlon')
-    m.box('Brick',(0,0,.335),(.547,2.4,.67))
-    m.box('Stone',(0,0,.671),(.594,2.397,.097))
-    for k in [-1,1]:
-        m.box('Brick',(0,k*.478,1.019),(.558,.724,.682))
-        m.box('Stone',(0,k*.478,1.386),(.615,.781,.112))
-    m.box('Brick',(0,0,.878),(.546,.433,.306))
-    return m
+    from bian_revet import curtain
+    return curtain(Kit('Merlon'))
+
 def rise():
     m=Kit('Rise')
     # Positive X runs uphill from the toe to the landing. The invisible ramp smooths each 20 cm step.
     t=19.6/53
     for i in range(53):
         h=(i+.59)*.2
-        m.box('Stone',((i+.5)*t,0,h-.151),(t+.014,4.243,.302))
+        from bian_revet import block
+        from bian_revet import bond
+        m.box('Gritstone',((i+.5)*t,0,h-.168),(t-.018,4.183,.276))
+        for l,r in bond(m,-2.117,2.117,4+(i%3==0),.46*(i%2),.113):
+            block(m,m.rng.choice(['Gritstone','Stone','Stone','Grey']),((i+.5)*t,(l+r)*.5,h),
+                  t-.002,r-l-.008,.224,.014)
         # Match the continuous walk ramp rather than filling in the
         # postern below it. Both flights rise alongside the wall (+Y).
         if i==0:
@@ -159,7 +159,18 @@ def rise():
         for x in arc(.14,19.53,15):
             z=x*10.6/19.6
             m.box('Timber',(x,y,z+.521),(.169,.169,1.18))
-            m.lathe('Stone',(x,y,z+1.06),[(0,.152),(.089,.104),(.13,.062)],8)
+            m.lathe('Stone',(x,y,z+1.06),[(0,.152),(.056,.143),(.085,.103),(.091,.115),(.119,.09),(.148,.064),(.153,.016)],12)
+            for k in (.243,.761,.913,1.033):
+                m.box('Iron',(x,y,z+k),(.186,.186,.031))
+                m.rod('Brass',(x,y,z+k),(x,y-.102*side,z+k),.018,7)
+            m.lathe('Grey',(x,y,z+.039),[(0,.174),(.057,.17),(.107,.136),(.16,.126),(.185,.157),(.21,.15)],8)
+        for i in range(30):
+            x=.49+i*.646
+            z=x*10.6/19.6
+            m.beam('Oak',(x-.101,y,z+.196),(x+.101,y,z+.819),.042,.059)
+            m.beam('Oak',(x+.094,y,z+.307),(x-.104,y,z+.721),.043,.035)
+            m.rod('Brass',(x,y-.041,z+.521),(x,y+.041,z+.521),.043,8)
+
     return m
 def suspension():
     from gate_hang import FITTINGS

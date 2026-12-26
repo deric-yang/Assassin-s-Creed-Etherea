@@ -1,4 +1,5 @@
 #include "RiverMode.h"
+#include "RiverBend.h"
 #include "RiverEaves.h"
 #include "RiverPenny.h"
 #include "RiverTraverse.h"
@@ -7,6 +8,7 @@
 #include "RiverParade.h"
 #include "RiverPress.h"
 #include "RiverAtlas.h"
+#include "RiverWayfare.h"
 #include "RiverSpire.h"
 #include "RiverFootpath.h"
 #include "RiverCourt.h"
@@ -155,6 +157,7 @@ namespace
             return Length*Shrink;
         }
 #include "RiverScroll.inl"
+#include "RiverWayfare.inl"
 #include "RiverRice.inl"
 #include "RiverLeaves.inl"
 #include "RiverGlean.inl"
@@ -242,6 +245,14 @@ namespace
     };
     FString Place(const FVector& P)
     {
+        if(P.X< -168.58 && P.X> -175.04 && P.Y<6.31 && P.Y> -20.6 && P.Z<2.6)
+            return TEXT("借面井");
+        if(P.X< -166. && P.Z< -6.)return TEXT("鬼市");
+        if(P.X>25.34 && P.X<125.7 && P.Y> -163.56 && P.Y< -105.66)
+            return TEXT("丰乐楼");
+        if(P.X>132.82 && P.X<186.24 && FMath::Abs(P.Y)<(P.X>172.?40.:P.X>158.?48.:56.))
+            return P.X>171.73?TEXT("绮霞台"):TEXT("织灯街");
+        if(P.X>5.07 && P.X<15.84 && P.Y> -117.53 && P.Y< -99.63)return TEXT("琉璃坊");
         const int32 Tower=River::CourtAt(P*100.);
         if(Tower!=INDEX_NONE)return River::CourtName(Tower);
         if(P.X>84. && P.X<139. && P.Y>126. && P.Y<166.4)return TEXT("长庆狮馆");
@@ -255,7 +266,7 @@ namespace
         if(FMath::Abs(P.Y)>152. &&
             (P.X> -100. || P.Y>0. || P.Y< -169.))
         {
-            if(FMath::Abs(P.X)<13.05)return TEXT("汴河");
+            if(River::Bend::Wet(P.X*100.,P.Y*100.))return TEXT("汴河");
             if(P.X< -137. && P.Y< -182.)return TEXT("桑坞");
             if(P.X< -131. && P.Y>174.)return TEXT("听竹涧");
             if(P.X>139. && P.Y< -171.)return TEXT("草市");
@@ -458,7 +469,20 @@ void ARiverHUD::DrawHUD()
     {
         if(!MountSilk && FMath::Abs(B.W/B.H-1672.f/941.f)>.003f)
             MountSilk=BianScroll::Mount();
-        B.Chart(*P,Place(V),Painting,MountSilk,Vapour);return;
+        auto* Trip=URiverWayfare::Current(*P);
+        if(!Trip || !Trip->Moving() || Trip->Time<.359f)B.Chart(*P,Place(V),Painting,MountSilk,Vapour);
+        if(Trip)
+        {
+            // A skipped journey may be shorter than the normal calligraphy
+            // lockout. Do not carry the previous district across the cut.
+            if(Trip->Arrived())
+            {
+                Arrived=Glancing=Place(V);
+                Reckoned=Announced=P->Clock;
+            }
+            B.Transit(*Trip,Vapour);
+        }
+        return;
     }
     if(P->bHelp){B.Help(*P,Vapour);return;}
     if(P->bClear && !P->bQuitConfirm)return;

@@ -202,61 +202,58 @@ def banks():
     apron(17.5,336.5,-310.,LO-1.)
     apron(17.5,336.5,HI+1.,310.)
     apron(SOUNDINGS[-1][0]+1.,336.5,LO-1.,HI+1.)
-    apron(-336.5,W-1.,-310.,310.)
+    from underway import cut,basement
+    basement(m.box,-336.5,W-1.,-310.,310.,-5.89,8.7)
     apron(W-1.,-17.5,-310.,NY-1.)
     apron(W-1.,-17.5,S+1.,310.)
-    m.box('Laurel',(0,0,-8.51),(880,880,5.03))
+    basement(m.box,-409.,471.,-440.,440.,-8.51,5.03)
     from bian_terrace_grade import seat
     seat(m)
+    cut(m)
     return m
-def foliage(m,c,r,dy,dz,key,seg=9):
-    u=m.rng.uniform
-    twist=u(0,tau)
-    band=[]
-    for j,h in enumerate((-.994,-.57,.16,.694,.997)):
-        row=[]
-        for i in range(seg):
-            a=tau*i/seg+twist+.16*(j%2)
-            w=u(.874,1.212)*sqrt(1.-h*h)
-            v=Z*((h+u(-.139,.143))*dz)+w*(X*r*cos(a)+Y*dy*sin(a))
-            row.append(c+v)
-        band.append(row)
-    m.profile(key,band,True,True)
-def sprays(m,p,tint,density):
-    # Tiny clusters push above the dense canopy to break up the smooth outline.
-    u=m.rng.uniform
-    for j in range(density):
-        a=u(0,tau)
-        d=ray(a);s=ray(a+pi/2)
-        b=p+d*u(.21,.813)+Z*u(.24,.774)
-        for i in range(6):
-            c=b+ray(a+2.4*i)*u(.067,.316)+Z*u(-.103,.181)
-            l=ray(a+u(-.877,.877))*u(.17,.407)+Z*u(-.051,.194)
-            off=(s+Z*u(-.64,.792))*u(.056,.126)
-            m.face(tint,m.ids([c,c+l*.37-off,c+l,c+l*.432+off]))
 def copse(k):
-    m=Kit('Grove'+str(k));u=m.rng.uniform
-    autumn=k==1
-    for j in range(9):
-        o=V((u(-5.47,5.42),u(-4.431,4.4),-.071))
-        h=u(5.81,11.899) if not autumn else u(5.11,9.882)
-        tint=m.rng.choice(['Cinnabar','Russet','Green','Ochre','Russet'] if autumn else ['Laurel','Moss','Willow','Laurel','Green'])
-        m.rod('Bark',o,o+Z*(h-.767),.29,6,.114)
+    """A freestanding grove, including the return side seen from the crags.
+    The outer windbreak is visible from the country lanes at eye height.
+    Seven distinct trunks with tiered lateral twigs replace opaque green hulls.
+    """
+    from bian_woodland import leaf,crown
+    m=Kit('Grove'+str(k))
+    u=m.rng.uniform
+    for j in range(7):
+        m.part='Stand '+str(j)
+        a=j*2.39996+u(-.13,.13)+k*.73
+        root=ray(a)*(.38 if not j else u(3.05,5.516))
+        height=u(6.54,10.2)+(.969 if j==0 else 0.)
+        lean=ray(a+u(-.97,.729))*u(.51,1.423)
+        fir=(j+2*k)%4==1
+        kind='FirSpray' if fir else ('Kerria' if (j+2*k)%4==0 else 'ElmSpray')
+        def trunk(t):
+            return root+(lean*t+ray(a+.78+t*7.)*.21)*t+Z*(height*t)
+        m.pipe('Bark',[trunk(t) for t in (-.28,.01,.051,.23,.391,.527,.721,.91,1.)],
+                 [.34,.32,.212,.184,.164,.118,.078,.047,.018],9)
         for i in range(6):
-            a=2.4*i+j;d=ray(a)
-            p=o+d*u(1.625,2.38)+Z*(h*.718+u(-.5,.621))
-            m.rod('Bark',o+Z*(h*.469),p,.141,5,.052)
-            foliage(m,p,u(1.39,2.257),u(1.38,2.19),u(.913,1.732),tint)
-            for n in range(5):
-                t=ray(a+n*2.4)
-                q=p+t*u(1.09,2.08)+Z*u(-.813,1.23)
-                foliage(m,q,u(.416,1.226),u(.591,1.142),u(.417,.891),tint,6)
-                sprays(m,q,tint,5)
-        foliage(m,o+Z*h,1.931,1.694,1.165,tint)
-        for i in range(23):
-            p=o+Z*(h+u(.072,1.084))+ray(i*2.4)*u(.608,1.824)
-            foliage(m,p,u(.307,.747),u(.406,.741),u(.159,.547),tint,6)
-            sprays(m,p,tint,6)
+            dr=ray(i*tau/6+a+u(-.23,.21))
+            m.pipe('Bark',[trunk(.065),root+dr*.29+Z*.134,root+dr*u(.59,.801)-Z*.071],
+                   [.093,.123,.061],5)
+        n=12 if fir else 9
+        for i in range(n):
+            t=.395+(.595/n)*(i+u(-.221,.232))
+            f=a+i*2.4+u(-.31,.32)
+            d=ray(f)
+            cross=Z.cross(d)
+            length=(1.064+.432*cos(3.48*t))*u(1.59,2.27)
+            if fir:length=2.55*(1.23-t)
+            seat=trunk(t)
+            fork=seat+length*(d*.63+cross*u(-.13,.18))+Z*float(.134 if fir else u(.31,1.04))
+            tip=fork+d*length*.43+cross*u(-.39,.328)+Z*u(.044,.75)
+            m.pipe('Bark',[seat,fork,tip],[.09,.059,.02],6)
+            for s in (-1,0,1):
+                top=fork+ray(f+s*.921)*length*.41+Z*u(.041,.742) if s else tip
+                if s:m.rod('Bark',fork,top,.039,4,.016)
+                crown(m,k*79003+j*1321+i*31+s+4,top,u(.896,1.493)*(1.327-.368*t),
+                      kind,7 if s else 11,fir,False)
+        crown(m,k*791+j*812,trunk(.961),1.27,kind,14,fir,True)
+    assert len(m.f)<64000
     return m
 def author():
     yield octagon()

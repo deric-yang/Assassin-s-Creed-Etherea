@@ -1,0 +1,24 @@
+[
+ {
+  "name": "Stem",
+  "file": "SW_Stem.wav",
+  "meter": 4,
+  "bpm": 97,
+  "bars": 48,
+  "notes": 708,
+  "samples": 3800412,
+  "rate": 32000,
+  "sha256": "e393bb7131237396423fe7cdc307fc3791a662694d8f9858a236c5a52c504f19"
+ },
+ {
+  "name": "Behind",
+  "file": "SW_Behind.wav",
+  "meter": 4,
+  "bpm": 55,
+  "bars": 29,
+  "notes": 182,
+  "samples": 4049455,
+  "rate": 32000,
+  "sha256": "1ef1f61162c6c0e542ee0af3407b86e8320607a981aaeebe3418e93c80b9f82d"
+ }
+]

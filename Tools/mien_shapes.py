@@ -318,11 +318,11 @@ def model(name,variant='r01',reference='r01'):
                  uv=uv,nz=nz,joints=joints,weights=weights,shape=shape,faces=f,
                  boundary=len(q),tabs=join,skinfaces=tri,oral=inside)
 
-def write(name,variant='r01',prefix='Mien',reference='r01'):
+def write(name,variant='r01',prefix='Mien',reference='r01',out_name=None):
     m=model(name,variant,reference)
     Q=m.source
     source=ROOTS/name/'Prepared'/variant/(name+'.glb')
-    output=source.parent.parent/(prefix+('' if variant=='r01' else variant))
+    output=source.parent.parent/(out_name or prefix+('' if variant=='r01' else variant))
     output.mkdir(parents=True,exist_ok=True)
     doc=deepcopy(Q.doc)
     coords=m.shape[0]

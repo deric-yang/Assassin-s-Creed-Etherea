@@ -73,24 +73,68 @@ def hurdle():
     m.box('Charred',(0,0,1.051),(1.723,.057,.046))
     return m
 def outlook():
+    from bian_carpentry import board
     m=Kit('Lookout')
+    m.part='Storm planks'
     for j in range(9):
-        m.box('Deck',(0,(j-4)*.262,-.074),(5.899,.256,.148))
+        y=(j-4)*.262
+        k=['Oak','Deck','Deck','Deck','Deck','Deck','Deck','Deck','Oak'][j]
+        board(m,k,(-2.947+m.rng.uniform(-.014,.008),y,0),(2.944,y,0),.259,.145)
+        for x in [-2.248,-.088,1.829]:
+            for dy in (-.067,.065):
+                a=V((x+m.rng.uniform(-.008,.008),y+dy,.006))
+                m.rod('Iron',a-Z*.018,a,.021,8)
+                m.rod('Burnished',a,a+Z*.003,.016,8,.010)
+    m.part='Tie plates and scarf joints'
     for j in [-1,1]:
-        m.box('Timber',(.06,.891*j,-.276),(5.889,.27,.365))
-        m.beam('Timber',(-2.047,j*.89,-.381),(2.675,j*.89,-3.153),.277,.253)
+        y=.891*j
+        m.box('Timber',(.06,y,-.276),(5.889,.27,.365))
+        a=V((-2.047,y,-.381));b=V((2.675,y,-3.153))
+        m.beam('Oak',a,b,.277,.253)
+        d=(b-a).normalized()
+        n=d.cross(Y)
+        for f in [.07,.099,.486,.517,.891,.943]:
+            p=a.lerp(b,f)
+            m.beam('Iron',p-.039*d,p+.039*d,.309,.277)
+            m.rod('Burnished',p+Y*.161,p-Y*.161,.029,7)
+        for k in range(8):
+            c=V((2.192,y,-2.914))+n*.014+k*d*.026
+            m.ring('Cord',c,.186,.016,16,d)
         for x in [-2.246,-.089,1.831]:
             m.box('Oak',(x,0,-.247),(.179,2.503,.264))
             m.box('Iron',(x,1.226*j,-.233),(.196,.133,.309))
-        for y in [-.12,.12]:
-            m.rod('Brass',(-2.731,y+.877*j,-.11),(-2.731,y+.877*j,.031),.048)
-    for i in range(9):
-        a=i*tau/9
-        anchor=V((-1.934,0,.013))
-        p=anchor+V((cos(a),sin(a),0))*.431
-        m.rod('Ochre',anchor+V((cos(a),sin(a),0))*.126,p,.011,5)
-    m.ring('Brass',(-1.934,0,.009),.46,.016,24)
+            for dy in [.01,.048,.083]:
+                m.beam('Iron',(x,1.12*j,-.146),(x,1.195*j,-.115+dy),.046,.03)
+            m.rod('Brass',(x,1.27*j,-.234),(x,1.312*j,-.234),.061,8,.041)
+        # A wrapped outer runner. No high rail across the leap.
+        m.beam('Oak',(-2.946,1.153*j,-.113),(2.9,1.153*j,-.113),.075,.191)
+        board(m,'Oak',(-2.95,1.133*j,.028),(2.91,1.133*j,.028),.139,.115)
+        for x in [-2.722,-.696,.644,2.238]:
+            for k in range(5):
+                pos=x+k*.022
+                section=[(pos,j*v,h) for v,h in [(1.047,.02),(1.08,.051),(1.187,.051),(1.226,.013),
+                       (1.218,-.19),(1.186,-.226),(.995,-.193),(.971,-.153),(.974,-.015),(1.047,.02)]]
+                m.pipe('Cord',section,.013,6)
+        m.rod('Iron',(-2.68,.974*j,-.28),(-2.68,.974*j,.022),.049,10)
+        m.ring('Brass',(-2.68,.974*j,.046),.075,.013,18,Y)
+    m.part='The bronze sun and two wild geese'
+    c=V((-1.934,0,.023))
+    for r,w in [(.108,.012),(.147,.006),(.422,.007),(.461,.014),(.488,.006)]:
+        m.ring('Brass',c,r,w,64)
+    for i in range(12):
+        a=i*tau/12
+        d=X*cos(a)+Y*sin(a)
+        s=Z.cross(d)
+        m.pipe('Ochre',[c+d*.165,c+d*.247-s*.046,c+d*.393,c+d*.238+s*.046,c+d*.165],.008,5)
+        m.rod('Brass',c+d*.229-Z*.013,c+d*.229+Z*.005,.026,7)
+    for side in (-1,1):
+        p=c+Y*.459*side
+        for j in range(6):
+            r=.094+j*.054
+            m.pipe('Brass',[p+Y*t*side+X*(r-.06+.156*t+sin(t*6.)*.037) for t in arc(0,.371-j*.024,9)],.007,5)
+        m.pipe('Ochre',[p+Y*t*side+X*(-.023+.012*sin(t*16.)) for t in arc(.01,.414,15)],.014,6)
     return m
+
 def standard():
     m=Kit('Tether')
     m.post('Stone',0,0,-.04,.323,.162,8,.138)

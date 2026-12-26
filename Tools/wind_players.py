@@ -1,4 +1,4 @@
-"""UE editor import of the six instrumental loops. Reruns skip unchanged masters."""
+"""UE editor import of the instrumental loops. Reruns skip unchanged masters."""
 from pathlib import Path
 import json
 import hashlib
@@ -10,7 +10,8 @@ E=u.EditorAssetLibrary
 dest='/Game/River/Score'
 if not E.does_directory_exist(dest):E.make_directory(dest)
 ledger=json.loads((root/'Design/Voices/Score.json').read_text(encoding='utf8'))
-assert len(ledger)==6
+ledger+=json.loads((root/'Design/Voices/Evening.json').read_text(encoding='utf8'))
+assert len(ledger)==8
 report=[]
 for piece in ledger:
     asset=root/'SourceAssets/Audio/Score'/piece['file']

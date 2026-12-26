@@ -1,0 +1,626 @@
+{
+  "CourtHost": {
+    "face": {
+      "left": [
+        121.12,
+        138.26,
+        16.32,
+        10.37,
+        1.28,
+        1.24
+      ],
+      "mouth": [
+        163.4,
+        216.27,
+        31.26,
+        -5.28,
+        -0.64
+      ],
+      "right": [
+        197.48,
+        135.08,
+        17.49,
+        10.44,
+        -2.44,
+        1.3
+      ],
+      "scale": 0.92
+    },
+    "fitted": {
+      "min_jacobian": 0.39653,
+      "sha256": "e26caa754ac316056d52d1988b252ba69fafe014cc4d562f449dfb476037d54d",
+      "triangles": 59556,
+      "vertices": 37561
+    },
+    "height_cm": 164,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:58:15.123418Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "afd52218-b2b2-41d8-9bcf-05e9ad04ba09",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:56:25.382629Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 55900,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese woman court musician aged 29. Lifelike luminous face, black eyes, soft red lips, coiffed black hair pinned with tiny golden peacock ornaments and flowers. Long sleeved cherry red brocade jacket with close ivory silk cuffs, peach collar, tied embroidered gold outer skirt to knee, aqua blue silk trousers over small silk shoes. Rich Kaifeng festive ensemble, delicate detailed fabric. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "821dcea8faffc645cbb267b4bc81e3a30d8814ff0d9a26c4f8cc0f49c3907164",
+        "source": "SourceAssets/Characters/CourtHost/model.glb",
+        "task_id": "e4bc4cda-adcc-42b3-be34-5f46a56cbcf8",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:58:28.293220Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "5a1ea75085ba68b1ebe9130e679ca0a7767c16e29244a81d3f1d6a1f9f0cad7a",
+        "source": "SourceAssets/Characters/CourtHost/rig.glb",
+        "task_id": "42f644db-6d16-4eef-bddb-7a15f686206e",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 86,
+      "sha256": "f0e2dce80465c190c1b0d8719bfb013ca37580253e46f8cf737ae4579d2fffad",
+      "triangles": 71396,
+      "vertices": 44041
+    },
+    "role": "Musician",
+    "small": false,
+    "source": "CourtHost"
+  },
+  "Meadow": {
+    "face": {
+      "left": [
+        125.36,
+        221.61,
+        14.29,
+        13.14,
+        1,
+        1.01
+      ],
+      "mouth": [
+        167.64,
+        294.75,
+        25.07,
+        -1.32,
+        -0.6
+      ],
+      "right": [
+        204.73,
+        221.39,
+        15.8,
+        12.62,
+        -1.2,
+        1.15
+      ],
+      "scale": 0.922
+    },
+    "fitted": {
+      "min_jacobian": 0.74537,
+      "sha256": "0d5291d149684eaf7baf9f4207535013b4985702d13d65004dbf5c92ed9fb750",
+      "triangles": 52604,
+      "vertices": 33424
+    },
+    "height_cm": 134,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:28:32.520053Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "be032d09-f2f3-4a4e-8d96-5988a8dad59c",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:27:38.661316Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 48900,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked light, shadow on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group, adult",
+          "pbr": true,
+          "prompt": "Original full body Chinese girl of about eight years old, round cheeks with freckles and attentive expression. Short black hair with two neat side knots tied with silk. Light peach linen tunic with soft yellow silk bindings, pale jade green cotton trousers, peach shoes. Northern Song era, Kaifeng 1100. Historically dressed, age appropriate ordinary child proportions with the head one sixth of the height. Natural symmetric dark eyes, mouth closed, realistic face. Hands empty with fingers together, narrow fabric cuffs, visible separate trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down, straight, feet shoulder width apart. Entire figure on solid white. Neutral even studio lighting with full frontal diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "f364cad51be47544e72cae76d2f328580d755c10d869a2ce1f6ecdb5861993d3",
+        "source": "SourceAssets/Characters/Meadow/model.glb",
+        "task_id": "07a6602e-6faf-4042-a03c-36be7779ff52",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:28:42.934579Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "ad3b86fd36c47c5be11ba87a89fef732b130d1123d2bf5e87c754e5507f6168d",
+        "source": "SourceAssets/Characters/Meadow/rig.glb",
+        "task_id": "a378b22c-a2e1-4320-a4bb-bf7fd86abd3c",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 72,
+      "sha256": "53fc9479e94499d5c4e1e354c9ceb0c3c0fa8f7d68ad840e38d6b0ce58c7e210",
+      "triangles": 63362,
+      "vertices": 39307
+    },
+    "role": "ReedGirl",
+    "small": true,
+    "source": "Meadow"
+  },
+  "ShieldFoot": {
+    "face": {
+      "left": [
+        125.54,
+        183.56,
+        16.16,
+        9.89,
+        3.11,
+        1.42
+      ],
+      "mouth": [
+        158.44,
+        259.89,
+        33.81,
+        2.32,
+        0.08
+      ],
+      "right": [
+        198.34,
+        183.41,
+        16.19,
+        10.22,
+        -3.64,
+        1.33
+      ],
+      "scale": 0.927
+    },
+    "fitted": {
+      "min_jacobian": 0.84019,
+      "sha256": "f5841ae8599306bddbf28b4318f2be2b4993b44d54f76fa2693874fa419081fd",
+      "triangles": 63474,
+      "vertices": 36019
+    },
+    "height_cm": 179,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:51:18.287392Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "3668f930-aeb0-4fbc-8ecd-1e637d5f727a",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:48:41.712187Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 63700,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, highlights, shadows on face, hood, wide sleeves, long skirts, hanging items, exposed ankles, bare feet, high heels, props, platform, text, modern, group, weapon",
+          "pbr": true,
+          "prompt": "One full body adult Chinese infantry patrolman 32 years old, athletic strong muscular build. Dark russet black overlapping Song dynasty lamellar iron armour vest with narrow bronze trim, warm red undershirt and bound leather forearms, black lamellar small round helmet with a tiny narrow bronze knop and jade fabric knot. Stern face with even tan skin, disciplined features and short chin beard. Dark trousers in matte oxblood leather flat boots. No weapon. Northern Song era Kaifeng, 1100 CE. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty, visible separated trouser legs under short tunic. Symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "58f900f10fde5fa9d76a8c39a2ddb8bbed99e249a00d5c211e3c9b9de9a1f9a7",
+        "source": "SourceAssets/Characters/ShieldFoot/model.glb",
+        "task_id": "43a074aa-4113-46f5-892d-6da49eb9c104",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:51:39.150946Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "15f472c21e7a80f7895de4ae64db2f45d36b00ca22c8285ce9c22ff67de0e10a",
+        "source": "SourceAssets/Characters/ShieldFoot/rig.glb",
+        "task_id": "879fbf28-2e16-4798-844b-d17efb22eb6e",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 89,
+      "sha256": "fbebebc2deca347b94c943e35241d6a6e4184277347f30c8bebac8fec93f5f92",
+      "triangles": 75606,
+      "vertices": 42751
+    },
+    "role": "GateClerk",
+    "small": false,
+    "source": "ShieldFoot"
+  },
+  "Sparrow": {
+    "face": {
+      "left": [
+        131.6,
+        153.32,
+        14.36,
+        8.92,
+        1.71,
+        1.01
+      ],
+      "mouth": [
+        164.14,
+        219.9,
+        24.2,
+        -4.13,
+        0.35
+      ],
+      "right": [
+        195,
+        152.77,
+        14.72,
+        8.86,
+        -1.18,
+        1.32
+      ],
+      "scale": 0.78
+    },
+    "fitted": {
+      "min_jacobian": 0.55135,
+      "sha256": "b1ba131d432ee0e0c1aac61bfa75c0c3e4c684b94f5b6c75dce5f96ee96ee329",
+      "triangles": 50028,
+      "vertices": 31492
+    },
+    "height_cm": 117,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:24:56.324115Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "053c51f8-971f-4813-a6de-06d3eb6286d2",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:23:27.412471Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 48900,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked light, shadow on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group, adult",
+          "pbr": true,
+          "prompt": "Original full body Chinese schoolboy aged nine years, full cheeks, happy and alert, warm tan complexion, two short round hairknots. Light grey-blue Chinese cotton crossover shirt with indigo hems and dark navy gathered trousers. Bright madder red ribbon at the waist. Black cloth shoes. Northern Song era, Kaifeng 1100. Historically dressed, age appropriate ordinary child proportions with the head one sixth of the height. Natural symmetric dark eyes, mouth closed, realistic face. Hands empty with fingers together, narrow fabric cuffs, visible separate trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down, straight, feet shoulder width apart. Entire figure on solid white. Neutral even studio lighting with full frontal diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "f8fe94783376dffb862c50ee30de8753f3e0297407bb4a39f11a7bc06a8e449d",
+        "source": "SourceAssets/Characters/Sparrow/model.glb",
+        "task_id": "a72b449b-3c6c-4fb4-ae52-0ffa314cac90",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:25:04.492080Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "2de8ed337b3b02b4994603d628ab8754bb8628507b539880e1f25460c101babd",
+        "source": "SourceAssets/Characters/Sparrow/rig.glb",
+        "task_id": "d78b766b-c165-46e6-a849-e4d721b8a3e9",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 62,
+      "sha256": "5e940a80ad94564bbf39d2170bc6881b3915645206c370536e39c413086833a9",
+      "triangles": 59032,
+      "vertices": 36403
+    },
+    "role": "Traveller",
+    "small": true,
+    "source": "Sparrow"
+  },
+  "Swallow": {
+    "face": {
+      "left": [
+        126.77,
+        149.55,
+        16.14,
+        9.82,
+        1.69,
+        1.39
+      ],
+      "mouth": [
+        162.95,
+        222.68,
+        26.12,
+        -3.78,
+        0.71
+      ],
+      "right": [
+        197.21,
+        149.14,
+        15.15,
+        8.65,
+        -1.06,
+        1.26
+      ],
+      "scale": 0.862
+    },
+    "fitted": {
+      "min_jacobian": 0.79912,
+      "sha256": "367132bca0647bfb14a8275544e4f14e458c0ac7b86c0385008a85c8e2586d62",
+      "triangles": 50020,
+      "vertices": 31492
+    },
+    "height_cm": 130,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:24:56.324115Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "053c51f8-971f-4813-a6de-06d3eb6286d2",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:23:27.412471Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 48900,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked light, shadow on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group, adult",
+          "pbr": true,
+          "prompt": "Original full body Chinese schoolboy aged nine years, full cheeks, happy and alert, warm tan complexion, two short round hairknots. Light grey-blue Chinese cotton crossover shirt with indigo hems and dark navy gathered trousers. Bright madder red ribbon at the waist. Black cloth shoes. Northern Song era, Kaifeng 1100. Historically dressed, age appropriate ordinary child proportions with the head one sixth of the height. Natural symmetric dark eyes, mouth closed, realistic face. Hands empty with fingers together, narrow fabric cuffs, visible separate trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down, straight, feet shoulder width apart. Entire figure on solid white. Neutral even studio lighting with full frontal diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "f8fe94783376dffb862c50ee30de8753f3e0297407bb4a39f11a7bc06a8e449d",
+        "source": "SourceAssets/Characters/Sparrow/model.glb",
+        "task_id": "a72b449b-3c6c-4fb4-ae52-0ffa314cac90",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:25:04.492080Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "2de8ed337b3b02b4994603d628ab8754bb8628507b539880e1f25460c101babd",
+        "source": "SourceAssets/Characters/Sparrow/rig.glb",
+        "task_id": "d78b766b-c165-46e6-a849-e4d721b8a3e9",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 71,
+      "sha256": "e0e4b55a9135570d398ef887b042f0ea4cf0a906a503a2bcea875e18b8fee20d",
+      "triangles": 59918,
+      "vertices": 36927
+    },
+    "role": "SilkDyer",
+    "small": true,
+    "source": "Sparrow"
+  },
+  "Thistle": {
+    "face": {
+      "left": [
+        133.65,
+        210.26,
+        12.43,
+        11.91,
+        0.67,
+        0.98
+      ],
+      "mouth": [
+        167.84,
+        270.19,
+        21.03,
+        -1.71,
+        -0.58
+      ],
+      "right": [
+        196.5,
+        209.77,
+        12.74,
+        11.68,
+        -1.41,
+        1.1
+      ],
+      "scale": 0.767
+    },
+    "fitted": {
+      "min_jacobian": 0.52905,
+      "sha256": "a060bb92d3d1e22578980f5b68379e0518e38c9a177f03025c00a9df48bd999a",
+      "triangles": 52576,
+      "vertices": 33398
+    },
+    "height_cm": 109,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T23:28:32.520053Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "be032d09-f2f3-4a4e-8d96-5988a8dad59c",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T23:27:38.661316Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 48900,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked light, shadow on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group, adult",
+          "pbr": true,
+          "prompt": "Original full body Chinese girl of about eight years old, round cheeks with freckles and attentive expression. Short black hair with two neat side knots tied with silk. Light peach linen tunic with soft yellow silk bindings, pale jade green cotton trousers, peach shoes. Northern Song era, Kaifeng 1100. Historically dressed, age appropriate ordinary child proportions with the head one sixth of the height. Natural symmetric dark eyes, mouth closed, realistic face. Hands empty with fingers together, narrow fabric cuffs, visible separate trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down, straight, feet shoulder width apart. Entire figure on solid white. Neutral even studio lighting with full frontal diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "f364cad51be47544e72cae76d2f328580d755c10d869a2ce1f6ecdb5861993d3",
+        "source": "SourceAssets/Characters/Meadow/model.glb",
+        "task_id": "07a6602e-6faf-4042-a03c-36be7779ff52",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T23:28:42.934579Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "ad3b86fd36c47c5be11ba87a89fef732b130d1123d2bf5e87c754e5507f6168d",
+        "source": "SourceAssets/Characters/Meadow/rig.glb",
+        "task_id": "a378b22c-a2e1-4320-a4bb-bf7fd86abd3c",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 57,
+      "sha256": "25c339e566a8a9bcc0856c50c2ff0ed9ae1da3fecf4be15847881af21fd480a0",
+      "triangles": 61122,
+      "vertices": 38093
+    },
+    "role": "Musician",
+    "small": true,
+    "source": "Meadow"
+  },
+  "WineGuest": {
+    "face": {
+      "beard": 1.74,
+      "left": [
+        117.44,
+        14.71,
+        17.1,
+        7.41,
+        1.5,
+        0.92
+      ],
+      "mouth": [
+        158.49,
+        104.04,
+        42.6,
+        4.36,
+        0.26
+      ],
+      "right": [
+        206.13,
+        13.66,
+        17.81,
+        7.86,
+        -1.12,
+        1.34
+      ],
+      "scale": 1.12
+    },
+    "fitted": {
+      "min_jacobian": 0.61843,
+      "sha256": "504a6a5465e4d764ad4e6f7f5d30db1dd5c49c7083ab52ee6182b05970de9aba",
+      "triangles": 53566,
+      "vertices": 30114
+    },
+    "height_cm": 168,
+    "jobs": {
+      "check": {
+        "completed_at": "2026-12-25T21:51:51.006850Z",
+        "cost_amount": "0.00",
+        "credits_consumed": 0.0,
+        "currency": "USD",
+        "parameters": {},
+        "task_id": "2215ac12-9a67-4b8b-81d5-0203625e0cf5",
+        "type": "animate_prerigcheck"
+      },
+      "model": {
+        "completed_at": "2026-12-25T21:48:48.987496Z",
+        "cost_amount": "0.20",
+        "credits_consumed": 20.0,
+        "currency": "USD",
+        "parameters": {
+          "face_limit": 55700,
+          "model": "v3.1-20260211",
+          "negative_prompt": "cartoon, extreme proportions, baked lighting, asymmetric lighting, shadows on face, hood, broad sleeves, long skirts, dangling items, bare feet, props, platform, text, modern, armor, group",
+          "pbr": true,
+          "prompt": "One full body adult Chinese wealthy round-faced portly man in his fifties from Kaifeng, broad shoulders, full cheeks, a little stout around the belly, happy eyes, sparse moustache and goatee, detailed black soft cap. Fine antique madder red brocade robe above knees, tiny gold cloud pattern, dark amber sash with simple brass buckle, loosely gathered cream silk trousers, dark red boots. Northern Song era Kaifeng 1100. Realist game asset. Anatomical proportions, natural eyes, mouth closed, clear face, hands empty with fingers together , believable narrow fabric cuffs, visible separated trouser legs under short tunic. Classic symmetric T-pose, both arms fully extended horizontally at shoulder height, palms down. Standing front view feet slightly apart on one plane. Entire person on solid white. Neutral even studio illumination full frontal on both sides, diffuse albedo.",
+          "texture": true
+        },
+        "sha256": "c462dd97fd60d2867a67f82eb27bc06529f3285b2040a6a5e0a6755ad302f4bf",
+        "source": "SourceAssets/Characters/WineGuest/model.glb",
+        "task_id": "dcda1dfd-e6cd-41a7-92ba-6dadd9455b70",
+        "type": "text_to_model"
+      },
+      "rig": {
+        "completed_at": "2026-12-25T21:51:59.441588Z",
+        "cost_amount": "0.25",
+        "credits_consumed": 25.0,
+        "currency": "USD",
+        "parameters": {
+          "model": "v1.0-20240301",
+          "out_format": "glb",
+          "rig_type": "biped",
+          "spec": "mixamo"
+        },
+        "sha256": "8c85fc4543963774be4ca65d588ec5ab9b1fe9e6c10d2f1cd1c0a066ebe9090b",
+        "source": "SourceAssets/Characters/WineGuest/rig.glb",
+        "task_id": "ad193e8c-c70f-42b0-8f78-2d2560217ab0",
+        "type": "animate_rig"
+      }
+    },
+    "portrait": {
+      "seam": 102,
+      "sha256": "34a56f65d03ae07311fafc0a17a62b092e34126e781e4b10775729068e0a6820",
+      "triangles": 68430,
+      "vertices": 38340
+    },
+    "role": "Baker",
+    "small": false,
+    "source": "WineGuest"
+  }
+}

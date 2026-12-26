@@ -283,6 +283,9 @@ return normalize(N+.45*detail*(1.-smoothstep(22000.,39000.,distance(P,Eye)))+far
 
 
 def sprays(name,fir=False):
+    if fir:
+        from pine_spray import needles
+        return needles()
     import unreal as u
     # Each UV island is a thin twig bearing two ranks of tapered leaves.
     # Cut the spaces out between leaflets, retaining the rachis, nearest
@@ -313,7 +316,7 @@ float blade=min(serration,(span-v)*PAIR);
 blade=min(blade,min(whorl,PAIR-whorl-.616));
 float terminal=.102*sqrt(saturate(1.-(2.*(u-.672)/.321-1.)*(2.*(u-.672)/.321-1.)));
 float shape=max(blade,max((terminal-v)*PAIR,(.019-.012*u-v)*PAIR));
-""".replace('PAIR','8.0' if fir else '4.7')
+""".replace('PAIR','4.7')
     g.result('OPACITY_MASK',1,sprig+"""
 float small=smoothstep(.033,.196,length(fwidth(U)));
 return saturate(.334+shape*4.+small*.25);

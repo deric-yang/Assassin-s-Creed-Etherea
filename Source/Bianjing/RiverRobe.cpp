@@ -128,10 +128,18 @@ struct FRiverHemFloor
     BianFooting::FTilePatch Roof;
     FVector Origin;
     double Level=-1.e6;
-    double Low=0.;
+    double Low=0.,Rolling=0.;
     explicit FRiverHemFloor(const ARiverRunner& Player)
     {
         Origin=Player.GetActorLocation();
+        if(Player.Mode==ERunnerMove::Recover)
+        {
+            // The authored turn is in flying movement. The street and
+            // the trailing board are still solid under the loose pleats.
+            Rolling=Ease(.78,1.16,Player.MoveTime)*(1.-Ease(1.69,2.09,Player.MoveTime));
+            Level=.2;
+            return;
+        }
         const auto* Move=Player.GetCharacterMovement();
         if(!Move->IsMovingOnGround())return;
         Level=Origin.Z-Player.GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-2.1;
@@ -142,6 +150,8 @@ struct FRiverHemFloor
     }
     double Height(const FVector& At) const
     {
+        if(Rolling>0. && At.X>3720. && At.X<3876. && FMath::Abs(At.Y)<88.)
+            return 118.*Rolling*Ease(3720.,3737.,At.X);
         if(!Roof.bActive)return Level;
         const double X=At.X-Origin.X,Y=At.Y-Origin.Y;
         return Roof.Covers(X,Y)?Roof.Sample(X,Y)+1.73:Level;
@@ -329,6 +339,19 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset,const FRiverHe
               +Hang*(Drop*WetShrink)+TrailBack*(4.3*Vary+1.9*S);
             Dial=FMath::Lerp(Dial,DrapePoint,Climbing);
         }
+        if(SurfaceFloor.Rolling>0. && !Sleeve)
+        {
+            // Gather the riding slits along each moving thigh. Leave the
+            // final palm-width free to curl around the outside of the knee.
+            const double A=SurfaceFloor.Rolling;
+            const FVector Hip=SidePiece?Pose.Hip[Leg]:.5*(Pose.Hip[0]+Pose.Hip[1]);
+            const FVector Thigh=((SidePiece?Pose.Knee[Leg]:(Pose.Knee[0]+Pose.Knee[1])*.5)-Hip).GetSafeNormal();
+            const FVector Turn=FQuat::FindBetweenNormals(Down,Thigh).RotateVector(Back);
+            const FVector Seam=B.TransformPositionNoScale(FVector(V.Rest.X,V.Rest.Y,7.16));
+            const double Loose=FMath::Max(0.,Drop-38.);
+            const FVector Curve=Seam+Thigh*(Drop-.47*Loose)+Turn*(Ease(0.,28.,Drop)*4.2+Loose*.44);
+            Dial=FMath::Lerp(Dial,Curve,A*(SidePiece?.7:.83)*Ease(0.,18.,Drop));
+        }
         if(Sleeve)Dial=Anchor.TransformPositionNoScale(V.Rest);
         else SurfaceFloor.Spread(Dial,TrailBack,Drop,V.Piece==0?1.:SidePiece?.74:Tape?.48:.0);
         Dial.Z=FMath::Max(Dial.Z,SurfaceFloor.Height(Dial)+.92);
@@ -393,7 +416,7 @@ void URiverRobe::Integrate(const FFit& Pose,double Dt,bool bReset,const FRiverHe
             const double Out=Slip.Dot(N);
             const double Inside=1.2+S*(Tape?9.:6.1);
             if(Out<-Inside)Slip+=N*(-Inside-Out);
-            V.At=V.Goal+Slip.GetClampedToMaxSize(1.45+S*(Tape?49.:38.))*(1.-Amount);
+            V.At=V.Goal+Slip.GetClampedToMaxSize(1.45+S*(Tape?49.:38.)*(1.-.54*SurfaceFloor.Rolling))*(1.-Amount);
             if(Climbing>.001 && V.Piece==0)
             {
                 const double Weight=Climbing*(.33+.59*Ease(0.,.43,S));
@@ -610,7 +633,7 @@ void URiverRobe::TickComponent(float Dt,ELevelTick Tick,FActorComponentTickFunct
         ++Rebases;
     }
     const FRiverHemFloor SurfaceFloor(*P);
-    const bool Fold=P->UsingHands() || P->Mode==ERunnerMove::Tea || P->Mode==ERunnerMove::Passage;
+    const bool Fold=SurfaceFloor.Rolling>.12 || P->UsingHands() || P->Mode==ERunnerMove::Tea || P->Mode==ERunnerMove::Passage;
     Tuck=FMath::FInterpConstantTo(Tuck,Fold?1.:0.,Dt,3.25);
     const bool Wall=P->Mode==ERunnerMove::Wall || P->Mode==ERunnerMove::Crest || P->Mode==ERunnerMove::Climb;
     Climbing=FMath::FInterpConstantTo(Climbing,Wall?1.:0.,Dt,4.31);

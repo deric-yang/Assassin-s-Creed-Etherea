@@ -1,8 +1,10 @@
 #include "RiverCurrent.h"
+#include "RiverBend.h"
 #include "RiverMode.h"
 #include "RiverTraverse.h"
 #include "RiverTraffic.h"
 #include "RiverCrowd.h"
+#include "RiverSeason.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/StaticMesh.h"
@@ -21,6 +23,11 @@ void URiverCurrent::Bind(UMaterialInstanceDynamic* Sheet)
     if(!IsValid(Sheet))return;
     Bound.AddUnique(Sheet);
     if(Atlas)Sheet->SetTextureParameterValue(TEXT("WashField"),Atlas);
+    if(Wicks)
+    {
+        Sheet->SetTextureParameterValue(TEXT("WickTable"),Wicks);
+        Sheet->SetScalarParameterValue(TEXT("WickReady"),1.f);
+    }
 }
 void URiverCurrent::Open()
 {
@@ -53,7 +60,7 @@ void URiverCurrent::Open()
     {
         auto* Part=It->GetStaticMeshComponent();
         UStaticMesh* Mesh=Part?Part->GetStaticMesh():nullptr;
-        if(!Mesh || (Mesh->GetFName()!="SM_Reach" && Mesh->GetFName()!="SM_MillLeat" && Mesh->GetFName()!="SM_ForkRun"))continue;
+        if(!Mesh || (Mesh->GetFName()!="SM_Reach" && Mesh->GetFName()!="SM_MillLeat" && Mesh->GetFName()!="SM_ForkRun" && Mesh->GetFName()!="SM_BowWater"))continue;
         for(int I=0;I<Part->GetNumMaterials();++I)
         {
             auto* Source=Part->GetMaterial(I);
@@ -77,7 +84,8 @@ void URiverCurrent::SetFrame()
 void URiverCurrent::Track(FVector Position)
 {
     const bool AtFork=Position.Y>11300. && Position.Y<17900. && Position.X>925.;
-    const double Bank=AtFork?Position.X-759.:FMath::Min(0.,Position.X+925.);
+    const double Bank=AtFork?Position.X-759.:River::Bend::Here(Position.Y)?
+        FMath::Clamp(Position.X,-842.,842.):FMath::Min(0.,Position.X+925.);
     const FIntPoint Want(FMath::RoundToInt(Bank/(Pitch*4))*4,
                          FMath::RoundToInt(Position.Y/(Pitch*8))*8);
     if(Want==Centre && bActive)return;
@@ -227,6 +235,87 @@ void URiverCurrent::Publish()
     ++Uploads;
     if(bShifted)SetFrame();
 }
+// A second, much smaller, local table carries two mobile heights. Keep it
+// separate from the 60 Hz wave solution so it can sleep in daylight. The
+// two channels are lantern cups at the waterline and silk at cabin height.
+void URiverCurrent::FloatLight(float Dt)
+{
+    if(!Boats || !Rider->Weather || Rider->Weather->TimeOfDay<.001f)
+    {
+        GlowAge=1.f;
+        return;
+    }
+    GlowAge+=Dt;
+    if(!bShifted && GlowAge<.042f)return;
+    GlowAge=0.f;
+    constexpr int32 W=192,H=224;
+    constexpr float Span=24.f;
+    if(!Wicks)
+    {
+        Wicks=UTexture2D::CreateTransient(W,H,PF_R8G8);
+        if(!Wicks)return;
+        Wicks->SRGB=false;
+        Wicks->NeverStream=true;Wicks->Filter=TF_Bilinear;
+        Wicks->AddressX=TA_Clamp;Wicks->AddressY=TA_Clamp;
+        Wicks->UpdateResource();
+        for(auto& M:Bound)if(IsValid(M))
+        {
+            M->SetTextureParameterValue(TEXT("WickTable"),Wicks);
+            M->SetScalarParameterValue(TEXT("WickReady"),1.f);
+        }
+    }
+    auto* Field=static_cast<uint8*>(FMemory::Malloc(W*H*2));
+    FMemory::Memzero(Field,W*H*2);
+    const double A=(Centre.X-.5)*Pitch,B=(Centre.Y-.5)*Pitch;
+    int32 Counts[2]={};
+    auto Pool=[&](const FVector& Place,int32 Channel,float Energy)
+    {
+        const float U=float((Place.X-A)/Span)+.5f*(W-1);
+        const float V=float((Place.Y-B)/Span)+.5f*(H-1);
+        if(U<=-4.f || U>=W+4.f || V<=-4.f || V>=H+4.f)return;
+        const int32 L=FMath::RoundToInt(U),P=FMath::RoundToInt(V);
+        const int32 N=Channel?4:3;
+        ++Counts[Channel];
+        for(int32 J=FMath::Max(0,P-N);J<=FMath::Min(H-1,P+N);++J)
+            for(int32 I=FMath::Max(0,L-N);I<=FMath::Min(W-1,L+N);++I)
+            {
+                const float D=FMath::Square(I-U)+FMath::Square(J-V);
+                const float Radial=1.f/(1.f+D*(Channel?.43f:.94f));
+                const int32 Level=FMath::RoundToInt(Energy*Radial*Radial);
+                auto& Sample=Field[(J*W+I)*2+Channel];
+                Sample=uint8(FMath::Min(255,int32(Sample)+Level));
+            }
+    };
+    for(const auto& L:Boats->Lights)
+    {
+        if(L.Size<.015f || !IsValid(L.Cup) || !L.Cup->IsVisible())continue;
+        Pool(L.Cup->GetComponentLocation(),0,247.f*L.Size);
+    }
+    // Lamp centres in SM_Ferry and SM_Barge local space. The other small
+    // craft are kept with their own anchor. Never stamp an empty hull.
+    static const FName Ferry(TEXT("SM_Ferry")),Freight(TEXT("SM_Barge"));
+    static const FName Rush(TEXT("SM_WickerBoat")),Dory(TEXT("SM_FishingDory"));
+    for(auto& Boat:Boats->Fleet)
+    {
+        if(!IsValid(Boat.Hull) || !Boat.Hull->IsVisible() || !Boat.Hull->GetStaticMesh())continue;
+        const auto Key=Boat.Hull->GetStaticMesh()->GetFName();
+        const auto& T=Boat.Hull->GetComponentTransform();
+        if(Key==Ferry || Key==Freight)
+        {
+            for(double Side:{-88.,88.})
+                Pool(T.TransformPosition(Key==Ferry?FVector(62.,Side,162.):FVector(-17.,Side,134.)),1,241.f);
+        }
+        else if(Key==Rush || Key==Dory)
+            Pool(T.TransformPosition(Key==Rush?FVector(69.,38.,102.):FVector(-246.,8.,103.)),1,172.f);
+    }
+    static const FUpdateTextureRegion2D Region(0,0,0,0,W,H);
+    Wicks->UpdateTextureRegions(0,1,&Region,2*W,2,Field,
+        [](uint8* P,const FUpdateTextureRegion2D*){FMemory::Free(P);});
+    static const bool bWickTrace=FParse::Param(FCommandLine::Get(),TEXT("RiverWickTrace"));
+    if(bWickTrace && ((GlowTests++ % 23)==0 || bShifted))
+        UE_LOG(LogTemp,Display,TEXT("BIAN reflected cups %d cabins %d at %.2f %.2f"),Counts[0],Counts[1],A,B);
+}
+
 void URiverCurrent::TickComponent(float Dt,ELevelTick TickType,FActorComponentTickFunction* Fn)
 {
     Super::TickComponent(Dt,TickType,Fn);
@@ -253,6 +342,7 @@ void URiverCurrent::TickComponent(float Dt,ELevelTick TickType,FActorComponentTi
         Q.Reset();return;
     }
     Track(At);
+    if(!GUsingNullRHI)FloatLight(Dt);
     Remaining+=FMath::Min(.10f,Dt);
     UploadAge+=Dt;
     while(Remaining>=Quantum)

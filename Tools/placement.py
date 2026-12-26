@@ -67,6 +67,8 @@ class Scheme:
         bailey.install(self)
         import terrace_copse
         terrace_copse.adjust(self.things)
+        import bow_quay
+        bow_quay.sweep(self)
     def put(self,key,p,yaw=0,s=1,folder='Wharf',limit=0,pitch=0,roll=0,shadow=True):
         size=(s,s,s) if isinstance(s,(float,int)) else s
         self.things.append(dict(mesh=key,p=tuple(p),yaw=yaw,pitch=pitch,roll=roll,scale=size,folder=folder,cull=limit,shadow=shadow))

@@ -13,6 +13,7 @@ double River::BladeLength(const FString& Key)
 {
     if(Key==TEXT("ReedDagger"))return 76.1;
     if(Key==TEXT("GoldKnife"))return 90.1;
+    if(Key==TEXT("WildGoose"))return 95.1;
     if(Key==TEXT("MarshBlade"))return 112.1;
     if(Key==TEXT("FineOar"))return 104.1;
     if(Key==TEXT("WindBlade"))return 102.1;
@@ -23,6 +24,7 @@ double River::CutRate(const FString& Key)
 {
     if(Key==TEXT("ReedDagger"))return 1.18;
     if(Key==TEXT("GoldKnife"))return 1.06;
+    if(Key==TEXT("WildGoose"))return 1.046;
     if(Key==TEXT("MarshBlade"))return .92;
     if(Key==TEXT("FineOar"))return .88;
     if(Key==TEXT("WindBlade"))return 1.105;
@@ -44,11 +46,12 @@ void ARiverSteel::Replace(const FString& Key)
 
 void River::Temper(FHandwork& W,const FString& Key)
 {
-    const bool Scissor=Key==TEXT("ReedDagger"),Kiln=Key==TEXT("GoldKnife");
+    const bool Mended=Key==TEXT("WildGoose");
+    const bool Scissor=Key==TEXT("ReedDagger"),Kiln=Mended || Key==TEXT("GoldKnife");
     const bool Marsh=Key==TEXT("MarshBlade"),Oar=Key==TEXT("FineOar"),Wind=Key==TEXT("WindBlade");
     const FFinish Bronze(0x93603C,.78f,.41f), Gold(0xDEB879,.813f,.286f), Black(0x382724,.63f,.47f);
     const FFinish Cord(0x302837,.04f,.67f);
-    const FFinish Braid(Scissor?0x975941:Kiln?0xAD321B:Marsh?0x335051:Oar?0xB58254:Wind?0x237263:0x514055,.05f,.75f);
+    const FFinish Braid(Mended?0x273342:Scissor?0x975941:Kiln?0xAD321B:Marsh?0x335051:Oar?0xB58254:Wind?0x237263:0x514055,.05f,.75f);
     const FFinish Stone(0x348D81,.27f,.153f);
     const FFinish Silver(0xDCE4E7,.861f,.211f),Ridge(0x4E555F,.84f,.312f), Iron(0x242C37,.74f,.376f);
     const FVector O=FVector::ZeroVector;
@@ -183,16 +186,17 @@ void River::Temper(FHandwork& W,const FString& Key)
     // Profile loft. The kiln knife is ground only on the right. The
     // lacquered oar changes to a blunt rectangular spine at the middle.
     const double End=BladeLength(Key);
-    auto Root=[&](double Z){return Kiln?-.41*Z*Z*Z:0.;};
+    auto Root=[&](double Z){return Mended?-.87*Z*Z:Kiln?-.41*Z*Z*Z:0.;};
     auto Width=[&](double T)
     {
+        if(Mended)return 2.04+.562*FMath::Sin(3.01*T);
         if(Kiln)return 2.24+.82*FMath::Sin(2.48*T);
         if(Oar)return 1.76+.84*T*T;
         if(Wind)return 1.42+.64*FMath::Square(FMath::Sin(2.66*T));
         if(Scissor)return 1.74-.89*T;
         return 1.97-.57*T;
     };
-    const FFinish Inlay(Kiln?0xC4754B:Marsh?0x658E90:Scissor?0x6D594C:0x498274,.78f,.32f);
+    const FFinish Inlay(Mended?0x929DA9:Kiln?0xC4754B:Marsh?0x658E90:Scissor?0x6D594C:0x498274,.78f,.32f);
     const FFinish Faces[]={Oar?Willow.Tone(.78f):Ridge,Oar?Willow:Inlay,Oar?Willow.Tone(1.21f):FFinish(0xBACAD3,.789f,.25f),Oar?Willow.Tone(.63f):Silver};
     auto Sample=[&](double T,int I,double U,double V)
     {
@@ -215,6 +219,19 @@ void River::Temper(FHandwork& W,const FString& Key)
                 W.Quad(Sample(T0,I,U,V),Sample(T0,I+1,U,V),Sample(T1,I+1,U,V),Sample(T1,I,U,V),{0.,V,0.},Paint);
             }
             if(V<0.)W.Quad(Sample(T0,4,U,V),Sample(T1,4,U,V),Sample(T1,4,U,-V),Sample(T0,4,U,-V),{U,0.,0.},Faces[3]);
+        }
+    }
+    if(Mended)
+    {
+        // Follow the facets of the two faces across the scarf weld.
+        for(double V:{-1.,1.})for(double U:{-1.,1.})
+        {
+            const double Cut[5]={.476,.471,.472,.459,.466};
+            for(int K=0;K<4;++K)
+            {
+                auto Join=[&](int J,double T){return Sample(.48+U*(Cut[J]-.48)+T,J,U,V)+FVector(0.,V*.017,0.);};
+                W.Quad(Join(K,0.),Join(K+1,0.),Join(K+1,.0041),Join(K,.0041),{0.,V,0.},Silver);
+            }
         }
     }
     if(Oar)

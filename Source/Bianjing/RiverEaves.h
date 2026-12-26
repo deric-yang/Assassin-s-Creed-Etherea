@@ -30,7 +30,7 @@ enum class ERiverVisit : uint8
     None, Mirror, Tutor, Divination, Incense, Lot, Prayer, Secret, Bell,
     Overlook, Scribe, August, Prodigal, Talk, Scriptorium, Bowl, Wander, Ink,
     Crane, Harp, Medic, Seal, Spinner, Spice, Valley, Kiln, Music, Lantern,
-    Irrigate, Fishery, Towpath, Outing, Rumour, Parcel, Peddler, Quill, Trace, Cabinet, Imprint, Wells
+    Irrigate, Fishery, Towpath, Outing, Rumour, Parcel, Peddler, Quill, Trace, Cabinet, Imprint, Wells, Glasslight
 };
 
 struct FMeeting
@@ -51,7 +51,9 @@ struct FMeeting
 struct FVisitor
 {
     FString Type,Job;
-    FName Witness,Exhibit,Crafted;
+    FName Witness,Exhibit,Crafted,Mask,Gait,Service;
+    double Sidestep=0.;
+    UStaticMeshComponent* Vessel=nullptr;
     FVector At=FVector::ZeroVector,Path=FVector::ZeroVector;
     double Angle=0.,Phase=0.,Size=1.,Eyes=154.;
     USkeletalMeshComponent* Body=nullptr;
@@ -94,7 +96,7 @@ public:
     int32 Selected=INDEX_NONE;
     int32 Highlight=0,Costume=0,Visits=0,Clicks=0,Incense=0,Portents=0,Secrets=0;
     int32 Aid=0,Inkstone=0,Loaded=0;
-    bool bBench=false,bWillow=false,bUpstream=false,bFisheries=false;
+    bool bBench=false,bWillow=false,bUpstream=false,bFisheries=false,bGilded=false,bFeast=false;
     TSet<FString> Visited;
     float Chime=0.f,Act=0.f;
     FString Headline,Speech,Aside;

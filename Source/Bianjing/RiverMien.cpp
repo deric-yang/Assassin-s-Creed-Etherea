@@ -108,7 +108,7 @@ USkeletalMesh* FRiverMien::Dress(FResident& N,bool bRod,bool bHands)
     if(!Guide.Contains(N.CastKey))return nullptr;
     const int32 CastIndex=FCString::Atoi(*N.CastKey.Mid(1));
     ++Requested;
-    const FString Form=N.bFamily?TEXT("Clasp"):N.bChild?TEXT("Small"):bRod?TEXT("MienPaperGrip"):
+    const FString Form=N.bFamily?TEXT("Clasp"):N.bChild?TEXT("Sapling"):bRod?TEXT("MienPaperGrip"):
         N.Serial==141?TEXT("MienDrumGrip"):bHands?TEXT("MienToolGrip"):TEXT("Mien");
     auto* Mesh=River::Asset<USkeletalMesh>(TEXT("People/")+N.Kind+TEXT("/")+Form+TEXT("/SK_")+N.Kind+Form);
     if(!N.Expression.Fit(Mesh,N.Serial))return nullptr;
@@ -131,6 +131,9 @@ USkeletalMesh* FRiverMien::Dress(FResident& N,bool bRod,bool bHands)
         if(bComplete)
         {
             N.Expression.Profile=Look->Value;
+            // The four child charts are shorter. Keep the accents used by
+            // mien_marks.py without pulling a child's chin into a point.
+            if(N.bChild)for(int32 K=0;K<4;++K)N.Expression.Profile[K]*=.47f;
             N.Expression.bIndividual=true;
             ++Formed;
         }

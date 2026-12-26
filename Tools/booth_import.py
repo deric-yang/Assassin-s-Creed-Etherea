@@ -41,5 +41,5 @@ if __name__=='__main__':
     for path in sorted(SOURCE.glob('*/Prepared/*/motion.json')):
         stock=path.parent.name
         if '-Bank=' in ARGS and stock!=ARGS.split('-Bank=')[-1].split()[0]:continue
-        if stock in ('Booth','Acclaim','Courtyard','Clatter','PondWalk','Risers','Woodcuts','Oarside','Quay','CartFall','Riding','Halt'):
+        if stock in ('Booth','Acclaim','Courtyard','Clatter','PondWalk','Risers','Woodcuts','Oarside','Quay','CartFall','Riding','Halt','FiveHouses','PearlWindow'):
             bring(path.parents[2].name,stock,stock=='Courtyard')

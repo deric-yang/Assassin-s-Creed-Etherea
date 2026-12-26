@@ -54,7 +54,7 @@ def spoken(row):
 
 def prepare(verify):
     rows=list(recordings())
-    assert len(rows)==787
+    assert len(rows)==838
     bank=bytearray(b'VER1'+struct.pack('<HH',FPS,len(rows)))
     detail={}
     for row in rows:

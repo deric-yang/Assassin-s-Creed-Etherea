@@ -31,7 +31,12 @@ void FRiverJournal::FoldMirror()
     if(Lens)
     {
         Lens->ClearShowOnlyComponents();
-        if(Mannequin)Lens->ShowOnlyComponent(Mannequin);
+        if(Mannequin)
+        {
+            Lens->ShowOnlyComponent(Mannequin);
+            for(USceneComponent* Child:Mannequin->GetAttachChildren())
+                if(auto* Piece=Cast<UPrimitiveComponent>(Child))Lens->ShowOnlyComponent(Piece);
+        }
         Lens->SetWorldLocationAndRotation(FVector(0.,184.,-24621.),FRotator(0.,-90.,0.));
     }
     Profile.Reset();

@@ -543,7 +543,18 @@
                 const bool Focus=I==Selected||I==Scroll.Hover;
                 if(Scroll.ViewIndex(I)>=0 && !Entries[I].bComplete)
                     LookoutSeal(A.X,A.Y,Time,Focus,I==R.Bookmark);
-                else Sign(A.X,A.Y,FRiverScroll::Stamp(I),Focus,Entries[I].bComplete,I==R.Bookmark,Time);
+                else
+                {
+                    Sign(A.X,A.Y,FRiverScroll::Stamp(I),Focus,Entries[I].bComplete,I==R.Bookmark,Time);
+                    if(Scroll.ViewIndex(I)>=0 && Entries[I].bComplete)
+                    {
+                        const float RiseY=A.Y-(Focus?29.f:24.f);
+                        Line(A.X-10,RiseY+3,A.X,RiseY-3,Black,5.1f);
+                        Line(A.X,RiseY-3,A.X+10,RiseY+3,Black,5.1f);
+                        Line(A.X-10,RiseY+3,A.X,RiseY-3,Brass,2.5f);
+                        Line(A.X,RiseY-3,A.X+10,RiseY+3,Brass,2.5f);
+                    }
+                }
             };
             for(int I=1;I<Entries.Num();++I)if(I!=Selected && I!=Scroll.Hover)Site(I);
             if(Selected)Site(Selected);
@@ -640,7 +651,7 @@
             if(Selected)
             {
                 const float Y=Dock.Min.Y+4;
-                Text(Scroll.ViewIndex(Selected)>=0?(Spot.bComplete?TEXT("登高　·　云开雾散"):TEXT("鸟瞰　·　登高开图")):Spot.Kind,X,Y,17,Parchment,0,0,335,true,123);
+                Text(Scroll.ViewIndex(Selected)>=0?(Spot.bComplete?TEXT("望点　·　点击印记传送"):TEXT("鸟瞰　·　登高开图")):Spot.Kind,X,Y,17,Parchment,0,0,335,true,123);
                 Text(Spot.Title,X-2,Y+31,36,Letter,1,0,356,true,68);
                 Brushstrokes(X,Y+103,343,Letter);
                 for(int32 I=0;I<Spot.Lines.Num();++I)
@@ -649,7 +660,9 @@
                 if(Spot.bActive)
                     Text(bMarked && Selected==FRiverWish::Chart && R.Traverse && R.Traverse->Wish.HasRead(R.Traverse->Wish.Follow)?
                          TEXT("E　再寻河灯"):bMarked?TEXT("E　撤去路引"):TEXT("E　标记此处"),X,Y+305,18,Brass,0,0,210,true);
-                if(Spot.bComplete)Text(TEXT("已访"),X+275,Y+305,18,Parchment,1,0,96,true);
+                if(Scroll.ViewIndex(Selected)>=0 && Spot.bComplete)
+                    Text(TEXT("G　传送"),X+238,Y+305,18,Brass,0,0,116,true);
+                else if(Spot.bComplete)Text(TEXT("已访"),X+275,Y+305,18,Parchment,1,0,96,true);
             }
             else
             {
@@ -658,7 +671,7 @@
                 const bool Opening=Scroll.OpeningView!=INDEX_NONE;
                 Text(Opening ? Name(Scroll.OpeningView)+TEXT("　·　云开雾散") : Scroll.Aside(R),
                     X,Dock.Min.Y+91,16,Letter,0,0,391,true);
-                Text(FString::Printf(TEXT("登高　%d ／ %d%s"),Count,FRiverScroll::Views,Count==FRiverScroll::Views?TEXT("　·　十景尽收"):TEXT("")),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
+                Text(FString::Printf(TEXT("登高　%d ／ %d%s"),Count,FRiverScroll::Views,Count==FRiverScroll::Views?TEXT("　·　满城尽收"):TEXT("")),X,Dock.Min.Y+132,18,Brass,0,0,400,true,90);
             }
             const auto Guide=[&](float X0,const TCHAR* Button,const TCHAR* Caption)
             {

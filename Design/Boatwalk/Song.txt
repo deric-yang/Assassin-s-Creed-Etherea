@@ -1,0 +1,114 @@
+place - 69.863684 -132.40087 7.56 376 -8
+wait - 1.42
+use -
+wait - 1.73
+say Door0 FeastDoor D155 0
+exit -
+wait - 1.296
+place - 20.8387 -122.19911 0 239 -8
+wait - .893
+use -
+wait - 1.73
+say Window0 FeastWindow D164 0
+exit -
+wait - 1.296
+place - 45.319049 -128.54839 5.04 219 -8
+wait - .893
+use -
+wait - 1.73
+say Hill0 FeastHill D163 0
+exit -
+wait - 1.296
+place - 89.782332 -153.87637 11.88 93 -8
+wait - 1.42
+use -
+wait - 1.73
+say Way0 FeastWay D161 0
+exit -
+wait - 1.296
+place - 67.172813 -114.89082 11.88 89 -8
+wait - .893
+use -
+wait - 1.73
+say River0 FeastRiver D160 0
+exit -
+wait - 1.296
+place - 112.979811 -140.22046 7.56 473 -8
+wait - .893
+use -
+wait - 1.73
+say Tree0 FeastTree D162 0
+exit -
+wait - 1.296
+place - 73.299141 -138.40019 7.56 264 -8
+wait - 1.42
+use -
+wait - 1.73
+say Hired0 FeastHired D157 0
+exit -
+wait - 1.296
+place - 76.193241 -142.76011 7.56 212 -8
+wait - .893
+use -
+wait - 1.73
+say Noodles0 FeastNoodles D158 1
+one -
+wait - 1.056
+say Noodles1 FeastNoodles D168 0
+exit -
+wait - 1.296
+place - 76.611 -137.976 7.56 24 -8
+wait - .893
+use -
+wait - 1.73
+say Master0 FeastMaster D159 1
+one -
+wait - 1.056
+say Master1 FeastMaster D169 1
+one -
+wait - 1.056
+say Master2 FeastMaster D170 0
+exit -
+wait - 1.296
+place - 97.884581 -130.19962 7.56 368 -8
+wait - 1.42
+use -
+wait - 1.73
+say Song0 FeastSong D156 1
+one -
+wait - 1.056
+say Song1 FeastSong D165 1
+one -
+wait - 1.056
+say Song2 FeastSong D166 1
+one -
+wait - 1.056
+say Song3 FeastSong D167 1
+one -
+wait - 1.056
+say Song4 FeastSong D171 0
+exit -
+wait - 1.296
+own - DoubleFan
+key - B
+wait - 1.404
+inspect - DoubleFan
+key - Enter
+wait - 1.23
+fan Front 6 0
+key - Enter
+wait - 1.23
+fan Back 7 1
+key - Q
+wait - 1.23
+fan Face 6 0
+key - R
+wait - 1.23
+fan Fold -1 0
+key - B
+wait - 1.42
+use -
+wait - 1.88
+say Name FeastSong D171 0
+exit -
+wait - 1.26

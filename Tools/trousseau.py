@@ -10,6 +10,7 @@ CATEGORIES=['衣装','兵刃','证物','信札','珍玩','异物']
 MARKET={'CloudSilk':5,'GoldKnife':4,'Firefly':3}
 START=['Heron','Reed','OldJian','ReedDagger']
 RESPONSES=['Mare','ClayPrint','EarCup','MoonHares','Overstep','SeamBowl','FoldGauge','PeelWeight','FirstFare']
+NIGHT=['DoubleFan','WildGoose','InkFlask','CenserBird','BrokenOath','LarkSong','LarkSilk','LarkNote','LarkPass']
 
 
 def bundle():
@@ -38,9 +39,9 @@ def bundle():
     tales=build()['tales']
     for t in tales:assert t['clue'] in placed
     gifts={g for t in tales for s in t['scenes'] for g in s['items']}
-    routes=placed+START+RESPONSES+list(MARKET)+list(gifts)
+    routes=placed+START+RESPONSES+NIGHT+list(MARKET)+list(gifts)
     assert len(set(routes))==len(routes) and set(routes)==set(seen),set(seen)^set(routes)
-    assert 4+sum(2 for p in markers if p['chest']) >= sum(MARKET.values())
+    assert 4+sum(2 for p in markers if p['chest']) >= sum(MARKET.values())+4
     return dict(version=1,goods=list(seen.values()),caches=markers)
 
 

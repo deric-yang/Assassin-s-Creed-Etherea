@@ -1,0 +1,67 @@
+{
+  "Baker": {
+    "Burden": 89.58098,
+    "Lane": 109.55881,
+    "Tipsy": 90.2
+  },
+  "Embroiderer": {
+    "Lane": 102.95552
+  },
+  "Fisher": {
+    "Burden": 97.04938,
+    "Lane": 134.5053
+  },
+  "GateClerk": {
+    "Burden": 105.565,
+    "Lane": 129.1075
+  },
+  "Hauler": {
+    "Burden": 105.565,
+    "Lane": 129.1075
+  },
+  "Herbalist": {
+    "Lane": 108.8062
+  },
+  "Hostess": {
+    "Lane": 107.92352
+  },
+  "InkMaster": {
+    "Lane": 113.50197
+  },
+  "Matron": {
+    "Lane": 101.66734
+  },
+  "Merchant": {
+    "Burden": 97.49099,
+    "Lane": 119.23287
+  },
+  "Musician": {
+    "Grace": 98.0,
+    "Lane": 97.60875,
+    "Spring": 121.3
+  },
+  "Potter": {
+    "Lane": 117.08242
+  },
+  "ReedGirl": {
+    "Lane": 107.63339
+  },
+  "RiverElder": {
+    "Lane": 104.98605
+  },
+  "Runner": {
+    "Burden": 89.9749,
+    "Lane": 124.70045
+  },
+  "SilkDyer": {
+    "Lane": 113.4125
+  },
+  "Traveller": {
+    "Dash": 151.5,
+    "Lane": 128.00941
+  },
+  "Woodworker": {
+    "Burden": 105.565,
+    "Lane": 146.3075
+  }
+}

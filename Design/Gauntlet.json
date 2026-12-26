@@ -1,0 +1,130 @@
+{
+  "Pike": {
+    "grip_cm": 0.12445595041705429,
+    "samples": 1588,
+    "misaligned": 0,
+    "peak_deg": 10.44,
+    "sole": {
+      "ShieldFoot": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.8002
+        }
+      },
+      "GateClerk": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        }
+      }
+    },
+    "planted_slip_cm": [
+      2.684822307565943e-13,
+      2.774169866232673e-13
+    ]
+  },
+  "Round": {
+    "grip_cm": 0.0,
+    "samples": 1588,
+    "misaligned": 0,
+    "peak_deg": 3.737,
+    "sole": {
+      "ShieldFoot": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.8002
+        }
+      },
+      "GateClerk": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        }
+      }
+    },
+    "planted_slip_cm": [
+      2.684822307565943e-13,
+      2.774169866232673e-13
+    ]
+  },
+  "Lamp": {
+    "grip_cm": 0.0,
+    "samples": 1588,
+    "misaligned": 0,
+    "peak_deg": 6.163,
+    "sole": {
+      "ShieldFoot": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.8002
+        }
+      },
+      "GateClerk": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        }
+      }
+    },
+    "planted_slip_cm": [
+      2.684822307565943e-13,
+      2.774169866232673e-13
+    ]
+  },
+  "Backsword": {
+    "grip_cm": 0.0,
+    "samples": 1588,
+    "misaligned": 0,
+    "peak_deg": 5.817,
+    "sole": {
+      "ShieldFoot": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.8002
+        }
+      },
+      "GateClerk": {
+        "l": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        },
+        "r": {
+          "penetration_mm": 0.0,
+          "rest_height_mm": 1.7999
+        }
+      }
+    },
+    "planted_slip_cm": [
+      2.684822307565943e-13,
+      2.774169866232673e-13
+    ]
+  }
+}

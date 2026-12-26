@@ -1,5 +1,6 @@
 #include "RiverProbe.h"
 #include "RiverMode.h"
+#include "RiverDistrict.h"
 #include "RiverEaves.h"
 #include "RiverPenny.h"
 #include "InputKeyEventArgs.h"
@@ -70,8 +71,10 @@ void ARiverProbe::DawnWalk(float Dt)
             Inspection->Destroy(); Inspection=nullptr;
         }
     };
+#include "RiverNightCheck.inl"
 #include "RiverMannersCheck.inl"
 #include "RiverSupperCheck.inl"
+#include "RiverBanquetCheck.inl"
     if(Op==TEXT("place"))
     {
         Follow();P->StrideOff();P->StrollOff();Stand(At(2),Value(5));
@@ -125,7 +128,9 @@ void ARiverProbe::DawnWalk(float Dt)
             UE_LOG(LogTemp,Display,TEXT("BIAN trail %d %.3f %.2f %.2f %.2f %.2f %.2f %d %.3f %s"),
                 Index,MarkSeconds,Foot.X,Foot.Y,Foot.Z,Body->Velocity.Size2D(),Body->Velocity.Z,
                 int32(Body->MovementMode),Floor.ImpactNormal.Z,*GetNameSafe(Hull));
-        if((!Survey || (Hull && Hull->GetName()==FString(TEXT("SM_Pitch"))+Line[11])) && Gap<Value(5,.34)*100. && FMath::Abs(Delta.Z)<Value(6,.24)*100. &&
+        const bool RightSurface=!Survey || (Hull && Hull->GetName()==
+            (Line[11].StartsWith(TEXT("SM_"))?Line[11]:FString(TEXT("SM_Pitch"))+Line[11]));
+        if(RightSurface && Gap<Value(5,.34)*100. && FMath::Abs(Delta.Z)<Value(6,.24)*100. &&
            (Body->IsMovingOnGround() || Value(10)>0.))
         {
             Trait(TEXT("on_foot"));Next();return;

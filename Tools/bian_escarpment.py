@@ -74,6 +74,44 @@ def crown(m,pt,heading,h,cold):
             leaf(m,hue,tip-axis*k*.212,axis*k,u(-1.05,1.06),k*u(.42,.783))
 
 
+def fractured(m,rings,root,r,h):
+    """Retain all placement decisions, the feet and the line supporting
+    the trunk. Make each chipped face broad with smaller arrises. Use
+    local samples so no random draws move neighbouring foliage."""
+    n=len(rings[0])
+    # Intermediate sections keep the undercut at about half height.
+    # Insert a little more geometry only on faces within the near belt.
+    def ridge(v,i):
+        q=v.x*1.46-v.y*.459+.18*v.z
+        return (.59*sin(3.3*q+.73*v.z)+.28*cos(v.y*5.26+v.z*3.76)+
+                .13*cos(11.13*v.x+v.z*.7+i))
+    lines=[]
+    for j,row in enumerate(rings):
+        if j and (j<=2 or j==len(rings)-2) and r>1.48:
+            lines.append([p.lerp(q,.52+.073*ridge(q,i)) for i,(p,q)
+                          in enumerate(zip(rings[j-1],row))])
+        lines.append(row)
+    def curve(q):
+        return max(.0,1.-abs(q-.541)*2.01)
+    out=[]
+    for j,row in enumerate(lines):
+        layer=[]
+        f=j/(len(lines)-1)
+        for i,c in enumerate(row):
+            l=row[(i-1)%n]
+            d=row[(i+1)%n]
+            t=.19+.083*ridge(c,i)
+            # Asymmetric shoulders take the sharpest edge off a silhouette.
+            for k,p in enumerate((c.lerp(l,t),c.lerp(d,.32-t*.42))):
+                x=ridge(p,i*2+k)
+                away=V((p.x-root.x,p.y-root.y,0.)).normalized()
+                scuff=(.031+.062*curve(f))*x*min(2.17,r)
+                layer.append(p+away*scuff+Z*(x*min(.037*h,.075)))
+        out.append(layer)
+    weather=sin(.327*root.x+.281*root.y+.17*root.z)
+    m.profile('CliffBand' if weather<.688 else 'MossySpur',out,True,True)
+
+
 def ledge(m,base,along,front,r,h,slope,skew,near=False):
     # The near face flakes off in overlapping inclined strata. One chipped
     # edge tracks through every layer. Do not raise free-standing square caps.
@@ -109,7 +147,12 @@ def ledge(m,base,along,front,r,h,slope,skew,near=False):
             (-.49*h,.816),(-.441*h,.938),(-.171*h,pitch+.31),(0.,tooth)]
     if not near and r<1.521:levels=levels[:2]+levels[4:]
     rings=[ring(t,w) for t,w in levels]
-    if near:
+    # The long-distance pigment in RiverHills has no fine joint detail.
+    # The outcrops just beyond the accessible rim need the same rock and
+    # rain cuts as the gorge. Distant layers still share the horizon mesh.
+    if not near and max(abs(base.x)-187.,abs(base.y)-251.)<78.:
+        fractured(m,rings,base,r,h)
+    elif near:
         m.profile('MossySpur' if m.rng.random()<.43 else 'CliffBand',rings,True,True)
     else:
         # Same triplanar bedding as the neighbouring hills. The reserve

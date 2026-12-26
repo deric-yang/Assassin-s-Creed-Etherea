@@ -1,0 +1,18 @@
+{
+  "style": "spring",
+  "speed": 1.371,
+  "frames": 151,
+  "fps": 30,
+  "steps": 31,
+  "weight": 2.0,
+  "postprocess": false,
+  "seed": 78,
+  "text": null,
+  "device": "cpu",
+  "code": "e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954",
+  "model": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1",
+  "version": "defbe1f34f5fd031eb0ccfe19f3f92a9880c287b",
+  "checkpointSHA256": "8adcdaa459bc58b6942b7c49d39a84dbb95d89f367f3f23bdc681b1e83ccad67",
+  "sha256": "023c266910b9a8402e2a7cac862e5c52e82d5d056fed97c20e908756da3d3348",
+  "torch": "2.10.0+cpu"
+}

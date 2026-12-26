@@ -5,6 +5,7 @@
 #include "RiverSpire.h"
 #include "RiverSteel.h"
 #include "RiverGarden.h"
+#include "RiverDistrict.h"
 #include "RiverLoam.h"
 #include "RiverWard.h"
 #include "RiverEaves.h"
@@ -758,6 +759,7 @@ void ARiverRunner::Use()
         if(Veil && GetCharacterMovement()->IsFalling())Veil->Flick();
         return;
     }
+    if(auto* D=URiverDistrict::Near(*this);D && D->Trade(*this))return;
     if(Votive && Votive->Tie())return;
     if(Eaves && Eaves->Visit())return;
     if(auto* H=FRiverHalcyon::Find(*this);H && H->Use(*this))return;
@@ -807,6 +809,11 @@ FString ARiverRunner::Hint() const
     }
     if(Fair && Mode==ERunnerMove::Market)return Fair->Hint(*this);
     if(Mode!=ERunnerMove::Free)return FString();
+    if(auto* D=URiverDistrict::Near(*this))
+    {
+        const auto Ask=D->Hint(*this);
+        if(!Ask.IsEmpty())return Ask;
+    }
     if(Eaves)
     {
         const FString Nearby=Eaves->Prompt();
@@ -916,7 +923,7 @@ void ARiverRunner::EndMove(bool bFailed)
         }
         if(Mode==ERunnerMove::Dive)
         {
-            BeginMove(ERunnerMove::Recover,212.f/60.f,FVector(3579.,0.,92.2));
+            BeginMove(ERunnerMove::Recover,StrawSpan,FVector(3579.,0.,92.2));
             return;
         }
     }
@@ -1074,7 +1081,8 @@ void ARiverRunner::Tick(float Dt)
     CoverStep(Dt);
     if(Traverse)Traverse->Advance(Dt);
     if(Steel.IsValid())Steel->Advance(Dt);
-    if(GetActorLocation().Z<-650 && !UsingHands()){ResetToQuay();return;}
+    if(GetActorLocation().Z<-650 && !UsingHands() && !URiverDistrict::IsBelow(GetActorLocation()))
+        {ResetToQuay();return;}
     UCharacterMovementComponent* C=GetCharacterMovement();
     C->MaxWalkSpeed=bSlow?153:(bStride?626:327);
     // Approaching a raised ridge, the capsule touches the side before its

@@ -14,6 +14,7 @@ class UCameraComponent;
 class ARiverVotive;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UInstancedStaticMeshComponent;
 class ACameraActor;
 class ARiverCrowd;
 class ARiverSeason;
@@ -119,7 +120,7 @@ public:
     float LowPose=0.f,ClimbFromLow=0.f;
     float BoomHeight=36.f;
     double PileLift=0.;
-    static constexpr int32 ChartPages=68;
+    static constexpr int32 ChartPages=72;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);
@@ -188,7 +189,10 @@ public:
     void StrawCamera(FMinimalViewInfo& Out) const;
     void StrawPose(URiverMotion& Motion,float Dt);
     void ClearStraw();
-    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Chaff;
+    static constexpr float StrawSpan=153.f/60.f;
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Chaff;
+    TArray<FTransform> Flakes;
+    int32 FlyingStraw=0;
     FVector StrawSeat=FVector::ZeroVector;
     float VistaExit=-1.f;
     FString Hint() const;

@@ -1626,7 +1626,7 @@ void ARiverProbe::Tick(float Dt)
                W.BeatMask!=255 || W.bVisible || W.bWatching || W.Seen!=20 || W.Shine!=108 || W.PoseTicks<200)
             {Finish(false,TEXT("The lamp flight did not complete"));return;}
         }
-        const bool bOutcome=CourtResult() && bWatched && !Name.Contains(TEXT("Reset")) && bMooring && bAsk && bMill && bKite && bFerry && (!Name.StartsWith(TEXT("rise"))||(P->bSurveyed && P->bDove && Traits.FindRef(TEXT("charted"))==1. && Traits.FindRef(TEXT("buried"))>=2. && P->Chaff.IsEmpty()))
+        const bool bOutcome=CourtResult() && bWatched && !Name.Contains(TEXT("Reset")) && bMooring && bAsk && bMill && bKite && bFerry && (!Name.StartsWith(TEXT("rise"))||(P->bSurveyed && P->bDove && Traits.FindRef(TEXT("charted"))==1. && Traits.FindRef(TEXT("buried"))>=2. && !P->Chaff && !P->FlyingStraw))
                          && (!Name.StartsWith(TEXT("riverwalk"))||(P->RiverLights && P->RiverLights->Count==((Name.StartsWith(TEXT("riverwalkOne")) || Name.StartsWith(TEXT("riverwalkFlight")))?1:4)))
                          && (!Name.Contains(TEXT("Tea"))||P->Servings==(Name.Contains(TEXT("Skip"))?0:1))
                          && (!Name.StartsWith(TEXT("paper"))||MaxHeight>(Name.Contains(TEXT("Fly"))?694:533))
@@ -1687,8 +1687,7 @@ void ARiverProbe::Tick(float Dt)
             for(const FName Bone: {FName("Head"),FName("pelvis"),FName("hand_l"),FName("hand_r"),FName("foot_l"),
                FName("foot_r"),FName("thigh_l"),FName("calf_l")})
                 WindowCSV+=FString::Printf(TEXT(",%.4f"),Mesh->GetSocketLocation(Bone).Z);
-            int32 Spray=0;
-            for(const auto& Bit:P->Chaff)if(Bit && Bit->IsVisible())++Spray;
+            const int32 Spray=P->FlyingStraw;
             WindowCSV+=FString::Printf(TEXT(",%d\n"),Spray);
         }
         if(Time>=.161 && Time<=.404)
@@ -1697,8 +1696,8 @@ void ARiverProbe::Tick(float Dt)
             {Finish(false,TEXT("Body remained above the straw"));return;}
             Trait(TEXT("buried"));
         }
-        constexpr double Fall[]={-1.42,-1.176,-.58,-.31,-.106,-.02,.083,.237,.455,.682,.922,1.147,1.415,1.63,
-            1.876,2.097,2.27,2.43,2.572,2.737,2.98,3.296};
+        constexpr double Fall[]={-1.42,-1.176,-.58,-.31,-.106,-.02,.083,.237,.446,.543,.677,.769,.866,.976,1.058,1.137,1.228,1.322,1.42,
+            1.524,1.671,1.787,1.851,1.971,2.125,2.306,2.487};
         for(int I=0;I<UE_ARRAY_COUNT(Fall);++I)
             if(Time>=Fall[I])Plate(0,FString::Printf(TEXT("Hay%02d"),I));
     }

@@ -30,6 +30,13 @@
 !/SourceAssets/Handscroll/Clouds.png
 !/SourceAssets/Handscroll/SwordDance.png
 !/SourceAssets/Handscroll/Locations.png
+# Eight original offline motion takes, reproducibility records and notices.
+!/SourceAssets/Kimodo/
+/SourceAssets/Kimodo/*
+!/SourceAssets/Kimodo/*_[0-9]*.npz
+!/SourceAssets/Kimodo/*_[0-9]*.json
+!/SourceAssets/Kimodo/Kimodo-Apache.txt
+!/SourceAssets/Kimodo/NVIDIA-Open-Model.txt
 !/Bianjing.uproject
 
 # One portable UE cook input. Keep driver data and recordings out of Git.

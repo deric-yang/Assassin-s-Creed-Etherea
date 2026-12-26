@@ -1,0 +1,48 @@
+{
+  "origin": "OpenAI ImageGen. Original, project-directed illustrations for Bianjing. These are interpretive paintings, separate from render evidence. No input images or third-party assets.",
+  "prompts": {
+    "style": "Single uninterrupted wide cinematic 16:9 landscape painting for a historical Chinese exploration game's travel sequence. An exquisite original Chinese handscroll on old warm silk, minutely inked ruled-line Song architectural and figurative illustration, soft washes with strong disciplined large-scale shapes, translucent mineral pigments, tiny precise calligraphic brush line for every post, rope and figure, scumbled old silk fibres. Atmospheric recession with layered pale ink outlines. Restrained pearl grey, mineral blue-green, warm buff loess and dark umber, with sparing resonant cinnabar accents. Rich variations of light, quiet storytelling in very small human figures. An evocative low-angled light and formidable sense of scale. Full bleed to all edges. Place the focal action in the central 70% height with the bottom fifth quiet and darker and no details crucial there. Absolutely no words, characters, text, seals, calligraphy, captions, logos, UI, borders, split panels or watermarks. No modern elements, photography or 3D render. Northern Song capital Bianjing around 1100 CE. ",
+    "Bridge": "Spring dawn in the wharf district from a low sampan looking slightly up beneath the looming curve of the great Rainbow Bridge. A single enormous archaic all-wood arch soaring from left to right with intricate overlapping interwoven squared timbers, no supports in the water. A tall working grain barge comes directly towards us under the bridge, the mast already lowered, crew in straw capes and kerchiefs on deck bracing bamboo poles. Onlookers and tiny crowds with sunshades and baskets, slender ornaments like tall crane perches at the bridge heads, throngs of old crooked timber shops, grey gabled eaves, muted vermilion pennants, sun reflecting amber on moss-green ripples. Towards the distance a monumental gatehouse appears through the hazy early river mist. Silhouette of a willow framing a corner. Impressive timber engineering and lively carefully staged drama.",
+    "Hills": "The white stone many-eaved pagoda of the western hill monastery rising elegantly towards a break in clouds occupies the right third, seen ABOVE a sea of pale mist and layers of steep jade and slate cliffs. Monastery halls connected by improbably graceful vermilion and timber flying galleries over a chasm, dark ink cypresses clinging to the rocks, tiled roofs glowing in a single shaft of low sunlight. Dark weathered natural rock face with a towering ancient carved seated Buddha and flanking stone attendants in deep relief through veils of cloud on the left, distant white cranes in flight over the pass. A procession of tiny russet- and saffron-robed pilgrims to cross a stepped wood bridge in the middle distance. A serene spacious breathing landscape in delicate sun and cloud.",
+    "Halls": "Evening in the pleasure quarter of a great Song capital shown from a raised veranda with the brass hook of a swept-up bead curtain in the left foreground. Looking across a central courtyard full of shining torches and a flowering plum tree at the illuminated upper floors of five facing wooden banquet halls linked at different levels by ascending open galleries with continuous wooden railings and small suspended skybridges. Delicately drawn slender eaves rise above the galleries. Hundreds of tiny individual guests in elegant modest Song robes and silk caps, quiet private boxes with bamboo blinds, feasting groups lifting ceramic toasts, musicians with pipa, servers carrying food, translucent paper lanterns and silk tassel lights. Luminous dark indigo setting of blue hour, warm honey candlelight reflecting in the stone courtyard, dark ink roof tiles. Joyous and opulent yet tasteful historical architectural painting.",
+    "Hollow": "Deep under a white pagoda lies a subterranean night market in a vast river grotto. Looking down wet stone stairs past a tiny foreground travelling merchant with a plain white fox mask, muted indigo cloak, carrying a warm rice paper lamp low in one hand. Overhead a colossal carved vermilion-and-gold ritual mask on an antique arch with long red silk streamers. A dazzling winding street of wooden pavilions and stalls climbs uneven wet cliffs. A narrow stone arch bridge crosses obsidian water drifting lotus lamps. Tiny rows of masked figures barter under deep crimson red lanterns. Shafts of cold pale jade daylight pour from high fissures onto old pine roots and wet limestone amid billows of mist. Strong deep peacock turquoise and cinnabar contrast, antiquity and mystery, a hidden night world. Magical realism, no horror or violence.",
+    "Crest": "Looking steeply upwards through crowded wooden shop terraces climbing the eastern city, after the first spring rain of dusk. Dramatic vanishing point. Above the highest stair, a striking immense perfectly circular golden bronze flaming sun wheel framing a single winged phoenix in gilded openwork metal silhouette suspended high between a pair of monumental red pillars under one black tiled roof in the upper right third of the picture. On the left a much more distant tall octagonal five tier lantern pavilion rising into twilight. Very long broad flights of damp grey stone steps crowded with tiny families, peddlers, musicians, an acrobat and a child pulling a fish lantern. On both sides the slopes are packed shoulder to shoulder with timber tea shops and their two and three story balconies, warm translucent amber lattice window screens, exquisite carved bracket sets. Rows of small persimmon colored paper lamps strung across the angled stairs. Beyond, a radiant ribbon of last peach sunset and a veil of thin rain bands in blue ink sky. Soft luminous warm reflected lanternlight on wet steps, indigo rooflines. Like a magnificent jewel rising over a whole city. The golden bird wheel must remain whole and clearly legible against cooler sky. An authentic secular Chinese city festival, no religious insignia. Painting only."
+  },
+  "art": {
+    "Bridge": {
+      "file": "T_Bridge.png",
+      "origin": "exec-4b02affc-9fee-475f-9f72-4e02e30a9bed.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d2d1082d0d8d10440290fa2cd7e400a6910665fb1021726f380e88c09f1cf1ca"
+    },
+    "Hills": {
+      "file": "T_Hills.png",
+      "origin": "exec-bbda1dfa-d28c-44fa-88db-1588d640725c.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "5c604cc0290beabcefa359ab92e4936cd146495c4ec5c51b2fa6161af5785e62"
+    },
+    "Halls": {
+      "file": "T_Halls.png",
+      "origin": "exec-10f0b3d8-2935-4cfd-b537-8a48ea2fd751.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "f4e84632ff873a38ae41c830634c2f8ee9d02be26ec03933b1f0fc40ec1852d6"
+    },
+    "Hollow": {
+      "file": "T_Hollow.png",
+      "origin": "exec-738e55a9-5650-446e-a4b2-67a4021e49cb.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "592a040090b20dd3df4d0627e6c4c529f4f184797601f0219b1d00dc9bb5feae"
+    },
+    "Crest": {
+      "file": "T_Crest.png",
+      "origin": "exec-0cdaa2d4-fe73-41f1-aa02-202d5799f59b.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "afa0cce3603d439fef047be1cc73c4d353510fe489ec9c75e6308c6c94e4aad3"
+    }
+  }
+}

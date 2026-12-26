@@ -15,42 +15,74 @@ def sill(m,p,q,k,low,high,w=.214):
     a,b=V((*p,0)),V((*q,0))
     m.beam(k,a+(low+high)*Z*.5,b+(low+high)*Z*.5,w,high-low)
 
+def cap(m,shape,tone,top,low,r):
+    """A broken bevel follows each clipped convex joint, even on the point."""
+    pts=[V((x,y,0)) for x,y in shape]
+    c=sum(pts,V())/len(pts)
+    def band(d,z):
+        return [p+(c-p)*min(.24,d/max(.0001,(c-p).length))+Z*z for p in pts]
+    m.profile(tone,[band(.0035,low),band(.004,top-r),band(.004+r*.44,top-r*.29),band(.004+r,top)])
+
 def quay(m,a,b,mason):
+    from bian_revet import ashlar
+    from bian_stone import grass
+    from math import atan2
     p=V((*a,0.));q=V((*b,0.))
     side=(q-p).cross(Z).normalized()
-    n=max(1,round((q-p).length/.719))
+    angle=atan2(-side.y,-side.x)
+    n=max(2,round((q-p).length/.787))
+    u=m.rng.uniform
+    # Stagger across the bank and through the waterline. Hide the cut in
+    # the central footing before putting back the iron rings and hanging ivy.
+    m.beam('Gritstone',p-side*.026-Z*1.241,q-side*.026-Z*1.241,.244,2.34)
+    for row in range(6):
+        count=n+(row%2)
+        for i in range(count):
+            A=p.lerp(q,i/count)
+            B=p.lerp(q,(i+1)/count)
+            c=(A+B)*.5-side*.149-Z*(.324+.342*row)
+            tone=m.rng.choice(['Gritstone','Rill','Grey'] if row<4 else ['Rill','Gritstone','Moss'])
+            ashlar(m,tone,c,(B-A).length-.009,.334,u(.012,.027),u(.045,.061),angle)
+    for line,(low,high,z,N) in enumerate([(-.225,.273,.0355,n),(.278,.724,.027,n+2),(.728,1.087,.024,n+1)]):
+        for i in range(N):
+            A=p.lerp(q,i/N)
+            B=p.lerp(q,(i+1)/N)
+            colour=m.rng.choice(['Grey','Stone','Stone','Gritstone']) if not line else m.rng.choice(['Gritstone','Grey','RiverFlag'])
+            for part in mason.pieces([A+side*low,A+side*high,B+side*high,B+side*low]):
+                cap(m,part,colour,z,-.158 if line==0 else -.052,u(.007,.017))
+            if line==1 and m.rng.random()<.42:
+                # Tufts are low enough to brush past on the market side.
+                grass(m,A+side*.721+Z*.024,u(.052,.158),m.rng.randint(6,23))
+                for j in range(7):
+                    t=A.lerp(B,u(.01,.39))+side*u(.719,.735)
+                    m.melon('KilnMoss',t+Z*.022,u(.013,.046),u(.017,.039),u(.004,.012),7,3)
     for i in range(n):
-        u=p.lerp(q,i/n);v=p.lerp(q,(i+1)/n)
-        r=side*.101
-        m.beam('Brick',u-r*.29-Z*1.232,v-r*.29-Z*1.232,.248,2.284)
-        # Separate coping stones. At turns, cut back against the last
-        # arm instead of drawing two flat cap faces through each other.
-        shape=crown_cut(tuple(u[:2]),tuple(v[:2]))
-        colour='Grey' if i%4 else 'Stone'
-        for part in mason.pieces(shape):
-            hi=[(x,y,.0355) for x,y in part]
-            lo=[(x,y,-.1575) for x,y in part]
-            m.face(colour,m.ids(hi))
-            m.face(colour,m.ids(lo[::-1]))
-            for j in range(len(hi)):
-                m.face(colour,m.ids([lo[j-1],lo[j],hi[j],hi[j-1]]))
-        if i%2==0:m.beam('Moss',u-r*1.54-Z*1.638,v-r*1.54-Z*1.641,.041,.168)
+        v=p.lerp(q,(i+.5)/n)-side*.213
         if i%3==1:
-            c=v-r*1.597
-            m.rod('Iron',c-Z*.274,c-Z*.289-side*.098,.036,7)
-            m.ring('Iron',c-Z*.386-side*.094,.098,.019,10,side)
+            v-=Z*.303
+            m.rod('Iron',v+side*.067,v-side*.053,.083,9,.061)
+            m.ring('Burnished',v-Z*.091-side*.052,.096,.018,16,side)
         if i%5==2:
-            t=u-r*1.668-Z*.108
-            for e in range(5):
-                a1=t.lerp(v-r*1.72-Z*.11,.168*e+.056)
-                a2=a1-Z*m.rng.uniform(.13,.686)-side*.014
-                m.rod('Moss',a1,a2,.011,4)
-                for j in range(3):m.melon('Laurel',a1.lerp(a2,.145+.368*j),.038,.041,.056,5,3)
+            from bian_woodland import leaf
+            along=(q-p).normalized()
+            drift=u(-.19,.19)
+            for e in range(m.rng.randint(3,7)):
+                a1=p.lerp(q,(i+.097*e+.103)/n)-side*.218-Z*.123
+                a2=a1-Z*u(.185,.81)-side*u(.018,.08)+along*drift
+                m.rod('Bark',a1,a2,.0051,4,.0032)
+                for j in range(3):
+                    a3=a1.lerp(a2,j*.306)+along*u(-.03,.03)
+                    reach=along*u(-.086,.086)-Z*u(.146,.279)-side*u(.008,.062)
+                    # The main sprays lie against the stone, the smaller
+                    # ones break away from it, showing gaps in the fronds.
+                    leaf(m,'ElmSpray',a3,reach,u(-.783,.733),u(.043,.123))
+                    if j==1:
+                        leaf(m,'Kerria',a3+Z*.018,reach*.674,.993,u(.039,.069))
 
 def crown_cut(a,b):
     d=V((*b,0.))-V((*a,0.))
     side=d.cross(Z).normalized()
-    lo,hi=-.17583,.27017
+    lo,hi=-.225,1.087
     return [V((*p,0.))+side*k for p,k in ((a,lo),(a,hi),(b,hi),(b,lo))]
 
 

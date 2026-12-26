@@ -86,6 +86,11 @@ shape('ForkShelf',(0,0,0),(1,1,1),MATS['Street'],mesh=shelf,folder='Footprint/Bo
 from town import WATER
 shape('ForkRun',(0,0,WATER),(1,1,1),None if ART else MATS['Water'],
       mesh=load('/Game/River/Kit/SM_ForkRun'),block=False,folder='Footprint/Boatyards')
+quay=load('/Game/River/Kit/SM_BowGround')
+assert quay.get_editor_property('body_setup').get_editor_property('collision_trace_flag')==u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+shape('BowGround',(0,0,0),(1,1,1),None if ART else MATS['Street'],mesh=quay,folder='Footprint/Boatyards')
+shape('BowWater',(0,0,WATER),(1,1,1),None if ART else MATS['Water'],
+      mesh=load('/Game/River/Kit/SM_BowWater'),block=False,folder='Footprint/Boatyards')
 if TRIAL:
     # New paths can run directly on a bare slope. Use exactly the same
     # registered triangulation for the greybox and the dressed game.

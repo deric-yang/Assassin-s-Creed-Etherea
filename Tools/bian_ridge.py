@@ -20,6 +20,8 @@ def relief():
     ledges(m)
     from bian_terrace_grade import seat
     seat(m)
+    from underway import cut
+    cut(m)
     return m
 def cypress():
     # On the western ridge a four-tree stand is repeated well past the

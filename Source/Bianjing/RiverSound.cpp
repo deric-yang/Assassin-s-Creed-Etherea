@@ -107,6 +107,7 @@ void URiverSound::Open(ARiverRunner* Player)
     FFileHelper::LoadFileToArray(HighRain,*(FPaths::ProjectContentDir()/TEXT("River/Data/HighRain.bin")));
     UE_LOG(LogTemp,Display,TEXT("BIAN rain heights %d %d"),Heights.Num(),HighRain.Num());
     const TCHAR* Layers[]={TEXT("RoofRain"),TEXT("Canal"),TEXT("Market"),TEXT("Rigging"),TEXT("Eaves"),
+        TEXT("Banquet"),TEXT("Sunken"),
         TEXT("Survey"),TEXT("Plunge"),TEXT("Straw"),TEXT("WatchBell"),TEXT("Flywheel"),
         TEXT("FestivalWind"),TEXT("CopperFall"),TEXT("JadeFall"),
         TEXT("RiverSwift"),TEXT("Belay"),TEXT("ArchWake"),
@@ -131,7 +132,7 @@ void URiverSound::Open(ARiverRunner* Player)
         TEXT("SilkJunk1"),TEXT("SilkJunk2"),TEXT("SilkJunk3"),TEXT("SilkJunk4"),
         TEXT("SpringLeaf1"),TEXT("SpringLeaf2"),TEXT("SpringLeaf3"),TEXT("SpringLeaf4"),
         TEXT("KnottedBells1"),TEXT("KnottedBells2"),TEXT("KnottedBells3"),TEXT("KnottedBells4"),
-        TEXT("Sip1"),TEXT("Sip2"),TEXT("Sip3"),TEXT("Sip4")};
+        TEXT("Sip1"),TEXT("Sip2"),TEXT("Sip3"),TEXT("Sip4"),TEXT("PearlWindow")};
     auto Bank=[&](FName Name,int32 Count)
     {
         for(int32 I=1;I<=Count;I++)
@@ -149,19 +150,19 @@ void URiverSound::Open(ARiverRunner* Player)
         USoundBase* Clip=River::Asset<USoundBase>(FString(TEXT("Audio/S_"))+Layers[I]);
         if(!Clip)continue;
         Samples.Add(Layers[I],Clip);
-        if(I<5)
+        if(I<7)
         {
             // Keep independent loops alive even when no longer near a boat or eave.
             auto* Bed=UGameplayStatics::CreateSound2D(P,Clip,.006f,1.f,0.f,nullptr,false,false);
             if(Bed)
             {
                 Beds.Add(Layers[I],Bed);
-                if(I<3)
+                if(I<3 || I>=5)
                 {
                     Bed->SetLowPassFilterFrequency(19000.f);
                     Bed->SetLowPassFilterEnabled(true);
                 }
-                const float Intro[]={.321f,.009f,.266f,.004f,.006f};
+                const float Intro[]={.321f,.009f,.266f,.004f,.006f,.001f,.001f};
                 Bed->FadeIn(2.3f,Intro[I],0.f,EAudioFaderCurve::SCurve);
             }
         }
@@ -370,6 +371,47 @@ void URiverSound::Footfall(const FVector& At,float Speed,bool bLanding)
 #endif
     UGameplayStatics::PlaySound2D(P,Samples.FindRef(Key),Gain,Pitch);
 }
+// Let the mother's choice have a sound in the room. Do not trigger over
+// the answer itself. The same performance can be heard on a later visit.
+void URiverSound::Bower(const FVector& At,float Dt)
+{
+    static const FVector Window(-25110.9,405.,-1938.);
+    const float Distance=FVector::Distance(At,Window);
+    if(Distance>1930.f)
+    {
+        if(bHeardPearl && IsValid(PearlWindow))PearlWindow->FadeOut(.87f,0.f);
+        bHeardPearl=false;
+    }
+    if(!bHeardPearl && Distance<597.f && P->Mode==ERunnerMove::Free && !P->bMap &&
+       P->Eaves && !P->Eaves->Recital.Active() && P->Eaves->Journal.Satchel.Contains(TEXT("LarkPass")))
+    {
+        if(USoundBase* Sound=Samples.FindRef("PearlWindow"))
+        {
+            PearlWindow=UGameplayStatics::SpawnSoundAtLocation(P,Sound,Window,FRotator::ZeroRotator,
+                .723f,1.f,0.f,Playhouse,nullptr,true);
+            bHeardPearl=true;
+            PearlOrigin=FPlatformTime::Seconds();
+            if(bListen)UE_LOG(LogTemp,Display,TEXT("BIAN pearl window %d duration %.2fs"),IsValid(PearlWindow)?1:0,Sound->Duration);
+        }
+    }
+    const bool Music=IsValid(PearlWindow) && PearlWindow->IsPlaying();
+    const float Local=Music?1.f-FMath::SmoothStep(559.f,1530.f,Distance):0.f;
+    PearlBlend=FMath::FInterpTo(PearlBlend,Local,Dt,Local>PearlBlend?4.f:1.64f);
+    if(Music && bHeardPearl)
+    {
+        const bool Voice=P->Eaves && P->Eaves->Recital.Active();
+        PearlWindow->AdjustVolume(.23f,FMath::Max(.0001f,Local*(Voice?.39f:1.f)));
+    }
+}
+
+float URiverSound::PearlPhase() const
+{
+    // The live device, including under fixed-step capture, advances in
+    // real seconds. Give the audio queue one small render buffer of lead.
+    if(PearlOrigin<0. || !IsValid(PearlWindow) || !PearlWindow->IsPlaying())return -1.f;
+    return FMath::Clamp(float((FPlatformTime::Seconds()-PearlOrigin-.037)/23.25),0.f,1.f);
+}
+
 void URiverSound::Mix(float Dt)
 {
     const FVector At=P->GetActorLocation();
@@ -406,6 +448,7 @@ void URiverSound::Mix(float Dt)
     if(Fade<.154f)return;
     const float Elapsed=Fade;
     Fade=0.f;
+    Bower(At,Elapsed);
     PlayDistrict(At*.01,Elapsed);
     const float X=At.X*.01,Y=At.Y*.01,H=At.Z*.01;
     const float Water=1-FMath::SmoothStep(7.f,29.f,FMath::Abs(X));
@@ -502,16 +545,27 @@ void URiverSound::Mix(float Dt)
     const float Weather=bFlight?.383f:(bLamp?.487f:Arena);
     const float Wharf=P->Mode==ERunnerMove::Halcyon?.37f:P->Mode==ERunnerMove::Grain?.421f:bFlight?FMath::Lerp(.309f,.045f,Climb):(bLamp?.334f:1.f);
     const float Height=FMath::SmoothStep(9.f,30.f,H);
-    Change("RoofRain",Weather*(1.f-.34f*Touch)*(1.f-.33f*Close)*FMath::Lerp(.321f+.042f*Height,.138f,Enclosure));
+    const float Well=FMath::SmoothStep(3.78f,14.1f,-H)*(1.f-FMath::SmoothStep(-179.f,-161.f,X));
+    const float Hall=1.f-FMath::SmoothStep(11.5f,39.6f,FMath::Abs(Y+134.6f));
+    const float Window=FMath::SmoothStep(44.36f,75.f,X)*(1.f-FMath::SmoothStep(103.f,128.f,X));
+    const float Loft=FMath::SmoothStep(8.6f,26.f,H);
+    const float Gallery=Hall*Window*(1.f-.749f*Loft)*
+        (1.f-.461f*FMath::SmoothStep(4.82f,22.47f,FMath::Abs(Y+134.6f)));
+    if(UAudioComponent* C=Beds.FindRef("Banquet"))
+        C->SetLowPassFilterFrequency(FMath::Lerp(1970.f,14400.f,Gallery));
+    Change("Banquet",.516f*Gallery+.11f*Voices(88.35f,-133.57f,40.3f)*(1.f-Loft));
+    Change("Sunken",.461f*Well*(1.f-.53f*PearlBlend));
+    const float Under=1.f-Well*.982f;
+    Change("RoofRain",Under*Weather*(1.f-.34f*Touch)*(1.f-.33f*Close)*FMath::Lerp(.321f+.042f*Height,.138f,Enclosure));
     // The deck of the high bridge is almost seven metres above the
     // stream. Keep the current near the ferry and the swimmer's ears.
     const float Below=FMath::Lerp(1.f,.417f,FMath::SmoothStep(1.2f,5.67f,H));
     Change("Canal",Wharf*Arena*(1.f-.63f*Touch)*(1.f-.47f*Visit-.184f*Close)*(.001f+.334f*Water*Below));
-    Change("Market",Wharf*(FMath::Lerp(.036f,.002f,Away)+.304f*(Market+Neighbours))*
+    Change("Market",.174f*Well*Voices(-221.f,-13.f,47.f)+.18f*Voices(36.f,-134.6f,35.f)+Wharf*(FMath::Lerp(.036f,.002f,Away)+.304f*(Market+Neighbours))*
         (1-.44f*FMath::SmoothStep(5.f,11.f,H))*(1.f-.78f*Height)*(bTeaRoom?.46f:1.f));
     Change("Rigging",Wharf*(1.f-.29f*Touch)*.166f*Water*Water*FMath::Sqrt(Below)*
         (1.f-.948f*FMath::SmoothStep(62.f,112.f,FMath::Abs(Y))));
-    Change("Eaves",Weather*(1.f-.28f*Visit-.38f*Close)*(.004f+.151f*Drip+(bTeaRoom?.043f:.014f)*Enclosure));
+    Change("Eaves",Under*Weather*(1.f-.28f*Visit-.38f*Close)*(.004f+.151f*Drip+(bTeaRoom?.043f:.014f)*Enclosure));
 }
 
 void URiverSound::Theatre(FName Key,const FVector& At,float Gain)

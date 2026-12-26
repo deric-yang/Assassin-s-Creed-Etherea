@@ -17,7 +17,7 @@ def row(key, voice, line):
 
 
 def selection(group):
-    if group in ('wards','porches','chants','outskirts'):
+    if group in ('wards','porches','chants','outskirts','lamplight'):
         path = ROOT / 'Design/Voices' / (group.title()+'.txt')
         lines = [s.split('|') for s in path.read_text(encoding='utf8').splitlines()
                  if s.strip() and not s.startswith('//')]

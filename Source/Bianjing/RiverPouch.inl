@@ -269,6 +269,14 @@
                     Paragraph(FRiverVerse::Stanza(J.LeafVerse),Y+75,19.5f,36,17,Soot());
                     Command=CountPoems>1?TEXT("回车　翻读下一首"):TEXT("回到曲水席，可续新笺");
                 }
+                if(A->Key==TEXT("DoubleFan"))
+                {
+                    const bool Night=J.bTurningOver;
+                    Text(Night?TEXT("井底天　·　阿晚"):TEXT("传杯　·　晚晴"),L,Y+157,23,Soot(),1,0,Width);
+                    for(int32 I=0;I<2;++I)
+                        Swipe(L+I*56.f,Y+212,43.f,I==int32(Night)?4.62f:2.8f,I==J.Air-6?Rubric():Bark(.64f),I+2);
+                    Command=J.Air>=6?TEXT("回车　翻面换曲　　 R　听回此地"):TEXT("回车　听扇中曲　　 Q　翻面");
+                }
                 if(A->Key==TEXT("MoonHares"))
                 {
                     constexpr const TCHAR* Airs[]={TEXT("一　桥下两桨　·　汴河"),TEXT("二　市声渐远　·　街市"),

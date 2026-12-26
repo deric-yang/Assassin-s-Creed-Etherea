@@ -1,4 +1,5 @@
 #include "RiverGarden.h"
+#include "RiverDistrict.h"
 #include "RiverMode.h"
 #include "RiverSteel.h"
 #include "RiverSound.h"
@@ -153,6 +154,7 @@ void ARiverGarden::SetOut(ARiverRunner& Hero)
         Prints=Batch(TEXT("Surfaces/M_Sole"));
     }
     StockRampart();
+    URiverDistrict::Open(*this,Hero);
     UE_LOG(LogTemp,Display,TEXT("BIAN garden pots=%d replaced=%d herbs=%d"),Jars,Cleared,Beds);
 }
 bool ARiverGarden::NearLow(const FVector& Foot,const FVector& Ahead)const

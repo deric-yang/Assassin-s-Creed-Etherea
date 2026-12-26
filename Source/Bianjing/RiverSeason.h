@@ -20,10 +20,12 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     void ChangeHour();
+    void UnderStone(float Blend);
     bool bEvening=false;
     float TimeOfDay=0.f;
 private:
     void SetHour(float Blend);
+    float Cavern=0.f;
     UPROPERTY() TObjectPtr<ULightComponent> Sun;
     UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
     UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Haze;

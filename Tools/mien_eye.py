@@ -4,13 +4,29 @@ FaceCoord is the bind-space fitting chart in UV2. The independent facial
 weight in UV1 selects the front of the head, leaving hands, cuffs, hair and
 ears on the original PBR maps. Numbers here are in local fitting units.
 """
+def balance(cfg):
+    # The fitting chart records both cheek medians with 54% pooling.
+    # Reconstruct the low-frequency directional response in linear light.
+    # Cap it, preserve small asymmetries and never mirror the eyes or scars.
+    from math import log
+    a,b=cfg['eyes']
+    mean=(sum(a)+sum(b))*.5
+    contrast=min(.57,max(-.57,(sum(a)-sum(b))/(.92*max(.005,mean))))
+    ev=.45*log((1.+contrast)/(1.-contrast),2)
+    lids=[[.87*(v+w)*.5+.13*v for v,w in zip(p,q)] for p,q in [(a,b),(b,a)]]
+    return ev,lids
+
 def style(cfg):
+    stop,lids=balance(cfg)
     left,right=cfg['left'],cfg['right']
     eye_code=r"""
 float3 complexion=Source;
 if(Zone.x>-.001)return float4(complexion,0.);
 float skin=saturate(-Zone.x);
 float2 local=FaceCoord*256.+float2(162.,180.);
+float lateral=clamp((local.x-@MID)/@WIDTH,-1.,1.);
+float exposure=lerp(lateral,sin(1.570796*lateral),.57);
+complexion*=exp2(@EV*exposure*saturate(1.32*skin));
 bool L=local.x<@MID;
 float4 m=L?float4(@L):float4(@R);
 float2 arc=L?float2(@LA):float2(@RA);
@@ -95,7 +111,7 @@ return float4(complexion,gloss);""")
         for key,t in [('MOUTH',cfg['mouth'][:4]),('SLOPE',[cfg['mouth'][4]]),('SMILE',[max(7.65,cfg['laugh'])]),('TONE',skin)]:
             eye_code=eye_code.replace('@'+key,','.join('%.5f'%x for x in t))
     def values(t):return ','.join('%.5f'%x for x in t)
-    for key,t in [('CHEEK',cfg['eyes'][0]),('OTHER',cfg['eyes'][1]),('MID',[(left[0]+right[0])*.5]),('LA',left[4:]),('RA',right[4:]),('L',left[:4]),('R',right[:4])]:
+    for key,t in [('EV',[stop]),('WIDTH',[.462*(right[0]-left[0])]),('CHEEK',lids[0]),('OTHER',lids[1]),('MID',[(left[0]+right[0])*.5]),('LA',left[4:]),('RA',right[4:]),('L',left[:4]),('R',right[:4])]:
         eye_code=eye_code.replace('@'+key,values(t))
     return eye_code
 
@@ -123,7 +139,23 @@ def focus(g,cfg,zone,albedo,name='FerryRunner'):
     if name!='FerryRunner':
         spec['Weather']=g.make('VectorParameter',parameter_name='Weather')
         spec['Inlay']=g.make('ScalarParameter',parameter_name='Inlay',default_value=0.)
-    return g.custom(4,surface(name,cfg,style(cfg)),'Iris, sclera and eyelid',
+    iris=style(cfg)
+    if name in ('Thistle','Sparrow','Meadow','Swallow'):
+        # These charts are drawn in the same units as the adults, but the
+        # children have much shorter lid arcs. Preserve a visible sclera in
+        # the half-light, including the dimmer side of a street.
+        for a,b in [('uv/7.76','uv/5.77'),('1.39,3.69,6.19','1.63,4.21,5.64'),
+                    ('.114,.047,.043','.153,.087,.082'),('.212,.171,.162','.279,.258,.236'),
+                    ('.68+.17*aperture','.84+.13*aperture'),('.0093,.0051,.0042','.019,.011,.008'),
+                    ('.036,.016,.007','.094,.048,.022'),('.21+.79*smoothstep','.51+.49*smoothstep'),
+                    ('-57.*high','-26.*high'),('.326,.347,.396','.545,.568,.596'),
+                    ('.726,.967','.581,.839'),('.077,.402','.065,.312'),('GazeH*4.34','GazeH*3.19')]:
+            iris=iris.replace(a,b)
+    if name=='Traveller':
+        # The Willow face chart inclines inwards towards the bridge.
+        # Displace the pupil one chart unit out, without moving the lids.
+        iris=iris.replace('-.76*side-GazeH','+.39*side-GazeH')
+    return g.custom(4,surface(name,cfg,iris),'Iris, sclera and eyelid',
                     Zone=zone,FaceCoord=coord,GazeH=gaze('GazeH',0),GazeV=gaze('GazeV',1),Source=albedo,**spec)
 def inject(g,cfg,zone,albedo,relief,spec,name='FerryRunner'):
     eyes=focus(g,cfg,zone,albedo,name)

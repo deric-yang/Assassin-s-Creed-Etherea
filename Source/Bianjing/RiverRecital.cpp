@@ -245,6 +245,9 @@ void FRiverRecital::Dress(FVisitor& N,int32 Index)
     ++Fitted;
     const auto* Mesh=N.Body->GetSkeletalMeshAsset();
     N.Eyes=FMath::Clamp(N.Expression.Sightline(*Mesh,N.Type)*N.Size,104.,185.);
+    // Alternate garments own an independent UV layout and facial chart.
+    // Reusing a livery instance here maps an adult atlas onto a child.
+    if(!N.Gait.IsNone())return;
     auto* Clothes=Styles.Find(N.Type);
     if(!Clothes || Clothes->IsEmpty())return;
     // Equal bodies should not line a school desk in identical clothes.

@@ -11,6 +11,7 @@ OUT=ROOT/'SourceAssets/Architecture'
 OUT.mkdir(exist_ok=True,parents=True)
 # These are sRGB swatches, reduced to linear for engine and glTF.
 SWATCH={
+  'WellWater':'0c3235','BreathLight':'32b8b9','WickCore':'ffd070','PaperAsh':'d4bc94',
   'Egrets':'d9c4a3','CupRill':'39676c','CupPour':'80a7a6',
   'SilkFall':'8aa6a3','FallSpray':'c4d1c5',
   'IncenseStone':'53463f','BeddedStone':'625f53','CliffBand':'696c59','MossySpur':'636752','TwoHawsers':'928164','WashingDay':'986444','CloudQuarters':'bb8247','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
@@ -48,7 +49,7 @@ SWATCH={
 }
 for key in ('Hemp','Madder','Woad'):SWATCH['Mounted'+key]=SWATCH[key]
 for key in ('Madder','Woad','Jade','DrySilk'):SWATCH['Tied'+key]=SWATCH[key]
-GLOW={'FlameSilk':1.165,'LagoonSilk':.925,'HoneySilk':.856,'FrostSilk':.693,'WaxLight':1.962,'HempPaper':.873,'VermilionSeal':1.31,'InkPaper':.168,'WovenGold':.79,'BambooWhite':1.77,
+GLOW={'BreathLight':4.8,'WickCore':5.6,'PaperAsh':.08,'FlameSilk':1.165,'LagoonSilk':.925,'HoneySilk':.856,'FrostSilk':.693,'WaxLight':1.962,'HempPaper':.873,'VermilionSeal':1.31,'InkPaper':.168,'WovenGold':.79,'BambooWhite':1.77,
       'ColdPaper':.736,'ReedChar':.069,'PaperScreen':1.13,'HideLight':1.34,'HideRed':.59,'HideBlue':.396,'HideGold':1.02,'HideMist':.824,'HideHills':.62,'HideClay':.77,'HideInk':.167,'RoseBrocade':.334,'GoldCord':.217,'ScaleLight':1.66,'MoonScale':1.42,'SeaFoam':.867,'JewelPaper':1.269,'EmberPaper':2.32,'WickRed':2.9,'Amber':2.6,'Wick':6,'Lamp':1.8,'Paper':.46}
 def linear(h):
     x=[int(h[j:j+2],16)/255 for j in [0,2,4]]

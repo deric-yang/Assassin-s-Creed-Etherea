@@ -79,6 +79,7 @@ def recover():
     registry = {}
     takes = [take for take in recordings() if audit or take['key'].startswith('Q')]
     music = json.loads((root/'Design/Voices/Score.json').read_text(encoding='utf-8-sig'))
+    music.extend(json.loads((root/'Design/Voices/Evening.json').read_text(encoding='utf-8-sig')))
     records = [('Visitors', 'VO_' + row['key'], row['wav']) for row in takes]
     records.extend(('Score', 'SW_' + row['name'], row['sha256']) for row in music)
     if len(records) != len({name for _, name, _ in records}):
@@ -101,7 +102,7 @@ def recover():
             if not verified.is_file() or verified.read_bytes() != source:
                 verified.write_bytes(source)
     if matching:
-        if len(takes) != 787 or len(music) != 6:
+        if len(takes) != 838 or len(music) != 8:
             raise ValueError('Need the complete voice list to register this edition')
         record = root/'Design/Voices/Listening.json'
         lines = [json.dumps(name) + ': ' + json.dumps(registry[name]) for name in sorted(registry)]

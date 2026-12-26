@@ -1,0 +1,13 @@
+[
+ {
+  "name": "PearlWindow",
+  "loop": false,
+  "source": "OpenAI Sound, original solo pipa, invited seat ending",
+  "master": "d4a9707d114e382000ff7901d0821c2b6e556fc1762576c90db6d8c2fe4dc20d",
+  "length": 23.256,
+  "peak": 0.884002685546875,
+  "gain": 2.712401078050765,
+  "sha256": "418520a1376a689dec83d9f6475077213e711761b06f85b44b3a408f6d5c25fd",
+  "mix": "within.solo"
+ }
+]

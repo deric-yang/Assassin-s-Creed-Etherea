@@ -1,4 +1,5 @@
 #include "RiverTraverse.h"
+#include "RiverBend.h"
 #include "RiverMode.h"
 #include "RiverMotion.h"
 #include "RiverAssets.h"
@@ -116,7 +117,7 @@ bool URiverTraverse::InWater(const FVector& L)
     }
     // Depths in town.py and the two branches of the dye-house mill race.
     // The shallow ornamental basin in the tea house has a solid stone bed.
-    return (FMath::Abs(L.X)<=1306. && FMath::Abs(L.Y)<25000.) ||
+    return River::Bend::Wet(L.X,L.Y) ||
            (L.X>=-5812. && L.X<=-1280. && L.Y>=3865. && L.Y<=4335.) ||
            (L.X>=-5812. && L.X<=-5261. && L.Y>=1483. && L.Y<=3866.);
 }

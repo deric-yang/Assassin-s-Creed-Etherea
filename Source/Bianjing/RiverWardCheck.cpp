@@ -60,10 +60,23 @@ void ARiverProbe::WardShow(float Dt)
     {
     if(Frame==1)
     {
+        int32 Armoured=0;
         for(const auto& Guard:City->Sentinels)
-            for(int Slot=0;Slot<2;++Slot)
+        {
+            const auto* Mesh=Guard.Body->GetSkeletalMeshAsset();
+            const bool Layered=Mesh && Mesh->GetFName()==TEXT("SK_ShieldFootArmed");
+            if(!Mesh || Guard.Body->GetNumMaterials()!=(Layered?1:2) || !Mesh->FindMorphTarget("ShaftR") ||
+               !Mesh->FindMorphTarget("ShaftL") || !Mesh->FindMorphTarget("Blink") ||
+               !Guard.Motion || !Guard.Motion->Ready(Guard.Check) ||
+               FMath::Abs(Guard.Motion->Library.FindRef(Guard.Check)->GetPlayLength()-3.f)>.002f)
+                {Finish(false,TEXT("Watch outfit, hands or guard stance"));return;}
+            Armoured+=int32(Layered);
+            for(int Slot=0;Slot<Guard.Body->GetNumMaterials();++Slot)
                 if(!Guard.Body->GetMaterial(Slot) || Guard.Body->GetMaterial(Slot)->GetName().Contains(TEXT("WorldGrid")))
                 {Finish(false,TEXT("Watch missing livery"));return;}
+        }
+        Trait(TEXT("lamellar"),Armoured);
+        if(!Armoured || Armoured==City->Sentinels.Num()){Finish(false,TEXT("Single uniform"));return;}
         Stand({4789.,-339.,.5},0);
         if(!City->Clear({5224.,-367.,157.},{6290.,-974.,152.}))Trait(TEXT("occluded"));
         if(City->Clear({5224.,-367.,157.},{4791.,-339.,139.}))Trait(TEXT("open"));

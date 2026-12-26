@@ -1,0 +1,72 @@
+{
+ "Embroiderer": {
+  "frames": 265,
+  "inclination_deg": 7.22,
+  "nearest_gap_mm": 0.788,
+  "overlap_mm": 0.0,
+  "points": 825
+ },
+ "Fisher": {
+  "frames": 265,
+  "inclination_deg": 7.229,
+  "nearest_gap_mm": 0.462,
+  "overlap_mm": 0.01,
+  "points": 728
+ },
+ "Herbalist": {
+  "frames": 265,
+  "inclination_deg": 7.619,
+  "nearest_gap_mm": 0.447,
+  "overlap_mm": 0.11,
+  "points": 818
+ },
+ "Hostess": {
+  "frames": 265,
+  "inclination_deg": 7.223,
+  "nearest_gap_mm": 0.452,
+  "overlap_mm": 0.106,
+  "points": 691
+ },
+ "InkMaster": {
+  "frames": 265,
+  "inclination_deg": 7.225,
+  "nearest_gap_mm": 0.637,
+  "overlap_mm": 0.07,
+  "points": 982
+ },
+ "Matron": {
+  "frames": 265,
+  "inclination_deg": 9.398,
+  "nearest_gap_mm": 0.431,
+  "overlap_mm": 0.056,
+  "points": 1105
+ },
+ "Merchant": {
+  "frames": 265,
+  "inclination_deg": 7.225,
+  "nearest_gap_mm": 0.449,
+  "overlap_mm": 0.11,
+  "points": 990
+ },
+ "Musician": {
+  "frames": 265,
+  "inclination_deg": 7.223,
+  "nearest_gap_mm": 0.471,
+  "overlap_mm": 0.078,
+  "points": 670
+ },
+ "Runner": {
+  "frames": 265,
+  "inclination_deg": 7.227,
+  "nearest_gap_mm": 0.464,
+  "overlap_mm": 0.114,
+  "points": 915
+ },
+ "Traveller": {
+  "frames": 265,
+  "inclination_deg": 7.512,
+  "nearest_gap_mm": 0.479,
+  "overlap_mm": 0.115,
+  "points": 1047
+ }
+}

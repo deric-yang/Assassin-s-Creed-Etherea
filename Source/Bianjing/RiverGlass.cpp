@@ -347,6 +347,26 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
             const bool Left=FPortraitRoom(PortraitData,Person.At).OtherSide(S.Face);
             From=Person.At+F.RotateVector(FVector(-126.*Size,(Left?-57.:63.5)*Size+D,Eyes+10.));
             To=Person.At+F.RotateVector(FVector(0.,(Left?32.:26.)*Size,Eyes-16.*Size));
+            if(Person.Service=="PearlSong")
+            {
+                From=Person.At+FVector(147.,77.+D,124.);
+                To=Person.At+FVector(13.,-32.,105.);
+                Fov=58.f;
+            }
+            if(Person.Service=="QuietSeat")
+            {
+                From=Person.At+FVector(-3.+D,-141.,127.);
+                To=Person.At+FVector(-36.,0.,110.);
+                Fov=61.f;
+            }
+            if(S.Tag==TEXT("FeastMaster"))
+            {
+                // Seated at the short end. Keep the high reading lamp behind
+                // the shoulder of his pupil and look across the bowl.
+                From=Person.At+FVector(-88.+D,-94.,139.);
+                To=Person.At+FVector(-21.,14.,111.);
+                Fov=58.f;
+            }
             if(!Person.Exhibit.IsNone())
             {
                 // Include the full object and the palm supporting its base.
@@ -375,6 +395,29 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         {
             const double Time=Exit<0.f?Act:Exit;
             const double U=FMath::SmoothStep(.0,10.,Time);
+            if(S.Tag==TEXT("LanternSea") || S.Tag==TEXT("Gilded"))
+            {
+                const bool Theatre=S.Tag==TEXT("LanternSea");
+                // Circle the hood first, especially when the player came up
+                // the long stairs facing away from the river. Otherwise the
+                // pan stops against a silk window halfway down the flight.
+                const double FirstAzimuth=Player->InitialAim.Yaw;
+                const double Delta=FMath::UnwindDegrees(S.Face-FirstAzimuth);
+                const double Span=FMath::Clamp(.034*FMath::Abs(Delta),2.19,6.36);
+                const double Turn=FMath::SmoothStep(.03,Span,Time);
+                const double First=FMath::Max(.53,Span-2.48);
+                const double Drift=FMath::SmoothStep(First,8.76,Time);
+                const FVector Rear=FRotator(0.,FirstAzimuth+Delta*Turn,0.).Vector();
+                const double Radius=(Theatre?191.:278.)*(1.-Drift);
+                // Pass over the hood before emerging beyond the lintel.
+                // Duck below the eave on the way back, including early exits.
+                double Lift=FMath::SmoothStep(Theatre?First+.46*(8.76-First):First,8.76,Time);
+                if(Theatre && Exit>=0.f)Lift*=1.-FMath::SmoothStep(.0,1.531,double(Act-Exit));
+                From=K((Theatre?1305.:1539.)*Drift,(Theatre?-192.:-105.)*Drift*Drift,
+                    192.+(Theatre?671.:1202.)*Lift+43.*FMath::Sin(PI*FMath::Min(1.,Drift*3.1)))-Rear*Radius;
+                To=Theatre?K(5251.,432.-2682.*Drift,-854.-536.*Drift):K(9182.,-1684.+3363.*Drift,-1368.);
+                Fov=72.f+float(8.*Drift);break;
+            }
             if(S.Tag==TEXT("Reading"))
             {
                 // The book tower has projecting tiled eaves. Glide under
@@ -528,6 +571,15 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         case V::Kiln:From=K(-3.,100.+D,179.);To=K(90.,27.,115.);Fov=70.f;break;
         case V::Lantern:From=K(-128.,101.+D*3.,155.);To=K(119.,59.,132.);Fov=72.f;break;
         case V::Spinner:From=K(-39.,79.+D,148.);To=K(84.,31.,139.);break;
+        case V::Glasslight:
+        {
+            const double Shore=FMath::SmoothStep(1.41,8.31,double(Exit<0.f?Act:Exit));
+            // The right side belongs to the page of calligraphy. Keep the
+            // illuminated bow and the opposite tower in the open left leaf.
+            From=K(191.+243.*Shore,17.+222.*Shore,146.-54.*Shore);
+            To=FVector(124.+1258.*Shore,-13531.-645.*Shore,276.+72.*Shore);
+            Fov=78.f;break;
+        }
         case V::Valley:From=K(-161.,83.,197.);To=K(1407.,254.,-29.);Fov=72.f;break;
         default:break;
     }
@@ -555,7 +607,10 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         const double StartYaw=Player->InitialAim.Yaw;
         const double Sweep=FMath::UnwindDegrees(S.Face-StartYaw);
         const FRotator Aim=(To-From).Rotation();
-        const double Pan=FMath::SmoothStep(.03,FMath::Clamp(.046*FMath::Abs(Sweep),2.81,7.82),double(Exit<0.f?Act:Exit));
+        const bool Promenade=S.Tag==TEXT("LanternSea") || S.Tag==TEXT("Gilded");
+        const double End=Promenade?FMath::Clamp(.034*FMath::Abs(Sweep),2.19,6.36):
+            FMath::Clamp(.046*FMath::Abs(Sweep),2.81,7.82);
+        const double Pan=FMath::SmoothStep(.03,End,double(Exit<0.f?Act:Exit));
         const double Heading=StartYaw+(Sweep+FMath::UnwindDegrees(Aim.Yaw-S.Face))*Pan;
         const double Back=Exit<0.f?0.:FMath::SmoothStep(double(Exit),double(Player->MoveDuration),double(Act));
         Out.Rotation=FRotator(FMath::Lerp(Behind.Pitch,Aim.Pitch,double(B)),

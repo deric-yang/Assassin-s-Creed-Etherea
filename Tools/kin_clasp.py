@@ -30,7 +30,7 @@ def lift(p,f=.57):
     # Smoother than an individual finger bend at this mesh resolution.
     return p+(np.stack((u,y,v),1)-p)*(1.-smooth(.06,.285,y))[:,None]
 def read(n,adult):
-    r=Rig(n,'Mien' if adult else 'Small')
+    r=Rig(n,'Mien' if adult else 'Sapling' if (CAST/n/'Prepared/Sapling/measurements.json').exists() else 'Small')
     take=Rig(n,'Flow' if adult else 'SmallFlow')
     side='r' if adult else 'l'
     a,b,k=['%s_%s'%(s,side) for s in ('upperarm','lowerarm','hand')]

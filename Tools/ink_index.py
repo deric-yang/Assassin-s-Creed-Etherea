@@ -35,7 +35,21 @@ def silhouettes():
                         for f in (ROOT/"Content/River/Kit").glob("SM_*.uasset")
                         if f.stem[3:].startswith(stems + towers)))
 
-BASIS += silhouettes()
+# The independent cell ledger is part of the city. Include fitted casts
+# as well as roof kits so the next survey cannot omit the newer streets.
+def streets():
+    ledger = "Content/River/Data/Quarters.txt"
+    placements = {ledger, "Source/Bianjing/RiverReturnLots.inl"}
+    for raw in (ROOT / ledger).read_text("ascii").splitlines():
+        row = raw.split()
+        if not row or row[0] not in ("bay", "bud") or row[-2] == "1":
+            continue
+        key = row[1]
+        folder = f"Foundry/{key}" if float(row[11]) > 0 else "Kit"
+        placements.add(f"Content/River/{folder}/SM_{key}.uasset")
+    return tuple(sorted(placements))
+
+BASIS = tuple(dict.fromkeys(BASIS + silhouettes() + streets()))
 PAINTS = ("City", "Clouds", "Locations", "SwordDance")
 BLOB = tuple(f"Content/River/Scroll/T_{name}.uasset" for name in PAINTS)
 SOURCE = tuple(f"SourceAssets/Handscroll/{name}.png" for name in (*PAINTS, "Survey"))
@@ -88,8 +102,11 @@ def capture(name):
     if (r["projected"] != pin_revision()["locations"] + 9 or r.get("off_page") or
         r.get("gutter") or not 0 <= r["registration_px"] < 1):
         raise ValueError("Camera axes do not match the map")
+    if not r.get("street_batches") or not r.get("street_objects"):
+        raise ValueError("The survey camera must include streamed streets")
     source = d / "Survey.png"
     return dict(probe=name, size=check_size(source, True), points=r["projected"],
+                batches=r["street_batches"], placements=r["street_objects"],
                 projection_error_px=r["registration_px"], capture=sha(source),
                 basis={f: sha(ROOT/f) for f in BASIS})
 
@@ -98,7 +115,7 @@ def stamp(name, reference):
     report, d = proof(name, "ChartHUD")
     fields = sorted(k for k in report if re.fullmatch("covered[0-9]+", k))
     values = [report["covered" + str(i+1)] for i in range(len(fields))]
-    if (len(fields) != 10 or values[-1] != 0 or not report["hidden_turns"] or
+    if (len(fields) != 12 or values[-1] != 0 or not report["hidden_turns"] or
         any(b >= a for a, b in zip([1.] + values, values))):
         raise ValueError("Missing sequential district discoveries")
     if reference["basis"] != {f: sha(ROOT/f) for f in BASIS}:

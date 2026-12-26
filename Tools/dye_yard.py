@@ -50,7 +50,10 @@ def crossing(key):
 def quay(town):
     # Cut the side channel all the way to the river. Its forks share a bed.
     slab=town.slab
-    for x1,x2,lo,hi in [(-185,W,-250,250),(W,-13,-250,NY),(E,-13,NY,N),(W,-13,S,250)]:
+    from underway import divided,WELL
+    for i,(x1,x2,lo,hi) in enumerate(divided((-185,W,-250,250),WELL)):
+        slab('Quay_Stair'+str(i),x1,x2,lo,hi,0.,5.5,'Street')
+    for x1,x2,lo,hi in [(W,-13,-250,NY),(E,-13,NY,N),(W,-13,S,250)]:
         slab('Quay_Foundation',x1,x2,lo,hi,0.,5.5,'Street')
     for x1,x2,lo,hi in [(W,E,NY,N),(W,-13,N,S)]:
         slab('Dyers_Leat',x1,x2,lo,hi,RILL,.16,'Water',block=False,dress=False)

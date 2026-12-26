@@ -1,4 +1,5 @@
 #include "RiverJournal.h"
+#include "RiverWayfare.h"
 #include "RiverMode.h"
 #include "RiverEaves.h"
 #include "RiverSteel.h"
@@ -14,6 +15,7 @@
 bool ARiverController::InputKey(const FInputKeyEventArgs& Params)
 {
     auto* P=Cast<ARiverRunner>(GetPawn());
+    if(P && P->bMap && URiverWayfare::Key(*P,Params))return true;
     if(P && P->Eaves && P->Eaves->Journal.KeyEvent(*P->Eaves,*this,Params))return true;
     return Super::InputKey(Params);
 }
@@ -281,6 +283,13 @@ void FRiverJournal::Use(ARiverEaves& H)
     else if(const auto* A=Selected())
     {
         if(A->Key==TEXT("MoonHares")){Listen(H,(Air+1)%6);return;}
+        if(A->Key==TEXT("DoubleFan"))
+        {
+            // The portrait on the inside of the leaf belongs to the well.
+            // Turning it over by hand also selects the first face played.
+            if(Air!=INDEX_NONE)bTurningOver=!bTurningOver;
+            Listen(H,bTurningOver?7:6);return;
+        }
         if(A->Key==TEXT("EarCup") && Verses)
         {
             for(int32 I=1;I<=9;++I)if(Verses&(1<<((LeafVerse+I)%9)))
@@ -402,6 +411,7 @@ bool FRiverJournal::KeyEvent(ARiverEaves& H,ARiverController& Controller,const F
                     bStudy && A->Key==TEXT("ReverseScript")?ETurn::Role:
                     bStudy && (A->Key==TEXT("GourdCap") || A->Key==TEXT("ClayPrint"))?ETurn::End:ETurn::Over;
             bTurningOver=!bTurningOver;bDrag=false;
+            if(A->Key==TEXT("DoubleFan") && Air!=INDEX_NONE)Listen(H,bTurningOver?7:6);
             if(H.Player->Sound)H.Player->Sound->Cue("Rustle");
         }
         return true;
@@ -415,7 +425,7 @@ bool FRiverJournal::KeyEvent(ARiverEaves& H,ARiverController& Controller,const F
             Detail(H,true);
             if(H.Player->Sound)H.Player->Sound->Cue("Rustle");
         }
-        else if(Selected() && Selected()->Key==TEXT("MoonHares"))Listen(H,INDEX_NONE);
+        else if(Selected() && (Selected()->Key==TEXT("MoonHares") || Selected()->Key==TEXT("DoubleFan")))Listen(H,INDEX_NONE);
         else if(Selected() && Selected()->Key==TEXT("WellSeal") && Glean.Count(*this)==Glean.Leaves)
         {
             Glean.Index=0;Glean.Open(H);Glean.Input(H,EKeys::F,true,true);
@@ -446,7 +456,9 @@ void FRiverJournal::Detail(ARiverEaves& H,bool Reset)
 {
     const auto* A=Selected();
     if(bFitting && (!A || A->Kind>1))FoldMirror();
-    if(Air!=INDEX_NONE && (!A || A->Key!=TEXT("MoonHares"))){Air=INDEX_NONE;Profile.Reset();}
+    if(Air!=INDEX_NONE && (!A || (A->Key!=TEXT("MoonHares") && A->Key!=TEXT("DoubleFan")) ||
+       (A->Key==TEXT("DoubleFan"))!=(Air>=6)))
+    {Air=INDEX_NONE;Profile.Reset();}
     if(Reset)
     {
         Zoom=1.;bEnhanced=false;
@@ -456,6 +468,11 @@ void FRiverJournal::Detail(ARiverEaves& H,bool Reset)
         Tilt=Letter?-3.:A && A->Kind==1?2.:-13.;
         // Start above the shallow pieces so the motif inside can be seen.
         if(A && A->Key==TEXT("MoonHares")){Tilt=-71.;Yaw=0.;}
+        if(A && A->Key==TEXT("DoubleFan"))
+        {
+            Yaw=-11.;Tilt=0.;About=ETurn::Over;
+            if(Air==7){bTurningOver=true;Turned=1.;}
+        }
         if(A && A->Key==TEXT("Petal"))Tilt=-43.;
         if(A && A->Key==TEXT("SeamBowl"))Tilt=-26.;
         if(A && A->Key==TEXT("WellSeal")){Tilt=-25.;Yaw=0.;}

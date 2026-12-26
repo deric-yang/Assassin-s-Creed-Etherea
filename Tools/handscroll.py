@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parents[1]
 T = u.AssetToolsHelpers.get_asset_tools()
 E = u.EditorAssetLibrary
 folder = '/Game/River/Scroll'
-def load(stem, src):
+def load(stem, src, folder=folder):
     key = folder + '/' + stem
     signature = hashlib.sha256(src.read_bytes()).hexdigest()
     if not E.does_directory_exist(folder):
@@ -49,8 +49,21 @@ def atlas():
     assert load('T_Bian',root/'SourceAssets'/'Handscroll'/'Bian.png') == (1672,941)
     locations()
 
+def wayfare():
+    import json
+    src=root/'Design'/'Wayfare'
+    manifest=json.loads((src/'Process.json').read_text('utf-8'))
+    assert set(manifest['art'])=={'Bridge','Halls','Hills','Hollow','Crest'}
+    for desc in manifest['art'].values():
+        img=src/desc['file']
+        assert hashlib.sha256(img.read_bytes()).hexdigest()==desc['sha256']
+        size=load(img.stem,img,'/Game/River/Wayfare')
+        assert size==(desc['width'],desc['height'])
+
 if __name__=='__main__':
-    if 'OnlyInk' in u.SystemLibrary.get_command_line():
+    if 'Wayfare' in u.SystemLibrary.get_command_line():
+        wayfare()
+    elif 'OnlyInk' in u.SystemLibrary.get_command_line():
         locations()
     else:
         atlas()

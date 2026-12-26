@@ -4,8 +4,8 @@ from PIL import Image, ImageDraw
 from pathlib import Path
 import sys
 NAMES=['Woodworker','SilkDyer','Matron','Embroiderer','FerryRunner']
-def data(name,side):
-    sk=Skin(name,'r01','Rest',(0.,0.,0.),(1.,1.,1.),0.)
+def data(name,side,reference='r01'):
+    sk=Skin(name,reference,'Rest',(0.,0.,0.),(1.,1.,1.),0.)
     prim=sk.doc['meshes'][0]['primitives'][0]
     a=prim['attributes']
     v,j,w=[sk.g.accessor(a[k]) for k in ['POSITION','JOINTS_0','WEIGHTS_0']]
@@ -137,8 +137,8 @@ def normals(verts,faces,old,v0,active):
     b=a[ids]
     length=np.linalg.norm(b,axis=1,keepdims=True)
     return np.where((length>1e-11)&active[:,None],b/np.maximum(length,1.e-11),old)
-def generate(name,revision='Grip01',baked=False,sides='lr'):
-    sk,prim,_,base,_,faces,amt=data(name,'l')
+def generate(name,revision='Grip01',baked=False,sides='lr',reference='r01'):
+    sk,prim,_,base,_,faces,amt=data(name,'l',reference)
     a=prim['attributes']
     normal=sk.g.accessor(a['NORMAL'])
     weights=sk.g.accessor(a['WEIGHTS_0']).astype(float)
@@ -151,7 +151,7 @@ def generate(name,revision='Grip01',baked=False,sides='lr'):
     tags=[];offsets=[]
     report={}
     for side in sides:
-        _,_,index,_,xyz,_,amt=data(name,side)
+        _,_,index,_,xyz,_,amt=data(name,side,reference)
         posed=shape(name,side,xyz,amt)
         if revision=='DrumGrip':
             # A diagonal, overhand grip. Curl the four fingers around the
@@ -167,7 +167,7 @@ def generate(name,revision='Grip01',baked=False,sides='lr'):
             posed[:,2]=-1.2+z*np.cos(slope)+x*np.sin(slope)
         delta=(posed-xyz)*np.array([1. if side=='l' else -1.,1.,1.])*.01
         active=np.linalg.norm(delta,axis=1)>1.e-6
-        assert 110<active.sum()<1500
+        assert 110<active.sum()<(.06*len(active) if reference=='Willow' else 1500)
         # Eliminate the small residual lower-arm weights at the fingertips.
         # Otherwise a bent wrist can displace the contacts by over 1 cm.
         q=np.clip((flat(name,side,xyz)[:,0]-2.5)/5.3,.0,1.)

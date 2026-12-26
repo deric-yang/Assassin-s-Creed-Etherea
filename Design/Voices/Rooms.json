@@ -1,0 +1,24 @@
+[
+ {
+  "name": "Banquet",
+  "loop": true,
+  "source": "Sound / Banquet",
+  "master": "e833aad6addf5c08d746625bea0f6f404c68ff28a3a8efc962e8620a4bd889fe",
+  "length": 27.416,
+  "peak": 0.51861572265625,
+  "gain": 5.18841655515194,
+  "sha256": "828b2e3791753a9cc03a323e7e84c08f4bd3872cb72fa8ca241243ff691f256d",
+  "mix": "within.conform"
+ },
+ {
+  "name": "Sunken",
+  "loop": true,
+  "source": "Sound / Sunken",
+  "master": "627c00f9d258a767367e1989ba6841247c442b8d675918d4d66803c43814388f",
+  "length": 29.768,
+  "peak": 0.7601318359375,
+  "gain": 62.01973374781813,
+  "sha256": "89b09d7102a88f49579ee72b4da8260b9cfd9cd675852a67cfe395a4e87a9a55",
+  "mix": "within.conform"
+ }
+]

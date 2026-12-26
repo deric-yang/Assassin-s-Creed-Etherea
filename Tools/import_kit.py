@@ -10,6 +10,8 @@ A=u.AssetToolsHelpers.get_asset_tools()
 MANAGER=u.InterchangeManager.get_interchange_manager_scripted()
 CLI=u.SystemLibrary.get_command_line()
 from canopy import FOLIAGE,LEAVES
+from mason_skins import stonework,bind,stones
+if '-CutStone' in CLI:stones()
 BRUSH='-BrushOnly' in CLI
 RAW='-RawKit' in CLI
 FORCE='-RebuildKit' in CLI
@@ -27,7 +29,7 @@ RESIDENT=set('PassageBoat PassageBridge PassageSeat Scull Barge Ferry Tidegrain 
 cache={}
 def color(name):
     if name not in cache:
-        cache[name]=u.load_asset('/Game/River/Surfaces/M_'+name)
+        cache[name]=u.load_asset('/Game/River/Surfaces/'+(name if name.startswith('MI_') else 'M_'+name))
         if not cache[name]:raise RuntimeError('Missing surface '+name)
     return cache[name]
 def one(k,entry):
@@ -40,10 +42,12 @@ def one(k,entry):
     old=past.get(k,{})
     from placement import EFFECTS
     # Silk has bounded WPO. The wood around it also uses Nanite.
-    dynamic=k.startswith(('RidgeFoot','Pitch')) or k in EFFECTS or entry['category']=='breeze' or k in ('ForkRun','StoneRecord','SlopeContact','RidgeContact','FenContact','FenInlet','ForkShelf','Shale','Limestone','CloudSpur')
+    roof_contact=k.endswith('TopWalk') or (k.startswith('Blaze') and k.endswith('Walk'))
+    dynamic=k.startswith(('RidgeFoot','Pitch')) or roof_contact or k in EFFECTS or entry['category']=='breeze' or k in ('ForkRun','BowWater','StoneRecord','SlopeContact','RidgeContact','FenContact','FenInlet','ForkShelf','BowGround','Shale','Limestone','CloudSpur')
     cloth='FloatingSilk' in entry['slots']
     held=k in RESIDENT or (entry['category'] in ('college','cloister') and k!='SnowRoof')
     bound_slots=(not held or old.get('minimum_kb')==4096) and (not old.get('retired_slots') or old.get('inactive_remapped'))
+    if stonework(k) and not RAW and not old.get('hewn'):bound_slots=False
     if k in FOLIAGE and not RAW and (BRUSH or not old.get('veiled')):bound_slots=False
     if exists and bound_slots and not FORCE and old.get('sha256')==source and (old.get('applied') or RAW) and (not dynamic or old.get('non_nanite')) and (not cloth or old.get('silk_nanite')):
         return old
@@ -118,6 +122,7 @@ def one(k,entry):
         first=translate[min(used)]
         bound_keys=[key if i in used else first for i,key in enumerate(translate)]
         if k in FOLIAGE:bound_keys=['Veil'+x if x in LEAVES else x for x in bound_keys]
+        bound_keys=[bind(k,key) for key in bound_keys]
         for slot,key in zip(slots,bound_keys):
             slot.set_editor_property('material_interface',color(key))
         mesh.set_editor_property('static_materials',slots)
@@ -126,13 +131,13 @@ def one(k,entry):
     assert sorted(live)==sorted(entry['slots']),(live,entry['slots'])
     error=max(abs(a*100-b) for a,b in zip(entry['min']+entry['max'],lo+hi))
     assert error<.4,(name,'oversize',error)
-    if k.startswith(('RidgeFoot','Pitch')) or k in ('SlopeContact','RidgeContact','FenContact','FenInlet','ForkShelf','Shale','Limestone','CloudSpur'):
+    if k.startswith(('RidgeFoot','Pitch')) or roof_contact or k in ('SlopeContact','RidgeContact','FenContact','FenInlet','ForkShelf','BowGround','Shale','Limestone','CloudSpur'):
         body=mesh.get_editor_property('body_setup')
         body.set_editor_property('collision_trace_flag',u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         body.set_editor_property('double_sided_geometry',True)
     assert E.save_loaded_asset(mesh,False),name
     return dict(source=glb.relative_to(ROOT).as_posix(),sha256=source,asset=package,slots=live,retired_slots=retired,
-                mincm=lo,maxcm=hi,bounds_error_cm=error,applied=not RAW,inactive_remapped=not RAW,non_nanite=dynamic,silk_nanite=cloth,minimum_kb=4096 if held else 0,veiled=(k in FOLIAGE and not RAW))
+                mincm=lo,maxcm=hi,bounds_error_cm=error,applied=not RAW,hewn=(stonework(k) and not RAW),inactive_remapped=not RAW,non_nanite=dynamic,silk_nanite=cloth,minimum_kb=4096 if held else 0,veiled=(k in FOLIAGE and not RAW))
 if BRUSH and not RAW:
     from canopy import leaf
     for surface in LEAVES:leaf(surface,near=True)

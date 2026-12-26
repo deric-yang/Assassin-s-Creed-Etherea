@@ -1,4 +1,5 @@
 #include "RiverEaves.h"
+#include "RiverNight.h"
 #include "RiverKeepsakes.h"
 #include "RiverRetrieval.h"
 #include "RiverJournal.h"
@@ -36,7 +37,7 @@ void FRiverJournal::Begin(ARiverEaves& H)
     }
     else if(Kind==ERiverVisit::Peddler)
     {
-        Clerk(H);
+        if(!River::Night::Counter(H))Clerk(H);
     }
     else if(Kind==ERiverVisit::Parcel)
     {
@@ -190,6 +191,12 @@ void FRiverJournal::Choose(ARiverEaves& H,int32 Choice)
     }
     else if(Kind==ERiverVisit::Peddler && Replies.IsValidIndex(Choice))
     {
+        if(River::Night::Counter(H,Choice))
+        {
+            ++H.Clicks;H.Start=H.Act;
+            if(H.Player->Sound && Satchel.Num()==Before)H.Player->Sound->Cue("Rustle");
+            return;
+        }
         const auto& W=Ware[Replies[Choice]];
         if(Change<W.Price)
         {

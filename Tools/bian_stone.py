@@ -1,12 +1,13 @@
 """Broken arrises, pebbles and plant pockets at a wet masonry joint."""
 from bian_mesh import *
 
-def block(m,key,center,width,length,height,edge=.036,angle=0,wear=1.):
+def block(m,key,center,width,length,height,edge=.036,angle=0,wear=1.,dressed=False):
     """The height of the top surface is given by center.z."""
     u=m.rng.uniform
     c=V(center);size=min(width,length)
     axis=X*cos(angle)+Y*sin(angle);side=Z.cross(axis)
     h=min(edge*wear,size*.175,height*.21)
+    end=(1.774,2.182) if dressed else (.641,1.483)
     coords=[]
     # Paired points at each corner, plus two along the long faces. The same
     # chips continue down the front edge instead of ending on the top plane.
@@ -17,7 +18,7 @@ def block(m,key,center,width,length,height,edge=.036,angle=0,wear=1.):
             halfA=(width if j==0 else length)*.5
             halfB=(length if j==0 else width)*.5
             for t in (.036,.294,.685,.959):
-                f=(-halfB+h*u(.641,1.483) if t<.08 else halfB-h*u(.57,1.51) if t>.92 else
+                f=(-halfB+h*u(*end) if t<.08 else halfB-h*u(*(end if dressed else (.57,1.51))) if t>.92 else
                     (t-.5+u(-.094,.113))*(halfB*1.67))
                 v=halfA-u(-.04,.203)*h
                 bite=u(.39,1.232)*h
@@ -34,7 +35,22 @@ def block(m,key,center,width,length,height,edge=.036,angle=0,wear=1.):
             else:dz=top-u(-.029,.145)*h;inset=loss
             sec.append(c+xy-inset*a+dz*Z)
         rings.append(sec)
-    m.profile(key,rings)
+    if dressed:
+        # The clipped corners must keep their order under bevel noise.
+        # Use an explicit star fan on the crown. An n-gon can bridge a
+        # chipped edge during triangulation or produce long thin faces.
+        n=len(coords)
+        base=len(m.v)
+        m.profile(key,rings,closed=False)
+        for j in (0,3):
+            centre=sum(rings[j],V())/n
+            q=m.ids([centre])[0]
+            for i in range(n):
+                a,b=(i-1)%n,i
+                if j==0:a,b=b,a
+                m.face(key,[base+j*n+a,base+j*n+b,q],
+                       [(v.dot(axis),v.dot(side)) for v in (rings[j][a],rings[j][b],centre)])
+    else:m.profile(key,rings)
     if m.rng.random()<.76 and size>.25:
         fwd=axis if width>length else side
         e=Z.cross(fwd)

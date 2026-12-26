@@ -4,6 +4,7 @@
 #include "RiverTraverse.h"
 #include "RiverMode.h"
 #include "RiverLaneShow.h"
+#include "RiverWayfare.h"
 #include "RiverPress.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
@@ -24,7 +25,8 @@ FString FRiverScroll::Stamp(int32 Page)
         TEXT("风"),TEXT("鲤"),TEXT("童"),TEXT("狮"),TEXT("笺"),TEXT("鹤"),TEXT("愿"),TEXT("月"),TEXT("潮"),TEXT("云"),TEXT("章"),
         TEXT("阁"),TEXT("风"),TEXT("学"),TEXT("镜"),TEXT("卦"),TEXT("殿"),TEXT("佛"),TEXT("钟"),TEXT("经"),TEXT("绡"),
         TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影"),TEXT("禾"),TEXT("潮"),TEXT("渠"),TEXT("网"),TEXT("鱼"),TEXT("丝"),TEXT("竹"),TEXT("壶"),TEXT("燕"),TEXT("觞"),TEXT("货"),TEXT("窟"),
-        TEXT("埠"),TEXT("桩"),TEXT("肆"),TEXT("酒"),TEXT("面"),TEXT("济"),TEXT("饼"),TEXT("槐")};
+        TEXT("埠"),TEXT("桩"),TEXT("肆"),TEXT("酒"),TEXT("面"),TEXT("济"),TEXT("饼"),TEXT("槐"),
+        TEXT("霞"),TEXT("丰"),TEXT("鬼"),TEXT("璃")};
     static_assert(UE_ARRAY_COUNT(Stamps)==ARiverRunner::ChartPages);
     return Stamps[FMath::Clamp(Page,0,int(UE_ARRAY_COUNT(Stamps))-1)];
 }
@@ -63,7 +65,7 @@ FString FRiverScroll::Aside(const ARiverRunner& R)const
 {
     const FVector Feet=R.GetActorLocation()*.01;
     const int32 I=Suggest(Feet,R.Bookmark);
-    if(!I)return Clear==All ? TEXT("云开十景，点选印记重游故地。") : TEXT("循楼阁印记登高，望远散雾。");
+    if(!I)return Clear==All ? TEXT("云开雾散，点选望点即可传送。") : TEXT("循楼阁印记登高，望远散雾。");
     const auto& E=Entries[I];
     const TCHAR* Lead=I==R.Bookmark?TEXT("路引"):ViewIndex(I)>=0?TEXT("登高散雾"):TEXT("近处");
     const int32 Metres=FMath::RoundToInt(FVector::Dist(Feet,E.Destination));
@@ -130,6 +132,7 @@ void FRiverScroll::AfterLookout(ARiverRunner& R)
 }
 void FRiverScroll::Close(ARiverRunner& R)
 {
+    if(auto* Trip=URiverWayfare::Current(R))Trip->Forget();
     OpeningView=INDEX_NONE;
     R.bMap=false;
     bBare=bRoofPage=false;
@@ -234,7 +237,7 @@ int32 FRiverScroll::Hit(const ARiverRunner& R)const
 void FRiverScroll::Touch(ARiverRunner& R,bool bPress)
 {
     if(Leaf!=INDEX_NONE)return;
-    if(!R.bMap)return;
+    if(!R.bMap || URiverWayfare::Current(R))return;
     if(bPress)
     {
         bDown=true;bDragging=false;
@@ -256,6 +259,7 @@ void FRiverScroll::Touch(ARiverRunner& R,bool bPress)
             return;
         }
         const int32 Page=Hit(R);
+        if(Page && URiverWayfare::Request(R,Page))return;
         if(Page && Page==Shown)R.Use();
         else if(Page)Turn(R,Page);
         else if(Shown)Turn(R,0);
@@ -264,6 +268,7 @@ void FRiverScroll::Touch(ARiverRunner& R,bool bPress)
 }
 void FRiverScroll::Pan(ARiverRunner& R,float Dt)
 {
+    if(auto* Trip=URiverWayfare::Current(R)){Trip->Advance(R,Dt);return;}
     auto* PC=Owner(R);
     if(!PC)return;
     if(Shown!=R.ChartPage)Turn(R,R.ChartPage);

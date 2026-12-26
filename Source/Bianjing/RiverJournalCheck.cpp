@@ -63,7 +63,7 @@ bool ARiverProbe::InspectCase()
 void ARiverProbe::JournalRoute(float Dt)
 {
     auto& J=P->Eaves->Journal;
-    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=60 || J.Tales.Num()!=6)
+    if(!J.bReady || !J.bIsolated || J.Ware.Num()!=69 || J.Tales.Num()!=6)
     {
         Finish(false,TEXT("Journal not isolated or missing authored entries"));return;
     }

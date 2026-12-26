@@ -150,6 +150,21 @@ def plume():
             spike(m,'Cloud' if j%4 else 'Cream',q+Z*(j*.021-.091),v,.031,j%3==0)
     return m
 
+def milk_bank(y):
+    # Keep the shore contact profile in one place. The worn flags and
+    # flood line sample the same lattice as the physics surface.
+    # Grade the centre under the flat stone and timber treads. Restore
+    # the natural scoured profile before it joins the next bank section.
+    t=min(1.,max(0.,(abs(y)-1.889)/1.917))
+    grade=t*t*(3.-2.*t)
+    amp=(sin(y*1.734)+.37*sin(y*18.37))*grade
+    x=.124+.053*amp
+    dx=(2.87+.216*amp)*max(.0,1.-grade*(abs(y)/6.012)**3)
+    return [(.444,-.022),(.188,.04),(.0,.013),
+            (-.127-.092*dx,-.067),(-x-.38*dx,-.626),(-x-.622*dx,-1.171),
+            (-.207-.971*dx,-1.729),(-.413-1.062*dx,-1.944),(-.607-1.125*dx,-2.497)]
+
+
 def waterline(open_bank):
     # One stretch is three metres of shallow mud. The other is an old
     # steep revetment on piles where the tow road meets the water.
@@ -159,13 +174,8 @@ def waterline(open_bank):
     span=6.018
     for y in arc(-span,span,48):
         amp=sin(y*1.734)+.37*sin(y*18.37)
-        w=max(.0,1.-(abs(y)/6.012)**3)
         x=.124+.053*amp
-        if open_bank:
-            dx=(2.87+.216*amp)*w
-            profile=[(.444,-.022),(.188,.04),(.0,.013),
-                (-.127-.092*dx,-.067),(-x-.38*dx,-.626),(-x-.622*dx,-1.171),
-                (-.207-.971*dx,-1.729),(-.413-1.062*dx,-1.944),(-.607-1.125*dx,-2.497)]
+        if open_bank:profile=milk_bank(y)
         else:
             profile=[(.672,-.083),(.336,.037+.03*amp),(.117,.055),(-.023,.012),
                 (-.059,-.49),(-x,-1.29),(-.22,-1.62),(-.5,-1.94),(-.653,-2.49)]

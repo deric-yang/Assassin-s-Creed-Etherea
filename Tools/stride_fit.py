@@ -50,6 +50,12 @@ def upper_body(r,t,style,arm=True):
                   ('spine_03','Spine2',1.),('neck_01','Neck',.83),('Head','Head',.82)]:
         q=rv(R0[j])
         q-=q.mean(0)*[.10,.74,.77]
+        if t.key.startswith('K_'):
+            # SOMA takes have no text guidance and often look towards the
+            # constraint line. Preserve the movement of the chain while
+            # setting the gaze to street height and balancing the trunk.
+            from kimodo_stride import carriage
+            q=carriage(q,k,t)
         if style==2:q[:,0]*=.83
         if k=='Head':q[:,0]=q[:,0]-q[:,0].mean()*.74+.022
         Q[k]=rot(q*f)
@@ -79,7 +85,14 @@ def upper_body(r,t,style,arm=True):
             # The quiet walk takes were recorded with a short arm arc.
             # Ease the forward counter-swing into the rig's longer sleeves.
             beat=np.sin(t.x*2*np.pi-.043)*sg
-            u=mul(turn(0,-beat*[.112 if r.name!='FerryRunner' else .161,.147,.164][style]-[0.,.055,.114][style]),u)
+            boost=1.
+            if t.key.startswith('K_'):
+                boost=.27
+                if t.key.startswith('K_loose'):
+                    u[:,0]+=sg*.13
+                    u[:,1]+=sg*.084
+                if t.key.startswith('K_lithe'):boost=.038
+            u=mul(turn(0,-beat*boost*[.112 if r.name!='FerryRunner' else .161,.147,.164][style]-[0.,.055,.114][style]),u)
         u=unit(u)
         bent=unit(np.cross(normal,u))
         if style==0: flex=flex*.893
@@ -172,6 +185,10 @@ def sole_plan(r,Q,t,s,style,stride):
     travel[:,2]*=stride/(t.speed*t.duration)
     travel[:,2]=travel[:,2]*[.954,1.,1.015][style]-.023
     stance=span+np.array([sg*[.068,.045,.034][style],0.,[-.013,-.028,.012][style]])
+    if t.key.startswith('K_'):
+        width_change=.043 if t.key.startswith('K_loose') else -.022 if t.key.startswith('K_lithe') else .013 if t.key.startswith('K_soldier') else 0.
+        travel[:,0]+=sg*width_change
+        stance[:,0]+=sg*width_change
     goal=approach(travel,stance,lock)
     # Derive the clearance of the actual shoe, not the ankle. Weight
     # vertical swing by the original motion and ease through contact.

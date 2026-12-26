@@ -9,17 +9,22 @@
 
 namespace
 {
-    enum { Quays, Streets, Fair, College, Temple, Fields };
+    enum { Quays, Streets, Fair, College, Temple, Fields, Wine, Masks };
     // An area may contain several named places. Small movements across a lane
     // or around a pavilion must never re-cue an entire composition.
     constexpr const TCHAR* Tunes[]={
-        TEXT("Ferry"),TEXT("Bazaar"),TEXT("Peony"),TEXT("Brush"),TEXT("Censer"),TEXT("Kite")};
-    constexpr float WinterGain[]={.436f,.391f,.384f,.426f,.419f,.45f};
+        TEXT("Ferry"),TEXT("Bazaar"),TEXT("Peony"),TEXT("Brush"),TEXT("Censer"),TEXT("Kite"),
+        TEXT("Stem"),TEXT("Behind")};
+    constexpr float WinterGain[]={.436f,.391f,.384f,.426f,.419f,.45f,.457f,.357f};
+    static_assert(UE_ARRAY_COUNT(Tunes)==UE_ARRAY_COUNT(WinterGain));
 }
 
 int32 URiverSound::District(const FVector& M)
 {
     const double X=M.X,Y=M.Y;
+    if(X< -166. && M.Z< -4.18)return Masks;
+    if(X>=22.15 && X<=128.8 && FMath::Abs(Y+134.6)<32.9)return Wine;
+    if(FMath::Abs(Y+134.6)<35.21 && X> -24.1 && X<22.16)return Quays;
     if(X< -97. && Y< -21.43 && Y>=-169.)return Temple;
     if(X>=-97. && X< -49.58 && Y< -89. && Y>=-148.5)return College;
     if(FMath::Abs(Y)>152. || X< -98. || X>151.)return Fields;
@@ -36,7 +41,7 @@ void URiverSound::OpenScore()
     bListen=FParse::Param(FCommandLine::Get(),TEXT("ScoreTest"));
 #if WITH_EDITOR
     // For editing across multiple takes, record voices and foley separately
-    // from the six long music beds. Never enable this during ordinary play.
+    // from the long music beds. Never enable this during ordinary play.
     bFieldTake=FParse::Param(FCommandLine::Get(),TEXT("RiverTake")) &&
                FParse::Param(FCommandLine::Get(),TEXT("RiverMix")) &&
                FParse::Param(FCommandLine::Get(),TEXT("RiverFieldOnly"));
@@ -118,6 +123,7 @@ void URiverSound::PlayDistrict(const FVector& M,float Dt)
     float Duck=(Rhythm?.169f:(Reply?.327f:(Mode==ERunnerMove::Courtyard?.492f:
         ((Pages && !Chosen) || Mode==ERunnerMove::Cuju)?.735f:1.f)));
     if(P->bTitle)Duck*=.773f;
+    Duck*=1.f-.95f*PearlBlend;
     Ceiling=FMath::FInterpTo(Ceiling,Duck,Dt,Duck<Ceiling?5.17f:1.34f);
     const float Master=Ceiling*FMath::SmoothStep(.33f,3.61f,Enter);
     for(int32 I=0;I<Scores.Num();++I)

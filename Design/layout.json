@@ -37,14 +37,14 @@
    "dress": true
   },
   {
-   "name": "Quay_Foundation",
+   "name": "Quay_Stair0",
    "p": [
-    -121.56,
+    -179.70999999999998,
     0.0,
     -2.75
    ],
    "size": [
-    126.88,
+    10.580000000000013,
     500,
     5.5
    ],
@@ -55,15 +55,51 @@
    "dress": true
   },
   {
-   "name": "Quay_Foundation",
+   "name": "Quay_Stair1",
    "p": [
-    -35.56,
-    -117.585,
+    -113.55,
+    0.0,
     -2.75
    ],
    "size": [
-    45.12,
-    264.83,
+    110.85999999999999,
+    500,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Quay_Stair2",
+   "p": [
+    -171.7,
+    -135.115,
+    -2.75
+   ],
+   "size": [
+    5.439999999999998,
+    229.77,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Quay_Stair3",
+   "p": [
+    -171.7,
+    127.125,
+    -2.75
+   ],
+   "size": [
+    5.439999999999998,
+    245.75,
     5.5
    ],
    "mat": "Street",
@@ -773,24 +809,6 @@
    "pitch": 0,
    "block": true,
    "dress": false
-  },
-  {
-   "name": "Quay_Foundation",
-   "p": [
-    99.0,
-    -63.0,
-    -2.75
-   ],
-   "size": [
-    172.0,
-    374.0,
-    5.5
-   ],
-   "mat": "Street",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": true
   },
   {
    "name": "Quay_Foundation",
@@ -71229,1158 +71247,6 @@
   {
    "name": "Farm_Sill",
    "p": [
-    25.25,
-    -102.5,
-    0.014000000000000012
-   ],
-   "size": [
-    7.480000000000004,
-    9.060000000000002,
-    0.246
-   ],
-   "mat": "Stone",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    24.579808838231656,
-    -102.5,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    22.973911603358786,
-    -102.5,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    21.394357281275372,
-    -102.5,
-    3.1333102970769375
-   ],
-   "size": [
-    1.457633124270581,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -14.790218975168838,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    21.78,
-    -102.5,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    21.78,
-    -103.88,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    21.78,
-    -106.85,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    21.78,
-    -101.12,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    21.78,
-    -98.15,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    25.920191161768344,
-    -102.5,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    27.526088396641214,
-    -102.5,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    29.105642718724628,
-    -102.5,
-    3.1333102970769375
-   ],
-   "size": [
-    1.457633124270581,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -14.790218975168838,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    28.72,
-    -102.5,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    28.72,
-    -103.88,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    28.72,
-    -106.85,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    28.72,
-    -101.12,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    28.72,
-    -98.15,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Sill",
-   "p": [
-    27.0,
-    -121.0,
-    0.014000000000000012
-   ],
-   "size": [
-    7.480000000000004,
-    9.060000000000002,
-    0.246
-   ],
-   "mat": "Stone",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    26.329808838231656,
-    -121.0,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    24.723911603358786,
-    -121.0,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    23.144357281275372,
-    -121.0,
-    3.1333102970769375
-   ],
-   "size": [
-    1.457633124270581,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -14.790218975168838,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    23.53,
-    -121.0,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    23.53,
-    -123.797,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    23.53,
-    -118.203,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Gable",
-   "p": [
-    27.0,
-    -125.33,
-    1.532
-   ],
-   "size": [
-    6.98,
-    0.182,
-    3.02
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    27.670191161768344,
-    -121.0,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    29.276088396641214,
-    -121.0,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    30.855642718724628,
-    -121.0,
-    3.1333102970769375
-   ],
-   "size": [
-    1.457633124270581,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -14.790218975168838,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    30.47,
-    -121.0,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    30.47,
-    -123.797,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    30.47,
-    -118.203,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Gable",
-   "p": [
-    27.0,
-    -116.67,
-    1.532
-   ],
-   "size": [
-    6.98,
-    0.182,
-    3.02
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Sill",
-   "p": [
-    24.65,
-    -141.11,
-    0.014000000000000012
-   ],
-   "size": [
-    7.480000000000004,
-    9.060000000000002,
-    0.246
-   ],
-   "mat": "Stone",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    23.979808838231655,
-    -141.11,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    22.373911603358785,
-    -141.11,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    20.79435728127537,
-    -141.11,
-    3.1333102970769375
-   ],
-   "size": [
-    1.457633124270581,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -14.790218975168838,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    21.18,
-    -141.11,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    21.18,
-    -143.907,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    21.18,
-    -138.31300000000002,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Gable",
-   "p": [
-    24.65,
-    -145.44000000000003,
-    1.532
-   ],
-   "size": [
-    6.98,
-    0.182,
-    3.02
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    25.320191161768342,
-    -141.11,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    26.926088396641212,
-    -141.11,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    28.505642718724626,
-    -141.11,
-    3.1333102970769375
-   ],
-   "size": [
-    1.457633124270581,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -14.790218975168838,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    28.119999999999997,
-    -141.11,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    28.119999999999997,
-    -143.907,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Wall",
-   "p": [
-    28.119999999999997,
-    -138.31300000000002,
-    1.504
-   ],
-   "size": [
-    0.18,
-    3.263,
-    2.96
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Gable",
-   "p": [
-    24.65,
-    -136.78,
-    1.532
-   ],
-   "size": [
-    6.98,
-    0.182,
-    3.02
-   ],
-   "mat": "Lime",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Sill",
-   "p": [
-    31.3,
-    -162.5,
-    0.014000000000000012
-   ],
-   "size": [
-    7.479999999999997,
-    9.060000000000002,
-    0.246
-   ],
-   "mat": "Stone",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    30.629808838231657,
-    -162.5,
-    4.587276261171856
-   ],
-   "size": [
-    1.729362746756815,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -31.337406865403327,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    29.02391160335879,
-    -162.5,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453033,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -25.17081179747189,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    27.44435728127537,
-    -162.5,
-    3.1333102970769375
-   ],
-   "size": [
-    1.4576331242705844,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 180.0,
-   "pitch": -14.790218975168798,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    27.830000000000002,
-    -162.5,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    27.830000000000002,
-    -163.88,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    27.830000000000002,
-    -166.85,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    27.830000000000002,
-    -161.12,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    27.830000000000002,
-    -158.15,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    31.970191161768344,
-    -162.5,
-    4.587276261171856
-   ],
-   "size": [
-    1.7293627467568118,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -31.33740686540339,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    33.57608839664121,
-    -162.5,
-    3.7304199584124187
-   ],
-   "size": [
-    1.9315096128453064,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -25.170811797471845,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Thatch",
-   "p": [
-    35.155642718724636,
-    -162.5,
-    3.1333102970769375
-   ],
-   "size": [
-    1.4576331242705844,
-    10.44,
-    0.23
-   ],
-   "mat": "Straw",
-   "yaw": 0.0,
-   "pitch": -14.790218975168798,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Truss",
-   "p": [
-    34.77,
-    -162.5,
-    2.9
-   ],
-   "size": [
-    0.26,
-    9.19,
-    0.313
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    34.77,
-    -163.88,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    34.77,
-    -166.85,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    34.77,
-    -161.12,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Support",
-   "p": [
-    34.77,
-    -158.15,
-    1.504
-   ],
-   "size": [
-    0.223,
-    0.224,
-    2.96
-   ],
-   "mat": "Timber",
-   "yaw": 0,
-   "pitch": 0,
-   "block": true,
-   "dress": false
-  },
-  {
-   "name": "Farm_Sill",
-   "p": [
     24.71,
     -195.12,
     0.014000000000000012
@@ -95345,6 +94211,150 @@
    "pitch": 0,
    "block": true,
    "dress": false
+  },
+  {
+   "name": "Bow_West0",
+   "p": [
+    -40.56,
+    -117.58500000000001,
+    -2.75
+   ],
+   "size": [
+    35.120000000000005,
+    264.83,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_West1",
+   "p": [
+    -18.0,
+    -208.22,
+    -2.75
+   ],
+   "size": [
+    9.999999999999996,
+    83.56,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_West2",
+   "p": [
+    -18.0,
+    -38.585,
+    -2.75
+   ],
+   "size": [
+    9.999999999999996,
+    106.83,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_BedWest",
+   "p": [
+    -18.0,
+    -129.22,
+    -5.05
+   ],
+   "size": [
+    10.0,
+    74.44,
+    0.5
+   ],
+   "mat": "Stone",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_East0",
+   "p": [
+    104.0,
+    -63.0,
+    -2.75
+   ],
+   "size": [
+    162.0,
+    374.0,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_East1",
+   "p": [
+    18.0,
+    -208.22,
+    -2.75
+   ],
+   "size": [
+    10.0,
+    83.56,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_East2",
+   "p": [
+    18.0,
+    16.0,
+    -2.75
+   ],
+   "size": [
+    10.0,
+    216.0,
+    5.5
+   ],
+   "mat": "Street",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
+  },
+  {
+   "name": "Bow_BedEast",
+   "p": [
+    18.0,
+    -129.22,
+    -5.05
+   ],
+   "size": [
+    10.0,
+    74.44,
+    0.5
+   ],
+   "mat": "Stone",
+   "yaw": 0,
+   "pitch": 0,
+   "block": true,
+   "dress": true
   }
  ],
  "shops": [

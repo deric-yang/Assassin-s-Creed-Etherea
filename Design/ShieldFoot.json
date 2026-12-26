@@ -1,0 +1,29 @@
+{
+  "sha256": "889cfad1dc23a0eb68303794efba0c75ec57ce78d27b4e48e5a524c01dfb9238",
+  "grip": {
+    "l": {
+      "vertices": 747,
+      "edge_cm": 1.8269999999999893,
+      "inside_cm": 1.8021959410248125
+    },
+    "r": {
+      "vertices": 958,
+      "edge_cm": 1.8269999999999904,
+      "inside_cm": 1.7773027248854962
+    }
+  },
+  "source_sha256": "fbebebc2deca347b94c943e35241d6a6e4184277347f30c8bebac8fec93f5f92",
+  "targets": [
+    "Part",
+    "Round",
+    "Spread",
+    "Blink",
+    "Lift",
+    "Mandible",
+    "Malar",
+    "Bridge",
+    "Forehead",
+    "ShaftL",
+    "ShaftR"
+  ]
+}

@@ -15,6 +15,7 @@
 #include "RiverParade.h"
 #include "RiverMill.h"
 #include "RiverMotion.h"
+#include "RiverGaits.h"
 #include "RiverTraffic.h"
 #include "GrainLayout.inl"
 #include "GrainBells.inl"
@@ -382,6 +383,8 @@ void ARiverCrowd::Assemble(FResident& N)
         N.Motion->bSmall=N.bChild;
         if(N.bChild)N.Motion->LoadLibrary(N.Kind,{"Rest","Walk","Talk","Wave","Call","Pause","Nod","Point","Jog","Skitter","Cheer"});
         else N.Motion->LoadLibrary(N.Kind,{"Rest","Walk","Talk","Wave","Call","Pause","Pick","Nod","Point","Carry","Push","Sip"});
+        if(!N.bChild && !N.bFamily && N.Stops.Num()>1 && !N.Cart.bActive)
+            River::Gaits::Select(*N.Motion,N.Kind,"Lane",N.Prop=="Bundle");
         if(N.Key==TEXT("B51") && LayTable())N.Motion->LoadLibrary(N.Kind,{"Brew"});
         if(N.Serial==201 || N.Serial==202 || N.Serial==214)N.Motion->LoadLibrary(N.Kind,{"Windlass"});
         if(N.Serial==213)N.Motion->LoadLibrary(N.Kind,{"ShoreUp"});

@@ -313,7 +313,7 @@ bool FRiverHalcyon::Decorate(int32 I)
             // Broad bank light. Pull detail out of wet silhouettes without a
             // false reflection on the river or a second pool inside the fog.
             L->SetLightingChannels(false,false,true);
-            L->SetLightColor(Jade?FLinearColor(.62f,.891f,1.f):FLinearColor(1.f,.737f,.515f));
+            L->SetLightColor(Jade?FLinearColor(.984f,.907f,.841f):FLinearColor(1.f,.852f,.715f));
             L->SetVolumetricScatteringIntensity(0.f);
             L->SetIndirectLightingIntensity(0.f);
             L->SetSourceRadius(69.f);
@@ -325,11 +325,13 @@ bool FRiverHalcyon::Decorate(int32 I)
         ++Lamps;
     };
     Wick(FVector(113.,I?-99.:99.,176.),292.,372.,I==1);
-    Wick(FVector(-398.,I?85.:-85.,217.),191.,354.,false);
+    // Re-aim the stern lamp past the musicians' faces. Soft bounce,
+    // isolated from the water reflections. Six lights per boat.
+    Wick(FVector(-222.,I?86.:-81.,305.),453.,418.,true,true);
     Wick(FVector(78.,I?-71.:71.,564.),386.,436.,I==1);
     Wick(FVector(-62.,I?127.:-127.,664.),173.,261.,false);
     Wick(FVector(815.,289.,496.),I?1570.f:1190.f,724.f,I==1,true);
-    Wick(FVector(585.,-252.,264.),I?594.f:444.f,527.f,I!=1,true);
+    Wick(FVector(585.,-252.,264.),I?566.f:444.f,527.f,I!=1,true);
     return true;
 }
 void FRiverHalcyon::Station(FResident& N) const
@@ -343,17 +345,17 @@ void FRiverHalcyon::Station(FResident& N) const
 void FRiverHalcyon::Mount(FResident& N)
 {
     if(bBlocks || !bReady || N.Serial<217 || N.Serial>220 || !N.Body)return;
-    if(N.Serial<=218)
-    {
-        N.Body->SetLightingChannels(true,false,true);
-        return;
-    }
+    // Shield the players on the stern from the sharp split cast by
+    // the bridge when the sun crosses it, retaining sky and reflected key.
+    N.Body->SetLightingChannels(N.Serial<=218,false,true);
+    if(N.Serial<=218)return;
     const bool bDrum=N.Serial==219;
     for(int J=0;J<(bDrum?2:1);++J)
     {
         const FName Socket=J?TEXT("hand_r"):TEXT("hand_l");
         auto* Tool=River::Item(N.Body->GetOwner(),N.Body,bDrum?TEXT("ReboundStick"):TEXT("BlossomPipe"),Socket);
         if(!Tool)continue;
+        Tool->SetLightingChannels(false,false,true);
         const FVector Direction=bDrum?FVector::RightVector:Kingfisher::FluteAxis;
         const auto Q=FRotationMatrix::MakeFromXZ(Direction,FVector::UpVector).ToQuat();
         Tool->SetRelativeTransform(FTransform(Q,J?FVector(-9.8,-1.2,.9):FVector(9.8,-1.2,.5)));

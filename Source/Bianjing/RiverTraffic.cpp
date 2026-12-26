@@ -1,4 +1,5 @@
 #include "RiverTraffic.h"
+#include "RiverBend.h"
 #include "RiverMode.h"
 #include "RiverWish.h"
 #include "RiverSeason.h"
@@ -243,7 +244,9 @@ void ARiverTraffic::UpdateTraffic()
         }
         const double Progress=B.Origin+Sailing*B.Speed;
         const float Y=Progress-28040.*FMath::FloorToDouble((Progress+14020.)/28040.);
-        B.Location=FVector(B.X+FMath::Sin(.41f*Clock+I)*9,Y,-184+FMath::Sin(Clock*1.8f+I)*4);
+        const double Shift=River::Bend::Here(Y)?River::Bend::X(Y,2):0.;
+        const double Bearing=(B.X<0?-90.:90.)+River::Bend::Course(Y);
+        B.Location=FVector(B.X+Shift+FMath::Sin(.41f*Clock+I)*9,Y,-184+FMath::Sin(Clock*1.8f+I)*4);
         float Clearance=FMath::Min(FMath::Abs(Y),FMath::Abs(Y+6200));
         B.Lean=1-FMath::SmoothStep(1250.f,2580.f,Clearance);
         if(Clearance<820 && !B.bAtBridge)
@@ -255,7 +258,7 @@ void ARiverTraffic::UpdateTraffic()
         if(B.Speed>0 && Y>-2020 && Y<550) Alert=true;
         if(B.Hull)
         {
-            B.Hull->SetWorldLocationAndRotation(B.Location,FRotator(.49f*FMath::Sin(1.03f*Clock+I),B.X<0?-90:90,1.3f*FMath::Sin(Clock*1.44f+I)));
+            B.Hull->SetWorldLocationAndRotation(B.Location,FRotator(.49f*FMath::Sin(1.03f*Clock+I),Bearing,1.3f*FMath::Sin(Clock*1.44f+I)));
             if(B.Painter)
             {
                 const FVector Cleat=B.Hull->GetComponentTransform().TransformPosition(FVector(126.4,-67.4,53.3));
@@ -263,7 +266,7 @@ void ARiverTraffic::UpdateTraffic()
                 B.Painter->SetWorldTransform(FTransform(Span.Rotation(),Cleat,FVector(Span.Length()*.01,1.,1.)));
             }
             if(B.Mast) B.Mast->SetRelativeRotation(FRotator(-B.Lean*78,0,0));
-            if(B.Wake)B.Wake->SetWorldLocationAndRotation(FVector(B.Location.X,Y,-185.4),FRotator(0,B.X<0?-90:90,0));
+            if(B.Wake)B.Wake->SetWorldLocationAndRotation(FVector(B.Location.X,Y,-185.4),FRotator(0,Bearing,0));
         }
     }
     if(Alert && !bWarning)++NearCalls;
