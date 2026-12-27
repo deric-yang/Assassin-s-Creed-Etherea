@@ -198,8 +198,11 @@
             Rect(X-3,Y,357,264,Alpha(Dark,.93f));
             if(Plates)
             {
-                const double Offset=Lane?.0:.5;
-                Sheet(Plates,X-3,Y,357,237,FLinearColor(.81f,.76f,.66f),{.0,Offset+.001},{1.,Offset+.499});
+                const int32 Cell=Selected-Doors::Music;
+                const double U=Lane?.0:.5*(Cell%2);
+                const double Top=Lane?.0:.5*(Cell/2);
+                Sheet(Plates,X-3,Y,357,237,FLinearColor(.81f,.76f,.66f),
+                      {U+.001,Top+.001},{U+(Lane?.999:.499),Top+.499});
             }
             Rect(X-3,Y,357,1,Alpha(Brass,.55f));
             Rect(X-3,Y+263,357,1,Alpha(Brass,.55f));
@@ -221,9 +224,9 @@
             };
             // Separate ink from the moving compass. The seals slide along their
             // own eaves without moving the point they name or the destination.
-            const FVector2D Now=Lane?Doors::LaneXY(V.X,V.Y):Doors::StageXY(V.X,V.Y);
+            const FVector2D Now=Lane?Doors::LaneXY(V.X,V.Y):Doors::UpperXY(Selected,V.X,V.Y);
             const bool VisibleHere=Now.X>5 && Now.X<346 && Now.Y>6 && Now.Y<227 &&
-                (Lane?Doors::Under(V):FMath::Abs(V.Z-16.2)<1.53);
+                (Lane?Doors::Under(V):FMath::Abs(V.Z-Doors::Target(Selected).Z)<1.53);
             const auto Plaque=[&](FVector2D At,const TCHAR* What,float Size,float Len,bool Lit,FLinearColor Ink)
             {
                 const float Half=Len*.5f;
@@ -327,29 +330,79 @@
             }
             else
             {
-                const auto Pt=Doors::StageXY;
-                if(!Plates)
+                // Composite the artist's four separate plates. Each plate
+                // has its own origin, so stairs agree with rooms upstairs.
+                const auto Pt=[Selected](double U,double T){return Doors::UpperXY(Selected,U,T-134.6);};
+                auto Call=[&](double U,double T,const TCHAR* What,bool Lit=false)
                 {
-                    Block({Pt(61.46,-159.95),Pt(76.8,-149.82)},Alpha(Brass,.12f),Beige,true);
-                    Block({Pt(61.46,-157.6),Pt(65.44,-150.1)},Lacquer,Letter,false);
-                    Block({Pt(69.24,-159.95),Pt(76.78,-155.89)},Dark,Beige,false);
-                    for(int32 I=0;I<=18;++I)
-                    {
-                        const double At=74.23+I*.682;
-                        Join(Pt(At,-149.2),Pt(At,-146.31),Alpha(Stone,.8f),1.5f);
-                    }
+                    Plaque(Pt(U,T),What,14.44f,FCString::Strlen(What)*15.f+9.f,Lit,Lit?Letter:Beige);
+                };
+                auto Point=[&](double U,double T,double D,double K){Thread(Pt(U,T),Pt(D,K));};
+                if(Selected==Doors::Music)
+                {
+                    Point(86.6,-13.1,86.6,-7.03);
+                    Point(86.6,-7.03,74.23,-7.03);
+                    Point(74.23,-7.03,74.23,-17.33);
+                    Point(74.23,-17.33,68.77,-19.86);
+                    Call(63.59,-19.35,TEXT("小春台"),true);
+                    Call(73.1,-23.32,TEXT("雅间"));
+                    Call(68.74,-19.58,TEXT("茶席"));
+                    Call(83.65,-21.92,TEXT("西阁三层"));
+                    Call(80.21,-9.31,TEXT("绕回西侧"));
+                    Call(70.54,-13.15,TEXT("楼梯"));
                 }
-                const FVector2D Back=Pt(86.6,-141.63),Side=Pt(74.23,-141.62);
-                Thread(Pt(86.6,-147.7),Back);Thread(Back,Side);
-                Thread(Side,Pt(74.23,-151.93));
-                for(int I:{-1,1})Thread(Pt(74.23,-151.93),Pt(74.23+I*.5,-150.86));
-                Plaque(Pt(63.59,-153.95),TEXT("小春台"),15.4f,55,true,Letter);
-                Plaque(Pt(73.1,-157.92),TEXT("雅间"),15.5f,43,false,Beige);
-                Plaque(Pt(68.74,-154.18),TEXT("茶席"),15.f,40,false,Letter);
-                Plaque(Pt(83.65,-156.52),TEXT("西阁三层"),17.f,84,false,Beige);
-                Plaque(Pt(80.21,-143.91),TEXT("绕回西侧"),14.5f,73,false,Letter);
-                Plaque(Pt(70.54,-147.75),TEXT("楼梯"),15.6f,43,false,Beige);
-                Legend({175.,246.},TEXT("上完两段楼梯，过回廊再进门。"),15,338,Beige);
+                else if(Selected==Doors::Dance)
+                {
+                    Point(86.6,-13.1,86.6,-7.03);
+                    Point(86.6,-7.03,97.59,-7.03);
+                    Point(97.59,-7.03,97.59,-8.414);
+                    Call(97.54,-9.65,TEXT("歌舞台"),true);
+                    Call(68.,-20.53,TEXT("排场房"));
+                    Call(106.43,-20.53,TEXT("衣箱房"));
+                    Call(79.6,-13.1,TEXT("北梯"));
+                    Call(97.58,13.1,TEXT("南梯"));
+                    Call(68.,20.07,TEXT("乐器房"));
+                    Call(106.43,20.07,TEXT("茶座"));
+                    Call(88.,-.17,TEXT("天井"));
+                }
+                else if(Selected==Doors::Rouge)
+                {
+                    Point(91.4,13.1,91.4,7.03);
+                    Point(91.4,7.03,103.77,7.03);
+                    Point(103.77,7.03,104.516,18.238);
+                    Call(101.497,23.385,TEXT("梨雪阁"),true);
+                    Call(112.123,23.385,TEXT("绫香阁"),true);
+                    Call(105.142,17.702,TEXT("柳妈妈"));
+                    Call(111.572,17.504,TEXT("花厅"));
+                    Call(96.292,13.1,TEXT("南梯"));
+                    Call(94.717,9.419,TEXT("琥珀"));
+                    Call(92.132,20.684,TEXT("绛绡院"));
+                }
+                else
+                {
+                    Point(86.6,-13.1,86.6,-7.03);
+                    Point(86.6,-7.03,102.526,-7.03);
+                    Point(102.526,-7.03,102.526,6.9);
+                    Point(102.526,6.9,98.481,7.454);
+                    Call(90.126,-9.534,TEXT("汤柜"),true);
+                    Call(97.562,-9.54,TEXT("煮水间"));
+                    Call(103.878,-.491,TEXT("热池"),true);
+                    Call(98.754,9.545,TEXT("花汤"),true);
+                    Call(82.514,9.242,TEXT("更衣处"));
+                    Call(79.685,-9.528,TEXT("歇脚处"));
+                    Call(74.193,.013,TEXT("望台"));
+                    Call(80.601,-13.284,TEXT("北梯"));
+                    Call(97.208,13.22,TEXT("南梯"));
+                }
+                static constexpr const TCHAR* Tabs[]={TEXT("小春台"),TEXT("二层歌舞"),TEXT("三层花楼"),TEXT("四层浴堂")};
+                for(int32 I=Doors::Music;I<=Doors::Bath;++I)
+                {
+                    const auto Box=Doors::Tab(I);
+                    const bool Chosen=I==Selected;
+                    const bool Hover=R.Scroll.bOnPaper && Box.IsInside(R.Scroll.Pointer-B);
+                    Rect(X+Box.Min.X,Y+Box.Min.Y,Box.GetSize().X,Box.GetSize().Y,Chosen?Lacquer:Hover?Bark(.937f):Dark);
+                    Legend(Box.GetCenter(),Tabs[I-Doors::Music],14.5f,82,Hover || Chosen?Letter:Beige);
+                }
             }
             if(VisibleHere)Needle(Now);
         }

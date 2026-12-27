@@ -1,0 +1,51 @@
+{
+  "concept_sha256": "0bc414be671477a8c36378e682dea645ec8bd8227e4b5a096cbe8525faa5ab77",
+  "jobs": {
+    "check": {
+      "completed_at": "2026-12-26T21:13:16.140114Z",
+      "cost_amount": "0.00",
+      "credits_consumed": 0.0,
+      "currency": "USD",
+      "parameters": {},
+      "task_id": "111d4b03-3094-4357-84eb-8ffd438b7858",
+      "type": "animate_prerigcheck"
+    },
+    "model": {
+      "completed_at": "2026-12-26T21:11:55.180568Z",
+      "cost_amount": "0.40",
+      "credits_consumed": 40.0,
+      "currency": "USD",
+      "parameters": {
+        "face_limit": 88400,
+        "model": "v3.1-20260211",
+        "pbr": true,
+        "texture": true,
+        "texture_quality": "detailed"
+      },
+      "sha256": "d824f664b9d9649f46dd8a1b274683190d297b6e4a75eb81673619b92ec04af1",
+      "source": "SourceAssets/Characters/LotusHeron/model.glb",
+      "task_id": "e3a6076e-8464-4f7b-9cf9-f7381fcf8bf4",
+      "type": "image_to_model"
+    },
+    "rig": {
+      "completed_at": "2026-12-26T21:14:35.488051Z",
+      "cost_amount": "0.25",
+      "credits_consumed": 25.0,
+      "currency": "USD",
+      "parameters": {
+        "model": "v1.0-20240301",
+        "out_format": "glb",
+        "rig_type": "biped",
+        "spec": "mixamo"
+      },
+      "sha256": "3b713cff6d581bc104b9315f035b824119b29a39be53c84ba5c7eb6332b2b020",
+      "source": "SourceAssets/Characters/LotusHeron/rig.glb",
+      "task_id": "437e815d-9b12-44a9-8166-9cc31c20c06f",
+      "type": "animate_rig"
+    }
+  },
+  "method": "Tools/linen_wash.py",
+  "ref": "NightHeron",
+  "skeleton": "FerryRunner/Flow",
+  "source": "LotusHeron"
+}

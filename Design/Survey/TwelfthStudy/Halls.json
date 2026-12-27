@@ -1,0 +1,154 @@
+{
+  "registration": "e6c0496d14ae599e42b48f3dc4bd648769787fcd931b47eec1c23835be5f0452",
+  "reviewed": "7d61b4f725ea65e4d3ed4ae3c495504fc630b331ead04095cf3a03ae90f03d60",
+  "revised": [
+    "Content/River/Data/Quarters.txt",
+    "Content/River/Kit/SM_SongForest.uasset",
+    "Content/River/Kit/SM_SongPorch1.uasset"
+  ],
+  "counts": {
+    "removed": {
+      "bay": 505,
+      "box": 322,
+      "lamp": 52
+    },
+    "added": {
+      "bay": 534,
+      "box": 326,
+      "lamp": 108
+    }
+  },
+  "plans": {
+    "size": [
+      2142,
+      1422
+    ],
+    "changed_pixels": [
+      0,
+      0,
+      0,
+      1585
+    ],
+    "bounds": [
+      1516,
+      973,
+      2006,
+      1278
+    ],
+    "floors": [
+      [
+        60.0,
+        -26.4,
+        11.6,
+        9.2,
+        16.2
+      ],
+      [
+        57.82,
+        -28.56,
+        5.73,
+        3.866,
+        11.88
+      ],
+      [
+        85.66,
+        1.0,
+        11.35,
+        8.42,
+        16.2
+      ],
+      [
+        69.73,
+        -16.68,
+        8.48,
+        6.57,
+        20.52
+      ]
+    ]
+  },
+  "previous": "heronEavesSurvey20261226231531",
+  "current": "heronEavesSurvey20261227062033",
+  "description": "The river, five roofs, stair plinths and approach remain. The new stage, residential suites and baths each have a separate seal. The musicians' earlier address has its own live inset.",
+  "added_assets": {
+    "Content/River/Foundry/BathDragon/SM_BathDragon.uasset": "5a249947344aef0f8636cc1211fcbbae9f69ad5f104a32b1ce9c07535c3a40fc",
+    "Content/River/Foundry/BlossomAlcove/SM_BlossomAlcove.uasset": "40cc40619a366a6bc2aaabceff751d4d9aa66078fa14a06f41c9992aa1fc622d",
+    "Content/River/Foundry/BronzeBells/SM_BronzeBells.uasset": "c333d03ee30b987e22f463f4e229a7a3c739b2fb2c1ad9d7be4293514b30eb4e",
+    "Content/River/Foundry/CedarBath/SM_CedarBath.uasset": "c553616d66cb8230e09844f26de5ba272cdae419dbca03eb6316d58a9bb7dd91",
+    "Content/River/Foundry/CedarBucket/SM_CedarBucket.uasset": "3aba0e2994df89b97da5cdb6e60795f63cb1cf204bcd3f7ad7d93b8510168fec",
+    "Content/River/Foundry/CopperWash/SM_CopperWash.uasset": "8ef3893e7547cb1aec6839e69048200883567463aa994b43e19dd72c4b955dd9",
+    "Content/River/Foundry/CraneSteam/SM_CraneSteam.uasset": "3fc263c80a2bc5b010f1cfad275b56076d28e074038243f7bbe252cb504b5e28",
+    "Content/River/Foundry/DryShoes/SM_DryShoes.uasset": "7eb3b1773c2c6d241f83aaebc73e352097124caab03b11762deb9c10644a696c",
+    "Content/River/Foundry/GoldDucks/SM_GoldDucks.uasset": "078f359a3bfd0fdf04cd506ef767e361850e40cb6ada5e75701b4bed916d286b",
+    "Content/River/Foundry/GoldLamps/SM_GoldLamps.uasset": "8fccb07594d10873cefa32df8f2da0c1c22f520b640de56c0bedbc0dd048df40",
+    "Content/River/Foundry/GreenChimes/SM_GreenChimes.uasset": "1fc28d3d210556ac3053e16fcdceede1f8337c756d569ff48aaa5ab24d6f1b96",
+    "Content/River/Foundry/HotStones/SM_HotStones.uasset": "aecbd2da48fa52bef851c3e46ae10e5ad3f612a378435dfa6509b98692615da7",
+    "Content/River/Foundry/IbisAlcove/SM_IbisAlcove.uasset": "43d315106461b2f17469354fe0bddd9076ebdeba22545575a484e55cf232e3dc",
+    "Content/River/Foundry/IrisTowels/SM_IrisTowels.uasset": "50f8896246900a3ccd989e3a53a974527f368e71cc017794bdd255e05d7f3ff5",
+    "Content/River/Foundry/JadePillow/SM_JadePillow.uasset": "8436e9187c1e0b03ba67fc421673ede2499ba4f546a846cb2dc408aebf533097",
+    "Content/River/Foundry/LeafBowl/SM_LeafBowl.uasset": "0f98f8d3f145ce4b35104f295dfe31f72dda7958bc006590a8470438f8ad2d42",
+    "Content/River/Foundry/LotusBoudoir/SM_LotusBoudoir.uasset": "1fac48a44ea18a3ea95d471841746bf860a2fcf60d9b69f833accc85d093dc85",
+    "Content/River/Foundry/MagnoliaPlinth/SM_MagnoliaPlinth.uasset": "2c9cad694efc7be0d82b0c35305abec5664206a45c53317acdc5f15d41ccd923",
+    "Content/River/Foundry/MallowShelf/SM_MallowShelf.uasset": "fed66929f212415726132fed2723dffd557c832cddf5ecc35139aea72df23920",
+    "Content/River/Foundry/OrchidKettle/SM_OrchidKettle.uasset": "e2c3ad8640bf1917510842a1f70e2d6ecd31abf2d8008dc8f38c7fb55637a364",
+    "Content/River/Foundry/PapercutShell/SM_PapercutShell.uasset": "c3f75b980ebaf1cb71c2507d907aece7f0cbdd4dcfa069ac6bc290c4774a6a77",
+    "Content/River/Foundry/PeacockSequin/SM_PeacockSequin.uasset": "a14c342fe69a386d3f5565021d10799060fb8ab69a3e11ac94ffcb9e8131a311",
+    "Content/River/Foundry/PhoenixDance/SM_PhoenixDance.uasset": "bb229af528321adb189e9dc2ff7325c74abf9b1af39158cc68845fcee6e9a417",
+    "Content/River/Foundry/PoolHerbs/SM_PoolHerbs.uasset": "1b97b8b67d9e3bf3589384657ca461227ef2108f8089bb8e747afca1c64a3c3d",
+    "Content/River/Foundry/PowderBox/SM_PowderBox.uasset": "89d6405b15006d8aa61d6aa2ce73e188f867307b4cb856547464df8774b82516",
+    "Content/River/Foundry/QuailCage/SM_QuailCage.uasset": "3c8bfa4c98e2d628e4b999c348429a83ce2ac1510a7d36e236bd9889296ae6eb",
+    "Content/River/Foundry/RedTally/SM_RedTally.uasset": "4c5c0ac962a793f138a67881071c6ce4e418f5a89c1adce7a2268c4753b40a48",
+    "Content/River/Foundry/RobeLine/SM_RobeLine.uasset": "78567c4bb7fa93ab8aa65c7ecd3536d20bcf1a0d53d589d369798ad67726444c",
+    "Content/River/Foundry/SilkHorse/SM_SilkHorse.uasset": "1ed4cf046b24daaa649d86d15fb6a34edb924d424a4a532b0fa150db66e9abe4",
+    "Content/River/Foundry/SilverCenser/SM_SilverCenser.uasset": "e9a43a2fe6636a11aecbe3291bd3c61d44f60e9e0a4855261b7606e1ac10b696",
+    "Content/River/Foundry/TigerSheng/SM_TigerSheng.uasset": "9663e1a23253c476e51dea30ed40e50d4f9ce386f735c3ac835fcfdfe8c9d8f6",
+    "Content/River/Foundry/VermilionGong/SM_VermilionGong.uasset": "115584d632053373dcff75ae61c3b4d9ebf2d7794922c53c2a9bce7bbca8a248",
+    "Content/River/Kit/SM_CisternWay.uasset": "a89f39c80500d6eec10fe87c73ca9230be728473c09f7f9c658f40d29f200db3",
+    "Content/River/Kit/SM_HouseDirectory.uasset": "984c09b51def4d5ef0c7a6193f2d57c2faeb219681922cf0a83b7241be1fe94d",
+    "Content/River/Kit/SM_HouseWay.uasset": "400676e662bd1fab1563b7b92b41d41870b6d96881cb4dc57e94e0fa20605d2d",
+    "Content/River/Kit/SM_MistBasin.uasset": "5074987d229a6eeff3ce6d5e34e52c61eba9b73c37510cea033fa02db089b6ae",
+    "Content/River/Kit/SM_MistBreath.uasset": "05a6f2c5f4bf22748da118901f2a3dc73b51b9d38cb6a3f652156b0f9ba770f9",
+    "Content/River/Kit/SM_MistCorbel.uasset": "fbfbb8371944b6021b41ca7f397370d65a2146673f23032cb013cd99a014f5e2",
+    "Content/River/Kit/SM_MistDischarge.uasset": "fb40842181f519104b86b9527c8c388ba7513c2bd31735e5c191e293e9c93704",
+    "Content/River/Kit/SM_MistDress.uasset": "4e0ca12a6f780b7bafe540c168329cfc1b2c4ce3284320f303bd0d52c380abc7",
+    "Content/River/Kit/SM_MistGate.uasset": "cd078f04ed0095f77b057265faf939a353d5dd9ef97947d645ac6abe1ba1ce4e",
+    "Content/River/Kit/SM_MistHearth.uasset": "bfee547b7c2f77297e1adacfed33c9cdf2f9a604145c405da704d5434df51850",
+    "Content/River/Kit/SM_MistMat.uasset": "5b2bdef128bbe00ee6d58e69dc7b0f86241c7a59db64156c260e87ef97e68f2b",
+    "Content/River/Kit/SM_MistMeasure.uasset": "0cc20b4acf2acbe04cb6ef8ae34d8e5ae91006777ef5087bebdd755400a48759",
+    "Content/River/Kit/SM_MistOpen.uasset": "c5e1167587b903e0da4b6b64f0ad85b4f7c16012778651a862ea849512ef4053",
+    "Content/River/Kit/SM_MistOrchid.uasset": "b33d227ec55d1cc1f68059f0a199ca034eba3e27fbf7f425cfd62f894f52596b",
+    "Content/River/Kit/SM_MistPanel.uasset": "35aebd844ac29877f95d7c99699e7b6453371d3d5b2758c9313d645ca325f1cd",
+    "Content/River/Kit/SM_MistPrivate.uasset": "ed6624647368341f7551cabfb0286235a7fd4c0bd6c09c48cb5bd76cee0ba16c",
+    "Content/River/Kit/SM_MistRail.uasset": "d9bff7675aba3e95cb9119071762ffb4ffadf6168634ce225c2c5ad1192aa449",
+    "Content/River/Kit/SM_MistRest.uasset": "51cae3e34240ab7e63b941f9c06d161c3d7d358380d8783274e0c7ca4cf41de4",
+    "Content/River/Kit/SM_MistSteps.uasset": "cd0dc40e3069181bca7bf95b39bc96299648e76c052a1314edff0525fce9194b",
+    "Content/River/Kit/SM_RougeCandle.uasset": "701dfa2a6d2fbf7dfcf71b019d58110dd31024dcf6e5fce629f3e0d299dcc0bc",
+    "Content/River/Kit/SM_RougeCarpet.uasset": "821896eb5b5bf479f8e0948322976da2125b15070bfb91b4112e728cc1b03306",
+    "Content/River/Kit/SM_RougeCouch.uasset": "69cd234023f02e65861d90ee2b8de0f1179dd903111d24d70aef90aae312438d",
+    "Content/River/Kit/SM_RougeDesk.uasset": "fb538ec8c872d555926669d169eee47bfd9308d361ec97e7b739691ce5d3580c",
+    "Content/River/Kit/SM_RougeGate.uasset": "9d473295d7d781c267e3186eabb1a75338968b0db7fc234e023bbc522c435ece",
+    "Content/River/Kit/SM_RougeHouse.uasset": "aa79b06c68fe3e0d5127056820574e84f7bda7d9e4b41bea2920f34e938e1b94",
+    "Content/River/Kit/SM_RougeLute.uasset": "f0876d4eea52dc2bb2f44c90dd035b8c213ff3d1759a0c8b60daf049f603adad",
+    "Content/River/Kit/SM_RougePanel.uasset": "1e80406238aa6c575cdf56dffa930945c31746344541c36dc19b035f7fbf141e",
+    "Content/River/Kit/SM_RougePearRoom.uasset": "c9a0c726076dff7b67cf689fae4d314691daa60b5ee90190b944935473014c2b",
+    "Content/River/Kit/SM_RougePlumRoom.uasset": "33e78d4f1632995c159980813406137d343fa31d1c0e239ec9f3a0bfbc420eba",
+    "Content/River/Kit/SM_RougeStand.uasset": "91fac0f3cbb2b7696b65efbcceca149cd14c1218cb7b014cb5899e7579afa1ed",
+    "Content/River/Kit/SM_RougeStay.uasset": "83b2752d033728688c82334386f5c95cd1ca60ed089f34bc1596a2eb46318293",
+    "Content/River/Kit/SM_RougeSummons.uasset": "0c6a99dc86b76532c7117abd346ca37cb76049338141023381c332f412fa9312",
+    "Content/River/Kit/SM_RougeTray.uasset": "b737ed264e6f5e9fc318b1cb0f6c9be1018e6aeda61efd6dc6c533e8c85dc2a9",
+    "Content/River/Kit/SM_RougeVeil.uasset": "25b8bfdf90aa8c2e03a9dfe0a709de8dbb134a364d650b7887605ede80c102d8",
+    "Content/River/Kit/SM_SpringBell.uasset": "4100f7faf0bf1f233faaae922c7d857c65a36b8d4b722d3819d1c810197bd631",
+    "Content/River/Kit/SM_SpringDais.uasset": "8b180265a7f0931b322074311f40d733cfdf216447fb48eda01ba2cb785fc7e2",
+    "Content/River/Kit/SM_SpringDrum.uasset": "9f7d627dd09a6f368e72c132bf21d1909418f4aa5f0360bb8c6caac3ae89197f",
+    "Content/River/Kit/SM_SpringGate.uasset": "cd0f3da64b355b1de614c852a1841088ab4e3c1fb11d361543d3c426de0bf92e",
+    "Content/River/Kit/SM_SpringPractice.uasset": "340d2b8eeaedfe27c167701e972a2d115089213651413e178a0b66ab7d047d42",
+    "Content/River/Kit/SM_SpringSeat.uasset": "6118a554990e383f0d98e71e0b77662167491629d2f16082638da0231bc58c4a",
+    "Content/River/Kit/SM_SpringStrings.uasset": "37cfc487bfcf937c16a0ceed94968dc7d4755f49788824047f40bb4a46a6c58a",
+    "Content/River/Kit/SM_SpringWardrobe.uasset": "f5fb5dfc44b4cc5066d93fa903200bd8d9769a36c6540c2fd43dccc72fac97b3",
+    "Content/River/Kit/SM_TheatreWay.uasset": "fe51700b71a58f63f25492fcf84482b06ea843fb6b34f853efc3db361179f2f8"
+  },
+  "updated_assets": {
+    "Content/River/Data/Quarters.txt": "39e987f3a61fca47c314eaf8d61acfa55237193dd57b1d633c2fcf9e95350618",
+    "Content/River/Kit/SM_SongForest.uasset": "bfba8a5cc9401fbaef308e0d258305e6418f8e2e4964b955ad8b86dda2d75a94",
+    "Content/River/Kit/SM_SongPorch1.uasset": "5f06f34b143701d728a5a042e6bd46bf4e5c85b3abeb298ebada67f1d75b1d3b"
+  }
+}

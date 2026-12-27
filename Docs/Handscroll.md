@@ -37,6 +37,12 @@
 
 [院落和楼层底稿](../Design/Survey/FoldedPlan.png)由 [folded_survey.py](../Tools/folded_survey.py) 按游戏内的屋界、梯口、走廊、舞台与茶席位置测绘。[合页画稿](../SourceAssets/Handscroll/TwoLeaves.png)用 OpenAI ImageGen 在底稿上绘制。[两页的记录](../Design/Survey/TwoLeaves.json)保存说明与校验值。原点和楼层判定在 [RiverDoorway.h](../Source/Bianjing/RiverDoorway.h)，步行线路在 [RiverDoorway.cpp](../Source/Bianjing/RiverDoorway.cpp)。改铺面后用 `./Local/py/Scripts/python.exe Tools/quarter_plan.py --carry` 从室内布置表更新印记，用 `./Local/py/Scripts/python.exe Tools/folded_survey.py QA/PlanNext.png` 另存底稿。如需重绘，更新两幅图和记录，再用 `./Tools/ue.ps1 -Script import_folds.py` 导入。重编后用 `./Tools/boatwalk.ps1 -Include Folded -Render` 核对指引、楼梯、铺名点击与未开雾状态。
 
+## 丰乐楼的四张楼内图
+
+登上临水一侧的望点，开雾后在丰乐楼处翻开楼内图。按地址分为三层西花厅、二层正台、三层东绛绡院、四层云津汤院。三层两翼隔着天井，分图略有重叠。先看画面上的方位标和楼层，再选页签、按 **E**。金线会沿走廊转到正确的一段楼梯，抵达目的地后按 **E** 和当地人交谈。问门口迎客郎也能走这四条路。他只临时指路，离开、抵达或开图后恢复原先的标记，尚未探索的地方仍有云雾。
+
+这次对照五栋相连楼阁的[正交测绘记录](../Design/Survey/TwelfthStudy/Halls.json)，逐条校对了新增的室内布置。城图上的楼阁外轮廓和望点没有移动。楼内图使用[实测底稿](../Design/Survey/FourHalls.png)和[对应的画稿](../SourceAssets/Handscroll/FourHalls.png)。重新测量可用 `./Local/py/Scripts/python.exe Tools/fengle_survey.py QA/HallsNext.png`，比较[定稿时的布置](../Design/Survey/FourHallsAsBuilt.png)，再核对[差异记录](../Design/Survey/FourHalls.json)。[画面投影](../Source/Bianjing/RiverDoorway.h)与[楼内步道](../Source/Bianjing/RiverDoorway.cpp)共用地址。用 `./Tools/check_fengle.ps1 -Include Guided,Welcome` 分别检查已解雾和未解雾的走法。仍需用全城的十二轮开雾试验检查图钉的可见性。
+
 ## 小范围校核
 
 ### 借面井与背街灯火

@@ -2,7 +2,7 @@ place - 69.863684 -132.40087 7.56 376 -8
 wait - 1.42
 use -
 wait - 1.73
-say Door0 FeastDoor D155 0
+say Door0 FeastDoor D155 3
 exit -
 wait - 1.296
 place - 20.8387 -122.19911 0 239 -8

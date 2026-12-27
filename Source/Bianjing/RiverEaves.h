@@ -12,6 +12,7 @@
 #include "RiverVigil.h"
 #include "RiverJournal.h"
 #include "RiverRecital.h"
+#include "RiverFengle.h"
 #include "RiverMien.h"
 #include "RiverEaves.generated.h"
 
@@ -69,6 +70,7 @@ struct FVisitor
     bool Missing=false,Seated=false;
     float Flinch=0.f;
     bool bChamber=false;
+    int32 UpperFloor=0;
     FName Workshop;
     bool HasCues() const { return bChamber || (bFixedVisage && !Workshop.IsNone()); }
     FString CueName() const { return bChamber?Job:Workshop.ToString(); }
@@ -87,6 +89,8 @@ public:
     FRiverTutor Tutor;
     FRiverJournal Journal;
     FRiverRecital Recital;
+    FRiverFengle Fengle;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialParameterCollection> Showers;
     UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> Specimen;
     UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> WovenSample;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> AfterSilk;
@@ -166,6 +170,7 @@ private:
     friend struct FRiverJournal;
     friend struct RiverFind::FHandling;
     friend struct FRiverRecital;
+    friend struct FRiverFengle;
     friend struct FRiverChimes;
     friend struct FRiverHarvest;
     friend struct FRiverSpring;

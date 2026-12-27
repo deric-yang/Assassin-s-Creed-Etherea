@@ -78,7 +78,7 @@ struct FRoll
 {
     int32 Frames=0,Step=0,Object=0;
     float Scale=1.f;
-    TArray<FSign> Cues;
+    TArray<FSign> Cues,SecondStick;
     TArray<FPanel> Patterns;
 
     bool Read(const FString& Key)
@@ -93,7 +93,7 @@ struct FRoll
         const auto Utf=FTCHARToUTF8(*Key);
         if(Head.IsError() || Magic!=0x534c4b31 || FCrc::MemCrc32(Utf.Get(),Utf.Length())!=Stamp ||
            Count<0 || Count>2 || Frames<60 || Frames>1200 || Step<1 || Step>4 || Frames*Step>1200 ||
-           Length<Frames*Step*36 || Length>32*1024*1024 || Object<0 || Object>8 || !(Scale>.01f && Scale<=2.f))return false;
+           Length<Frames*Step*36 || Length>32*1024*1024 || Object<0 || Object>11 || !(Scale>.01f && Scale<=2.f))return false;
         TArray<uint8> Raw;
         Raw.SetNumUninitialized(Length);
         if(!FCompression::UncompressMemory(NAME_Zlib,Raw.GetData(),Length,File.GetData()+Head.Tell(),File.Num()-Head.Tell()) ||
@@ -108,6 +108,18 @@ struct FRoll
             Cue.Facing=FQuat(A,B,C,D);
             if(Reader.IsError() || !Cue.Facing.IsNormalized() || Cue.Origin.ContainsNaN() ||
                !(Cue.Fingers.X>=0.f && Cue.Fingers.X<=1.01f && Cue.Fingers.Y>=0.f && Cue.Fingers.Y<=1.01f))return false;
+        }
+        if(Object==9)
+        {
+            SecondStick.SetNum(Frames*Step);
+            for(auto& Cue:SecondStick)
+            {
+                float X=0,Y=0,Z=0,A=0,B=0,C=0,D=0;
+                Reader<<X<<Y<<Z<<A<<B<<C<<D;
+                Cue.Origin=FVector(X,Y,Z);
+                Cue.Facing=FQuat(A,B,C,D);
+                if(Reader.IsError() || Cue.Origin.ContainsNaN() || !Cue.Facing.IsNormalized())return false;
+            }
         }
         Patterns.SetNum(Count);
         for(auto& Pattern:Patterns)if(!Pattern.Read(Reader,Frames))return false;
@@ -164,6 +176,7 @@ struct FChamberView
     River::Chamber::FCache Roll;
     TFuture<River::Chamber::FCache> Loading;
     River::Chamber::FStage Stage;
+    UStaticMeshComponent* OtherStick=nullptr;
     UProceduralMeshComponent* Garment=nullptr;
     FVector Foot=FVector::ZeroVector;
     float Scale=1.f;
@@ -227,9 +240,11 @@ void Bind(ARiverEaves& Hall,FVisitor& N)
     if(Roll.Object)
     {
         static const TCHAR* Keys[]={TEXT(""),TEXT("SilkEwer"),TEXT("SilkKettle"),TEXT("SilkFan"),TEXT("BowerHarp"),TEXT("SilkFlute"),
-            TEXT("HalfScull"),TEXT("ColdShackle"),TEXT("SecretHatch")};
+            TEXT("HalfScull"),TEXT("ColdShackle"),TEXT("SecretHatch"),
+            TEXT("SpringBaton"),TEXT("SpringFolio"),TEXT("SpringTowel")};
+        static_assert(UE_ARRAY_COUNT(Keys)==12);
         V.Scale=Roll.Scale;
-        if(Roll.Object==4 || Roll.Object>=6)
+        if(Roll.Object==4 || (Roll.Object>=6 && Roll.Object<=8))
         {
             if(auto* Mesh=Foundry::CastMesh(Keys[Roll.Object]))
             {
@@ -241,6 +256,16 @@ void Bind(ARiverEaves& Hall,FVisitor& N)
             }
         }
         else N.Vessel=Item(&Hall,N.Body,Keys[Roll.Object]);
+        if(Roll.Object==9)
+        {
+            V.OtherStick=Item(&Hall,N.Body,Keys[9]);
+            if(V.OtherStick)
+            {
+                V.OtherStick->SetLightingChannels(true,false,true);
+                V.OtherStick->SetCastShadow(false);
+            }
+            else UE_LOG(LogTemp,Error,TEXT("BIAN second stick missing"));
+        }
         if(!N.Vessel){UE_LOG(LogTemp,Error,TEXT("BIAN missing held prop %s"),*N.CueName());}
         else
         {
@@ -268,6 +293,19 @@ float Phase(FVisitor& N,double Clock,float Dt,bool Focus)
         }
         else V.Wait=FMath::FInterpConstantTo(V.Wait,0.,double(Dt),.47);
     }
+    if(N.Service=="RougePear")
+    {
+        // Keep a little life in the book fan. During speech stay around the
+        // lowered wrist between the three strokes and her next glance.
+        if(Focus)
+        {
+            const double Now=FMath::Fmod(Clock+V.Wait+Duration,Duration);
+            const double Lower=.146+.453*FMath::Sin(Clock*1.568);
+            const double Ahead=FMath::UnwindDegrees((Lower-Now)*360./Duration)*Duration/360.;
+            V.Wait=FMath::Fmod(V.Wait+FMath::Clamp(Ahead,-3.81*Dt,3.81*Dt),Duration);
+        }
+        else V.Wait=FMath::FInterpConstantTo(V.Wait,0.,double(Dt),.47);
+    }
     return float(FMath::Frac((Clock+V.Wait+Duration)/Duration));
 }
 void Frame(FVisitor& N,double Range,bool Focus)
@@ -285,7 +323,14 @@ void Frame(FVisitor& N,double Range,bool Focus)
         const FVector X=FMath::Lerp(A.Origin,B.Origin,U)-Q.RotateVector(V.Foot*V.Scale);
         N.Vessel->SetRelativeTransform(FTransform(Q,X,FVector(V.Scale)));
     }
-    if((V.Garment || !N.Workshop.IsNone()) && (Focus || Range<983.))
+    if(V.OtherStick && Roll.SecondStick.Num())
+    {
+        const FSign& Left=Roll.SecondStick[FrameA];
+        const FSign& Right=Roll.SecondStick[(FrameA+1)%Roll.SecondStick.Num()];
+        V.OtherStick->SetRelativeTransform(FTransform(FQuat::Slerp(Left.Facing,Right.Facing,U),
+            FMath::Lerp(Left.Origin,Right.Origin,U),FVector(V.Scale)));
+    }
+    if((V.Garment || N.UpperFloor || !N.Workshop.IsNone()) && (Focus || Range<983.))
     {
         auto Fingers=FMath::Lerp(A.Fingers,B.Fingers,float(U));
         N.Body->SetMorphTarget(TEXT("OrchidL"),Fingers.X,true);

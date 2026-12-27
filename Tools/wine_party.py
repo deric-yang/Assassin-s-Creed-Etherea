@@ -117,82 +117,34 @@ class Banquet:
         self.decor('SilkZither',x-REACH,y,z+MUSIC,.164,r=57)
         self.w.solid(f.site(x-REACH,y,z+MUSIC-.032),(.504,1.612,.064),view=False,name='SongDesk')
         self.folk(x,y,z,180.,key,'Strings')
-    def lofts(self):
-        # The private rooms open onto a shared gallery overlooking the
-        # main rostrum. Front partitions have no collision in the opening.
-        art=self.decor
-        for n in range(1,4):
-            z=f.level(n)
-            for s in (-1,1):
-                for j,x in enumerate([76.23,80.49,84.75,89.,93.25,97.51,101.77]):
-                    if n==3 and j in [1,3,5]:continue
-                    art('SongSilkScreen',x,9.427*s,z,yaw=0,r=69,scale=(1.,.789,1.),
-                        solid=(.137,3.041,3.775),cam=True)
-                for j,x in enumerate([78.35,82.62,86.87,91.13,95.37,99.65]):
-                    # Keep each stair landing open to the promenade. The
-                    # five displaced tables have river-facing boxes over
-                    # the rear stage instead. Their seats remain paired.
-                    landing=j==(2 if s<0 else 3)
-                    if not landing and (n<3 or j%2):
-                        art('SongBeads',x,s*7.917,z,yaw=-s*90,r=57,scale=(1.,1.091,1.))
-                    if not landing and (n==1 or not (j%2) or n==3):
-                        art('SongSilkScreen',x,s*11.046,z,yaw=-90*s,r=98,
-                            scale=(1.,1.039,1.),solid=(.137,4.069,3.89))
-                    # Most of the guests sit on the lower levels. Keep
-                    # some upper suites free to enter and walk through.
-                    if not (n==3 and j%2):
-                        full=(n==1 and (j+s)%3!=0) or n==2 and j in ([0,4] if s<0 else [1,5]) or n==3 and j==2
-                        if landing:
-                            self.table(103.814,s*3.044,z,count=2 if full else 0,rot=90.,pair=True)
-                        else:
-                            self.table(x,s*9.51,z,count=2 if full else 0,rot=90.,pair=True)
-                for x in [73.903,104.097]:
-                    art('PeonyClump',x+(-1. if x<90 else 1.),s*(3.75 if x<90 else 4.806),z,1.41,39.*n,r=48)
-                if n!=3:
-                    art('SongBeads',105.565,s*2.113,z,yaw=0.,r=65)
-                    art('SongSilkScreen',105.726,s*2.078,z,yaw=0,r=86,scale=(1.,1.039,1.),solid=(.137,4.054,3.84))
     def wings(self):
+        # The inn keeps its supper tables downstairs. Each upper wing
+        # belongs to a different trade, furnished by upper_houses.
         art=self.decor
         for name,x0,x1,s,total in f.ANNEXES:
-            for n in range(total):
-                z=f.level(n)
-                private=name=='Cloud' and n==2
-                if private:
-                    # Use the original seating draws to hold every other
-                    # face, chair, menu and action phase in place.
-                    slot=(len(self.w.rows),len(self.guests),len(self.bowls))
-                for j,x in enumerate([x0+2.18,x0+6.099,x1-6.099,x1-2.18]):
-                    passage=abs(x-74.14)<1.64 or abs(x-104.18)<1.64
-                    if not passage and j%2==n%2:
-                        art('SongBeads',x,s*15.307,z,yaw=-90*s,r=69)
-                        self.table(x,s*17.269,z,count=2 if n==0 or j==n else 0,pair=True,rot=90.)
-                    if j==1 or j==2:
-                        if j==1 and n==0:
-                            art('SongSideboard',x,s*24.84,z,yaw=-90*s,r=57,solid=(.411,3.739,3.517))
-                            art('SongBeads',x,s*21.234,z,yaw=-90*s,r=54)
-                        else:
-                            self.table(x,s*23.163,z,count=2 if j==1 or n==0 else 0,pair=True,rot=90.)
-                            art('SongBeads',x,s*21.312,z,yaw=-90*s,r=59)
-                    if n and (j in (0,3) or (j+n)%3):
-                        art('SongSilkScreen',x,s*25.111,z,yaw=-90*s,r=130,
-                            scale=(1.,.957,1.),solid=(.147,3.697,3.812))
-                    if j in (0,3):
-                        art('MoonPhoenix',x,s*21.985,z,h=1.67,yaw=-90*s,r=61)
-                        self.w.lamp(f.site(x,s*21.915,z+1.086),(1.,.381,.133),116.,3.911)
-                    if not passage:
-                        self.w.lamp(f.site(x,s*16.962,z+2.639),(1.,.437,.19),147.,4.533)
-                for x in [x0+4.128,x1-4.128,x0+8.]:
-                    art('SongSilkScreen',x,s*23.161,z,yaw=0.,r=76,scale=(1.,.943,1.),
-                        solid=(.137,3.668,3.874))
-                end=x0 if x0<90. else x1
-                art('RedStand',end+(1. if x0<90. else -1.),s*23.019,z,1.682,-90.*s,r=57)
-                self.w.lamp(f.site((x0+x1)*.5,s*19.722,z+2.86),(1.,.456,.187),301.,5.262)
-                if private:
-                    i,j,k=slot
-                    assert len(self.bowls)-k==4
-                    del self.w.rows[i:]
-                    del self.guests[j:]
-                    del self.bowls[k:]
+            z=f.level(0)
+            for j,x in enumerate([x0+2.18,x0+6.099,x1-6.099,x1-2.18]):
+                passage=abs(x-74.14)<1.64 or abs(x-104.18)<1.64
+                if not passage and j%2==0:
+                    art('SongBeads',x,s*15.307,z,yaw=-90*s,r=69)
+                    self.table(x,s*17.269,z,count=2,pair=True,rot=90.)
+                if j==1:
+                    art('SongSideboard',x,s*24.84,z,yaw=-90*s,r=57,solid=(.411,3.739,3.517))
+                    art('SongBeads',x,s*21.234,z,yaw=-90*s,r=54)
+                if j==2:
+                    self.table(x,s*23.163,z,count=2,pair=True,rot=90.)
+                    art('SongBeads',x,s*21.312,z,yaw=-90*s,r=59)
+                if j in (0,3):
+                    art('MoonPhoenix',x,s*21.985,z,h=1.67,yaw=-90.*s,r=61)
+                    self.w.lamp(f.site(x,s*21.915,z+1.086),(1.,.381,.133),116.,3.911)
+                if not passage:
+                    self.w.lamp(f.site(x,s*16.962,z+2.639),(1.,.437,.19),147.,4.533)
+            for x in [x0+4.128,x1-4.128,x0+8.]:
+                art('SongSilkScreen',x,s*23.161,z,yaw=0.,r=76,scale=(1.,.943,1.),
+                    solid=(.137,3.668,3.874))
+            end=x0 if x0<90. else x1
+            art('RedStand',end+(1. if x0<90. else -1.),s*23.019,z,1.682,-90.*s,r=57)
+            self.w.lamp(f.site((x0+x1)*.5,s*19.722,z+2.86),(1.,.456,.187),301.,5.262)
         for s,k,b in [(1,'Runner',-.1),(-1,'Hostess',.1)]:
             self.folk(73.249,s*19.55+b,f.level(1),0.,k,'Tasting',path=(31.135,0.,0.))
     def welcome(self):
@@ -206,7 +158,7 @@ class Banquet:
         master.update(key='Master',line=159,who='许先生',call='和许先生聊聊他的学生',
                       mark=f.site(76.611,-3.376,f.HIGH),face=24.,reach=122.)
         # One welcome per level. Keep the narrow servers' lanes open.
-        station('Door',155,'迎客郎','打听哪儿能看见灯船','GateClerk',71.171,2.574,196)
+        station('Door',155,'迎客郎','请迎客郎指路上楼','GateClerk',71.171,2.574,196)
         station('Song',156,'晚晴','问晚晴今晚唱什么','Embroiderer',99.063,4.566,188.,d=1.19)
         station('Hired',157,'酒博士','打听今晚谁做东','Baker',73.162,-5.105,84.,d=1.312)
         station('Noodles',158,'卢嫂','听卢嫂说门口的客人','Herbalist',75.19,-8.787,32.,d=1.183)
@@ -217,7 +169,6 @@ class Banquet:
         station('Window',164,'采菱','听采菱说水上的人家','Hostess',20.164,11.278,59.,0.,1.31)
     def bake(self,check=False):
         self.hall()
-        self.lofts()
         self.wings()
         self.welcome()
         from wine_garden import terrace_people
@@ -227,8 +178,10 @@ class Banquet:
         import blaze_street
         blaze_street.cast(self)
         from silk_cast import station
-        self.number-=4
         station(self)
+        import upper_houses
+        upper_houses.author(self)
+        assert self.number==len(self.bowls)
         self.guests.sort(key=lambda c:({'Soloist':0,'Strings':1,'Tasting':2}.get(c['job'],3),c['p'][2]))
         data=dict(tables=self.number,guests=self.guests)
         print('BIAN wine',self.number,'tables',len(self.guests),Counter(p['job'] for p in self.guests))

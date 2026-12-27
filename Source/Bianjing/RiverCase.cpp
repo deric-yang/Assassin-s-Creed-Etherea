@@ -17,6 +17,8 @@ bool ARiverController::InputKey(const FInputKeyEventArgs& Params)
     auto* P=Cast<ARiverRunner>(GetPawn());
     if(P && P->bMap && URiverWayfare::Key(*P,Params))return true;
     if(P && P->Eaves && P->Eaves->Journal.KeyEvent(*P->Eaves,*this,Params))return true;
+    if(P && P->Eaves && P->Mode==ERunnerMove::Courtyard && Params.Key==EKeys::SpaceBar &&
+       Params.Event==IE_Pressed && P->Eaves->Fengle.AnswerDrum(*P->Eaves))return true;
     return Super::InputKey(Params);
 }
 

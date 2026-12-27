@@ -6,6 +6,12 @@
 !/AGENTS.md
 !/SourceAssets/
 /SourceAssets/*
+!/SourceAssets/Characters/
+/SourceAssets/Characters/*
+!/SourceAssets/Characters/LotusHeron/
+/SourceAssets/Characters/LotusHeron/*
+!/SourceAssets/Characters/LotusHeron/Concept.png
+!/SourceAssets/Characters/LotusHeron/concept.txt
 !/SourceAssets/Prints/
 /SourceAssets/Prints/*
 !/SourceAssets/Prints/Chambers/
@@ -30,6 +36,7 @@
 !/SourceAssets/Handscroll/Survey.png
 !/SourceAssets/Handscroll/City.png
 !/SourceAssets/Handscroll/TwoLeaves.png
+!/SourceAssets/Handscroll/FourHalls.png
 !/SourceAssets/Handscroll/Clouds.png
 !/SourceAssets/Handscroll/SwordDance.png
 !/SourceAssets/Handscroll/Locations.png

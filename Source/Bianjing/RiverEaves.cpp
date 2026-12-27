@@ -64,6 +64,7 @@ void ARiverEaves::Tick(float Dt)
     Primer.Tick(*this,Dt);
     Listening.Step(*this,Dt);
     Ritual();
+    Fengle.Step(*this,Dt);
     Recital.Step(*this,Dt);
     Journal.Update(*this,Dt);
 }
@@ -165,10 +166,11 @@ void ARiverEaves::Step(int32 Delta)
     if(Exit<0.f && Choices.Num() && !Tutor.Page())
         Highlight=(Highlight+Choices.Num()+Delta)%Choices.Num();
 }
-void ARiverEaves::Pick(){Select(Highlight);}
+void ARiverEaves::Pick(){if(!Fengle.AnswerDrum(*this))Select(Highlight);}
 void ARiverEaves::Depart()
 {
     if(!Sites.IsValidIndex(Selected) || Exit>=0.f)return;
+    Fengle.Stop(*this);
     Journal.Finish(*this);
     Exit=Player->MoveTime;
     // A high view of the kite can be more than 20 m from the shoulder.
@@ -196,6 +198,7 @@ void ARiverEaves::Release()
 {
     if(Tutor.IsOpen())Tutor.Leave();
     if(Current()==ERiverVisit::Mirror && Player->Veil)Player->Veil->Paint(Costume);
+    Fengle.Close();
     Chimes.Close();
     Harvest.Close(*this);
     Spring.Close();

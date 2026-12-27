@@ -125,7 +125,7 @@ footer strong{color:var(--teal);font-weight:500}
 </article>
 </div>
 <nav id="leaves" aria-label="八处可游之地"></nav>
-<footer><div>单人离线试玩　<strong>完整解压后，双击 Windows 文件夹中的 Bianjing.exe</strong></div><div>按 <kbd>H</kbd> 看指引，连按两次 <kbd>Esc</kbd> 离城。</div></footer>
+<footer><div>单人离线试玩　<strong>完整解压后，双击 Windows 文件夹中的 Bianjing.exe</strong></div><div><a href="Fengle.html" target="_blank" rel="noopener">丰乐楼夜游帖 ↗</a>　按 <kbd>H</kbd> 看指引，连按两次 <kbd>Esc</kbd> 离城。</div></footer>
 </main>
 <dialog id="book" aria-labelledby="bookTitle">
   <div class="bookHead">
@@ -175,6 +175,20 @@ footer strong{color:var(--teal);font-weight:500}
 另一处新望点在鳌山灯市东边，跟着坡街的灯往上，找到绮霞台的金环。
 
 白塔背后有一对小灯。顺坡下井，在井口按 E 借张面具，再按能换一张。戴好了再往秤门走。鬼市有人卖兵刃和奇药，也有人只想让你替她听完一句话。要听母女俩的旧事，先找纸轿行的扎纸人。
+
+丰乐楼的三盏灯
+
+想直接上楼，打开 Windows 里的「丰乐楼夜游（不存档）.cmd」。你会在薄暮抵达正门，带四文钱。这次出游不读也不写原来的存档。平常入城仍用 Bianjing.exe。
+
+进门往右走两步，按 E 问迎客郎。选一个去处，顺着金色箭头走。三层有两条路，隔着天井，一边听曲，一边留宿。指路只在楼里有效，按 M 打开舆图就会取消。沿路的雾要到临河青灯下登高才能解开。
+
+二层看舞。青帘后是正台，找青鸾看《百鸟朝春》。两个人转到金鸟面前时，留意她们的袖子。想上手就问鼓师陶青，跟着他打五下。别急着走，旁边练功的姑娘还想知道，转身时衣袖绊没绊脚。
+
+三层听曲或留宿。往西穿花屏，去小春台听鹭娘弹琵琶。往东看红灯，进绛绡院找柳妈妈。梨雪阁里是香梨，绫香阁里是红绫。可以问香梨想攒钱做什么，问红绫天一亮为何要关门，也可以跟其中一位商量留宿。双方说定了，再确认交两文，放下床帐。天明后，记得再说一句话。
+
+席上还有一件小事。找琥珀问问，她写的词为什么落了温生的名字。听完两人的说法，再回二楼找执扇的流莺，她手里会多一篇《水灯》。
+
+四层泡汤。循白汽去云津汤院。问兰嫂借浴衣、寄存刀剑，找小泉试水温。热池有木阶，能直接走进去。另花一文可以选菖蒲汤或桃花汤。要拿回衣裳，回柜上还衣牌，或走出汤院。
 
 鬼市里的白事巷
 
@@ -492,6 +506,7 @@ const $=id=>document.getElementById(id);
 const topics=[],aliases={
  '鬼市里的白事巷':'白塔 栖云塔 鬼市 空棺过水 沈七 面具 素娘 纸人 纸钱 纸扎店 冥器铺 棺材 归舟窗 乌衣会 暗河 黑甲 黑市 白事',
  '堂后的七封家书':'寄魂堂 后池 纸莲 船夫 鬼市 沈七 空棺过水 后续 结局 家书',
+ '丰乐楼的三盏灯':'丰乐楼 歌舞 青楼 妓坊 留宿 夜游 兰嫂 柳妈妈 泡澡 汤院 热池 绛绡院 琥珀 开场词 水灯 陶青 鼓点',
  '丰乐楼三层西阁':'青楼 酒楼 丰乐楼 小春台 双人舞 雅间 琵琶 珠帘 花厅',
  '初次入城':'安装 解压 运行 开始 离开 退出 教学 e t h esc',
  '汴梁异闻':'支线 故事 任务 结局 选择 聊斋 看图 渡船图 n g',
@@ -571,7 +586,7 @@ function showTopic(page,q,button){
         }
       }
     });
-    if(['三条夜游路','鬼市里的白事巷','堂后的七封家书','丰乐楼三层西阁'].includes(page.title)){
+    if(['三条夜游路','鬼市里的白事巷','堂后的七封家书','丰乐楼的三盏灯','丰乐楼三层西阁'].includes(page.title)){
       const plate=nightViews.find(([prefix])=>line.startsWith(prefix));
       if(plate){
         const image=document.createElement('img');
@@ -581,6 +596,15 @@ function showTopic(page,q,button){
       }
     }
     passage.append(para);
+    if(page.title==='丰乐楼的三盏灯'){
+      const found=['二层看舞','三层听曲','四层泡汤'].findIndex(prefix=>line.startsWith(prefix));
+      if(found>=0){
+        const jump=document.createElement('a');jump.target='_blank';jump.rel='noopener';
+        jump.href='Fengle.html#'+['DANCE','ROUGE','BATH'][found];
+        const picture=document.createElement('img');picture.alt=['二楼正台','绛绡院','云津汤院'][found]+'，打开夜游帖';
+        picture.src='Views/Loft/Visit'+['00','05','15'][found]+'.jpg';jump.append(picture);passage.append(jump);
+      }
+    }
  }));
  reading.scrollTop=0;
  const hit=passage.querySelector('mark');

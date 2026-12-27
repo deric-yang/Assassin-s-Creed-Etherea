@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>丰乐楼夜游帖　·　汴水听澜</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#141f22;--night:#10181c;--gold:#dfbd85;--line:#b99c6573;--frost:#f8ebcf;--quiet:#c9bfac;--red:#c64a30;--serif:"STKaiti","KaiTi",FangSong,serif}
+body{margin:0;color:var(--frost);font:18px/1.7 "Songti SC",SimSun,serif;background:radial-gradient(ellipse at 8% 21%,#243538cf,transparent 58%),radial-gradient(ellipse at 92% 35%,#40282355,transparent 69%),var(--night);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.052;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body,button{font-synthesis:none}
+button,a{color:inherit;font:inherit;touch-action:manipulation;cursor:pointer;transition:color .22s,border-color .22s,opacity .22s}
+button{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid #ffe2a7;outline-offset:4px}
+button:hover,a:hover{color:#ffdfad}
+p,h1,h2,figure{margin:0}a{text-decoration:none}
+main{max-width:1660px;width:92vw;margin:auto;padding:clamp(16px,2.7vh,48px) 0}
+header,nav,.tail,.controls,.copy-top,footer,.viewer-top{display:flex;align-items:center;justify-content:space-between}
+header{gap:20px}
+h1{display:flex;align-items:center;gap:13px;color:#f3cf9a}
+h1 svg{width:clamp(134px,13vw,226px);height:auto;filter:drop-shadow(0 2px 1px #0008)}
+.stamp{font:16px/1.02 var(--serif);color:#fbebc9;writing-mode:vertical-rl;background:#9b3527;padding:5px 4px;border:1px solid #e77656;outline:1px solid #a43525;outline-offset:2px;transform:rotate(2deg)}
+.small,.keys,footer,.copy-top,.ctr,.viewer-top{font:14px/1.65 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;letter-spacing:.09em;color:var(--quiet)}
+.small{display:flex;gap:16px;align-items:center}
+.rule{width:1px;height:22px;display:inline-block;background:var(--line)}
+.help{color:var(--gold);gap:7px;padding:.42em 0}
+.open-book{width:22px;height:22px;stroke:currentColor;stroke-width:1.4;fill:none}
+nav{margin:clamp(17px,3.1vh,42px) 0 clamp(18px,3.1vh,40px);border-block:1px solid var(--line);position:relative}
+nav:before,nav:after,.jewel{content:"";width:7px;height:7px;background:var(--gold);transform:rotate(45deg);position:absolute}
+nav:before{left:-4px}nav:after{right:-4px}
+nav button{position:relative;display:flex;gap:clamp(8px,1.1vw,23px);padding:13px 7px;flex:1;line-height:1.33;color:#c8baa4}
+nav button+button:before{content:"";position:absolute;left:0;width:1px;height:24px;background:var(--line)}
+nav button span{font:15px/1.4 var(--serif);color:var(--gold)}
+nav button b{font:clamp(17px,1.42vw,26px)/1.4 var(--serif);letter-spacing:.09em}
+nav button[aria-pressed=true]{background:linear-gradient(to top,#c695502a,transparent);color:#ffe1a9;box-shadow:inset 0 -2px #e2b974}
+nav button[aria-pressed=true]:after{content:"";height:7px;width:7px;position:absolute;bottom:-4px;transform:rotate(45deg);background:var(--gold)}
+.spread{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(310px,1fr);gap:clamp(23px,2.3vw,48px);align-items:start}
+.scene{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;background:#0b1214;box-shadow:0 20px 36px -18px #02070aab;cursor:zoom-in}
+.scene:before,.scene:after{content:"";border:solid #d8b578a3;position:absolute;inset:-3px;pointer-events:none;z-index:2}
+.scene:before{border-width:1px}
+.scene:after{inset:3px;border-width:2px;mask:conic-gradient(at 29px 29px,#0000 75%,#000 0) 0 0,conic-gradient(at calc(100% - 29px) 29px,#000,#000 25%,#0000 0) 0 0,conic-gradient(at 29px calc(100% - 29px),#0000 50%,#000 0 75%,#0000 0) 0 0,conic-gradient(at calc(100% - 29px) calc(100% - 29px),#0000 25%,#000 0 50%,#0000 0) 0 0}
+.scene img{width:100%;height:100%;display:block;object-fit:contain}
+.film{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,1.1vw,20px);margin-top:22px}
+.film button{display:grid;gap:6px;color:var(--quiet);opacity:.72;grid-template-columns:1fr;font:clamp(14px,1.18vw,20px)/1.6 var(--serif)}
+.film figure{position:relative;aspect-ratio:16/9;border:1px solid transparent}
+.film img{width:100%;display:block}
+.film i{position:absolute;bottom:0;left:0;background:#0a1419d9;color:var(--gold);font:13px/1.75 Georgia,serif;min-width:24px}
+.film button:hover,.film button[aria-pressed=true]{opacity:1;color:var(--gold)}
+.film button[aria-pressed=true] figure{outline:1px solid #f3bf74;outline-offset:3px}
+.film button[aria-pressed=true] i{background:#a53826;color:#fff3d4}
+aside{display:flex;flex-direction:column;gap:clamp(10px,1vw,18px);padding-inline:clamp(0px,.4vw,13px)}
+.copy-top{font-size:15px;color:var(--gold);line-height:1.4}
+.copy-top span:first-child{display:flex;gap:11px;align-items:center}
+.copy-top span:first-child:before{content:"";width:20px;height:1px;background:currentColor}
+.ctr{font:italic 16px/1.4 Georgia,'Times New Roman',serif;color:var(--gold)}
+h2{font:clamp(27px,2.4vw,42px)/1.26 var(--serif);letter-spacing:.08em}
+#detail{font:clamp(17px,1.24vw,22px)/1.9 var(--serif);color:var(--frost);min-height:5.7em;text-align:justify}
+#drawing{width:100%;aspect-ratio:357/237;position:relative;background-image:url("Views/Loft/Steps.jpg");background-size:200% 200%;box-shadow:inset 0 0 19px #47291480;outline:1px solid #dfb77e9c;outline-offset:3px;margin:5px 0}
+#drawing:after{content:"北";position:absolute;top:5%;left:4%;font:15px var(--serif);color:#4f2a17;background:#f9da9cdb;padding:1px 2px}
+#here{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(45deg);background:#9c2519;border:2px solid #ffecb0;width:16px;height:16px;box-shadow:0 0 0 1px #882319,0 0 0 6px #b235205c,0 0 14px #79170e;transition:left .28s,top .28s}
+#here:after{content:"";position:absolute;inset:4px;background:#ffebbd}
+.way{color:var(--quiet);font:clamp(15px,1.02vw,18px)/1.72 "Songti SC",SimSun,serif}
+.way strong{font-weight:400;color:#f2c784}
+footer{margin-top:clamp(20px,3vh,44px);padding-top:17px;gap:9px;border-top:1px solid var(--line)}
+.controls{gap:22px}
+.controls button{gap:.6em}
+.arr{display:inline-block;width:30px;height:1px;background:currentColor;position:relative}
+.arr:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
+.prev .arr{transform:rotate(180deg)}
+.controls button:disabled{opacity:.33;pointer-events:none}
+dialog{border:1px solid #a48151;background:var(--night);color:var(--frost);padding:0;max-width:94vw;max-height:96vh;max-height:96dvh}
+dialog::backdrop{background:#040809ed}
+.close{font-size:20px;height:44px;width:46px}
+.viewer-top{margin-left:15px;color:var(--gold)}
+#full{display:block;max-height:calc(96dvh - 45px);max-width:93vw;object-fit:contain}
+#help{padding:13px 25px 26px;max-width:min(580px,91vw)}
+#help .viewer-top{margin:0 0 17px}
+#help p{font:18px/1.9 var(--serif);margin:.89em 0}
+#help a{color:var(--gold)}
+@media(min-width:1370px){.spread{grid-template-columns:minmax(0,2.5fr) minmax(362px,1fr)}}
+@media(max-width:990px){.spread{grid-template-columns:1fr}.labelwide,.keys{display:none}aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,43%);column-gap:30px;padding:4px 0}
+ #drawing{grid-column:2;grid-row:1/span 4;margin:2px 0}
+ #detail{min-height:0;font-size:19px}
+ .copy-top,h2,#detail,.way{grid-column:1}
+ .film{margin-bottom:6px}
+ .small{font-size:14px}
+ nav button{gap:5px}
+ nav button b{font-size:18px}
+}
+@media(max-width:630px){
+ main{width:91.2vw;padding-top:22px}
+ h1{gap:8px}h1 svg{width:109px}.stamp{font-size:12px;padding:4px 2px}
+ .small{gap:8px;font-size:13px}nav{margin:21px 0 17px}nav button{display:grid;gap:3px;padding:8px 0}
+ nav button b{font-size:clamp(15px,3.8vw,18px);letter-spacing:.01em}nav button span{font-size:13px}
+ .film{gap:9px;margin-top:16px}.film button{font-size:14px;gap:3px;white-space:nowrap}
+ .film i{display:none}
+ .spread{gap:13px}
+ aside{display:flex;gap:7px;padding:0}h2{font-size:27px}
+ .copy-top{font-size:14px}#detail{font-size:18px;line-height:1.75}
+ #drawing{margin:12px 0 7px}
+ footer{font-size:12px;letter-spacing:0;gap:8px}footer .controls{gap:11px}
+ .arr{width:17px}
+ .way{line-height:1.8}
+}
+@media(min-width:991px) and (min-aspect-ratio:3/2){
+ main{padding-top:1.8vh;padding-bottom:7px;max-width:clamp(920px,143vh,1750px)}
+ h1 svg{width:clamp(124px,18.5vh,218px);display:block}
+ .stamp{font-size:clamp(13px,1.74vh,17px)}
+ #ink{line-height:0}
+ nav{margin:1.86vh 0 2.28vh}nav button{padding:1.1vh 7px}
+ nav button b{font-size:clamp(18px,2.56vh,25px)}
+ .film{margin-top:1.96vh}.film button{gap:4px;font-size:clamp(14px,1.95vh,19px)}
+ aside{gap:1.28vh}
+ h2{font-size:clamp(27px,3.57vh,41px)}
+ #detail{font-size:clamp(17px,2.04vh,23px);line-height:1.78;min-height:5.34em}
+ .way{font-size:clamp(14px,1.86vh,18px)}
+ footer{padding-top:1.39vh;margin-top:2.1vh}
+}
+@media(max-width:630px){
+ .film{grid-template-columns:repeat(5,minmax(0,1fr))}.film button{min-width:0;white-space:normal;font-size:clamp(12px,3.38vw,14px)}
+ .film button span{display:block;white-space:nowrap}
+ .film img{min-width:0}.film button:nth-child(3) span{letter-spacing:-.03em}
+}
+@media(max-width:355px){.film{gap:5px}.small{font-size:12px}nav button b{letter-spacing:0;font-size:14px}.film button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1 aria-label="丰乐楼夜游帖"><span id="ink" aria-hidden="true">丰乐楼</span><span class="stamp">夜游帖</span></h1>
+  <div class="small"><span class="labelwide">汴水听澜　/　入楼指南</span><span class="rule labelwide"></span>
+   <button class="help" id="open" aria-haspopup="dialog"><svg class="open-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6L8 3L16 6L21 3V18L16 21L8 18L3 21ZM8 3V18M16 6V21"/></svg>怎么上楼</button>
+  </div>
+ </header>
+ <nav aria-label="选地方" id="halls"></nav>
+ <article class="spread">
+  <div>
+   <button id="show" aria-label="放大实机画面" class="scene" aria-haspopup="dialog"><img id="shot" width="1600" height="900" alt=""></button>
+   <div id="film" class="film" aria-label="看这一处的五幅实景"></div>
+  </div>
+  <aside aria-live="polite" aria-atomic="true">
+   <div class="copy-top"><span id="role"></span><span class="ctr" id="count"></span></div>
+   <h2 id="title"></h2><p id="detail"></p>
+   <div id="drawing" role="img"><i id="here"></i></div>
+   <p class="way"><strong id="station"></strong><span id="path"></span></p>
+  </aside>
+ </article>
+ <footer><span><span class="labelwide">汴京　·　</span>实机画面　<span id="kind"></span></span>
+  <span class="keys">左右键翻页　·　点大图看原景</span>
+  <div class="controls"><button class="prev" id="before" aria-label="上一幅"><i class="arr"></i>上一幅</button><button id="after" aria-label="下一幅">下一幅<i class="arr"></i></button></div>
+ </footer>
+ <noscript>请启用本地脚本翻阅，或阅读 <a href="Walk.txt">《丰乐楼的三盏灯》</a>。</noscript>
+</main>
+<dialog id="zoom" aria-label="实景大图"><div class="viewer-top"><span id="label"></span><button type="button" class="close" aria-label="回到夜游帖">×</button></div><img id="full" alt=""></dialog>
+<dialog id="help" aria-label="怎么上楼">
+ <div class="viewer-top"><span>丰乐楼　·　怎么上楼</span><button type="button" class="close" aria-label="收起说明">×</button></div>
+ <h2>先问迎客郎</h2>
+ <p>想从正门直接开始，打开试玩包 Windows 文件夹里的「丰乐楼夜游（不存档）.cmd」。薄暮时分，身上有四文钱。这一趟不读写原来的进度。</p>
+ <p>想继续自己的旅程，仍用 Bianjing.exe。沿虹桥东岸北行，上三叠石阶。入楼向右走两步，按 E 问迎客郎，跟着金色箭头上楼。要换地方，按 M 取消指路。</p>
+ <p>登上四层，找临河的两盏青灯。解开云雾后，舆图上就能翻看楼内图。这里的红印标出当前画面里的地点，图上方是北。</p>
+ <a href="Walk.txt" target="_blank" rel="noopener">查阅随行小引　↗</a>
+</dialog>
+<script src="Views/Loft/Lines.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=window.journey, rooms=data.book, labels=["DANCE","ROUGE","PIPA","BATH"];
+const pad=i=>String(i).padStart(2,"0");
+let room=-1, item=0;
+function printName(text){
+ const [size,asc,glyphs]=data.type;
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox",[-50,-50,size*text.length+100,size+100].join(" "));
+ svg.setAttribute("fill","currentColor");
+ [...text].forEach((letter,i)=>{
+  const line=document.createElementNS(svg.namespaceURI,"path");
+  line.setAttribute("transform","translate("+i*size+" "+asc+") scale(1 -1)");
+  line.setAttribute("d",glyphs[letter]);svg.append(line);
+ });
+ $("ink").replaceChildren(svg)
+}
+function photo(j,i){return "Views/Loft/Visit"+pad(j*5+i)+".jpg"}
+function write(id,s){$(id).textContent=s}
+function part(t,s){const e=document.createElement(t);e.textContent=s;return e}
+function nav(){
+ printName("丰乐楼");
+ rooms.forEach((p,j)=>{
+  const b=document.createElement("button");b.append(part("span",p.floor),part("b",p.name));
+  b.onclick=()=>go(j,0);$("halls").append(b)
+ })
+}
+function highlight(group,k){
+ [...$(group).children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===k)))
+}
+function go(r,k,update=true){
+ if(!rooms[r]||!rooms[r].stops[k])return;
+ const p=rooms[r],s=p.stops[k],num=5*r+k;
+ if(room!==r){
+  $("film").replaceChildren();
+  p.stops.forEach((v,i)=>{
+   const b=document.createElement("button"), f=document.createElement("figure"), c=new Image();
+   b.setAttribute("aria-label",v.person+"，"+v.title);b.onclick=()=>go(r,i);
+   c.src=photo(r,i);c.alt="";f.append(c,part("i",pad(i+1)));b.append(f,part("span",v.person==="丹娘与许四郎"?"丹娘":v.person==="琥珀与温生"?"琥珀":v.person));$("film").append(b)
+  });
+  $("drawing").style.backgroundPosition=(p.which%2*100)+"% "+(p.which>1?100:0)+"%";
+  write("station",p.floor+" · "+p.name+"　");write("path",p.walk);
+ }
+ room=r;item=k;
+ highlight("film",k);highlight("halls",r);
+ const caption=p.name+"　·　"+s.person+"　"+s.title;
+ $("shot").alt=caption;$("shot").src=photo(r,k);$("drawing").setAttribute("aria-label",caption+"的楼内位置");
+ $("drawing").style.setProperty("--x",s.x+"%");$("drawing").style.setProperty("--y",s.y+"%");
+ write("role",s.person);write("title",s.title);write("detail",s.note);
+ write("count",pad(num+1)+" / 20");write("label",caption);
+ write("kind",/Inspectvenue|Salon/.test(s.proof)?"取景机位":/Rhythm/.test(s.proof)?"跟鼓演奏":"演出镜头");
+ $("before").disabled=num===0;$("after").disabled=num===19;
+ if($("zoom").open)large();
+ if(update)try{history.replaceState(null,"","#"+labels[r]+"-"+(k+1))}catch{}
+}
+function turn(d){
+ const n=room*5+item+d;
+ if(n>=0&&n<20)go(Math.floor(n/5),n%5);
+}
+function large(){
+ $("full").alt=$("shot").alt;$("full").src=$("shot").src;
+ if(!$("zoom").open)$("zoom").showModal()
+}
+function restore(){
+ const [where,stop]=location.hash.slice(1).toUpperCase().split("-");
+ go(Math.max(labels.indexOf(where),0),/^[1-5]$/.test(stop)?Number(stop)-1:0,false)
+}
+$("show").onclick=large;$("open").onclick=()=>$("help").showModal();
+$("before").onclick=()=>turn(-1);$("after").onclick=()=>turn(1);
+for(const d of document.querySelectorAll("dialog")){
+ d.querySelector(".close").onclick=()=>d.close();
+ d.onclick=e=>{if(e.target===d||e.target===$("full"))d.close()}
+}
+window.addEventListener("keydown",e=>{
+ if($("help").open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();turn(e.key==="ArrowRight"?1:-1)}
+});
+window.addEventListener("hashchange",restore);
+nav();restore();
+</script></body></html>

@@ -75,12 +75,27 @@ void ARiverController::UpdateHiddenComponents(const FVector& ViewLocation,TSet<F
 {
     Super::UpdateHiddenComponents(ViewLocation,Hidden);
     const auto* P=Cast<ARiverRunner>(GetPawn());
+    // Preserve the player's clothes, blade state and shadow on other
+    // views. The loaned linen follows the same skeleton in this view.
+    if(P && P->Eaves && P->Eaves->Fengle.InLinen())
+    {
+        TInlineComponentArray<UPrimitiveComponent*> TravellerLayers(P);
+        const auto* Garment=P->Eaves->Fengle.Cover();
+        for(const auto* Part:TravellerLayers)if(Part!=Garment)Hidden.Add(Part->GetPrimitiveSceneId());
+        if(P->Steel.IsValid())
+        {
+            TInlineComponentArray<UPrimitiveComponent*> Gear(P->Steel.Get());
+            for(const auto* Part:Gear)Hidden.Add(Part->GetPrimitiveSceneId());
+        }
+    }
     // Looking down from the hanging light above the seven letters, the
     // runner may stand on either side of the desk or walk right up to it.
     // Exclude only the reader and equipment for this view, including the
     // short path through the shoulder. The return needs no visibility reset.
     if(P && GetViewTarget()==P && P->Mode==ERunnerMove::Courtyard && P->Eaves &&
-       P->Eaves->Current()==ERiverVisit::Vigil && P->Eaves->Blend()>.635f)
+       (P->Eaves->Current()==ERiverVisit::Vigil ||
+        (P->Eaves->Current()==ERiverVisit::Talk && P->Eaves->People.IsValidIndex(P->Eaves->Focal)
+            && P->Eaves->People[P->Eaves->Focal].UpperFloor)) && P->Eaves->Blend()>.635f)
     {
         TInlineComponentArray<UPrimitiveComponent*> Reader(P);
         for(const auto* Part:Reader)Hidden.Add(Part->GetPrimitiveSceneId());

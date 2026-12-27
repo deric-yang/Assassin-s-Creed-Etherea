@@ -34,6 +34,19 @@ def check_daybook(folder):
         raise ValueError('Broken introduction routes')
     if 'href="Walk.txt"' not in page or not (folder / 'Walk.txt').read_text(encoding='utf-8-sig').startswith('汴水听澜'):
         raise ValueError('Missing or unreadable keyboard guide')
+    if 'href="Fengle.html"' in page:
+        from portable import LOFT_FILES
+        if not all((folder/item).is_file() for item in LOFT_FILES):
+            raise ValueError('Incomplete guest guide')
+        items = (folder/'Views/Loft/Lines.js').read_text('utf8')
+        shots = json.loads(items.removeprefix('window.journey=').strip().removesuffix(';'))
+        if (shots['edition']=='校样' or len(shots['book'])!=4 or
+                any(len(hall['stops'])!=5 for hall in shots['book'])):
+            raise ValueError('Use the pictures from the sealed game')
+        for j,hall in enumerate(shots['book']):
+            for i,photo in enumerate(hall['stops']):
+                if digest(folder/f'Views/Loft/Visit{j*5+i:02d}.jpg')!=photo['sha']:
+                    raise ValueError('A picture and its source record disagree')
     pictures = PAGES
     if 'const nightViews=' in page:
         from ast import literal_eval

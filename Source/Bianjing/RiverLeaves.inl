@@ -1,7 +1,105 @@
+        void FlowerVerse(const FRiverFengle& Show,float Op)
+        {
+            // Local cue positions from the two recorded readings. The
+            // final pause leaves all four lines visible to the listener.
+            const bool Water=Show.Last==269;
+            static const TCHAR* Lines[][4]={
+                {TEXT("春风吹过小桥东"),TEXT("一树梨花半树红"),TEXT("莫问今宵谁作主"),TEXT("金翅一开百鸟相逢")},
+                {TEXT("隔水人家尽放灯"),TEXT("桥头卖酒夜三更"),TEXT("谁家灯底留名字"),TEXT("流到天明字尚清")}};
+            static constexpr float Onsets[][4][8]={
+                {{0,.24f,.64f,.88f,1.12f,1.28f,1.52f},{2.2f,2.56f,2.72f,2.96f,3.44f,3.76f,4.f},
+                 {5.12f,5.28f,5.44f,5.68f,6.2f,6.32f,6.56f},{7.28f,7.6f,7.88f,8.f,8.8f,9.12f,9.44f,10.08f}},
+                {{0,.24f,.48f,.72f,1.12f,1.36f,1.6f},{2.48f,2.72f,2.96f,3.28f,3.84f,4.16f,4.4f},
+                 {5.6f,5.92f,6.08f,6.4f,6.64f,6.88f,7.12f},{7.92f,8.16f,8.4f,8.64f,9.28f,9.68f,10.08f}}};
+            const int32 N=Water?1:0;
+            const float T=Show.Elapsed;
+            const float A=Op*FMath::SmoothStep(0.f,.413f,T)*(1.f-FMath::SmoothStep(12.96f,14.47f,T));
+            if(A<.001f)return;
+            const float Top=FMath::Max(64.f,H*.22f-56.f);
+            const float X=W-88.f;
+            Wash(W-476.f,0,476.f,H,.753f*A,true);
+            const FLinearColor Gold(1.f,.671f,.293f);
+            const FString Title=Water?TEXT("水灯"):TEXT("百鸟朝春");
+            for(int32 J=0;J<Title.Len();++J)
+                Text(Title.Mid(J,1),X,Top+J*46.f,32.5f,Alpha(Gold,A),1,.5f,48.f,true);
+            const float SealY=Top+Title.Len()*46.f+13.f;
+            Rect(X-16.f,SealY,32.f,59.f,Alpha(Lacquer,A));
+            Border(X-13.1f,SealY+2.3f,26.1f,54.2f,Alpha(Letter,.76f*A));
+            const FString Name=Water?TEXT("琥珀"):TEXT("流莺");
+            for(int32 J=0;J<2;++J)Text(Name.Mid(J,1),X,SealY+4.f+J*24.f,15.5f,Alpha(Letter,A),0,.5f);
+            Line(X-39.f,Top+6.f,X-39.f,Top+357.f,Alpha(Gold,.54f*A),1.15f);
+            for(int32 I=0;I<4;++I)
+            {
+                const auto* Words=Lines[N][I];
+                const float Lead=Onsets[N][I][0];
+                const float Fade=FMath::SmoothStep(Lead-.24f,Lead+.11f,T);
+                if(Fade<=0.f)continue;
+                for(int32 J=0;Words[J];++J)
+                {
+                    const float D=T-Onsets[N][I][J];
+                    const float Ink=.33f+.67f*FMath::SmoothStep(-.154f,.055f,D);
+                    const float Glow=FMath::SmoothStep(-.149f,0.f,D)*(1.f-FMath::SmoothStep(.078f,.427f,D));
+                    Text(FString::Chr(Words[J]),X-78.f-51.6f*I,Top+27.f+J*41.3f+(1.f-Fade)*5.f,
+                         27.f,Alpha(FMath::Lerp(Letter,Gold,Glow),Ink*Fade*A),1,.5f,44.f,true);
+                }
+            }
+        }
+
         void Audience(const ARiverEaves& E,UTexture2D* Rice)
         {
             const float Op=FMath::SmoothStep(.31f,.88f,E.Blend());
             if(Op<.003f)return;
+            if(E.Fengle.Curtain())
+            {
+                ShadeMargin(false);
+                const float Veil=E.Fengle.Shade();
+                if(Veil>0.f)Rect(0,0,W,H,FLinearColor(.004f,.002f,.001f,Veil));
+                if(E.Fengle.Scene==FRiverFengle::EScene::Sticks)
+                {
+                    const auto& Beat=E.Fengle;
+                    const float T=Beat.Elapsed-Beat.First;
+                    const float Focus=FMath::SmoothStep(.22f,.83f,Beat.Elapsed)*Op;
+                    const float X=W*.5f,Y=H-119.f;
+                    const FLinearColor Gold=Alpha(FLinearColor(1.f,.685f,.25f),Focus);
+                    const FLinearColor Bone=Alpha(Letter,Focus);
+                    const FLinearColor Clay=Alpha(FLinearColor(.777f,.313f,.198f),Focus);
+                    Wash(X-360,Y-36,720.f,103.f,.81f*Focus,true);
+                    Line(X-159,Y,X+159,Y,Alpha(Parchment,.335f*Focus),1.f);
+                    for(int32 I=0;I<5;++I)
+                    {
+                        const float K=X+(I-2)*64.f;
+                        const bool Hit=(Beat.Struck>>I)&1;
+                        const bool Miss=!Hit && (T>I+.179f || ((Beat.Played>>I)&1));
+                        const float D=I-T;
+                        const float A=FMath::Clamp(D,0.f,1.f);
+                        Diamond(K,Y,9.6f,Hit?Gold:Miss?Clay:Bone,1.83f);
+                        if(Hit || Miss)Diamond(K,Y,3.31f,Hit?Gold:Clay,4.f);
+                        if(!Miss && !Hit && D>-.179f && D<=1.f)
+                        {
+                            Diamond(K,Y,10.f+16.f*A,Gold,3.2f);
+                            if(D<.179f)Diamond(K,Y,3.45f,Bone,3.76f);
+                        }
+                        if((Beat.Perfect>>I)&1)Diamond(K,Y,14.1f,Gold,1.1f);
+                    }
+                    const bool Done=T>=4.45f;
+                    const bool Just=Beat.Elapsed-Beat.Marked<.469f;
+                    const TCHAR* Feedback=FMath::Abs(Beat.Offset)<.093f?TEXT("正中"):
+                        FMath::Abs(Beat.Offset)<.179f?TEXT("合拍"):Beat.Offset<0.f?TEXT("早了"):TEXT("迟了");
+                    Text(Done?Beat.Verdict():Just?FString(Feedback):
+                         FString(TEXT("金线合拢时按空格或左键，跟五声重鼓")),
+                         X,Y+24.f,18.6f,Just && !Done?Gold:Bone,0,.5f,612.f,true,3);
+                    Text(E.Fengle.Caption(),84.f,H-78.f,16.f,Alpha(Parchment,Op),0,0,328,true,8);
+                }
+                else if(E.Fengle.Verse())
+                {
+                    FlowerVerse(E.Fengle,Op);
+                    Text(E.Fengle.Last==269?TEXT("《水灯》　琥珀作词　流莺吟诵"):TEXT("《百鸟朝春》　流莺开场　青鸾领舞"),
+                         W*.5f,H-91.f,20.f,Alpha(Letter,Op),0,.5f,868.f,true,19);
+                }
+                else Text(E.Fengle.Caption(),W*.5f,H-91.f,22.f,Alpha(Letter,Op),0,.5f,940.f,true,17);
+                Text(TEXT("E　离开"),W-61.f,H-78.f,16.f,Alpha(Parchment,Op),0,1,0,true);
+                return;
+            }
             if(E.Current()==ERiverVisit::Overlook)
             {
                 ShadeMargin(false);

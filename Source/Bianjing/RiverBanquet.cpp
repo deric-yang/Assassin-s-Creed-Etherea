@@ -1,14 +1,16 @@
 #include "RiverBanquet.h"
+#include "RiverDoorway.h"
 #include "RiverEaves.h"
 #include "RiverChamber.h"
 #include "RiverAssets.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "RiverMotion.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 
 namespace River::Banquet
 {
-static FString Reading(const ARiverEaves& H,int32 Number)
+FString Reading(const ARiverEaves& H,int32 Number)
 {
     const FString Id=FString::Printf(TEXT("D%03d"),Number);
     if(const auto* Line=H.Recital.Lines.FindKey(Id))return *Line;
@@ -21,12 +23,42 @@ bool Speak(ARiverEaves& H,int32 Which)
     if(!H.Sites.IsValidIndex(H.Selected))return false;
     const FMeeting& S=H.Sites[H.Selected];
     if(!S.Tag.StartsWith(TEXT("Feast")))return false;
+    if(H.Fengle.Talk(H,Which))return true;
     const bool Fan=S.Tag==TEXT("FeastSong");
     const bool Tutor=S.Tag==TEXT("FeastMaster");
     const bool Guest=S.Tag==TEXT("FeastNoodles");
     const auto Heard=[&](int32 Index){return H.Speech==Reading(H,Index);};
     const auto Owns=[&](const TCHAR* Id){return H.Journal.Satchel.Contains(Id);};
     H.Choices.Reset();H.Highlight=0;
+    if(S.Tag==TEXT("FeastDoor"))
+    {
+        using namespace River::Doorway;
+        H.Aside.Reset();
+        if(Which==INDEX_NONE)
+        {
+            H.Speech=Reading(H,155);
+            H.Choices.Add(TEXT("我想看看楼上的歌舞。"));
+            H.Choices.Add(TEXT("想找位姑娘作伴，去哪儿？"));
+            H.Choices.Add(TEXT("赶了一天路，想泡个热汤。"));
+            return true;
+        }
+        const bool Third=Heard(271);
+        if(!Third && (!Heard(155) || Which>2))return false;
+        if(Third && Which>1)return false;
+        if(!Third && Which==1)
+        {
+            H.Speech=Reading(H,271);
+            H.Choices.Add(TEXT("我去西边花厅听听琵琶。"));
+            H.Choices.Add(TEXT("想留宿一晚，怎么去绛绡院？"));
+            return true;
+        }
+        H.Speech=Reading(H,Third?272+Which:(Which==0?270:274));
+        // A spoken direction temporarily takes priority over an atlas pin.
+        // It never awards the lookout, writes to the journal or displaces a pin.
+        H.Fengle.Guide=Third?(Which==0?Music:Rouge):(Which==0?Dance:Bath);
+        H.Aside=TEXT("沿金色箭头上楼　·　打开舆图或离楼便可取消指路");
+        return true;
+    }
     if(Which==INDEX_NONE)
     {
         if(Fan && Owns(TEXT("DoubleFan")))
@@ -93,6 +125,7 @@ bool Speak(ARiverEaves& H,int32 Which)
 
 void Gather(ARiverEaves& H)
 {
+    H.Showers=River::Asset<UMaterialParameterCollection>(TEXT("Surfaces/MPC_Showers"));
     const auto Page=Read(TEXT("Diners"));
     if(!Page){UE_LOG(LogTemp,Error,TEXT("BIAN missing supper plan"));return;}
     const auto Point=[](const FJsonObject& Row,const TCHAR* Field)
@@ -115,7 +148,7 @@ void Gather(ARiverEaves& H)
         N.Job=Row.GetStringField(TEXT("job"));
         Row.TryGetStringField(TEXT("portrait"),N.Portrait);
         N.bCrowdOnly=!Row.HasField(TEXT("key"));
-        const bool OnStaff=N.Job==TEXT("Attendant") || N.Job==TEXT("Market") || N.Job==TEXT("Listen");
+        const bool OnStaff=N.Job==TEXT("Attendant") || N.Job==TEXT("Market") || N.Job==TEXT("Listen") || N.Job==TEXT("Gallery");
         if(!OnStaff)N.Service=FName(*N.Job);
         FString Style;
         if(OnStaff && !N.Path.IsNearlyZero() && Row.TryGetStringField(TEXT("gait"),Style))
@@ -129,7 +162,8 @@ void Gather(ARiverEaves& H)
                 Row.GetNumberField(TEXT("face")),H.People.Num()-1,Row.GetNumberField(TEXT("reach"))});
         }
         N.bChamber=Row.HasField(TEXT("chamber")) && Row.GetBoolField(TEXT("chamber"));
-        N.Seated=N.Service=="Anecdote" || N.Service=="Salute" || N.Service=="Strings" ||
+        if(Row.HasField(TEXT("upper")))N.UpperFloor=Row.GetIntegerField(TEXT("upper"));
+        N.Seated=N.Job==TEXT("Gallery") || (N.UpperFloor && Row.GetBoolField(TEXT("seated"))) || N.Service=="Anecdote" || N.Service=="Salute" || N.Service=="Strings" ||
             N.Service=="SilkPipe" || N.Service=="SilkLute" || N.Service=="SilkFold" ||
             N.Service=="SilkPearl" || N.Service=="SilkPatron";
     }
@@ -143,6 +177,9 @@ bool InRoom(const FVisitor& N,double Distance,double Height)
     const bool Stage=N.Service=="Soloist" || N.Service=="Strings";
     const bool Floor=N.At.Z<847. && FMath::Abs(N.At.Y+13460.)<1091. && N.At.X>7210. && N.At.X<10580.;
     const double Grace=N.Body && N.Body->IsVisible()?249.:0.;
+    if(N.UpperFloor==2 && N.At.X>9180. && N.At.X<10220. && N.At.Y>-14600. && N.At.Y<-13920.)
+        return Distance<3190.+Grace && FMath::Abs(Height)<1190.;
+    if(N.Service=="MistFlower" && FMath::Abs(Height)<473. && Distance<2430.+Grace)return true;
     if(N.bChamber)return Distance<1990.+Grace && FMath::Abs(Height)<477.+.46*Grace;
     return Distance<(Stage || Floor?3980.:2690.)+Grace+.5*N.Path.Size() &&
         (Stage || Floor || FMath::Abs(Height)<1000.+.46*Grace);

@@ -90,7 +90,7 @@ class Drawing:
                          heading(a,b),view=cam,name='BowerWall')
     def post(self,x,t,z,h,r=.19,style='heart'):
         self.add('post',site(x,t,z),site(x,t,z+h),(r,),style)
-        if self.w:self.w.solid(site(x,t,z+.5*h),(r*1.84,r*1.84,h),view=False,name='BowerColumn')
+        if self.w:self.w.solid(site(x,t,z+.5*h),(r*1.84,r*1.84,h),view=style!='veranda' and abs(t)<6.,name='BowerColumn')
     def lit(self,x,t,z,lm=174.,d=5.3,hue=(1.,.426,.179)):
         self.lights.append((site(x,t,z),hue,lm,d))
         if self.w:self.w.lamp(site(x,t,z),hue,lm,d)
@@ -126,7 +126,16 @@ def main_hall(g):
             for s in (-1,1):
                 a,b=sorted((s*INNER,s*EDGE))
                 g.deck(FRONT,BACK,a,b,z)
-                g.rail(site(FRONT+4.1,s*(INNER+.08),z),site(BACK-4.1,s*(INNER+.08),z))
+                if n==1 and s<0:
+                    # A widened listening gallery faces the feather stage.
+                    # One survey drives both the floor and the cut balustrade.
+                    start,end,tip=93.25,BACK-4.1,-2.62
+                    g.deck(start,end,-INNER,tip,z,.32,'stage')
+                    g.rail(site(FRONT+4.1,-INNER-.08,z),site(start,-INNER-.08,z))
+                    g.rail(site(start,-INNER-.08,z),site(start,tip-.078,z),'key')
+                    g.rail(site(start,tip-.078,z),site(end+.08,tip-.078,z),'key')
+                else:
+                    g.rail(site(FRONT+4.1,s*(INNER+.08),z),site(BACK-4.1,s*(INNER+.08),z))
             g.deck(FRONT,FRONT+4.1,-INNER,INNER,z)
             g.deck(BACK-4.1,BACK,-INNER,INNER,z)
             for x in (FRONT,BACK):
@@ -185,7 +194,13 @@ def main_hall(g):
     for s in (-1,1):
         for x in (72.28,76.23,80.49,84.75,89.,93.25,97.51,101.77,105.72):
             # Posts supporting the clerestory and the open stair roof.
-            for t in (5.885,11.036):g.post(x,t*s,HIGH,4*RISE,.202 if t<6. else .173)
+            for t in (5.885,11.036):
+                if x==97.51 and t==5.885 and s<0:
+                    # Open the view between the listening gallery and the
+                    # dance. A braced beam catches the upper post.
+                    g.post(x,-t,HIGH,RISE,.202)
+                    g.post(x,-t,level(2),2*RISE,.202,'transfer')
+                else:g.post(x,t*s,HIGH,4*RISE,.202 if t<6. else .173)
     for x in (72.28,105.72):
         for t in (-3.28,3.28):g.post(x,t,HIGH,4*RISE,.227)
 

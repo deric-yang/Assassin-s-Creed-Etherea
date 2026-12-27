@@ -34,6 +34,9 @@ def normalize(crossing):
     # Before the woodblock and the children’s copybook existed.
     crossing.setdefault('primer', 0)
     crossing.setdefault('verses', 0)
+    # Stories and purchases at Fengle postdate this fixture. An absent
+    # field means the guest has neither paid for a room nor claimed credit.
+    crossing.setdefault('fengle', 0)
     return crossing
 
 

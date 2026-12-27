@@ -43,12 +43,17 @@ ORIOLE=np.array([
   [-21, 45,88, 87,  7, -5, 24],
   [-41, 24,79, 67, 31, 18, 14],
   [-26, 18,33, 64, 46,-15,-26]])
-def score(clip):
-    m=Score(clip)
-    mirror=1 if clip=='SilkWillow' else -1
+def score(clip,m=None):
+    if m is None:m=Score(clip)
+    plumage=clip in ('SpringBird','SpringSwift')
+    mirror=1 if clip in ('SilkWillow','SpringBird') else -1
     t=m.t
     z=m.zero
     b=(t if mirror==1 else (t-.817+.102*sin(m.a*2))%16.)
+    if plumage:
+        # The first solo breaks into a held wing, then accelerates through
+        # the turn. The understudy starts on the answering phrase.
+        b=(b+.19*sin(t*pi/2.)+.096*sin(t*pi*.375)+(0. if mirror==1 else 2.))%16.
     def sway(p):return band(p,b)
     def hold(*p):return pair(b,*p)
     # One low interrupted courtesy, a suspended leg and the returning turn.
@@ -110,6 +115,15 @@ def score(clip):
         phase=(b+(.147 if mirror<0 else 0.)+(.077 if key<0 else 0.))%16.
         e,j,flex,crook,roll,pitch,yaw=rad(band(cue,phase).T)
         e+=.061*sin(phase*pi)
+        if plumage:
+            rise=pair(b,1.,2.3,2.8,4.14)+pair(b,11.64,12.85,13.16,14.81)
+            wing=pair(b,4.52,5.64,6.63,7.93)
+            e=lerp(e,rad(46.+key*9.+6.*sin(b*2.*pi)),rise)
+            e=lerp(e,rad(67. if key>0 else 25.),wing)
+            j=lerp(j,rad(8.),wing)
+            flex=lerp(flex,rad(19.),wing)
+            roll+=.148*sin(phase*pi*2.)
+            yaw+=.195*sin(phase*pi*1.5-.072)
         u=pt(cos(e)*sg*cos(j),sin(e),cos(e)*sin(j))
         above=pt(-sin(e)*sg*cos(j),cos(e),-sin(e)*sin(j))
         sideway=pt(-sin(j)*sg,z,cos(j))

@@ -9,7 +9,7 @@ from silk_drape import Tailor
 from silk_score import *
 STACK=ROOT/'Content/River/Data/Chamber'
 MAGIC=0x534c4b31
-OBJECTS=['','SilkEwer','SilkKettle','SilkFan','BowerHarp','SilkFlute','HalfScull','ColdShackle','SecretHatch']
+OBJECTS=['','SilkEwer','SilkKettle','SilkFan','BowerHarp','SilkFlute','HalfScull','ColdShackle','SecretHatch','SpringBaton','SpringFolio','SpringTowel']
 SWAP=np.eye(3)[[0,2,1]]
 B=np.array([[0.,-1,0],[0,0,1],[1,0,0]])
 def join(parts,n,layer,clip):
@@ -32,7 +32,7 @@ def join(parts,n,layer,clip):
     uv=np.concatenate(uv)
     c=np.concatenate(shades)
     tri=np.concatenate(indices)
-    if layer==0 and clip in ('SilkWine','SilkTea'):
+    if layer==0 and clip in ('SilkWine','SilkTea','RougeWine'):
         c[-70:]=[.82,.648,.302] if clip=='SilkTea' else [.986,.836,.584]
     assert np.isfinite(ps).all() and np.isfinite(c).all()
     assert ps[:,:,1].min()>-.041
@@ -52,7 +52,8 @@ def join(parts,n,layer,clip):
 def encode(name,actor=None):
     s=build(name) if actor is None else actor
     m=s.finish()
-    layers=2 if actor is None and name!='SilkPatron' else 0
+    finish=getattr(s.spec,'dress','') if hasattr(s,'spec') else ''
+    layers=1 if finish=='stream' else 2 if finish or (actor is None and name!='SilkPatron') else 0
     data=Tailor(s,m) if layers else None
     step=data.step if layers else 1
     n=(s.frames-1)//step
@@ -62,12 +63,16 @@ def encode(name,actor=None):
     scale=1.
     prop=''
     if s.props:
-        (prop,(p,q,scale)),=s.props.items()
+        (prop,(p,q,scale)),=[(k,v)for k,v in s.props.items() if k!='SpringTwin']
         array[:,2:5]=p[:-1]@SWAP.T*100.
         array[:,5:]=R.from_matrix(SWAP@q[:-1]@B).as_quat()
         assert np.max(mag(p[1:]-p[:-1]))<.052
     else:array[:,-1]=1.
     raw=array.tobytes()
+    if prop=='SpringBaton':
+        p,q,size=s.props['SpringTwin']
+        assert size==scale and np.max(mag(p[1:]-p[:-1]))<.052
+        raw+=np.column_stack((p[:-1]@SWAP.T*100.,R.from_matrix(SWAP@q[:-1]@B).as_quat())).astype('<f4').tobytes()
     details=[]
     for ix in range(layers):
         content,row=join(data.parts,n,ix,name)

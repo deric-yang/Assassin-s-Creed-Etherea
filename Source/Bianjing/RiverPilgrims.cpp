@@ -311,8 +311,10 @@ void ARiverEaves::PeopleStep(float Dt)
         const double Range=FVector::Dist(N.At+.5*N.Path,Here);
         const bool Focus=I==Focal;
         const bool Wine=!N.Service.IsNone();
+        const bool Gallery=N.Job==TEXT("Gallery");
         const bool Ready=!N.HasCues() || River::Chamber::Ready(N,Range,Here.Z-N.At.Z,Focus);
         const bool Near=Ready && ((Wine?River::Banquet::InRoom(N,Range,Here.Z-N.At.Z):
+            Gallery?(Range<2260. && FMath::Abs(Here.Z-N.At.Z)<815.):
             SameStreet(N) && Range<4130.+N.Path.Size()*.5) || Focus);
         if(!Near)
         {
@@ -368,6 +370,7 @@ void ARiverEaves::PeopleStep(float Dt)
                 N.Motion->bSmall=true;
                 N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Pause","Call","Wave","Nod"});
             }
+            else if(Gallery)N.Motion->LoadLibrary(N.Type,{"Stalls","Clap"});
             else if(N.Seated)N.Motion->LoadLibrary(N.Type,{"ReadSeat"});
             else N.Motion->LoadLibrary(N.Type,{"Rest","Walk","Talk","Nod","Carry","Pick","Point","Pause","Call"});
             if(!Wine && !N.Path.IsNearlyZero())
@@ -436,7 +439,18 @@ void ARiverEaves::PeopleStep(float Dt)
             N.Flinch-=Dt;
             if(!Wine && N.Workshop.IsNone()){Pose="Call";Rate=.84f;}
         }
-        if(N.Seated && !Wine)
+        if(Gallery)
+        {
+            // One group begins applauding before the dancer's last turn.
+            // The rest join after her salute, several sit out each refrain.
+            const double Cycle=FMath::Fmod(Age+1.462+FMath::Sin(N.Phase)*.517,16.);
+            const bool Cheers=Cycle<1.321+.58*FMath::Cos(3.*N.Phase)
+                || (Cycle>7.52 && Cycle<8.98 && FMath::Sin(2.*N.Phase)>.19);
+            const bool Join=FMath::Cos(FMath::FloorToDouble((Age+1.46)/16.)+N.Phase) > -.712;
+            Pose=Cheers && Join?"Clap":"Stalls";
+            Rate=1.f+.156f*float(FMath::Sin(3.13*N.Phase));
+        }
+        else if(N.Seated && !Wine)
         {
             // Look away on an alarm without playing a standing flinch
             // through the top of the table or letting the book vanish.

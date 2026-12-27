@@ -1,0 +1,71 @@
+{
+  "provider": "OpenAI ImageGen",
+  "tool": "imagegen",
+  "purpose": "Measured foldout plans for the player. North up. No labels or route state baked in.",
+  "input": "Design/Survey/FourHalls.png",
+  "source": "Tools/fengle_survey.py",
+  "survey": "ae21f52e2951dbafd49432c08e410f14451346442146fa0e4b6a1f05be521447",
+  "painting": "84635711121e90b48404f33456906be3a0bf94ac76e620b4078f170e248e7cf0",
+  "size": [
+    1536,
+    1024
+  ],
+  "pages": [
+    76,
+    77,
+    78,
+    79
+  ],
+  "prompt": "将提供的精确游戏地图底稿转绘成一幅精致的北宋界画舆图，横图，3:2长宽比，四格无字的古建筑室内平面测绘画稿。第一要求是严格按输入图的像素位置，保留上左、上右、下左、下右各宽一半高一半的2×2格子构图，每格的四至、相对尺寸和所有走道、壁板、两段楼梯、桌椅、门洞、木栈桥、镂空中庭、水池平面位置完全不变，供游戏精准叠加人物坐标。各格独立，没有框线或标题。视角严格垂直向下90度，平面俯视，屋顶完全揭开，所有横线保持水平，竖线保持竖直，无透视，无倾角。肌理是磨旧的茶色绢本小楷工笔淡彩，墨线勾勒，极精巧的中国宋代木楼纹样，细木地板、绳纹栏杆、古典屏风、少量朱红灯笼、含蓄的青绿与琥珀色、水墨矿物颜料薄染，极少量金粉。深棕色矩形是中庭深井中向下望去的下层，须保持深褐色暗部，可点缀极小暗金灯火，不能填满。浅褐色的其余空白处是旧纸上淡远的留白，有些许轻云与松枝。左上格是西阁小戏台与雅座，左上房间左侧棕色舞台有古筝和琵琶；右上格是四个小厢楼与两对桥相连的戏楼全景，红块是戏台，中央深褐色长方形务必保持空的中庭，四角四间房不可缺。左下格主体是位在该格右下角的一间有两张红罗帐床的花楼，左上角是下层暗部。右下格是木制浴堂，中央深褐色矩形天井，右边蓝绿色长方形水池和下边青绿色拐角小池严格保留，有少量粉色花瓣和细波。清晰且优雅，笔法洗练，色彩古雅协调。不要任何文字、人物、数字、印章、标志和水印。",
+  "built": "Design/Survey/FourHallsAsBuilt.png",
+  "installed": "19251cfd7e99d2212517dc8117799d03a87c9a6b2542cab7b3ff392b81624522",
+  "comparison": {
+    "size": [
+      2142,
+      1422
+    ],
+    "changed_pixels": [
+      0,
+      0,
+      0,
+      1585
+    ],
+    "bounds": [
+      1516,
+      973,
+      2006,
+      1278
+    ],
+    "floors": [
+      [
+        60.0,
+        -26.4,
+        11.6,
+        9.2,
+        16.2
+      ],
+      [
+        57.82,
+        -28.56,
+        5.73,
+        3.866,
+        11.88
+      ],
+      [
+        85.66,
+        1.0,
+        11.35,
+        8.42,
+        16.2
+      ],
+      [
+        69.73,
+        -16.68,
+        8.48,
+        6.57,
+        20.52
+      ]
+    ]
+  },
+  "note": "The retained measured input precedes three refinements to fittings around the baths. The final measurement uses the same planes, landmarks and doorways. Player positions, routes and labels remain live."
+}

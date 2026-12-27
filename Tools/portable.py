@@ -17,6 +17,10 @@ COOKED = ('Bianjing-Windows.pak', 'Bianjing-Windows.ucas', 'Bianjing-Windows.uto
           'global.ucas', 'global.utoc')
 
 
+LOFT_FILES = ('Fengle.html','Views/Loft/Lines.js','Views/Loft/Steps.jpg',
+              *(f'Views/Loft/Visit{n:02d}.jpg' for n in range(20)))
+
+
 def evening_views(daybook):
     if 'const nightViews=' not in daybook:
         return ()
@@ -33,6 +37,12 @@ def staged(folder):
     if (folder / 'Daybook.html').is_file():  # Legacy builds shipped only Walk.txt.
         names.add('Daybook.html')
         names.update('Views/' + image + '.jpg' for image in PAGES)
+    visit = '丰乐楼夜游（不存档）.cmd'
+    if visit in (folder / 'Walk.txt').read_text('utf-8-sig'):
+        if (folder / visit).read_text('ascii') != (ROOT / 'Tools/FengleTour.cmd').read_text('ascii'):
+            raise ValueError('Unexpected night tour command')
+        names.add(visit)
+        names.update(LOFT_FILES)
     names.update('Credits/' + item + '.txt' for item in CREDITS)
     if 'Kimodo-SOMA-RP-v1' in (folder / 'Credits' / 'Sources.txt').read_text(encoding='utf-8-sig'):
         names.update('Credits/' + item + '.txt' for item in NIGHT_CREDITS)

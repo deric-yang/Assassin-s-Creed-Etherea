@@ -11,8 +11,9 @@ OUT=ROOT/'SourceAssets/Architecture'
 OUT.mkdir(exist_ok=True,parents=True)
 # These are sRGB swatches, reduced to linear for engine and glTF.
 SWATCH={
+  'SteamWater':'608484','SteamJet':'aadadc','SteamCloud':'bfdcd8',
   'WellWater':'0c3235','BreathLight':'32b8b9','WickCore':'ffd070','PaperAsh':'d4bc94','LotusRice':'d8b881',
-  'Egrets':'d9c4a3','CupRill':'39676c','CupPour':'80a7a6',
+  'Nightingales':'134340','Egrets':'d9c4a3','CupRill':'39676c','CupPour':'80a7a6',
   'ShaftLight':'9fbdb8','SilkFall':'8aa6a3','FallSpray':'c4d1c5',
   'IncenseStone':'53463f','BeddedStone':'625f53','CliffBand':'696c59','MossySpur':'636752','TwoHawsers':'928164','WashingDay':'986444','CloudQuarters':'bb8247','SongPetals':'c08a57','SevenCrossings':'bd9764','HeavenlyMusicians':'265d58','SnowInSummer':'bdaf92','StudySheets':'e2cdaa',
   'HermitageGrass':'657436','ElmSpray':'637d3c','FirSpray':'395043','Kerria':'b67a35',

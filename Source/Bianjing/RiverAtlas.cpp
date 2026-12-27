@@ -534,15 +534,28 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
         }
         break;
     }
-    case 76:
+    case 76: case 77: case 78: case 79:
     {
-        E.Title=TEXT("小春台");
-        E.Kind=TEXT("丰乐楼　·　三层西阁");
+        struct FRoomPage { const TCHAR* Title;const TCHAR* Floor;const TCHAR* Meet;const TCHAR* A;const TCHAR* B;const TCHAR* C; };
+        static constexpr FRoomPage Rooms[]={
+            {TEXT("小春台"),TEXT("三层西阁"),TEXT("FeastSilkWelcome"),TEXT("沿东岸上三叠石阶，进丰乐楼。"),
+             TEXT("登上三层，沿北廊绕回西边。"),TEXT("穿花屏听琵琶。想留宿，去对面绛绡院。")},
+            {TEXT("百鸟朝春"),TEXT("二层歌舞场"),TEXT("FeastSpringBird"),TEXT("北梯上二楼，过彩门，循鼓声往东。"),
+             TEXT("邀青鸾领舞，也可听流莺开场。"),TEXT("西北角的排场房里，燕双正试新袖。")},
+            {TEXT("绛绡院"),TEXT("三层东南花楼"),TEXT("FeastRougeHost"),TEXT("上三层，沿南廊向东，过桥进院。"),
+             TEXT("留宿先问柳妈妈，再同姑娘商量。"),TEXT("来路上，琥珀和温生正为一首词闹别扭。")},
+            {TEXT("云津汤院"),TEXT("四层浴堂"),TEXT("FeastMistKeeper"),TEXT("由北梯登顶，找兰嫂领木屐和浴巾。"),
+             TEXT("东侧热池有木阶，南廊另有花汤。"),TEXT("先试水温不收钱。出浴后去西边歇脚。")}
+        };
+        const auto& Room=Rooms[Page-River::Doorway::Music];
+        E.Title=Room.Title;
+        E.Kind=FString(TEXT("丰乐楼　·　"))+Room.Floor;
         E.Destination=River::Doorway::Target(Page);
-        E.bComplete=P.Eaves && P.Eaves->Visited.Contains(TEXT("FeastSilkWelcome"));
-        E.Lines={TEXT("沿东岸上三叠石阶，进丰乐楼。"),TEXT("从侧梯上三层，绕回西边。"),TEXT("穿过花屏是小春台。后面还有雅间。")};
-        E.Trail={{16.38,-86.71},{16.38,-91.97},{22.13,-95.99},{22.16,-105.},{21.42,-120.83},
-            {22.46,-134.6},{74.14,-134.6},{74.14,-147.7},{74.14,-152.}};
+        E.bComplete=P.Eaves && P.Eaves->Visited.Contains(Room.Meet);
+        E.Lines={Room.A,Room.B,Room.C};
+        TArray<FVector> Path;
+        River::Doorway::Trace(Page,Path);
+        for(const auto& At:Path)E.Trail.Add(FVector2D(At.X,At.Y));
         break;
     }
     case 60:case 61:case 62:case 63:case 64:case 65:case 66:case 67:
@@ -576,7 +589,7 @@ FAtlasEntry FAtlasEntry::Find(const ARiverRunner& P,int32 Page)
             {TEXT("槐下面馆"),TEXT("书肆街　·　面馆"),{-36.37,-70.95,.198},271,272,
              TEXT("从书摊往东走，过代书铺。"),TEXT("转身找蓝布棚子，面就晾在门边。"),TEXT("问问安三，谁最爱往面里添醋。"),TEXT("夫子点一碗面，要用半碗醋。")}
         };
-        static_assert(60+UE_ARRAY_COUNT(Sites)==68 && ARiverRunner::ChartPages==River::Doorway::Music+1);
+        static_assert(60+UE_ARRAY_COUNT(Sites)==68 && ARiverRunner::ChartPages==River::Doorway::Bath+1);
         const auto& Spot=Sites[Page-60];
         E.Title=Spot.Name;E.Kind=Spot.Where;E.Destination=Spot.Door;
         E.bComplete=Cast && Cast->Greeted(Spot.From,Spot.To);

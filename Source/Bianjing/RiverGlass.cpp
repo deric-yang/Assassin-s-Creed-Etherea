@@ -374,7 +374,20 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
                     Fov=Width;
                 };
                 const auto Part=Person.bChamber?Person.Service:Person.Workshop;
-                if(Part=="AshSkiff")Box(149.,71.,143.,119.,33.,59.f);
+                if(Part=="SpringBird" || Part=="SpringSwift")Box(198.,58.,121.,101.,52.,70.f);
+                else if(Part=="SpringPulse")Box(156.,-53.,133.,114.,38.,66.f);
+                else if(Part=="SpringSong")Box(161.,-72.,148.,121.,38.,61.f);
+                else if(Part=="RougeLap")Box(156.,59.,141.,121.,33.,61.f);
+                else if(Part=="RougeVisitor")Box(26.,172.,133.,113.,37.,58.f);
+                else if(Part=="RougeHost")Box(149.,26.,161.,127.,34.,62.f);
+                else if(Part=="RougeReader")Box(91.,93.,136.,103.,27.,58.f);
+                else if(Part=="RougeWine")Box(103.,-95.,143.,124.,26.,62.f);
+                else if(Part=="RougePear")Box(108.,-67.,129.,111.,29.,66.f);
+                else if(Part=="RougePeony")Box(129.,-15.,144.,125.,28.,61.f);
+                else if(Part=="MistKeeper")Box(147.,46.,151.,128.,34.,62.f);
+                else if(Part=="MistPour")Box(136.,-82.,146.,105.,34.,68.f);
+                else if(Part=="MistCloth" || Part=="MistBask" || Part=="MistFlower")Box(141.,44.,142.,112.,36.,62.f);
+                else if(Part=="AshSkiff")Box(149.,71.,143.,119.,33.,59.f);
                 else if(Part=="AshDoor")Box(155.,-69.,155.,132.,35.,60.f);
                 else if(Part=="AshCuff")Box(150.,76.,133.,114.,29.,62.f);
                 else if(Part=="AshOrder")Box(162.,78.,146.,140.,44.,62.f);
@@ -635,6 +648,7 @@ void ARiverEaves::Lens(FMinimalViewInfo& Out)const
         case V::Valley:From=K(-161.,83.,197.);To=K(1407.,254.,-29.);Fov=72.f;break;
         default:break;
     }
+    Fengle.Camera(From,To,Fov);
     const float B=Blend();
     const FRotator Behind=Out.Rotation;
     Out.Location=FMath::Lerp(Out.Location,From,double(B));

@@ -415,6 +415,7 @@ void ARiverHUD::BeginPlay()
     Calligraphy=River::Asset<UTexture2D>(TEXT("Scroll/T_Locations"));
     RicePaper=River::Asset<UTexture2D>(TEXT("Scroll/T_Fisher"));
     Leaves=River::Asset<UTexture2D>(TEXT("Scroll/T_TwoLeaves"));
+    UpperPlans=River::Asset<UTexture2D>(TEXT("Scroll/T_FourHalls"));
 }
 void ARiverHUD::DrawHUD()
 {
@@ -474,7 +475,7 @@ void ARiverHUD::DrawHUD()
         if(!MountSilk && FMath::Abs(B.W/B.H-1672.f/941.f)>.003f)
             MountSilk=BianScroll::Mount();
         auto* Trip=URiverWayfare::Current(*P);
-        if(!Trip || !Trip->Moving() || Trip->Time<.359f)B.Chart(*P,Place(V),Painting,MountSilk,Vapour,Leaves);
+        if(!Trip || !Trip->Moving() || Trip->Time<.359f)B.Chart(*P,Place(V),Painting,MountSilk,Vapour,River::Doorway::HousePage(P->ChartPage)?UpperPlans:Leaves);
         if(Trip)
         {
             // A skipped journey may be shorter than the normal calligraphy
@@ -691,18 +692,27 @@ void ARiverHUD::DrawHUD()
             B.Text(Record?TEXT("B　行囊　　N　异闻　　M　舆图　　H　指引"):TEXT("M　舆图　　 H　指引"),W-49,52,14,Letter,2,1,0,true,32);
         }
         if(P->Eaves && P->Eaves->Journal.bReady)B.Lead(*P);
-        if(P->Bookmark || P->Scroll.RoofPin!=INDEX_NONE)
+        const int32 LocalGuide=P->Eaves?P->Eaves->Fengle.Guide:0;
+        const int32 Pointer=LocalGuide?LocalGuide:P->Bookmark;
+        if(Pointer || P->Scroll.RoofPin!=INDEX_NONE)
         {
-            const auto Mark=P->Bookmark?FAtlasEntry::Find(*P,P->Bookmark):P->Scroll.HighMark();
+            FAtlasEntry Mark;
+            if(LocalGuide)
+            {
+                using namespace River::Doorway;
+                Mark.Title=LocalGuide==Dance?TEXT("二层 · 歌舞正台"):LocalGuide==Music?TEXT("三层 · 西花厅"):
+                    LocalGuide==Rouge?TEXT("三层 · 绛绡院"):TEXT("四层 · 汤院");
+            }
+            else Mark=Pointer?FAtlasEntry::Find(*P,Pointer):P->Scroll.HighMark();
             if(Mark.bActive)
             {
-                const bool Door=River::Doorway::Plan(P->Bookmark);
+                const bool Door=River::Doorway::Plan(Pointer);
                 const URiverDistrict* Hall=Door?URiverDistrict::Near(*P):nullptr;
-                const auto Step=Door?River::Doorway::Follow(P->Bookmark,
+                const auto Step=Door?River::Doorway::Follow(Pointer,
                     V-FVector(0.,0.,P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.01),Hall&&Hall->Cover>=0,Mark.bLetters):
                     River::Doorway::FStep{};
                 const FVector Delta=(Door?Step.Goal:Mark.Destination)-V;
-                const bool Path=P->Bookmark==FRiverWish::Chart && Mark.Trail.Num()>=2;
+                const bool Path=Pointer==FRiverWish::Chart && Mark.Trail.Num()>=2;
                 const bool Waiting=Path && !Mark.Trail.Last().Equals(FVector2D(Mark.Destination),.01);
                 const double Metres=Door?Step.Remaining:Path?RiverPath::Length(Mark.Trail):Delta.Size2D();
                 const bool bClose=Metres<(Path?(Waiting?.56:1.69):3.1);
@@ -725,7 +735,7 @@ void ARiverHUD::DrawHUD()
                     }
                 }
                 else B.Rect(BX-3,BY-3,6,6,Brass);
-                const FString Dest=Step.NeedMask?FString(TEXT("借面井　·　"))+Mark.Title:!Mark.Beacon.IsEmpty()?Mark.Beacon:P->Bookmark==9?(Mark.bComplete?TEXT("霜娘"):TEXT("水闸")):P->Bookmark==6?TEXT("未曾攀谈的街坊"):(P->Bookmark==8?(P->Swallow==ESwallow::Missing?TEXT("纸燕"):TEXT("安宁")):Mark.Title);
+                const FString Dest=Step.NeedMask?FString(TEXT("借面井　·　"))+Mark.Title:!Mark.Beacon.IsEmpty()?Mark.Beacon:Pointer==9?(Mark.bComplete?TEXT("霜娘"):TEXT("水闸")):Pointer==6?TEXT("未曾攀谈的街坊"):(Pointer==8?(P->Swallow==ESwallow::Missing?TEXT("纸燕"):TEXT("安宁")):Mark.Title);
                 const FString Distance=bClose?(Waiting?TEXT("路旁"):Delta.Z>1.42?TEXT("上方"):(Delta.Z<-2.75?TEXT("下方"):TEXT("近旁"))):
                     FString::Printf(TEXT("%.0f 米"),Metres);
                 B.Text(Dest+TEXT("     /     ")+Distance,BX+25,BY-12,15,Parchment,2,0,320,true);

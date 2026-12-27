@@ -356,6 +356,7 @@ void FRiverJournal::Persist()
     Data->SetNumberField(TEXT("cash"),Change);
     Data->SetNumberField(TEXT("verses"),Verses);
     Data->SetNumberField(TEXT("primer"),Primer);
+    Data->SetNumberField(TEXT("fengle"),Fengle);
     if(Tales.IsValidIndex(Trail) && !Guide.IsEmpty())
     {
         Data->SetStringField(TEXT("trail"),Tales[Trail].Key);
@@ -485,6 +486,12 @@ bool FRiverJournal::Restore()
     if(Data->HasField(TEXT("primer")) && (!Data->TryGetNumberField(TEXT("primer"),Result) ||
        !FMath::IsFinite(Result) || Result<0. || Result>4. || int32(Result)!=Result ||
        (Result>0. && !Seen.Contains(TEXT("ClayPrint")))))return false;
+    double Doors=0.;
+    if(Data->HasField(TEXT("fengle")) && (!Data->TryGetNumberField(TEXT("fengle"),Doors) ||
+       !FMath::IsFinite(Doors) || Doors<0. || Doors>63. || int32(Doors)!=Doors ||
+       ((int32(Doors)&4)!=0 && (int32(Doors)&3)!=3) ||
+       ((int32(Doors)&8)!=0 && (int32(Doors)&7)!=7)))return false;
+    Fengle=int32(Doors);
     Primer=int32(Result);
     Verses=int32(Mask);
     LeafVerse=INDEX_NONE;

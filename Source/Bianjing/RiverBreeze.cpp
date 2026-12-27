@@ -500,6 +500,7 @@ void FRiverBreeze::Step(ARiverCrowd& C,ARiverRunner& P,float Dt)
             }
             if(New || !Book.bEchoStored)
                 P.SetNote(Book.bEchoStored?FString::Printf(TEXT("灯笺添了一句回音　　%d ／ 4"),Book.EchoCount()):
+                      Book.SavePath().IsEmpty()?FString(TEXT("灯笺添了一句回音，本次游览可以回看。")):
                       FString(TEXT("回音未能写入，只记到本次辞别。")),3.36f);
         }
         if(bSaid && C.SpeechTime<-.38f)Exit(C);

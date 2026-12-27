@@ -182,7 +182,7 @@ struct FRiverJournal
     TSet<FString> Satchel;
     int32 Verses=0,LeafVerse=INDEX_NONE;
     // 0 unknown, 1 verified hand, 2–4 chosen frontispiece.
-    int32 Primer=0;
+    int32 Primer=0,Fengle=0;
     int32 Air=INDEX_NONE;
     void Listen(ARiverEaves& H,int32 Id);
     TArray<FString> Listing,Memories;

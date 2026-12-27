@@ -67,9 +67,10 @@ class Tailor:
         self.s=s
         self.m=m
         self.key=s.clip
-        self.dance=s.clip in ('SilkWillow','SilkOriole')
-        self.sitting=s.clip in ('SilkLute','SilkPearl','SilkPipe','SilkFold')
-        self.step=2 if self.dance else (3 if not self.sitting or self.key=='SilkPearl' else 4)
+        style=getattr(s.spec,'dress','')
+        self.dance=s.clip in ('SilkWillow','SilkOriole') or style=='dance'
+        self.sitting=s.clip in ('SilkLute','SilkPearl','SilkPipe','SilkFold') or style in ('lap','chair')
+        self.step=2 if self.dance else (3 if not self.sitting or self.key=='SilkPearl' or style=='lap' else 4)
         self.span=s.frames-1
         self.pick=np.arange(0,self.span,self.step)
         self.n=len(self.pick)
@@ -82,9 +83,10 @@ class Tailor:
         self.spin[:3]=self.spin[3];self.spin[-3:]=self.spin[-4]
         self.spin=loop(self.spin,1.67)
         self.t=s.t[self.pick]
-        self.skirt()
-        self.sleeves()
-        self.wrap()
+        if style!='stream':
+            self.skirt()
+            self.sleeves()
+            self.wrap()
         if self.dance:self.scarves()
         if hasattr(s,'jet'):self.splash()
     def sew(self,layer,v,repeat,start,end,dye,closed=False,offset=0.):
@@ -105,7 +107,7 @@ class Tailor:
         # along the floor, flaring in the spin. The silk apron is separate.
         cap=P['spine_01'][:,1]+.062
         floor=.058+.015*cos(tau*self.t*.5) if self.dance else .049+a
-        pearl=self.key=='SilkPearl'
+        pearl=self.key in ('SilkPearl','RougeLap')
         if pearl:floor=P['foot_l'][:,1]-.014
         if self.sitting and not pearl:floor=.035+a
         axis=np.linspace(0.,1.,h)
@@ -223,7 +225,7 @@ class Tailor:
         head=x[self.pick]
         tip=head[:,None,None]+(cup-head)[:,None,None]*b[:,:,:,None]
         tip[:,:,:,2]+=.031*b*(1.-b)
-        ss=(.0047 if self.key=='SilkTea' else .0037)*w[self.pick,None,None]
+        ss=(.0092 if self.key=='MistPour' else .0047 if self.key=='SilkTea' else .0037)*w[self.pick,None,None]
         tip=tip+pt(ss*sin(r),0.,ss*cos(r))
         self.sew(0,tip,1.,.177,.191,.94,True)
     def frame(self,i):

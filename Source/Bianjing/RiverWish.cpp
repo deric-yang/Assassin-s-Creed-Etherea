@@ -51,6 +51,7 @@ FFloatingLight* FRiverWish::Find(const ARiverRunner& P,int32 I)
 }
 FString FRiverWish::SavePath(bool bPrevious)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("RiverNoSave")))return {};
     FString Folder=FPaths::ProjectSavedDir();
     FString Probe;
     if(FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Probe))
@@ -127,6 +128,7 @@ void FRiverWish::Reply(int32 I)
     if(!HasRead(I))return;
     EchoMask|=(1<<I);
     const FString Path=SavePath();
+    if(Path.IsEmpty()){bEchoStored=false;return;}
     const FString Folder=FPaths::GetPath(Path);
     const FString Name=Folder/TEXT("VotiveReplies.txt");
     const FString Draft=Name+TEXT(".new");
@@ -157,6 +159,7 @@ void FRiverWish::File()
     LastRead=Kind;
     ReadMask|=1<<Kind;
     const auto Path=SavePath();
+    if(Path.IsEmpty()){bStored=false;return;}
     const auto Draft=Path+TEXT(".new");
     int32 Other;
     // Keep earlier pages on disk if two local windows are open.

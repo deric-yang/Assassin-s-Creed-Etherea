@@ -7,7 +7,7 @@
         FString Samples;
         for(const auto& N:P->Eaves->People)
         {
-            if(Guild?(Artisan.IsNone() || N.Workshop!=Artisan):!N.bChamber)continue;
+            if(Guild?(Artisan.IsNone() || N.Workshop!=Artisan):(!N.bChamber || N.UpperFloor))continue;
             const FName Expected=Guild?N.Workshop:N.Service;
             if(!N.Body || !N.Body->IsVisible() || !N.Motion || !N.Motion->Ready(Expected) ||
                N.Motion->State!=Expected || !N.Motion->Live || N.Missing)
@@ -76,8 +76,10 @@
         int32 Present=0,Seen=0,Cups=0,Trays=0,Players=0;
         for(const auto& N:P->Eaves->People)
         {
-            // The upper chamber has its own two-sided contacts and count.
-            if(N.Service.IsNone() || N.bChamber)continue;
+            // Banquet jobs use their own service cycle. The masked market
+            // assigns a performance to a different job (PearlSong or
+            // QuietSeat), and the private rooms have paired checks.
+            if(N.Service.IsNone() || N.bChamber || N.Service!=FName(*N.Job))continue;
             ++Present;
             if(N.Missing){Finish(false,TEXT("Absent part in the Five Houses"));return;}
             if(!N.Body || !N.Body->IsVisible())continue;
@@ -133,7 +135,7 @@
         Peak(TEXT("wine_servers"),Trays);
         Peak(TEXT("wine_players"),Players);
         if(MarkSeconds<Value(2,2.))return;
-        if(Present!=141 || Seen<Value(3,55.) || Trays<Value(4,2.) || Players!=3)
+        if(Present!=133 || Seen<Value(3,55.) || Trays<Value(4,2.) || Players!=6)
         {Finish(false,TEXT("Few guests, servers or players within earshot"));return;}
         if(!GUsingNullRHI && (Traits.FindRef(TEXT("cup_miss_cm"))>.31 ||
             Traits.FindRef(TEXT("fan_miss_cm"))>.31 || Traits.FindRef(TEXT("tray_miss_cm"))>.31 ||

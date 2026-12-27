@@ -98,9 +98,9 @@ class Stand:
             finally:r.v=old
             self.render(v[0]@base.T+dst,n[0]@base.T,r.uv,r.tri,img)
             for name,(p,q,scale) in s.props.items():
-                for vv,nn,uv,tri,tex in item(name):
+                for vv,nn,uv,tri,tex in item('SpringBaton' if name=='SpringTwin' else name):
                     self.render((vv*scale@q[i].T+p[i])@base.T+dst,nn@q[i].T@base.T,uv,tri,tex)
-            if hasattr(s,'jet'):
+            if hasattr(s,'jet') and s.clip!='MistPour':
                 for vv,nn,uv,tri,tex in item('SilkCup'):
                     pos=s.jet[1]-[0,.087,0]
                     self.render((vv+pos)@base.T+dst,nn@base.T,uv,tri,tex)
@@ -111,7 +111,7 @@ class Stand:
 def dress(s,base=E,dst=np.zeros(3),silk=False):
     m=s.finish()
     cloth=None
-    if silk and s.clip!='SilkPatron':
+    if silk and s.clip!='SilkPatron' and getattr(s.spec,'dress','old'):
         from silk_drape import Tailor
         cloth=Tailor(s,m)
     if s.spec.portrait:
@@ -125,7 +125,9 @@ def sheet(names,note,times=(0.,2.,4.),yaws=(0.,-60.),w=252,h=282,aim=(0,1.03,.11
     out=Image.new('RGB',(len(times)*w,len(names)*len(yaws)*h))
     pen=ImageDraw.Draw(out)
     for i,name in enumerate(names):
-        if name=='box':
+        if name=='whisper':
+            actors=[dress(performance('RougeVisitor')),dress(performance('RougeLap'),turn(1,np.deg2rad(78)),np.array([LAP[0],0.,LAP[1]]),silk)]
+        elif name=='box':
             actors=[dress(build('SilkPatron')),dress(build('SilkPearl'),turn(1,np.deg2rad(78)),np.array([LAP[0],0.,LAP[1]]),silk)]
         else:actors=[dress(performance(name),silk=silk)]
         for j,yaw in enumerate(yaws):

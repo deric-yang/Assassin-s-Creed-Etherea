@@ -17,6 +17,15 @@ COLOURS={
 'SilkLute':('46192a','873951','e1a890','ffe7c9'),
 'SilkFold':('142f55','334995','6495d0','bce7db'),
 'SilkPearl':('721935','bb4459','f6a89b','fee4cf'),
+'SpringBird':('023b46','08808b','3accca','e6ffe0'),
+'MistPour':('8fbdc1','a6dadc','cadfd9','dbebe4'),
+'SpringSong':('994320','d59336','ffd45a','fff2ce'),
+'SpringSwift':('8d261b','dd4433','ff9954','ffedad'),
+'RougePear':('391543','753b7f','cd95ba','fff6f6'),
+'RougePeony':('811438','bd183e','e8787c','fff2cd'),
+'RougeHost':('162e2c','1f615a','5b998b','e3e8c1'),
+'RougeLap':('522430','93212b','d7784e','fbd996'),
+'RougeWine':('792a21','b55a35','ecad50','ffebc5'),
 }
 def colour(name,u):
     chips=COLOURS[name]

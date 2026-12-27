@@ -33,10 +33,30 @@ def mural(stem):
         t.set_editor_property(k,v)
     E.set_metadata_tag(t,'Bian.Paint',sig)
     assert E.save_loaded_asset(t,False)
-    g=Graph(stem)
+    cloth=stem=='TwoCurtains'
+    g=Graph(stem,two=cloth)
     body=g.tex(key,'COLOR',False)
+    if cloth:
+        # Camera-close warm and pale damasks share one map but keep distinct highlights.
+        tc=g.get('TextureCoordinate')
+        g.result('BASE_COLOR',3,"""
+float2 c=UV*float2(2.,1.);
+float edge=min(min(frac(c.x),1.-frac(c.x)),min(c.y,1.-c.y));
+float doubleLine=1.-smoothstep(.0011,.002,abs(edge-.019));
+doubleLine+=1.-smoothstep(.0016,.0025,abs(edge-.031));
+float yarn=sin(c.x*2423.)*cos(c.y*2408.);
+float3 silk=Tex*(.755+.13*yarn);
+return lerp(silk,float3(.96,.681,.286),.79*saturate(doubleLine));
+""",'Double gilt piping',Tex=body,UV=tc)
+        g.result('ROUGHNESS',1,'return .475+.168*sin(1513.*UV.x)*sin(1138.*UV.y);',
+                 'Silk thread',UV=tc)
+        g.output('SPECULAR',.21)
+        g.result('EMISSIVE_COLOR',3,'return Tex*(UV.x<.5?.154:.029);','Lamplight',Tex=body,UV=tc)
+        g.finish()
+        u.log(f'BIAN chamber silk {stem} {sig}')
+        return
     g.output('BASE_COLOR',body)
-    silk=stem in ('SnowInSummer','StudySheets','Egrets','WashingDay','SongPetals','SevenCrossings')
+    silk=stem in ('SnowInSummer','StudySheets','Egrets','WashingDay','SongPetals','SevenCrossings','Nightingales')
     g.result('ROUGHNESS',1,'return .73+.18*Pg.r;','Powdered pigment',Pg=body)
     g.output('SPECULAR',.13)
     g.result('EMISSIVE_COLOR',3,'return Pigment*'+('.061;' if silk else '.133;'),
@@ -434,6 +454,10 @@ elif '-Verses' in u.SystemLibrary.get_command_line():
     mural('Egrets')
     rill()
     pour()
+elif '-CurtainsOnly' in u.SystemLibrary.get_command_line():
+    mural('TwoCurtains')
+elif '-NightingalesOnly' in u.SystemLibrary.get_command_line():
+    mural('Nightingales')
 elif '-CrossingsOnly' in u.SystemLibrary.get_command_line():
     mural('SevenCrossings')
 elif '-PetalsOnly' in u.SystemLibrary.get_command_line():
@@ -452,7 +476,7 @@ elif '-Scarp' in u.SystemLibrary.get_command_line():
     strata(False)
     spring()
 else:
-    for name in ('SnowInSummer','TwoHawsers','HeavenlyMusicians','StudySheets','Egrets','WashingDay','CloudQuarters','SongPetals','SevenCrossings'):
+    for name in ('SnowInSummer','TwoHawsers','HeavenlyMusicians','StudySheets','Egrets','WashingDay','CloudQuarters','SongPetals','SevenCrossings','Nightingales','TwoCurtains'):
         mural(name)
     for inner in (True,False):strata(inner)
     strata(spur=True)

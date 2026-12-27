@@ -1,5 +1,6 @@
 #include "RiverDistrict.h"
 #include "RiverGarden.h"
+#include "RiverEaves.h"
 #include "RiverSeason.h"
 #include "Components/PointLightComponent.h"
 #include "RiverCopse.h"
@@ -210,6 +211,9 @@ void URiverDistrict::Shade(float Dt)
 {
     const FVector Eye=LastEye;
     const bool Well=Eye.X< -16600. && Eye.Z< -265.;
+    const auto* House=Runner.IsValid()?Runner->Eaves.Get():nullptr;
+    const float Wick=House?House->Fengle.Wick():1.f;
+    const double BedX=Wick<1.f?(House->Fengle.Scene==FRiverFengle::EScene::Pear?10138.9:11258.5):0.;
     // ReadTable runs during pawn creation, before RiverMode places the
     // season actor. Bind lazily or dark streets stay on the day budget
     // and the skylight follows us underground.
@@ -304,8 +308,12 @@ void URiverDistrict::Shade(float Dt)
         // From the railing we see straight across a 14 m pool. The seven
         // newly lit flowers must not take all three lights from its far wall.
         const double Pool=L.Zone==6?2110.:L.When?918.:0.;
+        // Only the booked alcove. Fade its actual lamps, with the same
+        // envelope even when the pool lends a slot to another fixture.
+        const bool Veiled=Wick<1.f && L.At.Z>1620. && L.At.Z<2024. &&
+            L.At.Y> -11498. && L.At.Y< -10950. && FMath::Abs(L.At.X-BedX)<213.;
         Picks.Add({I,D-L.Radius*.91-(InUse?146.:0.)-(Through?2220.:0.)-Pool,
-            float(FMath::SmoothStep(0.,805.,Edge-D))});
+            float(FMath::SmoothStep(0.,805.,Edge-D))*(Veiled?Wick:1.f)});
     }
     // A view over the river can have fewer than ten nearby fittings.
     // Lend those spare slots to the far bank, yielding to the close ones.

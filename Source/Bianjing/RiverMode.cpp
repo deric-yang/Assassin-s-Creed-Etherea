@@ -280,6 +280,18 @@ void ARiverMode::StartPlay()
         P->Passage->Open(P->Crowd->Traffic,*P);
         P->Crowd->AddTickPrerequisiteActor(P);
     }
+    // Optional preview entry. The ordinary ferry start and saved journey
+    // are left alone, even when the user supplies only the tour flag.
+    if(FParse::Param(FCommandLine::Get(),TEXT("FengleTour")) &&
+       FParse::Param(FCommandLine::Get(),TEXT("RiverNoSave")))
+    {
+        const double Height=P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        P->SetActorLocationAndRotation(FVector(6316.,-13460.,758.+Height),FRotator::ZeroRotator,
+            false,nullptr,ETeleportType::TeleportPhysics);
+        P->GetCharacterMovement()->StopMovementImmediately();
+        if(auto* PC=P->GetController())PC->SetControlRotation(FRotator(-6.,4.,0.));
+        P->SetNote(TEXT("丰乐楼夜游　·　本次不存档　　进门右手边找迎客郎，按 E 问路"),9.5f);
+    }
     // Standalone editor launches can start before the skinned cloth and Nanite
     // surfaces are compiled. Cooked games never compile these editor assets.
     if (!GUsingNullRHI && !FParse::Param(FCommandLine::Get(),TEXT("RiverColdStart")))
@@ -1077,7 +1089,8 @@ void ARiverRunner::Tick(float Dt)
     const FVector Here=GetActorLocation();
     if(!bCrossedGallery && Here.Z>786 && Here.Z<831 && FMath::Abs(Here.X+4011)<126 && FMath::Abs(Here.Y+3325)<108)
         bCrossedGallery=true;
-    NoteTime-=Dt; LandingTime-=Dt; ConfirmTime-=Dt;
+    if(!bTitle)NoteTime-=Dt;
+    LandingTime-=Dt; ConfirmTime-=Dt;
     if(ConfirmTime<=0)bQuitConfirm=false;
     CoverStep(Dt);
     if(Traverse)Traverse->Advance(Dt);

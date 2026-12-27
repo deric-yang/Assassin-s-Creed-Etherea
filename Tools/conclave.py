@@ -64,6 +64,9 @@ PICKUP_THREE={
 }
 
 CLEAN={
+    'D215':('绛绡院','绛霄院'),
+    'D271':('绛绡院','绛霄院'),
+    'D273':('绛绡院','绛霄院'),
     'D179':('碎泥全揉进','碎泥全揉进'),
     'D194':('可惜了','可惜了'),
     'D196':('这双手','这双手'),
@@ -78,6 +81,9 @@ CLEAN={
 }
 
 def pickup(k):
+    if k in ('D241','D242'):return 'parlour'
+    if k=='D268':return 'poet'
+    if k=='D155':return 'welcome'
     if k in CLEAN:return 'clean'
     if k in PICKUP_THREE:return 'reading'
     if k in PICKUPS:return 'diction'

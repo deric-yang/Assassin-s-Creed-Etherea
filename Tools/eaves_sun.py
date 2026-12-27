@@ -30,8 +30,8 @@ float nativeMask=max(top,max(side,part*neutral))*smoothstep(.008,.036,light);
 return high*within*max(front,nativeMask);
 """,'Black hair, separate from the hood',P=bind,Swatch=source,Chart=g.make('TextureCoordinate',coordinate_index=2))
 
-def wayfarer(g, zone, bind, eye):
-    coord=g.make('TextureCoordinate',coordinate_index=2)
+def wayfarer(g, zone, bind, eye, coord=None):
+    if coord is None:coord=g.make('TextureCoordinate',coordinate_index=2)
     choice=g.make('ScalarParameter',parameter_name='Pigment',default_value=0.,
                   use_custom_primitive_data=True,primitive_data_index=9)
     return g.custom(4,r"""

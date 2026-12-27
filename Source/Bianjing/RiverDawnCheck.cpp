@@ -1,5 +1,9 @@
 #include "RiverProbe.h"
+#include "RiverSeason.h"
+#include "Serialization/JsonSerializer.h"
 #include "RiverDoorway.h"
+#include "RiverPress.h"
+#include "RiverWish.h"
 #include "RiverSound.h"
 #include "RiverVotive.h"
 #include "RiverMode.h"
@@ -75,6 +79,7 @@ void ARiverProbe::DawnWalk(float Dt)
             Inspection->Destroy(); Inspection=nullptr;
         }
     };
+#include "RiverFengleCheck.inl"
 #include "RiverFoldCheck.inl"
 #include "RiverNightCheck.inl"
 #include "RiverMannersCheck.inl"

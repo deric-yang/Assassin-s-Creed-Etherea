@@ -135,6 +135,10 @@ Versilian Studios · https://github.com/sgossner/VCSL
 白事巷与小春台的两幅院落图根据本作的测绘图绘成，四幅屏风画、花厅的扇面画和院落图均由 OpenAI 图像生成工具辅助制作。家书和各家后续为本作所写。
 新街坊的对白使用 ElevenLabs 合成。丰乐楼人声、弦乐与琵琶等声音由 OpenAI Sound 为本作生成，另做剪辑和空间混音。纸料、木作和箱盖等声音也由 OpenAI Sound 生成，经剪辑后分布在各间作坊。
 
+丰乐楼上层的演员、花楼客人、汤院人物及器物以 Tripo 生成的原件为基础，经过重新分件、骨骼绑定、权重修整和材质制作。水袖、垂帐、击鼓、掬水和流泉使用本作的动作与场景脚本。两段开场词由合成语音念白，未使用现成唱段。
+
+《丰乐楼夜游帖》收录本作实机画面和四张楼内图。标题用马善政毛笔楷书，许可见 OFL-MaShanZheng-Regular.txt。选图含游玩、演出和专为观察陈设设置的取景机位。右侧红印按楼内坐标标注。
+
 市民与巡兵的部分步态使用 NVIDIA Kimodo 离线生成的八组姿势，结合自定路线、脚掌与手腕关键点、服装骨架和接地修正制作。游戏不包含模型权重或推理环境。
 工具 https://github.com/nv-tlabs/kimodo  许可文本见 Kimodo-Apache.txt
 模型 https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1  许可文本见 NVIDIA-Open-Model.txt

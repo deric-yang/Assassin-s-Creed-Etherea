@@ -7,7 +7,7 @@ from quarter_plan import ROOT,real
 
 def visits(fast):
     guests=json.loads((ROOT/'Content/River/Data/Diners.json').read_bytes())['guests']
-    suited={n['key']:n for n in guests if 'key' in n}
+    suited={n['key']:n for n in guests if 'key' in n and not n.get('upper')}
     lengths=json.loads((ROOT/'Content/River/Data/Visitors.json').read_bytes())['seconds']
     voices={'Song':[165,166,167,171],'Noodles':[168],'Master':[169,170]}
     assert len(suited)==20
@@ -21,7 +21,7 @@ def visits(fast):
             yield 'use -' if i==0 else 'one -'
             yield 'wait - '+('1.73' if not i else '1.056')
             ident='D'+str(number)
-            yield f'say {key}{i} Feast{key} {ident} {int(i+1<len(beats))}'
+            yield f'say {key}{i} Feast{key} {ident} {3 if key=="Door" else int(i+1<len(beats))}'
             if not fast:yield 'wait - '+real(lengths[ident]-(.752 if i==0 else .51))
         yield 'exit -'
         yield 'wait - 1.296'

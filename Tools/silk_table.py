@@ -24,7 +24,7 @@ def receive(m):
     m.solve_feet()
 
 def pour(m):
-    wine=m.clip=='SilkWine'
+    wine=m.clip in ('SilkWine','RougeWine')
     a,u,z=m.a,m.u,m.zero
     carry=pair(u,.072,.297,.728,.939)
     easeIn=pair(u,.211,.381,.639,.813)
@@ -36,7 +36,7 @@ def pour(m):
     m.stand(pt(-.02+.016*cos(a),.772-.029*weight+.003*cos(3*a),-.041+reach),.026*turn,split=.198)
     m.torso(-.042+turn*.603,.139+.199*weight,.042*cos(a),
             turn+.091*glance,.233+.496*easeIn-.118*glance+.037*sin(a*4),.063*sin(2*a),across=.142)
-    cup=np.array(CUP[m.clip])
+    cup=np.array(CUP['SilkWine' if wine else 'SilkTea'])
     # Feather the last drops. The stream only leaves after the liquid
     # level passes the high point of the spout.
     angle=(.791 if wine else .722)*spill+.127*easeIn+.031*sin(3*a)*carry
@@ -77,7 +77,7 @@ def folding(m):
 
 def conversation(m):
     a,t,z=m.a,m.t,m.zero
-    her=m.clip=='SilkPearl'
+    her=m.clip in ('SilkPearl','RougeLap')
     heSpoke=pair(t,.98,2.481,4.56,5.78)
     leans=pair(t,3.93,5.19,6.76,8.121)
     sheSpoke=pair(t,6.4,7.971,9.732,11.141)

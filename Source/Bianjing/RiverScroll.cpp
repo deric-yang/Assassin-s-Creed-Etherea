@@ -27,7 +27,7 @@ FString FRiverScroll::Stamp(int32 Page)
         TEXT("阁"),TEXT("风"),TEXT("学"),TEXT("镜"),TEXT("卦"),TEXT("殿"),TEXT("佛"),TEXT("钟"),TEXT("经"),TEXT("绡"),
         TEXT("泉"),TEXT("香"),TEXT("轮"),TEXT("鹤"),TEXT("拓"),TEXT("药"),TEXT("墨"),TEXT("瓷"),TEXT("瓯"),TEXT("影"),TEXT("禾"),TEXT("潮"),TEXT("渠"),TEXT("网"),TEXT("鱼"),TEXT("丝"),TEXT("竹"),TEXT("壶"),TEXT("燕"),TEXT("觞"),TEXT("货"),TEXT("窟"),
         TEXT("埠"),TEXT("桩"),TEXT("肆"),TEXT("酒"),TEXT("面"),TEXT("济"),TEXT("饼"),TEXT("槐"),
-        TEXT("霞"),TEXT("丰"),TEXT("鬼"),TEXT("璃"),TEXT("纸"),TEXT("陶"),TEXT("棺"),TEXT("魂"),TEXT("乐")};
+        TEXT("霞"),TEXT("丰"),TEXT("鬼"),TEXT("璃"),TEXT("纸"),TEXT("陶"),TEXT("棺"),TEXT("魂"),TEXT("乐"),TEXT("舞"),TEXT("绡"),TEXT("浴")};
     static_assert(UE_ARRAY_COUNT(Stamps)==ARiverRunner::ChartPages);
     return Stamps[FMath::Clamp(Page,0,int(UE_ARRAY_COUNT(Stamps))-1)];
 }
@@ -225,6 +225,12 @@ int32 FRiverScroll::Hit(const ARiverRunner& R)const
     if(bBare || !bOnPaper || Pointer.Y<83 || Pointer.Y>Now.Size.Y-84)return 0;
     const auto Dock=Margin(R);
     const auto Box=Dock.ExpandBy(22.);
+    if(River::Doorway::HousePage(R.ChartPage) && Dock.IsInside(Pointer))
+    {
+        const FVector2D At=Pointer-River::Doorway::Corner(Dock);
+        for(int32 Page=River::Doorway::Music;Page<=River::Doorway::Bath;++Page)
+            if(CanShow(Page) && River::Doorway::Tab(Page).IsInside(At))return Page;
+    }
     if(River::Doorway::Lane(R.ChartPage) && Dock.IsInside(Pointer))
     {
         const FVector2D At=Pointer-River::Doorway::Corner(Dock);

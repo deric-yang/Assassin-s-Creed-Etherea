@@ -8,7 +8,7 @@ SHOWPIECE={'Rainbow','Reed','Rise','Merlon','Lookout','Gate','Portal','Harvest'}
 EFFECTS={'PinwheelLamp','SoundingLamp','SchoolLamp','ApricotLamp','CraneHeart','CraneSunWing','CraneShadeWing','CraneBow','CraneMask','CraneTip','CranePinLeg','CraneFarLeg','CraneThread','CraneReel','CraneTassel','CraneCup','CranePearl','CraneNest','CraneGleam','CraneShuttle',
          'PalmRubber','SunLion','LionMoon','LionCloud','LionLeaf','LionLip','LionFringe','LionCurl','LionBoot','RedStaves','LionStick','WheelPearl','PearlReed',
          'ApricotFan','SwallowFan','KingfisherFan','BirdCrown','BirdSwim','TideRill','FeastFlow','PeachRain','IndigoRain','HoneyRain','MintRain','LadleSpill','LampRipple','Vapour','Spatter','Froth','Cinders','Rain','Leaves','Ritual','Drift',
-         'FallsGallery','FallsShade','FallsGable','FallsRidge','FallsDyers','FallsWheel','FallsSpring','PaleSpring','DuskShaft','DuskSpring'} | primers.EFFECTS
+         'FallsGallery','FallsShade','FallsGable','FallsRidge','FallsDyers','FallsWheel','FallsSpring','PaleSpring','DuskShaft','DuskSpring','MistDischarge','MistBreath'} | primers.EFFECTS
 def axes(yaw):
     return (cos(radians(yaw)),sin(radians(yaw)))
 def local(origin,yaw,u,v,h=0):

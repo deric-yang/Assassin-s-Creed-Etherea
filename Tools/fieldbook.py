@@ -11,7 +11,7 @@ import zipfile
 
 from airbook import typeface, TRACKS
 from daybook import verify, index as fill_guide
-from portable import PAGES, CREDITS, NIGHT_CREDITS, evening_views, ROOT
+from portable import PAGES, CREDITS, NIGHT_CREDITS, LOFT_FILES, evening_views, ROOT
 
 SHELF = '汴京随行册'
 ARCHIVE = 'Bianjing-Fieldbook.zip'
@@ -236,6 +236,9 @@ def sources(game):
     notes = guide(game)
     yield COVER, index(game, notes)
     yield 'Walk.txt', notes.replace('\n', '\r\n').encode('utf-8-sig')
+    if (game/'Fengle.html').is_file():
+        for item in LOFT_FILES:
+            yield item, game/item
     yield from plates()
     extra = evening_views((game/'Daybook.html').read_text(encoding='utf-8-sig'))
     for name in PAGES + extra:
@@ -278,6 +281,9 @@ def inspect_book(folder):
     picks, _ = json.JSONDecoder().raw_decode(entry.split('const gifts=', 1)[1])
     if {key: tuple(data[4:]) for key, data in picks.items()} != film_links():
         raise ValueError('Unexpected film destination')
+    if 'href="Fengle.html"' in entry:
+        if not all((folder/item).is_file() for item in LOFT_FILES):
+            raise ValueError('The four plans and pictures must travel with the field book')
     for name in ('Across', 'Paper', 'Stage'):
         with (folder/'Views'/(name + '.mp4')).open('rb') as f:
             if f.read(8)[4:] != b'ftyp':
@@ -318,7 +324,7 @@ def assemble(game, destination):
     with zipfile.ZipFile(archive, 'x') as z:
         for name, data in sources(game):
             target = folder/name
-            target.parent.mkdir(exist_ok=True)
+            target.parent.mkdir(parents=True, exist_ok=True)
             if isinstance(data, Path):
                 if data.is_symlink() or not data.is_file():
                     raise FileNotFoundError(data)

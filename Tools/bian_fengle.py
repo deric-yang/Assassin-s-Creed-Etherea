@@ -214,6 +214,19 @@ def banister(m,item):
 def pillar(m,item):
     a,b=V(item.a),V(item.b);r=item.size[0]
     h=(b-a).length
+    if item.style=='transfer':
+        m.part='Transfer girder above the listeners'
+        for k,z,d,w in [('Timber',.296,.514,.244),('Burnished',.426,.549,.021),
+                        ('Vermilion',.48,.527,.091),('OldLacquer',.556,.572,.066)]:
+            m.box(k,a-Z*z,(8.539,d,w))
+        for s in (-1.,1.):
+            p=a+X*(4.26*s)
+            for k,u in [('Timber',0.),('Burnished',.11),('Burnished',-.11)]:
+                m.beam(k,p+Y*u-Z*1.404,p+Y*u-X*(1.131*s)-Z*.542,.046 if u else .242,.192 if not u else .043)
+            for j in range(7):
+                for side in (-1.,1.):
+                    m.melon('Burnished',p-X*s*(.281+.569*j)+Y*side*.258-Z*.313,.053,.026,.053,8,4)
+        m.part='post'
     m.lathe('Gritstone',a,[(-.057,r*1.62),(.163,r*1.62),(.214,r*1.33),(.28,r*1.318),(.31,r*1.208)],10)
     m.lathe('Grey',a,[(.268,r*1.082),(.341,r*1.284),(.388,r*1.27),(.435,r*1.06)],14)
     m.rod('Vermilion',a+Z*.421,b,r,13,r*.92)

@@ -39,6 +39,7 @@ FString FRiverPress::Couple(int32 Which)
 
 FString FRiverPress::SavePath()
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("RiverNoSave")))return {};
     FString Check;
     FString Folder=FPaths::ProjectSavedDir()/TEXT("SaveGames");
     if(FParse::Value(FCommandLine::Get(),TEXT("RiverProbe="),Check))
@@ -58,7 +59,8 @@ FString FRiverPress::SavePath()
 int32 FRiverPress::ReadKeepsakes()
 {
     FString Line;
-    if(!FFileHelper::LoadFileToString(Line,*SavePath()))return 0;
+    const FString Path=SavePath();
+    if(Path.IsEmpty() || !FFileHelper::LoadFileToString(Line,*Path))return 0;
     Line.TrimStartAndEndInline();
     if(Line.Len()!=7 || !Line.StartsWith(TEXT("Paper:")) || Line[6]<'0' || Line[6]>'7')return 0;
     return Line[6]-'0';
@@ -70,7 +72,7 @@ void FRiverPress::Register()
     const FString Draft=Path+TEXT(".new");
     Album|=ReadKeepsakes()|(1<<Design);
     const FString Line=FString::Printf(TEXT("Paper:%d"),Album);
-    bStored=IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true)
+    bStored=!Path.IsEmpty() && IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true)
         && FFileHelper::SaveStringToFile(Line,*Draft,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)
         && IFileManager::Get().Move(*Path,*Draft,true,false,false,true);
     bFiled=true;
@@ -331,6 +333,7 @@ FString FRiverPress::Hint(const ARiverRunner& P) const
     if(Fair->bQuitting || P.MoveTime<Fair->Opening-.04f)return FString();
     if(bFiled)
     {
+        if(!bStored && SavePath().IsEmpty())return TEXT("笺画留在行囊里，供本次游览翻看　　 E　收起");
         if(!bStored)return TEXT("笺画暂存在行囊中，未能写入存档　　 E　收起");
         return FString::Printf(TEXT("《%s》已收入画匣　　%d / 3　　 E　收起"),*Caption(Design),Count());
     }

@@ -120,7 +120,7 @@ public:
     float LowPose=0.f,ClimbFromLow=0.f;
     float BoomHeight=36.f;
     double PileLift=0.;
-    static constexpr int32 ChartPages=77;
+    static constexpr int32 ChartPages=80;
     int32 BoxSide() const;
     bool Watch();
     void ShowView(FMinimalViewInfo& Out);
@@ -272,6 +272,7 @@ public:
     UPROPERTY() TObjectPtr<class UTexture2D> Calligraphy;
     UPROPERTY() TObjectPtr<class UTexture2D> RicePaper;
     UPROPERTY() TObjectPtr<class UTexture2D> Leaves;
+    UPROPERTY() TObjectPtr<class UTexture2D> UpperPlans;
     FString Glancing,Arrived;
     float Reckoned=0.f,Announced=-10.f;
 };

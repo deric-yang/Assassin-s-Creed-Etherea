@@ -79,7 +79,7 @@ void ARiverProbe::EavesShow(float Dt)
         const bool Hear=FParse::Param(FCommandLine::Get(),TEXT("RecitalTest"));
         if(!RouteAction)
         {
-            if(R.Seconds.Num()!=877 || R.Porches.Num()!=83 || R.Lines.Num()!=210 || R.Poses.Num()!=877 ||
+            if(R.Seconds.Num()!=927 || R.Porches.Num()!=83 || R.Lines.Num()!=260 || R.Poses.Num()!=927 ||
                !J.bReady || !J.bIsolated || J.Tales[0].Cast.Num()<2)
             {Finish(false,TEXT("Visitor index or anchors unavailable"));return;}
             if(Name.Contains(TEXT("Assets")))

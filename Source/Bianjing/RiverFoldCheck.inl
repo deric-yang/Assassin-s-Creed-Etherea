@@ -39,6 +39,15 @@
                 break;
             }
         }
+        else if(Doors::HousePage(Page) && Doors::HousePage(P->ChartPage) && Page!=P->ChartPage)
+        {
+            Map.bOnPaper=true;
+            Map.Pointer=Doors::Corner(Map.Margin(*P))+Doors::Tab(Page).GetCenter();
+            if(Map.Hit(*P)!=Page){Finish(false,TEXT("Wrong hall seal"));return;}
+            Map.Touch(*P,true);
+            Map.Touch(*P,false);
+            Trait(TEXT("house_clicks"));
+        }
         else Map.Turn(*P,Page);
         if(P->ChartPage!=Page || !P->bMap)
         {Finish(false,TEXT("Wrong door selected"));return;}
@@ -152,7 +161,7 @@
     {
         if(!P->bMap){Finish(false,TEXT("No map for address checks"));return;}
         const bool Hidden=Value(2)<1.;
-        for(int32 Page=River::Doorway::Paper;Page<=River::Doorway::Music;++Page)
+        for(int32 Page=River::Doorway::Paper;Page<=River::Doorway::Bath;++Page)
             if(P->Scroll.CanShow(Page)==Hidden)
             {Finish(false,TEXT("Room fog"));return;}
         Trait(TEXT("folded_fog"));Next();return;

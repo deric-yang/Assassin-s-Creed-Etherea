@@ -63,6 +63,10 @@ PINS += ("Source/Bianjing/RiverAtlas.h", "Source/Bianjing/RiverLotusRow.inl",
          "Design/Survey/FoldedPlan.png", "Design/Survey/TwoLeaves.json",
          "SourceAssets/Handscroll/TwoLeaves.png", "Tools/folded_survey.py")
 
+PINS += ("Design/Survey/FourHalls.json","Design/Survey/FourHalls.png",
+         "Design/Survey/FourHallsAsBuilt.png","Tools/fengle_survey.py",
+         "SourceAssets/Handscroll/FourHalls.png","Content/River/Scroll/T_FourHalls.uasset")
+
 
 def sha(path):
     data = path.read_bytes()
@@ -78,6 +82,12 @@ def pin_revision():
     if (folded["painting"] != sha(ART / "TwoLeaves.png") or
         folded["drawing"] != sha(ROOT / "Design/Survey/FoldedPlan.png")):
         raise ValueError("Check the undercroft/third floor plan and corresponding art")
+    house = json.loads((ROOT/"Design/Survey/FourHalls.json").read_bytes())
+    if (house["painting"] != sha(ART / "FourHalls.png") or
+        house["survey"] != sha(ROOT / "Design/Survey/FourHalls.png") or
+        house["installed"] != sha(ROOT / "Design/Survey/FourHallsAsBuilt.png") or
+        house["pages"] != [76,77,78,79]):
+        raise ValueError("Review all four plans for the upper rooms")
     source = (ROOT / "Source/Bianjing/RiverMode.h").read_text("utf-8")
     count = re.search(r"\bChartPages\s*=\s*(\d+)\s*;", source)
     if not count:
@@ -272,6 +282,71 @@ def well_survey(receipt, ref):
     return ref
 
 
+def house_changes(previous,current):
+    from collections import Counter
+    from math import isfinite
+    before=Counter(previous.read_text("ascii").splitlines())
+    after=Counter(current.read_text("ascii").splitlines())
+    counts={}
+    for key,group in (("removed",before-after),("added",after-before)):
+        by_kind=Counter()
+        for line,amount in group.items():
+            fields=line.split()
+            if len(fields)<5 or fields[0] not in ("bay","box","lamp"):
+                raise ValueError("Repaint a change outside the fittings of the five halls")
+            x,y,z=map(float,fields[2:5])
+            if not (61<=x<=115 and -160<=y<=-109 and 7.55<=z<24.84 and
+                    all(map(isfinite,(x,y,z)))):
+                raise ValueError("A changed placement extends beyond the approved interior")
+            by_kind[fields[0]]+=amount
+        counts[key]=dict(sorted(by_kind.items()))
+    return counts
+
+
+def halls_survey(receipt,ref):
+    """Register the four plans with the current city after an indoor refit."""
+    from fengle_survey import verify as verify_plans
+    approved=ROOT/"Design/Survey/TwelfthStudy/Halls.json"
+    if receipt.resolve(strict=True)!=approved.resolve(strict=True):
+        raise ValueError("Use the reviewed overhead comparison and room plans")
+    record=json.loads(approved.read_bytes())
+    prior=json.loads(MANIFEST.read_bytes())
+    before=prior["plate"]
+    ledger="Content/River/Data/Quarters.txt"
+    draft=approved.parent/"BeforeHalls.txt"
+    image=approved.parent/"BeforeHalls.png"
+    if (record["registration"]!=sha(MANIFEST) or before["capture"]!=sha(image) or
+        sha(image)!=sha(ART/"Survey.png") or before["basis"][ledger]!=sha(draft) or
+        ref!=capture(ref["probe"]) or before["probe"]==ref["probe"] or
+        ref["capture"]!=record["reviewed"] or before["size"]!=ref["size"] or
+        ref["points"]!=before["points"]+3 or prior["pins"]["locations"]!=76 or
+        pin_revision()["locations"]!=79 or ref["projection_error_px"]>=1.):
+        raise ValueError("Check both captures, three added addresses and the hall ledger")
+    delta=house_changes(draft,ROOT/ledger)
+    if delta!=record["counts"] or verify_plans()!=record["plans"]:
+        raise ValueError("Recheck the guest rooms and the surveyed approaches")
+    a,b=before["basis"],ref["basis"]
+    if set(a)-set(b) or sorted(k for k in a if a[k]!=b[k])!=record["revised"]:
+        raise ValueError("A previous street, building or camera changed")
+    # New static pieces have to appear in the approved room placements.
+    new=set(b)-set(a)
+    for line in (ROOT/ledger).read_text("ascii").splitlines():
+        if not line.startswith(("bay ","bud ")):continue
+        row=line.split()
+        sub="Foundry/"+row[1] if float(row[11])>0 else "Kit"
+        asset=f"Content/River/{sub}/SM_{row[1]}.uasset"
+        if asset in new:
+            x,y,z=map(float,row[2:5])
+            if not (61<=x<=115 and -160<=y<=-109 and 7.55<=z<24.84):
+                raise ValueError("An interior fitting is also in a different district")
+    if {k:b[k] for k in sorted(new)}!=record["added_assets"] or any(
+        b[k]!=value for k,value in record["updated_assets"].items()):
+        raise ValueError("The reviewed interior mesh set changed")
+    if any(prior["files"][s]!=sha(ROOT/s) for s in (*SOURCE,*BLOB)):
+        raise ValueError("Changed exterior painting or survey")
+    return ref
+
+
 def registered_art():
     record = json.loads(MANIFEST.read_text("utf-8"))
     before = record["files"]
@@ -308,8 +383,10 @@ if __name__ == "__main__":
                        help="Verify the two landing joints against the previous exterior and a fresh survey")
     minor.add_argument("--prior-well", type=Path,
                        help="Check the measured twelfth-survey repair against the previous city")
+    minor.add_argument("--prior-halls",type=Path,
+                       help="Check the new indoor plans against the earlier rooftop survey")
     args = parser.parse_args()
-    receipt = args.prior_cast or args.prior_paving or args.prior_gallery or args.prior_well
+    receipt = args.prior_cast or args.prior_paving or args.prior_gallery or args.prior_well or args.prior_halls
     if receipt and not args.refresh_pins:
         parser.error("A prior survey check requires --refresh-pins")
     note = ROOT/"QA/SurveyStamp.json"
@@ -338,7 +415,8 @@ if __name__ == "__main__":
         # A clean checkout has the signed-off plate but no local QA folder.
         # Do not allow a new chart pass to approve changes to the actual art.
         if receipt:
-            check = (well_survey if args.prior_well else
+            check = (halls_survey if args.prior_halls else
+                     well_survey if args.prior_well else
                      posed_survey if args.prior_cast else
                      paving_survey if args.prior_paving else gallery_survey)
             ref = check(receipt, json.loads(note.read_text("utf-8")))

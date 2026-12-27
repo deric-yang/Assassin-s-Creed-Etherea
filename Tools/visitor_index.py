@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT/'Design/Voices'
 DATA = ROOT/'Content/River/Data/Visitors.json'
-LINES, CAPTIONS = 877, 210
+LINES, CAPTIONS = 941, 274
 GROUPS = ['hello', *('book'+str(n) for n in range(1,8)), 'tales', 'wards','porches','outskirts','lamplight']
 
 
